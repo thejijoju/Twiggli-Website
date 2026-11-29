@@ -3460,7 +3460,7 @@ const fields = [
         $('[data-ib-conv]').querySelector<HTMLButtonElement>('.ib-respond')?.click();
         const body = $<HTMLDialogElement>('[data-ib-modal]').querySelector<HTMLElement>('[data-ib-modal-body]')!;
         const acts = body.querySelectorAll<HTMLButtonElement>('.ib-acts .ib-act');
-        const btn = act === 'accept' ? acts[0] : act === 'decline' ? acts[acts.length - 1] : null;
+        const btn = act === 'accept' ? acts[0] : act === 'decline' ? acts[acts.length - 1] : act === 'offer' && acts.length >= 3 ? acts[1] : null;
         if (btn) btn.click(); else acts[0]?.focus();
       };
       // Saved replies, kept on this device; three starters until the host saves their own.
@@ -3468,6 +3468,7 @@ const fields = [
       const savedReplies = (): string[] => { try { const v = JSON.parse(localStorage.getItem(SAVED) ?? 'null'); return Array.isArray(v) ? v : [t.ib.msg1, t.ib.msg2, t.ib.msg3]; } catch { return [t.ib.msg1, t.ib.msg2, t.ib.msg3]; } };
       const keepReplies = (v: string[]) => { try { localStorage.setItem(SAVED, JSON.stringify(v.slice(0, 20))); } catch { /* storage off */ } };
       const say = (s: string, map: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => map[k] ?? '');
+      let offerNote = '';
       const send = async (r: Req, action: string, extra: Record<string, unknown>, note: HTMLElement, btns: HTMLButtonElement[]) => {
         btns.forEach((b) => { b.disabled = true; });
         try {
@@ -3482,10 +3483,19 @@ const fields = [
             const hold = (r as Req & { hold?: { settled?: string } }).hold;
             if (hold && (action === 'accept' || action === 'decline')) hold.settled = action === 'accept' ? 'taken' : 'released';
           } else {
-            await api('hostReply', { id: r.id, action, ...extra });
+            const res = await api('hostReply', { id: r.id, action, ...extra }) as { payable?: boolean; why?: string };
             reqs = upcomingReqs((await api('hostInbox', { slug })).items ?? reqs);
+            // An offer with a price: did the guest get a payment link? (Jirel 29.11.26)
+            if (action === 'offer' && extra.total) {
+              offerNote = res.payable
+                ? TL('Angebot gesendet. Der Gast hat einen Link bekommen, um direkt zu bezahlen.', 'Offer sent. The guest got a link to pay right away.', 'Offre envoyée. Le participant a reçu un lien pour payer directement.')
+                : res.why === 'stripe'
+                  ? TL('Angebot gesendet, aber ohne Bezahllink: Verbinde Stripe unter Einstellungen → Zahlungen, dann können Gäste Angebote direkt bezahlen.', 'Offer sent, but without a payment link: connect Stripe in Settings → Payment so guests can pay offers right away.', 'Offre envoyée, mais sans lien de paiement : connecte Stripe dans Réglages → Paiement pour que les participants paient directement.')
+                  : '';
+            }
           }
-          note.textContent = t.ib.sent;
+          note.textContent = offerNote || t.ib.sent;
+
           const dlg = root.querySelector<HTMLDialogElement>('[data-ib-modal]');
           if (dlg?.open) dlg.close();
           renderMsgs();
@@ -3494,6 +3504,11 @@ const fields = [
           renderCal();
           const again = reqs.find((x) => x.id === r.id);
           if (again && openId === r.id) openDetail(again);
+          if (offerNote) {
+            const box = root.querySelector<HTMLElement>('[data-ib-conv]');
+            if (box) { const p = document.createElement('p'); p.className = 'ib-offer-note'; p.textContent = offerNote; box.prepend(p); }
+            offerNote = '';
+          }
         } catch (err) {
           // A voucher request whose card hold lapsed (7 days): say so plainly.
           const why = String((err as Error)?.message);
@@ -8361,6 +8376,7 @@ const fields = [
   .crm-mail { border: 1px solid #ebe7f2; border-radius: 12px; padding: 10px; margin-bottom: 12px; } .crm-mail iframe { width: 100%; height: 360px; border: 0; } .crm-subj { margin: 0 0 6px; font-size: .84rem; font-weight: 600; }
   .crm-dlg-act { display: flex; justify-content: flex-end; gap: 10px; } .crm-dlg .crm-clear { color: #4a4558; }
   @media (max-width: 760px) { .crm-bar { flex-wrap: wrap; } .crm-bar .crm-send { margin-left: 0; flex: 1; } .crm-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); } .crm-q { min-width: 0; width: 100%; } }
+  .ib-offer-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #f1eaff; color: #4b2bb0; font-size: .86rem; font-weight: 600; }
   .imp { border: 1px dashed #c9bdf6; background: #faf8ff; border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; }
   .imp-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; } .imp-h b { font-size: .95rem; } .imp-h span { font-size: .84rem; color: #6b6478; }
   .imp-row { display: flex; gap: 8px; } .imp-row input { flex: 1; min-width: 0; border: 1px solid #dcd8e4; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: .9rem; background: #fff; }

@@ -1004,6 +1004,26 @@ const hostStripeReady = async (slug) => {
   return members.docs.some((m) => /^acct_\w+$/.test(String(m.data()?.stripe?.accountId ?? '')));
 };
 
+// No contact details between guest and host before a booking is paid
+// (Jirel 29.11.26): emails, phone numbers, links and handles typed into a
+// message are hidden when it is passed on. Jirel's own copy keeps them.
+/** "Cristina R.": first name and last initial, as Airbnb shows a guest to the host. */
+const shortName = (n) => { const p = String(n ?? '').trim().split(/\s+/).filter(Boolean); return p.length ? `${p[0]}${p.length > 1 ? ` ${p[p.length - 1][0].toUpperCase()}.` : ''}` : ''; };
+const MASK = { de: '[Kontakt über Twiggli]', fr: '[contact via Twiggli]', en: '[contact via Twiggli]' };
+const maskContact = (s, lang = 'en') => {
+  const tag = MASK[lang] ?? MASK.en;
+  return String(s ?? '')
+    .replace(/[A-Za-z0-9._%+-]+\s*(?:@|\(at\)|\[at\])\s*[A-Za-z0-9.-]+\s*(?:\.|\(dot\)|\[dot\])\s*[A-Za-z]{2,}/gi, tag)
+    .replace(/\b(?:https?:\/\/|www\.)\S+|\b(?:wa\.me|t\.me|instagram\.com|facebook\.com|linktr\.ee)\/\S*/gi, tag)
+    .replace(/(?:\+|00)?\d[\d\s\/().-]{6,}\d/g, (m) => {
+      const digits = m.replace(/\D/g, '');
+      if (digits.length < 8) return m;
+      if (/^\d{4}-\d\d-\d\d$/.test(m.trim()) || /^\d{1,2}\.\d{1,2}\.\d{2,4}$/.test(m.trim())) return m; // dates
+      return tag;
+    })
+    .replace(/(^|[\s(])@[A-Za-z0-9_.]{3,30}\b/g, `$1${tag}`);
+};
+
 const notifyHostRequest = async (doc, email, f) => {
   const data = (await doc.get()).data() ?? {};
   const slug = String(data.hostSlug ?? '');
@@ -1028,6 +1048,7 @@ const notifyHostRequest = async (doc, email, f) => {
   const soon = iso === today ? 'today' : iso === tomorrow ? 'tomorrow' : '';
   const guest = String(f.Name ?? '').trim();
   const gFirst = guest.split(/\s+/)[0] || guest;
+  const gName = type === 'Partner request' ? guest : shortName(guest); // "Cristina R." (Jirel 29.11.26, as Airbnb)
   const what = String((studio ? f.Studio : f.Workshop) ?? '').trim();
   const people = Number(String(f.People ?? '').match(/\d+/)?.[0] ?? 0);
   const prices = String(f.Price ?? '').replace(/\./g, '').match(/\d+(?:,\d+)?/g)?.map((x) => Number(x.replace(',', '.'))) ?? [];
@@ -1054,62 +1075,62 @@ const notifyHostRequest = async (doc, email, f) => {
   if (ch) buttons = true;
   const amtC = ch ? eurStr(ch.chargeCents) : '';
   const cNote = !ch ? null : {
-    de: `<b>Schon über Twiggli bezahlt:</b> ${esc(gFirst)} hat ${amtC} per Karte bei <b>Twiggli</b> reserviert, vor Ort zahlt ${esc(gFirst)} also nichts. <b>Bitte bestätige uns mit einem Klick unten, ob der Platz frei ist</b> (und schick ${esc(gFirst)} bitte nicht zur Buchung auf eine andere Seite). Erst wenn du annimmst, wird die Karte belastet, ${esc(gFirst)} bekommt die Bestätigung mit deiner Adresse, und <b>Twiggli</b> überweist dir deine Einnahmen. Lehnst du ab oder antwortest nicht innerhalb von ${HOLD_ANSWER_HOURS} Stunden, wird nichts abgebucht.`,
-    en: `<b>Already paid through Twiggli:</b> ${esc(gFirst)} has reserved ${amtC} by card with <b>Twiggli</b>, so they pay nothing at the studio. <b>Please confirm to us with one click below whether the spot is free</b> (and please don't send ${esc(gFirst)} to book somewhere else). Only once you accept is the card charged, ${esc(gFirst)} gets the confirmation with your address, and <b>Twiggli</b> transfers your earnings to you. If you decline or don't answer within ${HOLD_ANSWER_HOURS} hours, nothing is charged.`,
-    fr: `<b>Déjà payé via Twiggli :</b> ${esc(gFirst)} a réservé ${amtC} par carte chez <b>Twiggli</b>, donc rien à payer sur place. <b>Confirme-nous d’un clic ci-dessous si la place est libre</b> (et n’envoie pas ${esc(gFirst)} réserver ailleurs, s’il te plaît). Ce n’est qu’une fois que tu acceptes que la carte est débitée, que ${esc(gFirst)} reçoit la confirmation avec ton adresse et que <b>Twiggli</b> te verse tes revenus. Si tu refuses ou ne réponds pas sous ${HOLD_ANSWER_HOURS} heures, rien n’est débité.`,
+    de: `<b>Schon über Twiggli bezahlt:</b> Der Gast hat ${amtC} per Karte bei <b>Twiggli</b> reserviert, vor Ort zahlt er also nichts. <b>Bitte bestätige uns mit einem Klick unten, ob der Platz frei ist</b> (und schick den Gast bitte nicht zur Buchung auf eine andere Seite). Erst wenn du annimmst, wird die Karte belastet, der Gast bekommt die Bestätigung mit deiner Adresse, und <b>Twiggli</b> überweist dir deine Einnahmen. Lehnst du ab oder antwortest nicht innerhalb von ${HOLD_ANSWER_HOURS} Stunden, wird nichts abgebucht.`,
+    en: `<b>Already paid through Twiggli:</b> The guest has reserved ${amtC} by card with <b>Twiggli</b>, so they pay nothing at the studio. <b>Please confirm to us with one click below whether the spot is free</b> (and please don't send the guest to book somewhere else). Only once you accept is the card charged, the guest gets the confirmation with your address, and <b>Twiggli</b> transfers your earnings to you. If you decline or don't answer within ${HOLD_ANSWER_HOURS} hours, nothing is charged.`,
+    fr: `<b>Déjà payé via Twiggli :</b> La personne a réservé ${amtC} par carte chez <b>Twiggli</b>, donc rien à payer sur place. <b>Confirme-nous d’un clic ci-dessous si la place est libre</b> (et ne l’envoie pas réserver ailleurs, s’il te plaît). Ce n’est qu’une fois que tu acceptes que la carte est débitée, que la personne reçoit la confirmation avec ton adresse et que <b>Twiggli</b> te verse tes revenus. Si tu refuses ou ne réponds pas sous ${HOLD_ANSWER_HOURS} heures, rien n’est débité.`,
   }[lang];
   const vNote = cNote ?? (!vh ? null : {
-    de: `<b>Schon über Twiggli bezahlt:</b> ${esc(gFirst)} zahlt mit einem <b>Twiggli</b>-Gutschein${vh.chargeCents ? ' und Karte' : ''}, vor Ort also nichts. Bitte nimm die Anfrage an, wenn der Platz frei ist${buttons ? ' (Button unten)' : ' (in deinem <b>Twiggli</b>-Konto unter Nachrichten)'}. Erst dann wird der Betrag eingelöst, und <b>Twiggli</b> überweist dir deine Einnahmen. Lehnst du ab, wird nichts abgebucht.`,
-    en: `<b>Already paid through Twiggli:</b> ${esc(gFirst)} is paying with a <b>Twiggli</b> voucher${vh.chargeCents ? ' and card' : ''}, so nothing at the studio. Please accept the request if the spot is free${buttons ? ' (button below)' : ' (in your <b>Twiggli</b> account, under Messages)'}. Only then is it redeemed, and <b>Twiggli</b> transfers your earnings to you. If you decline, nothing is charged.`,
-    fr: `<b>Déjà payé via Twiggli :</b> ${esc(gFirst)} paie avec un bon <b>Twiggli</b>${vh.chargeCents ? ' et sa carte' : ''}, donc rien sur place. Accepte la demande si la place est libre${buttons ? ' (bouton ci-dessous)' : ' (dans ton espace <b>Twiggli</b>, rubrique Messages)'}. Ce n’est qu’à ce moment-là que le montant est encaissé, et <b>Twiggli</b> te verse tes revenus. Si tu refuses, rien n’est débité.`,
+    de: `<b>Schon über Twiggli bezahlt:</b> Der Gast zahlt mit einem <b>Twiggli</b>-Gutschein${vh.chargeCents ? ' und Karte' : ''}, vor Ort also nichts. Bitte nimm die Anfrage an, wenn der Platz frei ist${buttons ? ' (Button unten)' : ' (in deinem <b>Twiggli</b>-Konto unter Nachrichten)'}. Erst dann wird der Betrag eingelöst, und <b>Twiggli</b> überweist dir deine Einnahmen. Lehnst du ab, wird nichts abgebucht.`,
+    en: `<b>Already paid through Twiggli:</b> The guest is paying with a <b>Twiggli</b> voucher${vh.chargeCents ? ' and card' : ''}, so nothing at the studio. Please accept the request if the spot is free${buttons ? ' (button below)' : ' (in your <b>Twiggli</b> account, under Messages)'}. Only then is it redeemed, and <b>Twiggli</b> transfers your earnings to you. If you decline, nothing is charged.`,
+    fr: `<b>Déjà payé via Twiggli :</b> La personne paie avec un bon <b>Twiggli</b>${vh.chargeCents ? ' et sa carte' : ''}, donc rien sur place. Accepte la demande si la place est libre${buttons ? ' (bouton ci-dessous)' : ' (dans ton espace <b>Twiggli</b>, rubrique Messages)'}. Ce n’est qu’à ce moment-là que le montant est encaissé, et <b>Twiggli</b> te verse tes revenus. Si tu refuses, rien n’est débité.`,
   }[lang]);
   const T = {
     de: {
       kicker: `Neue ${studio ? 'Raumanfrage' : type === 'Partner request' ? 'Partner-Anfrage 🤝' : type === 'Group booking request' ? 'Gruppenanfrage' : type === 'Date request' ? 'Terminanfrage' : 'Buchungsanfrage'}${soon === 'today' ? ' · heute' : soon === 'tomorrow' ? ' · morgen' : ''}`,
-      head: `Antworte auf ${esc(gFirst)}s Anfrage`,
+      head: `${gName ? `Antworte auf ${esc(gName)}s Anfrage` : 'Neue Anfrage über Twiggli'}`,
       hi: `Hallo${who.firstName ? ` ${esc(who.firstName)}` : ''},`,
       intro: soon
-        ? `${esc(guest)} möchte ${soon === 'today' ? '<b>heute</b>' : '<b>morgen</b>'} zu dir kommen. Bitte antworte so schnell wie möglich, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an ${esc(gFirst)}.`
-        : studio ? `${esc(guest)} möchte über <b>Twiggli</b> deinen Raum mieten. Bitte antworte ${esc(gFirst)} mit Verfügbarkeit und Preis, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an ${esc(gFirst)}.`
-        : `${esc(guest)} hat über <b>Twiggli</b> bei dir angefragt. Bitte antworte ${esc(gFirst)} einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an ${esc(gFirst)}.`,
-      date: type === 'Date request' ? `${esc(gFirst)} hat keinen passenden Termin gefunden. Magst du einen öffnen oder einen anderen vorschlagen?` : '',
+        ? `${gName ? esc(gName) : 'Ein Gast'} möchte ${soon === 'today' ? '<b>heute</b>' : '<b>morgen</b>'} zu dir kommen. Bitte antworte so schnell wie möglich, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`
+        : studio ? `Jemand möchte über <b>Twiggli</b> deinen Raum mieten. Bitte antworte mit Verfügbarkeit und Preis, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`
+        : `${gName ? esc(gName) : 'Ein Gast'} hat über <b>Twiggli</b> bei dir angefragt. Bitte nimm an, mach ein Gegenangebot oder sag ab, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`,
+      date: type === 'Date request' ? `Der Gast hat keinen passenden Termin gefunden. Magst du einen öffnen oder einen anderen vorschlagen?` : '',
       rows: studio ? [['Raum', what], ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People]]
         : [['Workshop', what], ...(f.Where ? [['Wo', f.Where]] : []), ['Datum', when], ['Uhrzeit', f.Time], ['Personen', f.People], ['Preis pro Person', f.Price]],
       msg: 'Nachricht', earn: 'Mögliche Einnahmen', earnNote: (g) => `${eur(g)} gesamt, ${eur(g * 0.85)} nach 15 % Twiggli-Provision${type === 'Partner request' ? '' : ' (falls für dich vereinbart)'}`,
       contact: 'Kontakt', bye: 'Liebe Grüße', sig: 'Jirel, Gründerin @ <b>Twiggli</b>',
-      yes: 'Annehmen', no: 'Ablehnen', act: `Beides öffnet die Anfrage direkt in deinem <b>Twiggli</b>-Konto, und ${esc(gFirst)} bekommt deine Antwort automatisch.`,
+      yes: 'Annehmen', no: 'Ablehnen', act: `Beides öffnet die Anfrage direkt in deinem <b>Twiggli</b>-Konto, und der Gast bekommt deine Antwort automatisch.`,
       subject: `Neue ${studio ? 'Raumanfrage' : 'Anfrage'} über Twiggli: ${what}${when ? `, ${when}` : ''}${people ? ` (${people} ${people === 1 ? 'Person' : 'Personen'})` : ''}${soon === 'today' ? ' · heute' : soon === 'tomorrow' ? ' · morgen' : ''} 💌`,
     },
     en: {
       kicker: `New ${studio ? 'studio request' : type === 'Partner request' ? 'partner request 🤝' : type === 'Group booking request' ? 'group request' : type === 'Date request' ? 'date request' : 'booking request'}${soon === 'today' ? ' · today' : soon === 'tomorrow' ? ' · tomorrow' : ''}`,
-      head: `Reply to ${esc(gFirst)}'s request`,
+      head: `${gName ? `Reply to ${esc(gName)}'s request` : 'New request via Twiggli'}`,
       hi: `Hi${who.firstName ? ` ${esc(who.firstName)}` : ''},`,
       intro: soon
-        ? `${esc(guest)} would like to come <b>${soon}</b>. Please answer as soon as you can, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches ${esc(gFirst)} through <b>Twiggli</b>.`
-        : studio ? `${esc(guest)} would like to rent your space through <b>Twiggli</b>. Please answer ${esc(gFirst)} with availability and price, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches ${esc(gFirst)} through <b>Twiggli</b>.`
-        : `${esc(guest)} sent you a request on <b>Twiggli</b>. Please answer ${esc(gFirst)} simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches ${esc(gFirst)} through <b>Twiggli</b>.`,
-      date: type === 'Date request' ? `${esc(gFirst)} didn't find a date that works. Could you open one, or suggest another?` : '',
+        ? `${gName ? esc(gName) : 'A guest'} would like to come <b>${soon}</b>. Please answer as soon as you can, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`
+        : studio ? `Someone would like to rent your space through <b>Twiggli</b>. Please answer with availability and price, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`
+        : `${gName ? esc(gName) : 'A guest'} sent you a request on <b>Twiggli</b>. Please accept, make a counter-offer or decline, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`,
+      date: type === 'Date request' ? `The guest didn't find a date that works. Could you open one, or suggest another?` : '',
       rows: studio ? [['Space', what], ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People]]
         : [['Workshop', what], ...(f.Where ? [['Where', f.Where]] : []), ['Date', when], ['Time', f.Time], ['People', f.People], ['Price per person', f.Price]],
       msg: 'Message', earn: 'Your earnings', earnNote: (g) => `${eur(g)} in total, ${eur(g * 0.85)} after the 15% Twiggli commission${type === 'Partner request' ? '' : ' (where agreed with you)'}`,
       contact: 'Contact', bye: 'Warm regards', sig: 'Jirel, Founder @ <b>Twiggli</b>',
-      yes: 'Accept', no: 'Decline', act: `Both open the request straight in your <b>Twiggli</b> account, and ${esc(gFirst)} gets your answer automatically.`,
+      yes: 'Accept', no: 'Decline', act: `Both open the request straight in your <b>Twiggli</b> account, and the guest gets your answer automatically.`,
       subject: `New ${studio ? 'studio request' : 'request'} via Twiggli: ${what}${when ? `, ${when}` : ''}${people ? ` (${people} ${people === 1 ? 'person' : 'people'})` : ''}${soon ? ` · ${soon}` : ''} 💌`,
     },
     fr: {
       kicker: `Nouvelle demande${studio ? ' de location' : ''}${soon === 'today' ? ' · aujourd’hui' : soon === 'tomorrow' ? ' · demain' : ''}`,
-      head: `Réponds à la demande de ${esc(gFirst)}`,
+      head: `${gName ? `Réponds à la demande de ${esc(gName)}` : 'Nouvelle demande via Twiggli'}`,
       hi: `Coucou${who.firstName ? ` ${esc(who.firstName)}` : ''},`,
       intro: soon
-        ? `${esc(guest)} aimerait venir <b>${soon === 'today' ? 'aujourd’hui' : 'demain'}</b>. Réponds dès que possible, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez ${esc(gFirst)} via <b>Twiggli</b>.`
-        : studio ? `${esc(guest)} aimerait louer ton espace via <b>Twiggli</b>. Réponds à ${esc(gFirst)} avec tes disponibilités et ton prix, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez ${esc(gFirst)} via <b>Twiggli</b>.`
-        : `${esc(guest)} t’a envoyé une demande sur <b>Twiggli</b>. Réponds à ${esc(gFirst)} simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez ${esc(gFirst)} via <b>Twiggli</b>.`,
-      date: type === 'Date request' ? `${esc(gFirst)} n’a pas trouvé de date qui convient. Tu peux en ouvrir une ou en proposer une autre ?` : '',
+        ? `${gName ? esc(gName) : 'Une personne'} aimerait venir <b>${soon === 'today' ? 'aujourd’hui' : 'demain'}</b>. Réponds dès que possible, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`
+        : studio ? `Quelqu’un aimerait louer ton espace via <b>Twiggli</b>. Réponds avec tes disponibilités et ton prix, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`
+        : `${gName ? esc(gName) : 'Une personne'} t’a envoyé une demande sur <b>Twiggli</b>. Accepte, fais une contre-offre ou refuse, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`,
+      date: type === 'Date request' ? `La personne n’a pas trouvé de date qui convient. Tu peux en ouvrir une ou en proposer une autre ?` : '',
       rows: studio ? [['Espace', what], ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People]]
         : [['Atelier', what], ...(f.Where ? [['Où', f.Where]] : []), ['Date', when], ['Heure', f.Time], ['Personnes', f.People], ['Prix par personne', f.Price]],
       msg: 'Message', earn: 'Revenus possibles', earnNote: (g) => `${eur(g)} au total, ${eur(g * 0.85)} après la commission Twiggli de 15 %${type === 'Partner request' ? '' : ' (si convenue avec toi)'}`,
       contact: 'Contact', bye: 'Bises', sig: 'Jirel, fondatrice @ <b>Twiggli</b>',
-      yes: 'Accepter', no: 'Refuser', act: `Les deux ouvrent la demande directement dans ton espace <b>Twiggli</b>, et ${esc(gFirst)} reçoit ta réponse automatiquement.`,
+      yes: 'Accepter', no: 'Refuser', act: `Les deux ouvrent la demande directement dans ton espace <b>Twiggli</b>, et la personne reçoit ta réponse automatiquement.`,
       subject: `Nouvelle ${studio ? 'demande de location' : 'demande'} via Twiggli : ${what}${when ? `, ${when}` : ''}${people ? ` (${people} pers.)` : ''} 💌`,
     },
   }[lang] ?? null;
@@ -1117,13 +1138,14 @@ const notifyHostRequest = async (doc, email, f) => {
   const gross = !studio && one && people ? one * people : 0;
   const cell = 'padding:9px 0;border-bottom:1px solid #efe9e2;font-size:14px';
   const table = T.rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="${cell};color:#6b7076">${esc(k)}</td><td align="right" style="${cell};font-weight:bold">${esc(v)}</td></tr>`).join('');
-  const message = String((studio ? f['Special notes'] : f.Message) ?? '').trim();
+  const message = maskContact(String((studio ? f['Special notes'] : f.Message) ?? '').trim(), lang);
   // No email or phone for the host (Jirel 27.11.26): everything goes through
   // Twiggli (relayMail), so bookings stay on the platform.
-  const contact = guest ? `<b>${esc(guest)}</b>` : '';
+  const contact = ''; // no name either (Jirel 29.11.26)
   const answerUrl = (act) => holdLinks ? holdLinks[act] : `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/messages/?req=${encodeURIComponent(doc.id)}&act=${act}`;
   const actRow = buttons ? `<tr><td style="padding:18px 30px 0"><table cellpadding="0" cellspacing="0"><tr>
 <td style="border-radius:10px;background:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#fff;text-decoration:none;border-radius:10px">${T.yes}</a></td>
+${ch ? '' : `<td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Gegenangebot', fr: 'Contre-offre' }[lang] ?? 'Counter-offer'}</a></td>`}
 <td style="width:10px"></td>
 <td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('decline')}" style="display:inline-block;padding:11px 24px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${T.no}</a></td>
 </tr></table><p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#6b7076">${ch ? ({ de: 'Ein Klick genügt, ohne Anmeldung. Die Antwort geht an Twiggli, wir sagen dem Gast Bescheid.', fr: 'Un clic suffit, sans connexion. La réponse arrive chez Twiggli, on prévient la personne.' }[lang] ?? 'One click is enough, no login needed. Your answer goes to Twiggli, and we let the guest know.') : T.act}</p></td></tr>` : '';
@@ -1142,12 +1164,11 @@ ${vNote ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:10px;backgr
 ${actRow}
 ${message ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.msg}</p><p style="margin:0;padding:10px 14px;border-left:3px solid #6a3eec;font-size:14px;line-height:1.6;color:#454a50;white-space:pre-wrap">${esc(message)}</p></td></tr>` : ''}
 ${gross ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#1f8a4c;font-weight:bold">${T.earn}</p><p style="margin:0;font-size:15px;color:#1f8a4c;font-weight:bold">${T.earnNote(gross)}</p></td></tr>` : ''}
-<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.contact}</p><p style="margin:0;font-size:14px;line-height:1.7">${contact}</p>
-<p style="margin:20px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${T.bye} 💛<br>${T.sig}</p></td></tr>
+<tr><td style="padding:16px 30px 0"><p style="margin:20px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${T.bye} 💛<br>${T.sig}</p></td></tr>
 <tr><td style="padding:14px 30px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
 </table></div>`;
   const strip = (h) => String(h).replace(/<[^>]+>/g, '');
-  const text = [T.hi, strip(T.intro), strip(T.date), vNote ? strip(vNote) : '', '', ...T.rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), buttons ? `\n${T.yes}: ${answerUrl('accept')}\n${T.no}: ${answerUrl('decline')}` : '', message ? `\n${T.msg}: ${message}` : '', gross ? `\n${T.earn}: ${T.earnNote(gross)}` : '', `\n${T.contact}: ${guest}`, `\n${T.bye}\n${strip(T.sig)}`].filter((x) => x !== '').join('\n');
+  const text = [T.hi, strip(T.intro), strip(T.date), vNote ? strip(vNote) : '', '', ...T.rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), buttons ? `\n${T.yes}: ${answerUrl('accept')}\n${T.no}: ${answerUrl('decline')}` : '', message ? `\n${T.msg}: ${message}` : '', gross ? `\n${T.earn}: ${T.earnNote(gross)}` : '', `\n${T.bye}\n${strip(T.sig)}`].filter((x) => x !== '').join('\n');
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
   const ref = await relayRef(doc);
   const sent = await mail.sendMail({
@@ -1293,13 +1314,13 @@ const relaySend = async (ref, { to, subject, html, text: body, inReplyTo }) => {
 const quoteBox = (m) => `<p style="margin:0 0 14px;padding:10px 14px;border-left:3px solid #6A3EEC;background:#f6f2ff;white-space:pre-wrap">${esc(m)}</p>`;
 
 /** The host's answer, to the guest (from Twiggli, in the guest's language). */
-const mailGuestFromHost = async (ref, x, entry) => {
+const mailGuestFromHost = async (ref, x, entry, pay = null) => {
   if (!isEmail(x.email)) return;
   const de = reqLang(x) === 'de';
   const first_ = String(x.fields?.Name ?? '').split(/\s+/)[0] || (de ? 'du' : 'there');
   const host = text(x.fields?.Host || x.fields?.['Studio host'] || x.fields?.Studio, 80) || (de ? 'Dein Gastgeber' : 'Your host');
   const ws = text(x.fields?.Workshop || (x.fields?.Studio ? `${de ? 'Raum' : 'space'} ${x.fields.Studio}` : ''), 120) || 'Workshop';
-  const m = String(entry.message ?? '').trim();
+  const m = maskContact(String(entry.message ?? '').trim(), de ? 'de' : 'en');
   const a = entry.action;
   let lead = '';
   if (a === 'accept') lead = de ? `gute Nachricht: <b>${esc(host)}</b> hat deine Anfrage für <b>${esc(ws)}</b> bestätigt! 🎉` : `good news: <b>${esc(host)}</b> confirmed your request for <b>${esc(ws)}</b>! 🎉`;
@@ -1310,7 +1331,9 @@ const mailGuestFromHost = async (ref, x, entry) => {
   let where = '';
   if (a === 'accept') where = await requestWhere(x);
   const tail = de ? `Antworte einfach auf diese E-Mail, wir geben deine Antwort direkt an ${esc(host)} weiter.` : `Just reply to this email and we'll pass your answer straight on to ${esc(host)}.`;
-  const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>`);
+  // An offer the guest can take straight away: pay on Twiggli (host's Stripe).
+  const payBox = pay ? `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Angebot annehmen &amp; bezahlen' : 'Accept &amp; pay'}</a></p><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${de ? `Bezahlen ist bis ${esc(pay.until)} möglich, sicher über Stripe. Danach ist dein Platz fest gebucht.` : `You can pay until ${esc(pay.until)}, securely with Stripe. Then your place is booked for sure.`}</p>` : '';
+  const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${payBox}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>`);
   const subject = de ? `${host}: ${a === 'accept' ? 'Zusage' : a === 'decline' ? 'Absage' : a === 'offer' ? 'Angebot' : 'Nachricht'} zu ${ws}` : `${host}: ${a === 'accept' ? 'confirmed' : a === 'decline' ? 'declined' : a === 'offer' ? 'offer' : 'message'} about ${ws}`;
   await relaySend(ref, { to: x.email, subject, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
 };
@@ -1320,13 +1343,13 @@ const mailHostFromGuest = async (ref, x, message) => {
   const who = await hostContact(x.hostSlug).catch(() => null);
   if (!who?.emails?.length) { await mailJirel({ subject: `Guest replied, host has no email: ${x.subject}`, text: message }); return; }
   const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || who.lang || HOST_LANG[x.hostSlug] || 'de';
-  const g = text(x.fields?.Name, 80).split(/\s+/)[0] || 'Guest';
+  const g = shortName(x.fields?.Name) || ({ de: 'Der Gast', fr: 'La personne', en: 'Your guest' }[lang] ?? 'Your guest'); // "Cristina R." (Jirel 29.11.26)
   const ws = text(x.fields?.Workshop || (x.fields?.Studio ? `${lang === 'de' ? 'Raum' : lang === 'fr' ? 'espace' : 'space'} ${x.fields.Studio}` : ''), 120) || 'Workshop';
-  const L = { de: [`${g} hat geantwortet`, `${esc(g)} hat dir zu <b>${esc(ws)}</b> geantwortet:`, 'Antworte einfach auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto unter Nachrichten. Deine Antwort geht über <b>Twiggli</b> an', 'Liebe Grüße', 'Gründerin'],
-    fr: [`${g} a répondu`, `${esc(g)} t’a répondu au sujet de <b>${esc(ws)}</b> :`, 'Réponds simplement à ce mail ou dans ton espace <b>Twiggli</b>, rubrique Messages. Ta réponse arrive via <b>Twiggli</b> chez', 'Bises', 'fondatrice'],
-    en: [`${g} replied`, `${esc(g)} replied about <b>${esc(ws)}</b>:`, 'Just reply to this email or in your <b>Twiggli</b> account under Messages. Your answer reaches', 'Warm regards', 'Founder'] }[lang] ?? null;
+  const L = { de: [`${g} hat geantwortet`, `${esc(g)} hat dir zu <b>${esc(ws)}</b> geantwortet:`, 'Antworte einfach auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto unter Nachrichten. Deine Antwort geht über <b>Twiggli</b> an den Gast. Nimm an, mach ein Gegenangebot oder sag ab, alles unter Nachrichten', 'Liebe Grüße', 'Gründerin'],
+    fr: [`${g} a répondu`, `${esc(g)} t’a répondu au sujet de <b>${esc(ws)}</b> :`, 'Réponds simplement à ce mail ou dans ton espace <b>Twiggli</b>, rubrique Messages. Ta réponse arrive chez la personne via <b>Twiggli</b>. Accepte, fais une contre-offre ou refuse, tout est dans Messages', 'Bises', 'fondatrice'],
+    en: [`${g} replied`, `${esc(g)} replied about <b>${esc(ws)}</b>:`, 'Just reply to this email or in your <b>Twiggli</b> account under Messages. Your answer reaches your guest through <b>Twiggli</b>. Accept, make a counter-offer or decline, all under Messages', 'Warm regards', 'Founder'] }[lang] ?? null;
   const T = L ?? [`${g} replied`, `${esc(g)} replied:`, 'Just reply to this email. Your answer reaches', 'Warm regards', 'Founder'];
-  const html = mailText(`${lang === 'de' ? 'Hallo' : lang === 'fr' ? 'Coucou' : 'Hi'} ${esc(who.firstName || '')},<br><br>${T[1]}<br><br>${quoteBox(message)}${T[2]} ${esc(g)}${lang === 'en' ? ' through <b>Twiggli</b>' : ''}.<br><br>${T[3]} 💛<br>Jirel, ${T[4]} @ <b>Twiggli</b>`);
+  const html = mailText(`${lang === 'de' ? 'Hallo' : lang === 'fr' ? 'Coucou' : 'Hi'} ${esc(who.firstName || '')},<br><br>${T[1]}<br><br>${quoteBox(maskContact(message, lang))}${T[2]}.<br><br>${T[3]} 💛<br>Jirel, ${T[4]} @ <b>Twiggli</b>`);
   await relaySend(ref, { to: who.emails, subject: `${T[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
 };
 
@@ -2212,7 +2235,8 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
   const items = snap.docs.filter((d) => !['awaiting_payment', 'payment_failed'].includes(d.data().status)).map((d) => {
     const x = d.data();
     return {
-      id: d.id, subject: x.subject, fields: ADMINS.includes(email) ? x.fields : Object.fromEntries(Object.entries(x.fields ?? {}).filter(([k]) => !/^(Email|Phone|email)$/i.test(k))), status: x.status, thread: x.thread ?? [], createdAt: x.createdAt?.toMillis?.() ?? 0,
+      id: d.id, subject: x.subject, fields: ADMINS.includes(email) ? x.fields : Object.fromEntries(Object.entries(x.fields ?? {}).filter(([k]) => !/^(Email|Phone|email)$/i.test(k)).map(([k, v]) => [k, /^(Message|Special notes)$/.test(k) ? maskContact(v) : k === 'Name' && x.fields?.Type !== 'Partner request' ? shortName(v) : v])), status: x.status,
+      thread: ADMINS.includes(email) ? x.thread ?? [] : (x.thread ?? []).map((t) => (t.from === 'guest' ? { ...t, message: maskContact(t.message) } : t)), createdAt: x.createdAt?.toMillis?.() ?? 0,
       ...(x.preapproval ? { pre: { total: (x.preapproval.cents ?? 0) / 100, until: x.preapproval.until ?? 0 } } : {}),
       ...(x.hold ? { hold: { voucher: (x.hold.voucherCents ?? 0) / 100, card: (x.hold.chargeCents ?? 0) / 100, settled: x.hold.settled ?? '' } } : {}),
       guest: { requests: asked[x.email] ?? 1, cameFrom: String(x.fields?.['Came from'] ?? ''), lang: String(x.fields?.Language ?? '') },
@@ -2277,7 +2301,18 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
       extras: Array.isArray(req.body?.extras) ? req.body.extras.slice(0, 10).map((x) => ({ name: text(x?.name, 80), amt: Math.round(Number(x?.amt) * 100) / 100 })).filter((x) => x.amt > 0 && x.amt < 100000) : undefined,
     } : {}) };
   for (const k of Object.keys(entry)) if (entry[k] === undefined || entry[k] === '') delete entry[k];
-  const status = prepay ? 'preapproved' : ACTIONS[action];
+  // An offer with a total (Jirel 29.11.26): with Stripe connected, the guest
+  // gets an "Accept & pay" link in the offer email; without, it stays a note.
+  let offerPay = null;
+  if (!prepay && action === 'offer' && entry.total && !x.hold) {
+    try {
+      const pre = await preapprove(ref, x, entry.total, { date: entry.date, time: entry.time, people: entry.people });
+      const de = reqLang(x) === 'de';
+      offerPay = { link: await payLink(ref.id), until: new Date(pre.until).toLocaleString(de ? 'de-DE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }) };
+      entry.payable = true;
+    } catch (err) { entry.payable = false; entry.why = String(err?.message ?? 'offer'); }
+  }
+  const status = prepay || offerPay ? 'preapproved' : ACTIONS[action];
   await ref.update({ ...(status ? { status } : {}), thread: FieldValue.arrayUnion(entry) });
   // Jirel sees every answer; the guest is NOT emailed automatically (she
   // decides about that), so she passes it on until then.
@@ -2301,15 +2336,15 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   // The guest hears it straight away, through Twiggli (Jirel 27.11.26).
   // Pre-approvals and held cards send their own email to the guest.
   if (!prepay && !x.hold?.card) {
-    try { await mailGuestFromHost(ref, x, entry); } catch (err) { console.error('mailGuestFromHost', id, err?.message); }
+    try { await mailGuestFromHost(ref, x, entry, offerPay); } catch (err) { console.error('mailGuestFromHost', id, err?.message); }
   }
-  return res.status(200).json({ status });
+  return res.status(200).json({ status, ...(action === 'offer' ? { payable: !!offerPay, why: entry.why ?? '' } : {}) });
 });
 
 // ── Pre-approval: the guest pays a request on the host's Stripe ──────────
 const PREPAY_HOURS = 48;
 const eurStr = (c) => `€${(c / 100).toFixed(2).replace(/\.00$/, '').replace('.', ',')}`;
-const reqIso = (x) => String(x.fields?.Date ?? '').match(/(\d{4}-\d\d-\d\d)/)?.[1] ?? '';
+const reqIso = (x) => x.preapproval?.date || (String(x.fields?.Date ?? '').match(/(\d{4}-\d\d-\d\d)/)?.[1] ?? '');
 const reqPeople = (x) => Math.max(1, Math.min(500, Number(String(x.fields?.People ?? '').match(/\d+/)?.[0]) || 1));
 const reqLang = (x) => (String(x.fields?.Language ?? '').startsWith('de') ? 'de' : 'en');
 const payLink = async (id) => `${FUNCTIONS_URL}/requestPay?r=${id}&k=${sign(await approveKey(), 'pay', id)}`;
@@ -2317,10 +2352,10 @@ const payLink = async (id) => `${FUNCTIONS_URL}/requestPay?r=${id}&k=${sign(awai
 /** Checks the request can be paid, keeps the amount and the host's Stripe
  *  account on it, and emails the guest the payment link. Throws a short
  *  reason (stripe, price, date, email) the dashboard explains. */
-const preapprove = async (ref, x, totalEur) => {
+const preapprove = async (ref, x, totalEur, offer = null) => {
   const cents = Math.round(totalEur * 100);
   if (!(cents >= 500 && cents <= 10000000)) throw new Error('price');
-  const iso = reqIso(x);
+  const iso = offer?.date || reqIso(x);
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
   if (!iso || iso < today) throw new Error('date');
   if (!isEmail(x.email)) throw new Error('email');
@@ -2330,8 +2365,10 @@ const preapprove = async (ref, x, totalEur) => {
   const md = m.data();
   const pct = Number.isFinite(md.commissionPct) ? Math.max(0, Math.min(30, md.commissionPct)) : DEFAULT_COMMISSION;
   const until = Date.now() + PREPAY_HOURS * 3600000;
-  const pre = { cents, people: reqPeople(x), account: md.stripe.accountId, hostEmail: m.id, pct, until, at: Date.now() };
+  const pre = { cents, people: offer?.people || reqPeople(x), account: md.stripe.accountId, hostEmail: m.id, pct, until, at: Date.now(),
+    ...(offer?.date ? { date: offer.date } : {}), ...(offer?.time ? { time: offer.time } : {}), ...(offer ? { offer: true } : {}) };
   await ref.update({ preapproval: pre });
+  if (offer) return pre; // the offer email carries the payment link
   try { await mailPrepay(ref.id, x, pre, false); } catch (err) {
     console.error('prepay mail', ref.id, err?.message);
     try { await mailJirel({ subject: `Payment link NOT emailed: ${x.subject}`, text: `The host pre-approved, but the email to ${x.email} failed (${err?.message}). Send them this link by hand:\n${await payLink(ref.id)}` }); } catch {}
@@ -2393,7 +2430,7 @@ export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_C
   if (pre.url && Date.now() - (pre.sessionAt ?? 0) < 25 * 60000) return res.redirect(303, pre.url);
   const people = pre.people;
   const ws = text(x.fields?.Workshop, 120) || 'Workshop';
-  const time = /^\d\d:\d\d/.test(String(x.fields?.Time ?? '')) ? String(x.fields.Time).slice(0, 5) : '';
+  const time = pre.time || (/^\d\d:\d\d/.test(String(x.fields?.Time ?? '')) ? String(x.fields.Time).slice(0, 5) : '');
   const fee = Math.round(pre.cents * pre.pct / 100);
   let listing = null;
   try { const lk = slugify(ws); listing = lk ? (await getFirestore().doc(`hostListings/${x.hostSlug}__${lk}`).get()).data()?.edit ?? null : null; } catch { /* none */ }
