@@ -785,6 +785,12 @@ const vc = lang === 'de'
           location.href = out.url;
           return;
         }
+        // The server checks the group size too (functions groupSizeProblem).
+        if (out.message === 'size') {
+          if (error) { error.textContent = out.min ? fill(copy.fmtMin, { n: out.min }) : out.max ? fill(copy.fmtMax, { n: out.max }) : copy.fmtPick; error.hidden = false; }
+          if (send) { send.disabled = false; send.textContent = copy.send; }
+          return;
+        }
         if (out.message === 'payment') {
           if (error) { error.textContent = copy.holdFailed; error.hidden = false; }
           if (send) { send.disabled = false; totals(); }
