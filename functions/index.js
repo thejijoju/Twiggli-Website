@@ -1360,6 +1360,7 @@ const replyOnly = (t) => {
   for (const l of lines) {
     if (/^\s*>/.test(l)) break;
     if (/^\s*(On|Am|Le|El|Il|Op)\s.+(wrote|schrieb|écrit|escribió|scritto|geschreven)\s*:?\s*$/i.test(l)) break;
+    if (/\b(schrieb am|a écrit|wrote)\b.*:\s*$/i.test(l)) break; // "Twiggli <…> schrieb am So., 29. Nov. 2026, 14:05:"
     if (/^-{2,}\s*(Original|Ursprüngliche)/i.test(l) || /^_{5,}/.test(l)) break;
     if (/^(From|Von|De):\s/i.test(l) && out.length) break;
     out.push(l);
@@ -1395,6 +1396,19 @@ export const inboxRelay = onCron({ schedule: 'every 2 minutes', timeZone: 'Europ
       const body = replyOnly(parsed.text || String(parsed.html ?? '').replace(/<[^>]+>/g, ' '));
       await seenRef.set({ at: Date.now(), request: ref.id, from });
       if (!body) continue;
+      // Pass on ONLY answers to Twiggli's own automatic emails (Jirel 29.11.26:
+      // Aurélie's note to Jirel, a reply to Jirel's personal email in the same
+      // thread, reached the guest). Anything else, or a note that greets Jirel
+      // or Twiggli, goes to Jirel alone and never to the other side.
+      const norm = (v) => String(v ?? '').replace(/[<>\s]/g, '').toLowerCase();
+      const ours = new Set((x.relayIds ?? []).map(norm));
+      const answers = [parsed.inReplyTo].map(norm).filter(Boolean); // the email directly answered, not the whole chain (References lists the first notice too)
+      const toUs = /^\W*(hi|hallo|hello|hey|liebe|lieber|chère|cher|coucou|bonjour|salut|dear|moin|servus)?\W*(jirel|twiggli)\b/i.test(body.split('\n').find((l) => l.trim()) ?? '');
+      if (!answers.some((a) => ours.has(a)) || toUs) {
+        await seenRef.set({ at: Date.now(), request: ref.id, from, held: toUs ? 'greets Twiggli' : 'not an answer to a relay email' });
+        await mailJirel({ subject: `NOT passed on (for you only): ${from} on #${code}: ${x.subject}`, text: `This reply was kept with Twiggli and NOT sent on to the other side (${toUs ? 'it is addressed to Jirel/Twiggli' : 'it answers an email that Twiggli did not send automatically'}). Forward it yourself only if it is meant for them.\n\n${body}` });
+        continue;
+      }
       let hostEmails = [];
       try { hostEmails = ((await hostContact(x.hostSlug))?.emails ?? []).map((e) => e.toLowerCase()); } catch {}
       try { const m = await db.collection('hostMembers').where('slugs', 'array-contains', x.hostSlug).limit(5).get(); hostEmails.push(...m.docs.map((d) => d.id.toLowerCase())); } catch {}
