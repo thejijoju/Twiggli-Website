@@ -83,3 +83,7 @@ export const hostLang: Record<string, 'de' | 'en' | 'fr'> = {
   'chelti': 'de',
   'concreare': 'de',
 };
+
+// New hosts Jirel approved in the dashboard (hostJoin): the language she picked for them.
+import { joinedHosts } from './hosts/preview.ts';
+for (const j of joinedHosts) if (!hostLang[j.slug] && (j.lang === 'de' || j.lang === 'en' || j.lang === 'fr')) hostLang[j.slug] = j.lang;

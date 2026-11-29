@@ -42,7 +42,14 @@ export type PreviewOffer = {
  *  when the host pressed "Publish my page" in the dashboard (functions
  *  hostPublish → _config/publishedHosts → host-edits.json `published`). */
 const published = new Set<string>((edits as { published?: string[] }).published ?? []);
-export const previewSlugs = new Set<string>(slugs.filter((s) => !published.has(s)));
+/** New hosts Jirel approved in the dashboard (functions hostJoin, 28.11.26):
+ *  each gets a hidden starter page that they fill in themselves (their
+ *  Profile edits lay over these placeholders) and publish like any preview. */
+type Joined = { slug: string; name: string; first?: string; lang?: string; activity?: string };
+const ACTIVITIES = ['ceramics', 'art', 'craft', 'food', 'wellbeing', 'music', 'photography'];
+export const joinedHosts: Joined[] = ((edits as { joined?: Joined[] }).joined ?? [])
+  .filter((j) => /^[a-z0-9][a-z0-9-]{0,60}$/.test(j.slug ?? '') && !!j.name);
+export const previewSlugs = new Set<string>([...slugs, ...joinedHosts.map((j) => j.slug)].filter((s) => !published.has(s)));
 
 const en: HostCopy[] = [
   // Jirel's own test page (29.10.26): hidden for good, never goes live. She
@@ -492,6 +499,17 @@ const onRequest: Record<string, PreviewOffer[]> = {
     { title: 'Griechischer Kochabend für eure Gruppe (bis 10 Personen, unter der Woche ab 18 Uhr)', titleEn: 'Greek cooking evening for your group (up to 10 people, weekdays from 18:00)', duration: '5 h', price: '€80', district: 'Kreuzberg', url: '' },
   ],
 };
+
+// Starter copy for approved new hosts, only where this file has none for them.
+for (const j of joinedHosts) {
+  if (en.some((h) => h.slug === j.slug)) continue;
+  const who = j.first || j.name;
+  en.push({ slug: j.slug, name: j.name, specialty: 'Workshops in Berlin', blurb: `${who} runs creative workshops in Berlin. More about them soon.`, group: 'Small groups', duration: 'On request', place: 'Berlin', languages: j.lang === 'en' ? 'EN' : j.lang === 'fr' ? 'FR' : 'DE' });
+  de.push({ slug: j.slug, name: j.name, specialty: 'Workshops in Berlin', blurb: `${who} gibt kreative Workshops in Berlin. Mehr dazu bald.`, group: 'Kleine Gruppen', duration: 'Auf Anfrage', place: 'Berlin', languages: j.lang === 'en' ? 'EN' : j.lang === 'fr' ? 'FR' : 'DE' });
+  facets[j.slug] = { activity: (ACTIVITIES.includes(j.activity ?? '') ? j.activity : 'craft') as Facets['activity'], groupRange: [1, 10], hourRange: [2, 3] };
+  if (j.first) firstNames[j.slug] = j.first;
+  areas[j.slug] = { area: 'Berlin' };
+}
 
 export const preview = { copy: { en, de, fr }, facets, firstNames, areas, onRequest } satisfies {
   copy: { en: HostCopy[]; de: HostCopy[]; fr: HostCopy[] };
