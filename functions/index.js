@@ -834,6 +834,46 @@ export const voucherCheck = onRequest({ region: 'europe-west3', maxInstances: 5,
   return res.status(200).json({ ok: true, balance: out.balance, validUntil: out.validUntil });
 });
 
+// ── Group sizes, checked on the server too (Jirel 29.11.26) ──────────────
+// A request for 7 people reached Petite Jungle for a format that runs only
+// from 15. The form now lets a guest pick only formats that fit; this check
+// refuses anything else, whatever sends it. Sizes come from the site's
+// /group-formats.json (site/src/data/groupFormats.ts), cached 10 minutes.
+let groupFmtCache = { at: 0, data: null };
+const groupFormatsData = async () => {
+  if (groupFmtCache.data && Date.now() - groupFmtCache.at < 10 * 60 * 1000) return groupFmtCache.data;
+  try {
+    const r = await fetch(`${SITE}/group-formats.json`, { signal: AbortSignal.timeout(5000) });
+    if (r.ok) groupFmtCache = { at: Date.now(), data: await r.json() };
+  } catch (err) { console.warn('group-formats', err?.message); }
+  return groupFmtCache.data;
+};
+const fmtNorm = (t) => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+const titleMatches = (ws, titles) => titles.some((t) => { const x = fmtNorm(t); return x && (ws === x || ws.startsWith(x)); });
+/** null when the size fits (or nothing is known); else { min?, max?, pick? } for the form. */
+export const groupSizeProblem = async (slug, fields) => {
+  if (!slug) return null;
+  const n = parseInt(String(fields.People ?? '').replace(/[^\d]/g, ''), 10);
+  if (!n) return null;
+  const d = await groupFormatsData();
+  if (!d) return null;
+  const ws = fmtNorm(fields.Workshop);
+  const type = String(fields.Type ?? '');
+  const off = (l) => (l.min && n < l.min ? { min: l.min } : l.max && n > l.max ? { max: l.max } : null);
+  // One format or offer named: its own limits.
+  const named = (d.formats?.[slug]?.formats ?? []).find((f) => titleMatches(ws, f.titles))
+    ?? (d.limits ?? []).find((l) => l.slug === slug && titleMatches(ws, l.titles));
+  if (named) return off(named);
+  // A host with written conditions: a group must name one of the formats.
+  const h = d.formats?.[slug];
+  if (h?.strict && h.formats.length) {
+    const lo = Math.min(...h.formats.map((f) => f.min ?? 1));
+    if (/group booking request/i.test(type)) return n < lo ? { min: lo } : { pick: true };
+    if (/date request/i.test(type) && n >= lo) return { pick: true };
+  }
+  return null;
+};
+
 export const formRequest = onRequest(
   { region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 10, cors: false },
   async (req, res) => {
@@ -873,6 +913,14 @@ export const formRequest = onRequest(
     if (spam) {
       await getFirestore().collection('formRequests').add({ subject, email, fields, origin: req.get('origin') ?? '', createdAt: FieldValue.serverTimestamp(), mailed: false, spam: true }).catch(() => {});
       return res.status(200).json({ success: 'true' });
+    }
+
+    // The group size must fit the format (groupSizeProblem): refused, kept
+    // in Firestore for us to see, nobody else is emailed.
+    const sizeBad = await groupSizeProblem(SLUG.test(String(body._hostSlug ?? '')) ? String(body._hostSlug) : '', fields).catch(() => null);
+    if (sizeBad) {
+      await getFirestore().collection('formRequests').add({ subject, email, fields, origin: req.get('origin') ?? '', createdAt: FieldValue.serverTimestamp(), mailed: false, refused: 'group size', sizeBad }).catch(() => {});
+      return res.status(400).json({ success: 'false', message: 'size', ...sizeBad });
     }
 
     // A voucher code in a booking: checked again here, so the email says
