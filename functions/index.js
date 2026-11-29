@@ -32,6 +32,8 @@ import { getAuth } from 'firebase-admin/auth';
 import { getStorage as adminStorage } from 'firebase-admin/storage';
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 import QRCode from 'qrcode';
+import { lookup as dnsLookup } from 'node:dns/promises';
+import { isIP } from 'node:net';
 import nodemailer from 'nodemailer';
 import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
@@ -1684,6 +1686,380 @@ const caller = async (req) => {
 const grant = (email, slug) =>
   getFirestore().doc(`hostMembers/${email}`).set({ slugs: FieldValue.arrayUnion(slug), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
 
+// ── Jirel's host table (28.11.26) ───────────────────────────────────────
+// Everyone we work with or write to, in five stages that update themselves:
+// live (signed in + Stripe), stripe (signed in, no Stripe), invited
+// (approved / has a page, not signed in), prospect (wrote back to us at
+// least once), cold (never replied). Reminders go out from hello@ only
+// after Jirel sees the preview and confirms: at most 30 a day, at most 2
+// per person, 7 days apart.
+const sheetRead = async (range, scope = 'spreadsheets.readonly') => {
+  const tok = await fetch(`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token?scopes=https://www.googleapis.com/auth/${scope}`, { headers: { 'Metadata-Flavor': 'Google' } });
+  if (!tok.ok) throw new Error(`token ${tok.status}`);
+  const { access_token: token } = await tok.json();
+  const r = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${HOST_SHEET}/values/${encodeURIComponent(range)}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`sheet ${r.status}`);
+  return (await r.json()).values ?? [];
+};
+/** One row in Protokoll for each reminder (if the sheet lets the functions write; otherwise only crmLog). */
+const protokoll = async (rows) => {
+  try {
+    const tok = await fetch('http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token?scopes=https://www.googleapis.com/auth/spreadsheets', { headers: { 'Metadata-Flavor': 'Google' } });
+    const { access_token: token } = await tok.json();
+    await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${HOST_SHEET}/values/${encodeURIComponent('Protokoll!A1')}:append?valueInputOption=RAW`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ values: rows }) });
+  } catch (err) { console.warn('protokoll', err?.message); }
+};
+const firstEmail = (x) => (String(x ?? '').toLowerCase().match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/) ?? [''])[0];
+const ekey = (e) => createHash('sha256').update(e).digest('hex').slice(0, 32);
+
+/** Every morning: who ever wrote to hello@ and when we last wrote to whom (addresses and dates only). */
+export const crmSync = onCron({ schedule: 'every day 05:20', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 1, timeoutSeconds: 540, memory: '512MiB' }, async () => {
+  const client = new ImapFlow({ host: 'imap.gmail.com', port: 993, secure: true, auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() }, logger: false });
+  await client.connect();
+  const last = new Map(); // email -> [lastIn, lastOut]
+  const me = new Set([INBOX.toLowerCase(), SENDER.toLowerCase(), 'hello@twiggli.com']);
+  const lock = await client.getMailboxLock('[Gmail]/All Mail');
+  try {
+    for await (const m of client.fetch({ since: new Date('2025-06-01') }, { envelope: true, internalDate: true })) {
+      const t = new Date(m.internalDate ?? m.envelope?.date ?? 0).getTime();
+      const from = String(m.envelope?.from?.[0]?.address ?? '').toLowerCase();
+      if (!from) continue;
+      if (me.has(from)) {
+        for (const a of [...(m.envelope?.to ?? []), ...(m.envelope?.cc ?? [])]) {
+          const e = String(a.address ?? '').toLowerCase(); if (!e || me.has(e)) continue;
+          const v = last.get(e) ?? [0, 0]; v[1] = Math.max(v[1], t); last.set(e, v);
+        }
+      } else { const v = last.get(from) ?? [0, 0]; v[0] = Math.max(v[0], t); last.set(from, v); }
+    }
+  } finally { lock.release(); await client.logout().catch(() => {}); }
+  const rows = [...last].map(([e, [i, o]]) => `${e}|${i}|${o}`);
+  const db = getFirestore();
+  // Split in chunks of 4,000 addresses so each document stays small.
+  const batch = db.batch();
+  for (let i = 0, n = 0; i < Math.max(rows.length, 1); i += 4000, n++) batch.set(db.doc(`crm/contacts-${n}`), { rows: rows.slice(i, i + 4000), at: Date.now() });
+  await batch.commit();
+});
+const crmContacts = async () => {
+  const out = new Map();
+  const docs = (await getFirestore().collection('crm').get()).docs.filter((d) => d.id.startsWith('contacts-'));
+  for (const d of docs) for (const r of d.data().rows ?? []) { const [e, i, o] = r.split('|'); out.set(e, { lastIn: Number(i) || 0, lastOut: Number(o) || 0 }); }
+  return out;
+};
+
+const REMIND = {
+  stripe: {
+    de: { s: 'Dein Twiggli-Konto: nur noch Stripe verbinden', h: (n) => `Hallo ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 Person hat' : `${r} Personen haben`}</b> in den letzten 30 Tagen nach deinem Workshop gefragt. ` : ''}Dein Konto auf <b>Twiggli</b> ist fast fertig: Es fehlt nur noch Stripe (ca. 5 Minuten). Danach können Gäste direkt bei dir buchen und das Geld kommt direkt bei dir an.`, b: 'Stripe jetzt verbinden', f: 'Wenn etwas hakt, antworte einfach auf diese E-Mail.', sig: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
+    en: { s: 'Your Twiggli account: just connect Stripe', h: (n) => `Hi ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 person has' : `${r} people have`}</b> asked about your workshop in the last 30 days. ` : ''}Your <b>Twiggli</b> account is almost ready: only Stripe is missing (about 5 minutes). Then guests can book you directly and the money goes straight to you.`, b: 'Connect Stripe now', f: 'If anything is unclear, just reply to this email.', sig: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
+    fr: { s: 'Ton compte Twiggli : plus que Stripe', h: (n) => `Bonjour ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 personne a' : `${r} personnes ont`}</b> demandé ton atelier ces 30 derniers jours. ` : ''}Ton compte <b>Twiggli</b> est presque prêt : il ne manque que Stripe (environ 5 minutes). Ensuite, les invités réservent directement chez toi et l’argent arrive directement chez toi.`, b: 'Connecter Stripe', f: 'Si quelque chose bloque, réponds simplement à cet e-mail.', sig: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
+  },
+  invite: {
+    de: { s: 'Dein persönlicher Link zu Twiggli', h: (n) => `Hallo ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 Person hat' : `${r} Personen haben`}</b> in den letzten 30 Tagen nach deinem Workshop gefragt. ` : ''}Dein Konto auf <b>Twiggli</b> wartet auf dich. Mit deinem persönlichen Link legst du es in einer Minute an. Danach kannst du unter <i>Angebote</i> einfach den Link zu deiner Website einfügen: <b>Twiggli</b> übernimmt deine Workshops als Entwurf, du prüfst und veröffentlichst.`, b: 'Konto anlegen', f: 'Die Plattform-Provision beträgt 15 %. Fragen? Antworte einfach auf diese E-Mail.', sig: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
+    en: { s: 'Your personal link to Twiggli', h: (n) => `Hi ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 person has' : `${r} people have`}</b> asked about your workshop in the last 30 days. ` : ''}Your <b>Twiggli</b> account is waiting for you. Your personal link sets it up in a minute. Then, under <i>Listings</i>, just paste the link to your website: <b>Twiggli</b> brings in your workshops as drafts, you check and publish.`, b: 'Create my account', f: 'The platform commission is 15%. Questions? Just reply to this email.', sig: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
+    fr: { s: 'Ton lien personnel vers Twiggli', h: (n) => `Bonjour ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 personne a' : `${r} personnes ont`}</b> demandé ton atelier ces 30 derniers jours. ` : ''}Ton compte <b>Twiggli</b> t’attend. Avec ton lien personnel, tu le crées en une minute. Ensuite, sous <i>Annonces</i>, colle simplement le lien de ton site : <b>Twiggli</b> reprend tes ateliers en brouillon, tu vérifies et publies.`, b: 'Créer mon compte', f: 'La commission de la plateforme est de 15 %. Des questions ? Réponds simplement à cet e-mail.', sig: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
+  },
+};
+const remindMail = (kind, lang, first, requests, link) => {
+  const T = REMIND[kind][lang] ?? REMIND[kind].en;
+  const hello = T.h(first || (lang === 'de' ? 'zusammen' : lang === 'fr' ? 'à toi' : 'there'));
+  const html = `<div style="font-family:Tahoma,Verdana,sans-serif;font-size:14px;line-height:1.6;color:#222;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="44" height="44" style="border-radius:10px"><p>${hello}</p><p>${T.p(requests)}</p><p><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${T.b}</a></p><p>${T.f}</p><p>${T.sig}</p></div>`;
+  const text = `${hello}\n\n${T.p(requests).replace(/<[^>]+>/g, '')}\n\n${T.b}: ${link}\n\n${T.f}\n\n${T.sig.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')}`;
+  return { subject: T.s, html, text };
+};
+
+/** All rows for the table. */
+const crmRows = async () => {
+  const db = getFirestore();
+  const [live, outreach, joinedDocs, memberDocs, contacts, sentDocs, reqDocs] = await Promise.all([
+    sheetRead("'Hosts & Emails'!A2:L400").catch(() => []),
+    sheetRead("'Host Outreach'!A2:M3000").catch(() => []),
+    db.collection('joinedHosts').get(),
+    db.collection('hostMembers').get(),
+    crmContacts().catch(() => new Map()),
+    db.collection('crmReminders').get(),
+    db.collection('formRequests').where('createdAt', '>=', new Date(Date.now() - 30 * 86400000)).get(),
+  ]);
+  const reqs = {};
+  for (const d of reqDocs.docs) { const x = d.data(); if (x.hostSlug && !x.spam && !x.partner) reqs[x.hostSlug] = (reqs[x.hostSlug] ?? 0) + 1; }
+  const sent = Object.fromEntries(sentDocs.docs.map((d) => [d.id, d.data()]));
+  const rows = new Map(); // by email (or slug: when no email)
+  const add = (key, x) => { const old = rows.get(key); rows.set(key, old ? { ...x, ...Object.fromEntries(Object.entries(old).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length))) } : x); };
+  for (const r of live) {
+    const email = firstEmail(r[3]); const slugs = String(r[10] ?? '').toLowerCase().split(/[\s,;]+/).filter((x) => SLUG.test(x));
+    if (!email && !slugs.length) continue;
+    add(email || `slug:${slugs[0]}`, { name: String(r[1] || r[0] || '').trim(), person: String(r[0] ?? '').trim(), what: String(r[2] ?? '').trim(), email, slugs, lang: /^(de|en|fr)$/.test(String(r[11] ?? '').trim()) ? String(r[11]).trim() : 'de', page: String(r[6] ?? '').trim(), source: 'Hosts & Emails', website: '' });
+  }
+  for (const d of joinedDocs.docs) {
+    const x = d.data(); const email = firstEmail(x.email);
+    add(email || `slug:${d.id}`, { name: x.name ?? d.id, person: x.first ?? '', what: x.activity ?? '', email, slugs: [d.id], lang: x.lang ?? 'de', page: 'Approved', source: 'Approved', website: x.website ?? '', approvedAt: x.at?.toMillis?.() ?? x.at ?? 0 });
+  }
+  for (const r of outreach) {
+    const email = firstEmail(r[12]); if (!email || rows.has(email)) continue;
+    const name = String(r[0] ?? '').replace(/^[^\p{L}\p{N}]+/u, '').trim(); if (!name) continue;
+    add(email, { name: name.slice(0, 80), person: String(r[10] ?? '').replace(/\(.*/, '').trim().slice(0, 40), what: '', email, slugs: [], lang: /\.(de)$/.test(email) || /[äöüß]/i.test(String(r[4] ?? '')) ? 'de' : 'en', page: '', source: 'Host Outreach', website: String(r[11] ?? '').trim() });
+  }
+  // Accounts: members by email, signed in at least once; Stripe from the member.
+  const members = memberDocs.docs.filter((d) => !ADMINS.includes(d.id.toLowerCase()));
+  const bySlug = {};
+  for (const d of members) for (const s of d.data().slugs ?? []) (bySlug[s] ??= []).push(d);
+  const emails = [...new Set([...rows.values()].map((x) => x.email).concat(members.map((d) => d.id.toLowerCase())).filter((e) => e && e.includes('@')))];
+  const signedIn = new Map();
+  for (let i = 0; i < emails.length; i += 100) {
+    const r = await getAuth().getUsers(emails.slice(i, i + 100).map((e) => ({ email: e })));
+    for (const u of r.users) if (u.metadata?.lastSignInTime && u.email) signedIn.set(u.email.toLowerCase(), Date.parse(u.metadata.lastSignInTime));
+  }
+  const out = [];
+  for (const [key, x] of rows) {
+    const ms = [...(x.email ? members.filter((d) => d.id.toLowerCase() === x.email) : []), ...x.slugs.flatMap((s) => bySlug[s] ?? [])];
+    const login = Math.max(0, ...ms.map((d) => signedIn.get(d.id.toLowerCase()) ?? 0), signedIn.get(x.email) ?? 0);
+    const stripe = ms.some((d) => d.data().stripe?.chargesEnabled);
+    const c = contacts.get(x.email) ?? { lastIn: 0, lastOut: 0 };
+    const stage = login && stripe ? 'live' : login ? 'stripe' : (x.source !== 'Host Outreach' ? 'invited' : c.lastIn ? 'prospect' : 'cold');
+    const rem = x.email ? sent[ekey(x.email)] : null;
+    out.push({ key, name: x.name, person: x.person, what: x.what, email: x.email, slugs: x.slugs, lang: x.lang, page: x.page, website: x.website, source: x.source,
+      stage, login, stripe, requests: x.slugs.reduce((n, s) => n + (reqs[s] ?? 0), 0), lastIn: c.lastIn, lastOut: c.lastOut, reminders: rem?.count ?? 0, lastReminder: rem?.at ?? 0 });
+  }
+  return out;
+};
+
+export const hostCrm = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 2, timeoutSeconds: 120, memory: '512MiB', cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email || !ADMINS.includes(email)) return res.status(403).json({ error: 'Admins only' });
+  const db = getFirestore();
+  const action = String(req.body?.action ?? 'list');
+  if (action === 'list') {
+    const rows = await crmRows();
+    const synced = (await db.doc('crm/contacts-0').get()).data()?.at ?? 0;
+    const today = (await db.doc(`crmDaily/${new Date().toISOString().slice(0, 10)}`).get()).data()?.count ?? 0;
+    return res.status(200).json({ rows, synced, sentToday: today });
+  }
+  if (action !== 'preview' && action !== 'remind') return res.status(400).json({ error: 'action' });
+  const keys = [].concat(req.body?.keys ?? []).map(String).slice(0, 60);
+  const all = new Map((await crmRows()).map((r) => [r.key, r]));
+  const kindOf = (r) => (r.stage === 'stripe' ? 'stripe' : r.stage === 'invited' && r.slugs[0] ? 'invite' : '');
+  const linkOf = async (r, kind) => {
+    const path = r.lang === 'de' ? '/de/host/account/' : r.lang === 'fr' ? '/fr/host/account/' : '/host/account/';
+    return kind === 'invite' ? `${SITE}${path}?invite=${sign(await approveKey(), 'invite', r.slugs[0])}&page=${r.slugs[0]}` : `${SITE}${path}settings/payments/`;
+  };
+  const WEEK = 7 * 86400000;
+  const why = (r) => (!r ? 'unknown' : !r.email ? 'no email' : !kindOf(r) ? 'nothing to remind' : r.reminders >= 2 ? 'already reminded twice' : Date.now() - r.lastReminder < WEEK ? 'reminded less than 7 days ago' : '');
+  if (action === 'preview') {
+    const r = all.get(keys[0]);
+    if (!r || !kindOf(r)) return res.status(400).json({ error: why(r) || 'nothing to remind' });
+    const m = remindMail(kindOf(r), r.lang, r.person.split(/\s+/)[0], r.requests, await linkOf(r, kindOf(r)));
+    return res.status(200).json({ to: r.email, ...m });
+  }
+  // remind: send for real (Jirel confirmed the preview in the dashboard).
+  const dayRef = db.doc(`crmDaily/${new Date().toISOString().slice(0, 10)}`);
+  let today = (await dayRef.get()).data()?.count ?? 0;
+  const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+  const result = []; const log = [];
+  const berlin = () => new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }).split(', ');
+  for (const k of keys) {
+    const r = all.get(k); const no = why(r);
+    if (no) { result.push({ key: k, sent: false, why: no }); continue; }
+    if (today >= 30) { result.push({ key: k, sent: false, why: 'daily limit (30) reached' }); continue; }
+    const kind = kindOf(r);
+    const m = remindMail(kind, r.lang, r.person.split(/\s+/)[0], r.requests, await linkOf(r, kind));
+    try {
+      await mail.sendMail({ from: `Jirel @ Twiggli <${SENDER || INBOX}>`, replyTo: 'hello@twiggli.com', to: r.email, subject: m.subject, html: m.html, text: m.text });
+      today++;
+      await db.doc(`crmReminders/${ekey(r.email)}`).set({ count: FieldValue.increment(1), at: Date.now(), kind, slug: r.slugs[0] ?? '' }, { merge: true });
+      await db.collection('crmLog').add({ at: Date.now(), kind, slug: r.slugs[0] ?? '', name: r.name, by: email });
+      result.push({ key: k, sent: true });
+      const [d, t] = berlin();
+      log.push([d, t, r.person || r.name, `${r.name} (Host)`, 'E-Mail', 'raus', kind === 'stripe' ? 'Erinnerung: Stripe verbinden (Dashboard, automatisch)' : 'Erinnerung: persönlicher Konto-Link (Dashboard, automatisch)', '', `Gmail: ${m.subject}`, 'Twiggli Dashboard']);
+    } catch (err) { result.push({ key: k, sent: false, why: `mail: ${err?.message}` }); }
+  }
+  await dayRef.set({ count: today }, { merge: true });
+  if (log.length) await protokoll(log);
+  return res.status(200).json({ result, sentToday: today });
+});
+
+// ── Import workshops from the host's own website (Jirel 28.11.26) ──────
+// The host pastes their website link in the dashboard (Listings → "Von
+// deiner Website übernehmen"); we read the workshops listed there and show
+// them as suggestions. They pick one, it opens pre-filled in "New date", and
+// they check, improve and publish it themselves. Only public pages, only on
+// their request, nothing is published without them.
+const privateIp = (ip) => {
+  if (isIP(ip) === 6) { const v = ip.toLowerCase(); return v === '::1' || v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80') || v.startsWith('::ffff:') && privateIp(v.slice(7)) || v === '::'; }
+  const [a, b] = ip.split('.').map(Number);
+  return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
+};
+/** Fetches a public web address only (no internal hosts), following at most 3 redirects. */
+const safeFetch = async (raw, { max = 2_000_000, accept = 'text/html' } = {}) => {
+  let url = raw;
+  for (let hop = 0; hop < 4; hop++) {
+    const u = new URL(url);
+    if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password) throw new Error('bad url');
+    const host = u.hostname.toLowerCase();
+    if (host === 'localhost' || host.endsWith('.internal') || host.endsWith('.local')) throw new Error('bad host');
+    const addrs = isIP(host) ? [{ address: host }] : await dnsLookup(host, { all: true });
+    if (!addrs.length || addrs.some((x) => privateIp(x.address))) throw new Error('bad host');
+    const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 9000);
+    let r;
+    try { r = await fetch(u, { redirect: 'manual', signal: ctl.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; TwiggliImport/1.0; +https://www.twiggli.com)', Accept: accept } }); } finally { clearTimeout(timer); }
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { url = new URL(r.headers.get('location'), u).href; continue; }
+    if (!r.ok) throw new Error(`status ${r.status}`);
+    const len = Number(r.headers.get('content-length') || 0);
+    if (len > max) throw new Error('too big');
+    const buf = Buffer.from(await r.arrayBuffer());
+    if (buf.length > max) throw new Error('too big');
+    return { url: u.href, type: r.headers.get('content-type') || '', buf };
+  }
+  throw new Error('too many redirects');
+};
+const unHtml = (h) => String(h ?? '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n').replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+  .replace(/[ \t]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim();
+const metaOf = (html, prop) => (new RegExp(`<meta[^>]+(?:property|name)=["']${prop}["'][^>]*content=["']([^"']*)["']`, 'i').exec(html) ?? new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${prop}["']`, 'i').exec(html))?.[1] ?? '';
+const isoMins = (d) => { const m = /^P(?:T)?(?:(\d+)H)?(?:(\d+)M)?$/i.exec(String(d ?? '')); return m ? Number(m[1] ?? 0) * 60 + Number(m[2] ?? 0) : 0; };
+const imgOf = (v) => (Array.isArray(v) ? imgOf(v[0]) : typeof v === 'object' && v ? String(v.url ?? v.contentUrl ?? '') : String(v ?? ''));
+/** Workshops described in a page's structured data (schema.org JSON-LD). */
+const fromJsonLd = (html, base) => {
+  const out = [];
+  const walk = (x) => {
+    if (!x || typeof x !== 'object') return;
+    if (Array.isArray(x)) return x.forEach(walk);
+    if (x['@graph']) walk(x['@graph']);
+    if (x.itemListElement) walk([].concat(x.itemListElement).map((e) => e.item ?? e));
+    const t = [].concat(x['@type'] ?? []).join(' ');
+    if (/Event|Product|Course|Offer/i.test(t) && x.name) {
+      const off = [].concat(x.offers ?? [])[0] ?? {};
+      const price = Number(off.price ?? off.lowPrice ?? x.price ?? NaN);
+      const start = String(x.startDate ?? '');
+      const end = String(x.endDate ?? '');
+      let dur = isoMins(x.duration ?? x.timeRequired);
+      if (!dur && start && end) dur = Math.max(0, Math.round((Date.parse(end) - Date.parse(start)) / 60000));
+      out.push({ title: unHtml(x.name).slice(0, 120), description: unHtml(x.description).slice(0, 1500), price: Number.isFinite(price) && price > 0 ? price : null,
+        duration: dur > 0 && dur < 1440 ? dur : null, images: [imgOf(x.image)].filter(Boolean).map((i) => new URL(i, base).href), url: x.url ? new URL(x.url, base).href : base, dates: start ? [start.slice(0, 16)] : [] });
+    }
+  };
+  for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { walk(JSON.parse(m[1].trim())); } catch { /* broken JSON-LD */ } }
+  return out;
+};
+const WS_LINK = /workshop|kurs|course|class|termin|event|seminar|angebot|atelier|offer|booking|buchen|tickets|products\//i;
+const scanSite = async (start) => {
+  const items = [];
+  const first = await safeFetch(start);
+  const html = first.buf.toString('utf8');
+  const origin = new URL(first.url).origin;
+  items.push(...fromJsonLd(html, first.url));
+  // Shopify shops list their products as JSON.
+  if (/cdn\.shopify\.com|Shopify\.theme/i.test(html)) {
+    try {
+      const j = JSON.parse((await safeFetch(`${origin}/products.json?limit=60`, { accept: 'application/json' })).buf.toString('utf8'));
+      for (const p of j.products ?? []) items.push({ title: unHtml(p.title).slice(0, 120), description: unHtml(p.body_html).slice(0, 1500), price: Number(p.variants?.[0]?.price) || null, duration: null, images: (p.images ?? []).slice(0, 4).map((i) => i.src), url: `${origin}/products/${p.handle}`, dates: [] });
+    } catch { /* not a Shopify feed */ }
+  }
+  // Pages that look like workshops: their structured data, else their title and preview.
+  const links = [...new Set([...html.matchAll(/<a[^>]+href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)]
+    .filter(([, href, label]) => WS_LINK.test(href) || WS_LINK.test(unHtml(label)))
+    .map(([, href]) => { try { return new URL(href, first.url).href; } catch { return ''; } })
+    .filter((u) => u.startsWith(origin) && u !== first.url && !/\.(pdf|jpg|png|zip)$/i.test(u)))].slice(0, 12);
+  await Promise.all(links.map(async (l) => {
+    try {
+      const h = (await safeFetch(l)).buf.toString('utf8');
+      const ld = fromJsonLd(h, l);
+      if (ld.length) { items.push(...ld); return; }
+      const title = unHtml(metaOf(h, 'og:title') || (/<title>([\s\S]*?)<\/title>/i.exec(h)?.[1] ?? '')).slice(0, 120);
+      const desc = unHtml(metaOf(h, 'og:description') || metaOf(h, 'description')).slice(0, 1500);
+      const price = Number((/(\d{2,3})(?:[.,]\d{2})?\s?(?:€|EUR)|€\s?(\d{2,3})/.exec(unHtml(h)) ?? []).slice(1).find(Boolean));
+      const img = metaOf(h, 'og:image');
+      if (title) items.push({ title, description: desc, price: price > 0 && price < 2000 ? price : null, duration: null, images: img ? [new URL(img, l).href] : [], url: l, dates: [] });
+    } catch { /* page not readable */ }
+  }));
+  const seen = new Set();
+  return items.filter((x) => { const k = x.title.toLowerCase(); if (!x.title || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 24);
+};
+export const hostImport = onRequest({ region: 'europe-west3', maxInstances: 5, timeoutSeconds: 60, memory: '512MiB', cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email) return res.status(401).json({ error: 'Not signed in' });
+  const slug = String(req.body?.slug ?? '');
+  if (!SLUG.test(slug) || !(await mayEdit(email, slug))) return res.status(403).json({ error: 'Not your page' });
+  const raw = String(req.body?.url ?? '').trim().slice(0, 400);
+  const url = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  if (req.body?.action === 'photo') {
+    // One picture from their site, copied into their own media folder.
+    try {
+      const f = await safeFetch(url, { max: 6_000_000, accept: 'image/*' });
+      const ext = /png/.test(f.type) ? 'png' : /webp/.test(f.type) ? 'webp' : /jpe?g/.test(f.type) ? 'jpg' : '';
+      if (!ext) return res.status(415).json({ error: 'not an image' });
+      const bucket = adminStorage().bucket();
+      const path = `hostMedia/${slug}/import-${Date.now()}-${randomBytes(3).toString('hex')}.${ext}`;
+      const token = randomBytes(16).toString('hex');
+      await bucket.file(path).save(f.buf, { contentType: ext === 'jpg' ? 'image/jpeg' : `image/${ext}`, metadata: { cacheControl: 'public, max-age=31536000', metadata: { firebaseStorageDownloadTokens: token } } });
+      return res.status(200).json({ url: `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(path)}?alt=media&token=${token}` });
+    } catch (err) { return res.status(422).json({ error: `photo: ${err?.message}` }); }
+  }
+  try {
+    const items = await scanSite(url);
+    // Remember the website for the page (Settings shows it too).
+    try { await getFirestore().doc(`joinedHosts/${slug}`).set({ website: url }, { merge: true }); } catch { /* not a new host */ }
+    return res.status(200).json({ items });
+  } catch (err) { return res.status(422).json({ error: `Could not read the website (${err?.message})` }); }
+});
+
+/** Jirel approves a new host after vetting them (dashboard → "Approve new
+ *  host", 28.11.26). They get an email to create their account; signing in
+ *  with that address gives them their own hidden starter page, which they
+ *  fill in themselves and publish (hostPublish, Jirel approves). */
+const JOIN_ACTIVITIES = ['ceramics', 'art', 'craft', 'food', 'wellbeing', 'music', 'photography'];
+export const hostJoin = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 3, cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const me = await caller(req);
+  if (!me || !ADMINS.includes(me)) return res.status(403).json({ error: 'Admins only' });
+  const b = req.body ?? {};
+  const name = text(b.name, 80);
+  const first = text(b.first, 40);
+  const email = String(b.email ?? '').trim().toLowerCase();
+  const lang = ['de', 'en', 'fr'].includes(b.lang) ? b.lang : 'de';
+  const activity = JOIN_ACTIVITIES.includes(b.activity) ? b.activity : 'craft';
+  const site = text(b.website, 200);
+  const website = /^(https?:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(site) ? (site.startsWith('http') ? site : `https://${site}`) : '';
+  if (!name || (email && !isEmail(email))) return res.status(400).json({ error: 'Name please (and a valid email, if any)' });
+  if (!email && (b.sendEmail === true || b.sendEmail === 'on')) return res.status(400).json({ error: 'Email needed to send the welcome email' });
+  const db = getFirestore();
+  const mine = email ? await db.collection('joinedHosts').where('email', '==', email).limit(1).get() : { docs: [] };
+  let slug = mine.docs[0]?.id ?? '';
+  if (!slug) {
+    // A slug no page uses yet: owned pages, earlier approvals and the site's own pages.
+    let live = new Set();
+    try { const c = await (await fetch(`${SITE}/catalog.json`)).json(); live = new Set((c.workshops ?? []).map((w) => String(w.id).split('/')[0])); } catch { /* checked below */ }
+    const base = slugify(name) || 'host';
+    for (let i = 1; i < 50; i++) {
+      const cand = i === 1 ? base : `${base}-${i}`;
+      if (live.has(cand) || (await db.doc(`pageOwners/${cand}`).get()).exists || (await db.doc(`joinedHosts/${cand}`).get()).exists) continue;
+      const page = await fetch(`${SITE}/workshops/${activity}/${cand}/`, { method: 'HEAD' }).catch(() => null);
+      if (page?.ok) continue;
+      slug = cand; break;
+    }
+  }
+  if (!SLUG.test(slug)) return res.status(500).json({ error: 'No free page name' });
+  await db.doc(`joinedHosts/${slug}`).set({ slug, name, first, email, lang, activity, website, by: me, at: FieldValue.serverTimestamp() }, { merge: true });
+  if (email) await grant(email, slug);
+  const path = lang === 'de' ? '/de/host/account/' : lang === 'fr' ? '/fr/host/account/' : '/host/account/';
+  const hi = first || name;
+  const T = {
+    de: { subject: 'Willkommen bei Twiggli: lege jetzt dein Konto an', h: `Hallo ${esc(hi)},`, p1: 'schön, dass du dabei bist! Ich habe dich als Gastgeber*in bei <b>Twiggli</b> freigeschaltet.', p2: `So geht es weiter: Melde dich mit <b>dieser E-Mail-Adresse</b> an. Deine eigene Seite wartet dort schon auf dich. Trag deine Workshops, Fotos, Preise und Termine ein, verbinde Stripe für die Zahlungen und klicke dann auf „Seite veröffentlichen". Ich schaue sie mir an und schalte sie frei.`, btn: 'Konto anlegen', p3: 'Die Plattform-Provision beträgt 15 %. Wenn du Fragen hast, antworte einfach auf diese E-Mail.', sig: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
+    en: { subject: 'Welcome to Twiggli: create your account', h: `Hi ${esc(hi)},`, p1: 'lovely to have you! I have approved you as a host on <b>Twiggli</b>.', p2: 'Next step: sign in with <b>this email address</b>. Your own page is already waiting for you there. Add your workshops, photos, prices and dates, connect Stripe for payments, then click "Publish my page". I will have a look and switch it on.', btn: 'Create my account', p3: 'The platform commission is 15%. If you have any questions, just reply to this email.', sig: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
+    fr: { subject: 'Bienvenue sur Twiggli : crée ton compte', h: `Bonjour ${esc(hi)},`, p1: 'ravie de t’accueillir ! Je t’ai validé·e comme hôte sur <b>Twiggli</b>.', p2: 'Prochaine étape : connecte-toi avec <b>cette adresse e-mail</b>. Ta page t’y attend déjà. Ajoute tes ateliers, photos, prix et dates, connecte Stripe pour les paiements, puis clique sur « Publier ma page ». Je la regarde et je la mets en ligne.', btn: 'Créer mon compte', p3: 'La commission de la plateforme est de 15 %. Pour toute question, réponds simplement à cet e-mail.', sig: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
+  }[lang];
+  const html = `<div style="font-family:Tahoma,Verdana,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="44" height="44" style="border-radius:10px"><p>${T.h}</p><p>${T.p1}</p><p>${T.p2}</p><p><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${T.btn}</a></p><p>${T.p3}</p><p>${T.sig}</p></div>`;
+  // Her personal link for this host (the same invite links as for prepared
+  // pages): she pastes it into her own email (Jirel 28.11.26: "fewer steps").
+  const link = `${SITE}${path}?invite=${sign(await approveKey(), 'invite', slug)}&page=${slug}`;
+  let sent = false;
+  if (b.sendEmail === true || b.sendEmail === 'on') try {
+    const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+    await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, to: email, bcc: INBOX, replyTo: SENDER, subject: T.subject, html, text: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() + `\n\n${link}` });
+    sent = true;
+  } catch (err) { console.error('hostJoin mail', err?.message); }
+  return res.status(200).json({ slug, sent, link });
+});
+
 export const hostClaim = onRequest(
   { region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 5, cors: false },
   async (req, res) => {
@@ -1692,11 +2068,36 @@ export const hostClaim = onRequest(
     if (!email) return res.status(401).json({ error: 'Not signed in' });
     // The dashboard asks this instead of carrying the admin list in the page.
     if (req.body?.whoami) return res.status(200).json({ admin: ADMINS.includes(email) });
+    // Jirel's picker (28.11.26): who has really signed in ("Hosts") and who
+    // has not yet ("Prospects"), plus the hosts she approved (joinedHosts).
+    if (req.body?.roster) {
+      if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Admins only' });
+      const db = getFirestore();
+      const members = (await db.collection('hostMembers').get()).docs.filter((d) => !ADMINS.includes(d.id.toLowerCase()) && (d.data().slugs ?? []).length);
+      const emails = members.map((d) => d.id.toLowerCase()).filter((e) => e.includes('@'));
+      const seen = new Set();
+      for (let i = 0; i < emails.length; i += 100) {
+        const r = await getAuth().getUsers(emails.slice(i, i + 100).map((e) => ({ email: e })));
+        for (const u of r.users) if (u.metadata?.lastSignInTime && u.email) seen.add(u.email.toLowerCase());
+      }
+      const accounts = [...new Set(members.filter((d) => seen.has(d.id.toLowerCase())).flatMap((d) => d.data().slugs))];
+      const joined = (await db.collection('joinedHosts').get()).docs.map((d) => { const x = d.data(); return { slug: d.id, name: x.name, first: x.first ?? '', website: x.website ?? '' }; });
+      return res.status(200).json({ accounts, joined });
+    }
     if (req.body?.auto) {
       let slugs = [];
       try { slugs = await knownSlugs(email); } catch (err) { console.error('host sheet', err?.message); }
+      // Hosts Jirel approved in the dashboard (hostJoin): their new page is theirs.
+      let joined = [];
+      try {
+        const own = (await getFirestore().doc(`hostMembers/${email}`).get()).data()?.slugs ?? [];
+        const byMail = (await getFirestore().collection('joinedHosts').where('email', '==', email).get()).docs.map((d) => d.data());
+        const bySlug = (await Promise.all(own.slice(0, 20).map((x) => getFirestore().doc(`joinedHosts/${x}`).get()))).filter((d) => d.exists).map((d) => d.data());
+        joined = [...byMail, ...bySlug.filter((x) => !byMail.some((y) => y.slug === x.slug))].map((x) => ({ slug: x.slug, name: x.name, first: x.first ?? '', lang: x.lang ?? 'de', activity: x.activity ?? 'craft', website: x.website ?? '' }));
+      } catch (err) { console.error('joined hosts', err?.message); }
+      slugs = [...new Set([...slugs, ...joined.map((j) => j.slug)])];
       for (const s of slugs) await grant(email, s);
-      return res.status(200).json({ status: slugs.length ? 'granted' : 'unknown', slugs });
+      return res.status(200).json({ status: slugs.length ? 'granted' : 'unknown', slugs, joined });
     }
     const slug = String(req.body?.slug ?? '');
     const name = text(req.body?.name, 120);
@@ -3161,7 +3562,12 @@ export const publicEvents = onRequest({ region: 'europe-west3', maxInstances: 5 
   // Rooms hosts rent out (hostListing space), as they entered them.
   const spaces = (await getFirestore().collection('hostSpace').get().catch(() => ({ docs: [] }))).docs
     .map((d) => { const x = d.data(); updated = Math.max(updated, x.updatedAt?.toMillis?.() ?? 0); return { slug: x.slug, ...(x.space ?? {}) }; });
-  res.set('Cache-Control', 'no-store').status(200).json({ updated, items, hidden, edits, gone, replaced, studios, published, pageVideos, vouchers, spaces });
+  // Hosts Jirel approved in the dashboard (hostJoin): the build gives each a
+  // hidden starter page until they publish it. No emails leave here.
+  const joined = (await getFirestore().collection('joinedHosts').get().catch(() => ({ docs: [] }))).docs
+    .map((d) => { const x = d.data(); updated = Math.max(updated, x.at?.toMillis?.() ?? 0); return { slug: x.slug, name: x.name, first: x.first ?? '', lang: x.lang ?? 'de', activity: x.activity ?? 'craft' }; })
+    .filter((x) => !gone.includes(x.slug));
+  res.set('Cache-Control', 'no-store').status(200).json({ updated, items, hidden, edits, gone, replaced, studios, published, pageVideos, vouchers, spaces, joined });
 });
 
 // ── Payouts: Stripe Connect, as Luma does it ──

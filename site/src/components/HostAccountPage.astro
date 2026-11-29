@@ -331,6 +331,7 @@ const fields = [
           <button type="button" role="tab" aria-selected="false" data-ha-tab="calendar"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>{t.tabCalendar}</button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="messages"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20 12z"/></svg>{t.tabMessages}<i class="ha-count" data-ha-count hidden></i></button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="listings"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.3 6.3a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/></svg>{t.tabListings}</button>
+          <button type="button" role="tab" aria-selected="false" data-ha-tab="crm" data-ha-crm-tab hidden><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.2 3.2 0 0 1 0 6.3M18 14.3c1.8.8 3 2.6 3 4.7"/></svg>Hosts</button>
         </nav>
         <div class="hd-right">
           <button type="button" class="hd-add" data-ha-new data-ha-hostonly hidden>+ {t.addDate}</button>
@@ -359,6 +360,8 @@ const fields = [
               <div class="ha-adm-invite" data-ha-invite-admin hidden>
                 <button type="button" class="hd-item" data-ha-invite-copy>{t.cal.inviteBtn}</button>
                 <p class="ha-adm-note" data-ha-invite-msg role="status"></p>
+                {/* Jirel only: approve a vetted new host; they get an email to create their account (functions hostJoin, 28.11.26). */}
+                <button type="button" class="hd-item" data-ha-join-open>{L('Neuen Host freigeben', 'Approve new host', 'Valider un nouvel hôte')}</button>
               </div>
               {/* Jirel only: a note for the host picked above; it shows as a tip in their dashboard (functions hostTips). */}
               <div class="tp-adm" data-tp-adm hidden>
@@ -395,6 +398,28 @@ const fields = [
         <p>{t.notYetLede}</p>
         <a class="ha-btn" href={becomeHost}>{t.notYetCta} →</a>
       </div>
+
+      <dialog class="ha-join" data-ha-join>
+        <form method="dialog" class="ha-join-f" data-ha-join-form>
+          <h2>{L('Neuen Host freigeben', 'Approve a new host', 'Valider un nouvel hôte')}</h2>
+          <p class="ha-lede">{L('Nach deinem Check: Du bekommst den persönlichen Link des Hosts zum Kopieren. Schick ihn in deiner eigenen E-Mail; damit legt der Host sein Konto an und füllt seine Seite selbst aus. Live geht sie erst nach deiner Freigabe.', 'After your check: you get the host’s personal link to copy. Send it in your own email; with it they create their account and fill in their page themselves. It only goes live once you approve it.', 'Après ta vérification : tu reçois le lien personnel de l’hôte à copier. Envoie-le dans ton propre e-mail ; avec, l’hôte crée son compte et remplit sa page. Elle ne passe en ligne qu’après ta validation.')}</p>
+          <label><span>{L('Name oder Studio', 'Name or studio', 'Nom ou atelier')}</span><input name="name" required maxlength="80" /></label>
+          <label><span>{L('Vorname (für die Anrede)', 'First name (for the greeting)', 'Prénom (pour la salutation)')}</span><input name="first" maxlength="40" /></label>
+          <label><span>{L('E-Mail (optional)', 'Email (optional)', 'E-mail (facultatif)')}</span><input name="email" type="email" /></label>
+          <label><span>{L('Website (optional)', 'Website (optional)', 'Site web (facultatif)')}</span><input name="website" placeholder="www.…" /></label>
+          <div class="ha-join-row">
+            <label><span>{L('Sprache', 'Language', 'Langue')}</span><select name="lang"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option></select></label>
+            <label><span>{L('Bereich', 'Category', 'Catégorie')}</span><select name="activity"><option value="craft">Craft</option><option value="ceramics">Ceramics</option><option value="art">Art</option><option value="food">Food & drinks</option><option value="wellbeing">Wellbeing</option><option value="music">Music</option><option value="photography">Photography</option></select></label>
+          </div>
+          <label class="ha-join-chk"><input type="checkbox" name="sendEmail" /> <span>{L('Willkommens-E-Mail mit Link direkt von Twiggli senden', 'Send a welcome email with the link straight from Twiggli', 'Envoyer un e-mail de bienvenue avec le lien depuis Twiggli')}</span></label>
+          <p class="ha-adm-note" data-ha-join-msg role="status"></p>
+          <div class="ha-join-link" data-ha-join-link hidden><code data-ha-join-url></code><button type="button" class="cal-btn" data-ha-join-copy>{L('Link kopieren', 'Copy link', 'Copier le lien')}</button></div>
+          <div class="ha-join-acts">
+            <button type="button" class="cal-btn2" data-ha-join-cancel>{L('Abbrechen', 'Cancel', 'Annuler')}</button>
+            <button type="submit" class="cal-btn" data-ha-join-send>{L('Freigeben & Link erstellen', 'Approve & get link', 'Valider & créer le lien')}</button>
+          </div>
+        </form>
+      </dialog>
 
       <!-- No page yet: ask for one. Jirel approves by email (functions/index.js hostClaim). -->
       <form class="ha-card ha-claim" data-ha-claim hidden>
@@ -894,6 +919,22 @@ const fields = [
           </div>
           <div class="msg-list" data-msg-list></div>
         </section>
+        {/* Jirel only (28.11.26): every host and prospect in one table, in stages that update themselves; reminders after a preview. */}
+        <section class="crm" data-ha-panel="crm" hidden>
+          <div class="lst-top"><div><h2 class="cal-h">Hosts</h2><p class="ha-sub" data-crm-sub>{L('Alle Hosts und Interessent*innen. Die Stufen aktualisieren sich von selbst.', 'Every host and prospect. Stages update by themselves.', 'Tous les hôtes et prospects. Les étapes se mettent à jour seules.')}</p></div>
+            <input type="search" class="crm-q" data-crm-q placeholder={L('Suchen…', 'Search…', 'Chercher…')} autocomplete="off" /></div>
+          <div class="crm-stages" data-crm-stages></div>
+          <div class="crm-bar" data-crm-bar hidden><span data-crm-count></span><button type="button" class="crm-send" data-crm-send></button><button type="button" class="crm-clear" data-crm-clear>{L('Auswahl aufheben', 'Clear selection', 'Désélectionner')}</button></div>
+          <p class="crm-note" data-crm-note aria-live="polite"></p>
+          <div class="crm-wrap"><table class="crm-t"><thead><tr><th><input type="checkbox" data-crm-all aria-label="all" /></th><th>Host</th><th>{L('Stufe', 'Stage', 'Étape')}</th><th>{L('Anfragen 30 T.', 'Requests 30d', 'Demandes 30 j')}</th><th>{L('Letzter Kontakt', 'Last contact', 'Dernier contact')}</th><th>{L('Erinnert', 'Reminded', 'Relancé')}</th><th></th></tr></thead><tbody data-crm-body></tbody></table></div>
+          <dialog class="crm-dlg" data-crm-dlg>
+            <h2 data-crm-dlg-h></h2>
+            <p class="crm-dlg-to" data-crm-dlg-to></p>
+            <div class="crm-mail" data-crm-dlg-mail></div>
+            <p class="crm-note" data-crm-dlg-note></p>
+            <div class="crm-dlg-act"><button type="button" class="crm-clear" data-crm-dlg-cancel>{L('Abbrechen', 'Cancel', 'Annuler')}</button><button type="button" class="crm-send" data-crm-dlg-go></button></div>
+          </dialog>
+        </section>
         {/* Angebote (Jirel 20.11.26): every workshop as a card; Bearbeiten opens the same editor as the Calendar. */}
         <section class="lst" data-ha-panel="listings" hidden>
           <div class="lst-top">
@@ -901,6 +942,13 @@ const fields = [
             <button type="button" class="lst-new" data-lst-new hidden>{t.cal.newWorkshop}</button>
           </div>
           <p class="lst-note" data-lst-note aria-live="polite"></p>
+          {/* Import from the host's own website (Jirel 28.11.26): they paste their link, pick a workshop, it opens pre-filled in "New date". Nothing is published without them. */}
+          <form class="imp" data-imp>
+            <div class="imp-h"><b>{L('Workshops von deiner Website übernehmen', 'Bring in workshops from your website', 'Importer les ateliers de ton site')}</b><span>{L('Füge den Link zu deiner Website ein. Wir finden deine Workshops, du wählst aus, prüfst und veröffentlichst.', 'Paste the link to your website. We find your workshops; you choose, check and publish.', 'Colle le lien de ton site. On trouve tes ateliers, tu choisis, vérifies et publies.')}</span></div>
+            <div class="imp-row"><input name="url" type="text" inputmode="url" placeholder="www.dein-atelier.de" required /><button type="submit" class="cal-btn">{L('Workshops suchen', 'Find workshops', 'Chercher')}</button></div>
+            <p class="imp-note" data-imp-note aria-live="polite"></p>
+            <div class="imp-list" data-imp-list></div>
+          </form>
           <div class="lst-list" data-lst-list></div>
           {/* Partner workshops (Jirel 23.11.26): hotels and companies in our network book workshops at their own place. */}
           <section class="pw" data-pw>
@@ -1278,6 +1326,13 @@ const fields = [
     const cfg = JSON.parse(root.dataset.config || '{}');
     const hosts: Record<string, HostData> = JSON.parse(root.dataset.hosts || '{}');
     /** "RtmiS (Diana) · Terrazzo…": the studio name, the person when it differs, and what they do. */
+    /** A new host Jirel approved (hostJoin) before the site has built their page. */
+    const joinedSite: Record<string, string> = {};
+    const blankHost = (j: { slug: string; name: string; first?: string }): HostData => ({
+      name: j.name, first: j.first ?? '', find: `${j.name} ${j.first ?? ''} ${j.slug}`.toLowerCase(), voucher: false, space: null, page: '',
+      en: { name: j.name }, de: { name: j.name }, slots: [], photos: [], draft: true, card: '', video: false,
+      ...({ place: '', pageVideo: null, workshops: [], site: { series: [], dates: [], synced: [] } } as object),
+    } as HostData);
     const hostLabel = (s: string) => { const h = hosts[s]; const f = h?.first ?? ''; return `${h?.name ?? s}${f && !(h?.name ?? '').toLowerCase().includes(f.toLowerCase()) ? ` (${f})` : ''} · ${h?.en.specialty ?? ''}`; };
     const t: Record<string, string> = JSON.parse(root.dataset.copy || '{}');
     const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
@@ -2163,6 +2218,7 @@ const fields = [
         if (name === 'calendar') { renderCal(); void calLoadListings(); }
         if (name === 'overview') { try { scheduleTips(); } catch { /* still starting */ } }
         if (name === 'profile') { renderProfile(); void pvDraw(); }
+        if (name === 'crm') void crmLoad();
         setPath();
       };
       root.querySelectorAll<HTMLButtonElement>('[data-ha-tab]').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.haTab!)));
@@ -5792,6 +5848,45 @@ const fields = [
         catch { note.textContent = fill(t.error, cfg.contact); }
       });
       $('[data-lst-new]').addEventListener('click', () => openCreate());
+      // Import from the host's website (functions hostImport).
+      type Imp = { title: string; description: string; price: number | null; duration: number | null; images: string[]; url: string; dates: string[] };
+      const impForm = $<HTMLFormElement>('[data-imp]');
+      const impNote = (m: string) => { $('[data-imp-note]').textContent = m; };
+      const impUrl = () => impForm.querySelector<HTMLInputElement>('[name="url"]')!;
+      const impPrep = () => { if (!impUrl().value && joinedSite[slug]) impUrl().value = joinedSite[slug]; };
+      impForm.addEventListener('focusin', impPrep);
+      impForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const list = $('[data-imp-list]'); list.replaceChildren();
+        impNote(TL('Wir lesen deine Website … (bis zu einer Minute)', 'Reading your website … (up to a minute)', 'Lecture de ton site … (jusqu’à une minute)'));
+        const btn = impForm.querySelector<HTMLButtonElement>('button[type="submit"]')!; btn.disabled = true;
+        try {
+          const r = await api('hostImport', { action: 'scan', slug, url: impUrl().value.trim() }) as { items: Imp[] };
+          if (!r.items.length) { impNote(TL('Wir haben dort keine Workshops gefunden. Probier den Link zur Seite mit deinen Workshops oder Terminen.', 'We found no workshops there. Try the link to the page that lists your workshops or dates.', 'Aucun atelier trouvé. Essaie le lien de la page qui liste tes ateliers.')); return; }
+          impNote(TL(`${r.items.length} gefunden. Wähle einen aus, er öffnet sich als Entwurf, den du prüfst und veröffentlichst.`, `Found ${r.items.length}. Pick one: it opens as a draft for you to check and publish.`, `${r.items.length} trouvés. Choisis-en un : il s’ouvre en brouillon à vérifier et publier.`));
+          for (const it of r.items) {
+            const card = document.createElement('div'); card.className = 'imp-card';
+            const img = document.createElement('div'); img.className = 'imp-img';
+            if (it.images[0]) img.style.backgroundImage = `url("${it.images[0].replace(/"/g, '%22')}")`;
+            const txt = document.createElement('div'); txt.className = 'imp-txt';
+            const b = document.createElement('b'); b.textContent = it.title;
+            const meta = document.createElement('span'); meta.textContent = [it.price ? `${it.price} €` : '', it.duration ? `${(it.duration / 60).toLocaleString(document.documentElement.lang || 'de', { maximumFractionDigits: 1 })} h` : ''].filter(Boolean).join(' · ');
+            const d = document.createElement('p'); d.textContent = it.description.slice(0, 160) + (it.description.length > 160 ? ' …' : '');
+            txt.append(b, meta, d);
+            const use = document.createElement('button'); use.type = 'button'; use.className = 'lst-new'; use.textContent = TL('Übernehmen', 'Use this', 'Utiliser');
+            use.addEventListener('click', async () => {
+              use.disabled = true; use.textContent = TL('Einen Moment …', 'One moment …', 'Un instant …');
+              let med: { type: 'photo'; url: string }[] = [];
+              try { if (it.images[0]) med = [{ type: 'photo', url: (await api('hostImport', { action: 'photo', slug, url: it.images[0] }) as { url: string }).url }]; } catch { /* no photo, they add one */ }
+              openCreate({ title: it.title, description: it.description.trim(), price: it.price ?? undefined, media: med.length ? med : undefined } as unknown as Ev);
+              if (it.duration) { fld('end').value = hm(mins(fld('start').value) + it.duration); renderWhen(); }
+              use.disabled = false; use.textContent = TL('Übernehmen', 'Use this', 'Utiliser');
+            });
+            card.append(img, txt, use); list.append(card);
+          }
+        } catch (err) { impNote(TL('Die Website ließ sich nicht lesen. Prüfe den Link, oder lege den Workshop mit „Neuer Workshop“ selbst an.', 'We couldn’t read that website. Check the link, or add the workshop yourself with “New workshop”.', 'Impossible de lire ce site. Vérifie le lien ou ajoute l’atelier toi-même.')); console.warn(err); }
+        finally { btn.disabled = false; }
+      });
       wsDlg.addEventListener('close', () => { if (!$('[data-lst-list]').closest<HTMLElement>('[data-ha-panel]')!.hidden) void renderLst(); });
       const calEditWs = (w: Ws) => {
         wsCur = w;
@@ -6334,12 +6429,18 @@ const fields = [
         if (admin) {
           // Jirel: every host in the picker; opening one asks the server to
           // add it to her hostMembers first, so the rules let her save.
+          try {
+            const r = await api('hostClaim', { roster: true }) as { accounts: string[]; joined: { slug: string; name: string; first?: string; website?: string }[] };
+            for (const j of r.joined ?? []) { if (!hosts[j.slug]) hosts[j.slug] = blankHost(j); if (j.website) joinedSite[j.slug] = j.website; }
+            withAccount = new Set(r.accounts ?? []);
+          } catch (err) { console.warn('roster', err); }
           const all = Object.keys(hosts).sort((a, b) => hosts[a].name.localeCompare(hosts[b].name));
-          pick.replaceChildren(...all.map((s) => new Option(hostLabel(s), s)));
+          fillPick(all);
           $('[data-ha-pick-wrap] span').textContent = document.documentElement.lang === 'en' ? 'Open a host' : 'Host öffnen';
           $('[data-ha-pick-wrap]').dataset.admin = '1';
           adminSearch(all);
           $('[data-ha-invite-admin]').hidden = false;
+          $('[data-ha-crm-tab]').hidden = false;
           pick.addEventListener('change', async () => {
             if (!pick.value) return;
             try { if (!slugs.includes(pick.value) && (await claim(pick.value, '', '')) === 'granted') slugs.push(pick.value); } catch (err) { console.warn('admin claim', pick.value, err); }
@@ -6359,6 +6460,8 @@ const fields = [
           // their page straight away.
           try {
             const r = await api('hostClaim', { auto: true });
+            // Approved new hosts whose page is not in this build yet: a blank one to start with.
+            for (const j of (r.joined ?? []) as { slug: string; name: string; first?: string; website?: string }[]) { if (!hosts[j.slug]) hosts[j.slug] = blankHost(j); if (j.website) joinedSite[j.slug] = j.website; }
             slugs = ((r.slugs as string[] | undefined) ?? []).filter((x) => hosts[x]);
           } catch { /* not a known host */ }
         }
@@ -6381,6 +6484,107 @@ const fields = [
         await openHost(slugs[0]);
       };
 
+      // ── Jirel's host table (functions hostCrm, 28.11.26) ──
+      type CrmRow = { key: string; name: string; person: string; what: string; email: string; slugs: string[]; lang: string; page: string; website: string; source: string; stage: 'live' | 'stripe' | 'invited' | 'prospect' | 'cold'; login: number; stripe: boolean; requests: number; lastIn: number; lastOut: number; reminders: number; lastReminder: number };
+      let crmRows: CrmRow[] = []; let crmStage: string = 'stripe'; const crmSel = new Set<string>(); let crmBusy = false;
+      const CRM_ST: [CrmRow['stage'], string, string][] = [
+        ['live', TL('Live', 'Live', 'En ligne'), TL('Angemeldet + Stripe', 'Signed in + Stripe', 'Connecté + Stripe')],
+        ['stripe', TL('Stripe fehlt', 'Needs Stripe', 'Stripe manquant'), TL('Angemeldet, kein Stripe', 'Signed in, no Stripe', 'Connecté, sans Stripe')],
+        ['invited', TL('Eingeladen', 'Invited', 'Invité·e'), TL('Seite/Freigabe, nicht angemeldet', 'Page or approved, not signed in', 'Page ou validé, pas connecté')],
+        ['prospect', 'Prospects', TL('Hat uns schon geschrieben', 'Has written to us', 'Nous a déjà écrit')],
+        ['cold', TL('Kalt', 'Cold', 'Froids'), TL('Noch keine Antwort', 'No reply yet', 'Pas encore de réponse')],
+      ];
+      const ago = (t: number) => { if (!t) return '–'; const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? TL('heute', 'today', 'aujourd’hui') : d === 1 ? TL('gestern', 'yesterday', 'hier') : TL(`vor ${d} T.`, `${d}d ago`, `il y a ${d} j`); };
+      const canRemind = (r: CrmRow) => !!r.email && (r.stage === 'stripe' || (r.stage === 'invited' && !!r.slugs[0])) && r.reminders < 2 && Date.now() - r.lastReminder > 7 * 86400000;
+      const crmLoad = async (force = false) => {
+        if (crmBusy || (crmRows.length && !force)) { crmDraw(); return; }
+        if (DEMO) { crmRows = ((window as unknown as { __crmDemo?: CrmRow[] }).__crmDemo) ?? []; crmDraw(); return; }
+        crmBusy = true; $('[data-crm-note]').textContent = TL('Wird geladen …', 'Loading …', 'Chargement …');
+        try {
+          const r = await api('hostCrm', { action: 'list' }) as { rows: CrmRow[]; synced: number; sentToday: number };
+          crmRows = r.rows; $('[data-crm-note]').textContent = '';
+          $('[data-crm-sub]').textContent = TL(`Die Stufen aktualisieren sich von selbst. Postfach zuletzt abgeglichen: ${ago(r.synced)}. Heute erinnert: ${r.sentToday}/30.`, `Stages update by themselves. Inbox last checked: ${ago(r.synced)}. Reminders today: ${r.sentToday}/30.`, `Les étapes se mettent à jour seules. Boîte vérifiée : ${ago(r.synced)}. Relances aujourd’hui : ${r.sentToday}/30.`);
+        } catch (err) { $('[data-crm-note]').textContent = `${TL('Konnte nicht laden', 'Could not load', 'Chargement impossible')} (${err instanceof Error ? err.message : err})`; }
+        finally { crmBusy = false; }
+        crmDraw();
+      };
+      const crmDraw = () => {
+        const st = $('[data-crm-stages]');
+        st.replaceChildren(...CRM_ST.map(([k, label, hint]) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = `crm-st is-${k}`; b.setAttribute('aria-pressed', String(crmStage === k)); b.title = hint;
+          const n = document.createElement('b'); n.textContent = String(crmRows.filter((r) => r.stage === k).length);
+          const l = document.createElement('span'); l.textContent = label; b.append(n, l);
+          b.addEventListener('click', () => { crmStage = k; crmSel.clear(); crmDraw(); });
+          return b;
+        }));
+        const words = $<HTMLInputElement>('[data-crm-q]').value.toLowerCase().split(/\s+/).filter(Boolean);
+        const list = crmRows.filter((r) => (words.length ? true : r.stage === crmStage) && words.every((w) => `${r.name} ${r.person} ${r.email} ${r.what} ${r.slugs.join(' ')}`.toLowerCase().includes(w)))
+          .sort((a, b) => b.requests - a.requests || Math.max(b.lastIn, b.lastOut) - Math.max(a.lastIn, a.lastOut) || a.name.localeCompare(b.name));
+        const body = $('[data-crm-body]');
+        body.replaceChildren(...list.slice(0, 400).map((r) => {
+          const tr = document.createElement('tr');
+          const c0 = document.createElement('td'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.disabled = !canRemind(r); cb.checked = crmSel.has(r.key);
+          cb.title = cb.disabled ? TL('Keine Erinnerung möglich (keine E-Mail, schon 2× erinnert oder vor < 7 Tagen)', 'No reminder possible (no email, reminded twice, or < 7 days ago)', 'Relance impossible') : '';
+          cb.addEventListener('change', () => { if (cb.checked) crmSel.add(r.key); else crmSel.delete(r.key); crmBarDraw(); }); c0.append(cb);
+          const c1 = document.createElement('td'); const nm = document.createElement('b'); nm.textContent = r.name || r.email;
+          const sub = document.createElement('small'); sub.textContent = [r.person, r.what, r.email].filter(Boolean).join(' · '); c1.append(nm, sub);
+          const c2 = document.createElement('td'); const pill = document.createElement('span'); pill.className = `crm-pill is-${r.stage}`; pill.textContent = CRM_ST.find((x) => x[0] === r.stage)![1]; c2.append(pill);
+          const c3 = document.createElement('td'); c3.textContent = r.requests ? String(r.requests) : '–'; if (r.requests) c3.className = 'crm-hot';
+          const c4 = document.createElement('td'); const lc = Math.max(r.lastIn, r.lastOut); c4.textContent = ago(lc); c4.title = `${TL('von ihnen', 'from them', 'de leur part')}: ${ago(r.lastIn)} · ${TL('von uns', 'from us', 'de nous')}: ${ago(r.lastOut)}`;
+          const c5 = document.createElement('td'); c5.textContent = r.reminders ? `${r.reminders}× · ${ago(r.lastReminder)}` : '–';
+          const c6 = document.createElement('td');
+          if (r.slugs[0] && hosts[r.slugs[0]]) { const o = document.createElement('button'); o.type = 'button'; o.className = 'crm-open'; o.textContent = TL('Öffnen', 'Open', 'Ouvrir'); o.addEventListener('click', () => { pick.value = r.slugs[0]; pick.dispatchEvent(new Event('change')); showTab('overview'); }); c6.append(o); }
+          tr.append(c0, c1, c2, c3, c4, c5, c6); return tr;
+        }));
+        if (!list.length && crmRows.length) { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 7; td.className = 'crm-empty'; td.textContent = TL('Niemand in dieser Stufe.', 'Nobody in this stage.', 'Personne à cette étape.'); tr.append(td); body.append(tr); }
+        const all = $<HTMLInputElement>('[data-crm-all]'); const ok = list.filter(canRemind);
+        all.disabled = !ok.length; all.checked = !!ok.length && ok.every((r) => crmSel.has(r.key));
+        all.onchange = () => { for (const r of ok) { if (all.checked) crmSel.add(r.key); else crmSel.delete(r.key); } crmDraw(); };
+        crmBarDraw();
+      };
+      const crmBarDraw = () => {
+        const n = crmSel.size; $('[data-crm-bar]').hidden = !n;
+        $('[data-crm-count]').textContent = TL(`${n} ausgewählt`, `${n} selected`, `${n} sélectionné(s)`);
+        $('[data-crm-send]').textContent = TL('Erinnerung ansehen & senden', 'Preview & send reminder', 'Voir & envoyer la relance');
+      };
+      $('[data-crm-q]').addEventListener('input', () => crmDraw());
+      $('[data-crm-clear]').addEventListener('click', () => { crmSel.clear(); crmDraw(); });
+      const crmDlg = $<HTMLDialogElement>('[data-crm-dlg]');
+      $('[data-crm-dlg-cancel]').addEventListener('click', () => crmDlg.close());
+      $('[data-crm-send]').addEventListener('click', async () => {
+        const keys = [...crmSel]; if (!keys.length) return;
+        const first = crmRows.find((r) => r.key === keys[0])!;
+        $('[data-crm-dlg-h]').textContent = TL(`Erinnerung an ${keys.length} ${keys.length === 1 ? 'Person' : 'Personen'}`, `Reminder to ${keys.length} ${keys.length === 1 ? 'person' : 'people'}`, `Relance à ${keys.length} personne(s)`);
+        $('[data-crm-dlg-to]').textContent = TL(`Vorschau für ${first.name}. Alle bekommen sie in ihrer Sprache, mit ihrem Namen, ihrem eigenen Link und ihren Anfragen.`, `Preview for ${first.name}. Everyone gets it in their language, with their name, own link and their requests.`, `Aperçu pour ${first.name}. Chacun la reçoit dans sa langue, avec son nom, son lien et ses demandes.`);
+        $('[data-crm-dlg-mail]').textContent = TL('Wird geladen …', 'Loading …', 'Chargement …'); $('[data-crm-dlg-note]').textContent = '';
+        const go = $<HTMLButtonElement>('[data-crm-dlg-go]'); go.disabled = true; go.textContent = TL(`An ${keys.length} senden`, `Send to ${keys.length}`, `Envoyer à ${keys.length}`);
+        crmDlg.showModal();
+        try {
+          const pv = await api('hostCrm', { action: 'preview', keys: [keys[0]] }) as { to: string; subject: string; html: string };
+          const box = $('[data-crm-dlg-mail]'); box.replaceChildren();
+          const subj = document.createElement('p'); subj.className = 'crm-subj'; subj.textContent = `${TL('Betreff', 'Subject', 'Objet')}: ${pv.subject}`;
+          const fr = document.createElement('iframe'); fr.setAttribute('sandbox', ''); fr.srcdoc = pv.html; fr.title = 'preview';
+          box.append(subj, fr); go.disabled = false;
+        } catch (err) { $('[data-crm-dlg-mail]').textContent = `${err instanceof Error ? err.message : err}`; }
+      });
+      $('[data-crm-dlg-go]').addEventListener('click', async () => {
+        const go = $<HTMLButtonElement>('[data-crm-dlg-go]'); go.disabled = true; $('[data-crm-dlg-note]').textContent = TL('Wird gesendet …', 'Sending …', 'Envoi …');
+        try {
+          const r = await api('hostCrm', { action: 'remind', keys: [...crmSel] }) as { result: { key: string; sent: boolean; why?: string }[]; sentToday: number };
+          const ok = r.result.filter((x) => x.sent).length; const no = r.result.filter((x) => !x.sent);
+          $('[data-crm-note]').textContent = TL(`${ok} gesendet.`, `${ok} sent.`, `${ok} envoyé(s).`) + (no.length ? ` ${TL('Nicht gesendet', 'Not sent', 'Non envoyés')}: ${no.map((x) => `${crmRows.find((y) => y.key === x.key)?.name ?? x.key} (${x.why})`).join(', ')}` : '');
+          crmSel.clear(); crmDlg.close(); await crmLoad(true);
+        } catch (err) { $('[data-crm-dlg-note]').textContent = `${err instanceof Error ? err.message : err}`; go.disabled = false; }
+      });
+      // Jirel's picker in two groups (28.11.26): "Hosts" have signed in to their
+      // account, "Prospects" have not yet (approved, invited or page only).
+      let withAccount: Set<string> | null = null;
+      const fillPick = (list: string[]) => {
+        if (!withAccount) { pick.replaceChildren(...list.map((s) => new Option(hostLabel(s), s))); return; }
+        const grp = (label: string, ss: string[]) => { const g = document.createElement('optgroup'); g.label = `${label} (${ss.length})`; g.append(...ss.map((s) => new Option(hostLabel(s), s))); return g; };
+        const h = list.filter((s) => withAccount!.has(s)); const p = list.filter((s) => !withAccount!.has(s));
+        pick.replaceChildren(...[h.length ? grp('Hosts', h) : null, p.length ? grp('Prospects', p) : null].filter((g): g is HTMLOptGroupElement => !!g));
+      };
       // Jirel's host picker: search by name (studio, person, slug, what they do), 28.11.26.
       const adminSearch = (all: string[]) => {
         const q = $<HTMLInputElement>('[data-ha-pick-q]');
@@ -6390,7 +6594,7 @@ const fields = [
           const words = norm(q.value).split(/\s+/).filter(Boolean);
           const hit = all.filter((s) => words.every((w) => (hosts[s].find ?? s).includes(w) || hostLabel(s).toLowerCase().includes(w)));
           const keep = pick.value;
-          pick.replaceChildren(...(hit.length ? hit : all).map((s) => new Option(hostLabel(s), s)));
+          fillPick(hit.length ? hit : all);
           if (!hit.length) pick.prepend(new Option(document.documentElement.lang === 'en' ? 'No match' : 'Kein Treffer', '', true, true));
           else if (hit.includes(keep)) pick.value = keep; else pick.selectedIndex = -1;
       };
@@ -6416,6 +6620,36 @@ const fields = [
       // at without signing in. Nothing is loaded from or saved to the server
       // (api() refuses in demo mode).
       // Jirel: copy the personal invite link (?invite=…&page=slug) for the host in the picker.
+      // Jirel: approve a vetted new host (functions hostJoin).
+      const joinBox = $<HTMLDialogElement>('[data-ha-join]');
+      const joinForm = $<HTMLFormElement>('[data-ha-join-form]');
+      const joinMsg = $('[data-ha-join-msg]');
+      $('[data-ha-join-open]').addEventListener('click', (e) => { e.stopPropagation(); joinMsg.textContent = ''; joinForm.reset(); $('[data-ha-join-link]').hidden = true; $<HTMLButtonElement>('[data-ha-join-copy]').textContent = TL('Link kopieren', 'Copy link', 'Copier le lien'); joinBox.showModal(); });
+      $('[data-ha-join-cancel]').addEventListener('click', () => joinBox.close());
+      const joinLabel = () => { $('[data-ha-join-send]').textContent = joinForm.querySelector<HTMLInputElement>('[name="sendEmail"]')!.checked ? TL('Freigeben & E-Mail senden', 'Approve & send email', 'Valider & envoyer') : TL('Freigeben & Link erstellen', 'Approve & get link', 'Valider & créer le lien'); };
+      joinForm.querySelector('[name="sendEmail"]')!.addEventListener('change', joinLabel);
+      joinForm.addEventListener('reset', () => setTimeout(joinLabel));
+      $('[data-ha-join-copy]').addEventListener('click', async () => {
+        const u = $('[data-ha-join-url]').textContent ?? '';
+        try { await navigator.clipboard.writeText(u); $<HTMLButtonElement>('[data-ha-join-copy]').textContent = TL('Kopiert ✓', 'Copied ✓', 'Copié ✓'); } catch { /* select it by hand */ }
+      });
+      joinForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = new FormData(joinForm);
+        const send = $<HTMLButtonElement>('[data-ha-join-send]');
+        send.disabled = true; joinMsg.textContent = t.saving;
+        try {
+          const r = await api('hostJoin', Object.fromEntries(f.entries()));
+          const wanted = f.get('sendEmail') === 'on';
+          joinMsg.textContent = wanted && r.sent
+            ? TL(`Freigegeben! ${f.get('email')} hat die Willkommens-E-Mail bekommen. Der Link:`, `Approved! ${f.get('email')} got the welcome email. Their link:`, `Validé ! ${f.get('email')} a reçu l’e-mail. Son lien :`)
+            : wanted ? TL('Freigegeben, aber die E-Mail ging nicht raus. Schick den Link selbst:', 'Approved, but the email did not go out. Send the link yourself:', 'Validé, mais l’e-mail n’est pas parti. Envoie le lien toi-même :')
+            : TL('Freigegeben! Kopiere den Link und schick ihn in deiner E-Mail:', 'Approved! Copy the link and send it in your email:', 'Validé ! Copie le lien et envoie-le dans ton e-mail :');
+          $('[data-ha-join-url]').textContent = r.link;
+          $('[data-ha-join-link]').hidden = false;
+        } catch (err) { joinMsg.textContent = `${t.cal.inviteFail} (${err instanceof Error ? err.message : err})`; }
+        send.disabled = false;
+      });
       const inviteMsg = $('[data-ha-invite-msg]');
       $('[data-ha-invite-copy]').addEventListener('click', async (e) => {
         e.stopPropagation();
@@ -6445,6 +6679,7 @@ const fields = [
           pick.value = s;
           adminSearch(Object.keys(hosts).sort((a, b) => hosts[a].name.localeCompare(hosts[b].name)));
           $('[data-ha-pick-wrap]').hidden = false;
+          $('[data-ha-crm-tab]').hidden = false;
           $('[data-ha-invite-admin]').hidden = false;
           isAdmin = true;
         }
@@ -7039,6 +7274,22 @@ const fields = [
   .hd-menu .ha-pick[data-admin] > span::after { content: 'Admin'; font-size: 0.66rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #6a3eec; background: #f1eaff; border-radius: 999px; padding: 2px 8px; }
   .ha .hd-menu .ha-pick select { -webkit-appearance: none; appearance: none; cursor: pointer; border: 1px solid transparent; background: #f5f3f9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236a3eec' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center; padding: 10px 34px 10px 12px; transition: border-color .15s ease, background-color .15s ease; }
   .ha .hd-menu .ha-pick select:hover { border-color: rgba(106, 62, 236, 0.35); background-color: #fff; }
+  .ha-join { border: 0; border-radius: 20px; padding: 0; width: min(520px, calc(100vw - 32px)); box-shadow: 0 24px 60px rgba(30, 20, 60, 0.25); }
+  .ha-join::backdrop { background: rgba(20, 16, 40, 0.35); }
+  .ha-join-f { display: grid; gap: 12px; padding: 22px; }
+  .ha-join-f h2 { margin: 0; font-size: 1.2rem; }
+  .ha-join-f .ha-lede { margin: 0; font-size: 0.88rem; color: var(--color-text-muted); }
+  .ha-join-f label { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 600; }
+  .ha-join-f input, .ha-join-f select { font: inherit; font-weight: 400; padding: 9px 12px; border: 1.5px solid #e6dff2; border-radius: 12px; background: #fff; }
+  .ha-join-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ha-join-acts { display: flex; justify-content: flex-end; gap: 8px; }
+  .ha-join-f label.ha-join-chk { display: flex; gap: 8px; align-items: center; font-weight: 400; }
+  .imp .cal-btn, .ha-join .cal-btn { background: #6a3eec; color: #fff; border: 0; padding: 10px 20px; cursor: pointer; font-family: inherit; }
+  .imp .cal-btn:disabled { opacity: .6; cursor: wait; }
+  .ha-join .ha-join-link .cal-btn { background: #fff; color: #6a3eec; border: 1.5px solid #6a3eec; justify-self: start; }
+  @media (max-width: 560px) { .imp-row { flex-direction: column; } .imp-row .cal-btn { width: 100%; } }
+  .ha-join-link { display: grid; gap: 8px; padding: 10px 12px; border-radius: 12px; background: #f6f2ff; }
+  .ha-join-link code { font-size: 0.78rem; word-break: break-all; }
   .ha .hd-menu .ha-pick .ha-pick-q { width: 100%; min-width: 0; font-size: 0.85rem; padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(106, 62, 236, 0.25); background: #fff; color: var(--color-text); }
   .ha .hd-menu .ha-pick .ha-pick-q:focus { outline: none; border-color: rgba(106, 62, 236, 0.6); }
   .ha .hd-menu .ha-pick select:focus { outline: none; border-color: rgba(106, 62, 236, 0.55); background-color: #fff; }
@@ -8082,6 +8333,43 @@ const fields = [
   .sp-send { border: 0; background: #6a3eec; color: #fff; border-radius: 999px; padding: 9px 18px; font-weight: 600; font-family: inherit; cursor: pointer; }
   .sp-note { margin: 6px 0 0; font-size: .78rem; color: #6a3eec; min-height: 1em; }
   /* Angebote (Jirel 20.11.26) */
+  .crm .lst-top { align-items: center; }
+  .crm-q { border: 1px solid #dcd8e4; border-radius: 999px; padding: 9px 16px; font: inherit; font-size: .9rem; min-width: 240px; background: #fff; }
+  .crm-stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .crm-st { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 14px; border: 1.5px solid #ebe7f2; background: #fff; cursor: pointer; font-family: inherit; text-align: left; }
+  .crm-st b { font-size: 1.4rem; line-height: 1.1; } .crm-st span { font-size: .82rem; color: #6b6478; }
+  .crm-st[aria-pressed="true"] { border-color: #6a3eec; background: #f6f2ff; } .crm-st[aria-pressed="true"] span { color: #6a3eec; font-weight: 600; }
+  .crm-st.is-live b { color: #1f9d55; } .crm-st.is-stripe b { color: #d97706; } .crm-st.is-invited b { color: #6a3eec; } .crm-st.is-prospect b { color: #2563eb; } .crm-st.is-cold b { color: #8a8496; }
+  .crm-bar { position: sticky; top: 8px; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px; background: #1f1a2e; color: #fff; margin-bottom: 12px; font-size: .9rem; }
+  .crm-send { background: #6a3eec; color: #fff; border: 0; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: 600; font-size: .86rem; cursor: pointer; } .crm-send:disabled { opacity: .55; cursor: wait; }
+  .crm-clear { background: transparent; color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .84rem; cursor: pointer; opacity: .8; }
+  .crm-bar .crm-send { margin-left: auto; }
+  .crm-note { font-size: .86rem; color: #4a4558; margin: 0 0 10px; } .crm-note:empty { display: none; }
+  .crm-wrap { overflow-x: auto; border: 1px solid #ebe7f2; border-radius: 14px; background: #fff; }
+  .crm-t { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  .crm-t th { text-align: left; font-weight: 600; font-size: .76rem; color: #6b6478; padding: 10px 12px; border-bottom: 1px solid #ebe7f2; white-space: nowrap; background: #faf9fc; }
+  .crm-t td { padding: 10px 12px; border-bottom: 1px solid #f2eff6; vertical-align: middle; white-space: nowrap; }
+  .crm-t td:nth-child(2) { white-space: normal; min-width: 220px; } .crm-t td b { display: block; } .crm-t td small { color: #8a8496; font-size: .76rem; }
+  .crm-t tr:last-child td { border-bottom: 0; } .crm-t tbody tr:hover { background: #faf8ff; }
+  .crm-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600; }
+  .crm-pill.is-live { background: #e6f6ec; color: #1f9d55; } .crm-pill.is-stripe { background: #fef3e2; color: #b45309; } .crm-pill.is-invited { background: #f1eaff; color: #6a3eec; } .crm-pill.is-prospect { background: #e8f0fe; color: #2563eb; } .crm-pill.is-cold { background: #f1f0f3; color: #6b6478; }
+  .crm-hot { color: #6a3eec; font-weight: 700; }
+  .crm-open { border: 1px solid #dcd8e4; background: #fff; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .8rem; cursor: pointer; } .crm-open:hover { border-color: #6a3eec; color: #6a3eec; }
+  .crm-empty { text-align: center; color: #8a8496; padding: 28px !important; }
+  .crm-dlg { border: 0; border-radius: 20px; padding: 24px; width: min(640px, 94vw); } .crm-dlg::backdrop { background: rgba(31, 26, 46, .45); }
+  .crm-dlg h2 { margin: 0 0 6px; font-size: 1.2rem; } .crm-dlg-to { margin: 0 0 12px; font-size: .86rem; color: #6b6478; }
+  .crm-mail { border: 1px solid #ebe7f2; border-radius: 12px; padding: 10px; margin-bottom: 12px; } .crm-mail iframe { width: 100%; height: 360px; border: 0; } .crm-subj { margin: 0 0 6px; font-size: .84rem; font-weight: 600; }
+  .crm-dlg-act { display: flex; justify-content: flex-end; gap: 10px; } .crm-dlg .crm-clear { color: #4a4558; }
+  @media (max-width: 760px) { .crm-bar { flex-wrap: wrap; } .crm-bar .crm-send { margin-left: 0; flex: 1; } .crm-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); } .crm-q { min-width: 0; width: 100%; } }
+  .imp { border: 1px dashed #c9bdf6; background: #faf8ff; border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; }
+  .imp-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; } .imp-h b { font-size: .95rem; } .imp-h span { font-size: .84rem; color: #6b6478; }
+  .imp-row { display: flex; gap: 8px; } .imp-row input { flex: 1; min-width: 0; border: 1px solid #dcd8e4; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: .9rem; background: #fff; }
+  .imp-note { font-size: .84rem; color: #4a4558; margin: 8px 0 0; } .imp-note:empty { display: none; }
+  .imp-list { display: grid; gap: 10px; margin-top: 10px; } .imp-list:empty { display: none; }
+  .imp-card { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; background: #fff; border: 1px solid #ebe7f2; border-radius: 12px; padding: 10px; }
+  .imp-img { width: 72px; height: 72px; border-radius: 9px; background: #efeaf9 center/cover no-repeat; }
+  .imp-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .imp-txt b { font-size: .9rem; } .imp-txt span { font-size: .8rem; color: #6a3eec; font-weight: 600; } .imp-txt p { margin: 0; font-size: .8rem; color: #6b6478; }
+  @media (max-width: 560px) { .imp-card { grid-template-columns: 56px 1fr; } .imp-img { width: 56px; height: 56px; } .imp-card .lst-new { grid-column: 1 / -1; } }
   .lst-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
   .lst-top .cal-h { margin: 0 0 10px; }
   .lst-top .ha-sub { margin: 0; }
