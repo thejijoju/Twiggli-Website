@@ -350,6 +350,7 @@ const fields = [
                 <div class="hd-menu-id"><b data-ha-menu-name></b><p class="hd-who" data-ha-who></p></div>
               </div>
               <button type="button" class="hd-item" data-ha-go="profile">{L('Profil', 'Profile', 'Profil')}</button>
+              <button type="button" class="hd-item" data-ha-go="earnings">{L('Einnahmen', 'Earnings', 'Revenus')}</button>
               <button type="button" class="hd-item" data-ha-go="settings">{L('Einstellungen', 'Settings', 'Réglages')}</button>
               <label class="ha-pick" data-ha-pick-wrap hidden>
                 <span>{t.hostPick}</span>
@@ -714,10 +715,18 @@ const fields = [
           <div class="pc-card">
             <div class="pc-row">
               <span class="pc-ic" aria-hidden="true">💳</span>
-              <div class="pc-txt"><b>Stripe</b><span data-hs-pay>{L('Verbinde Stripe, damit Gäste direkt bei dir bezahlen können.', 'Connect Stripe so guests can pay you directly.', 'Connecte Stripe pour que les participants te paient directement.')}</span></div>
-              <span class="pc-pill" data-hs-pay-ok hidden>{L('✓ Verbunden', '✓ Connected', '✓ Connecté')}</span>
-              <button type="button" class="pc-btn" data-hs-pay-btn>{L('Verbinden', 'Connect', 'Connecter')}</button>
+              <div class="pc-txt"><b>{L('Auszahlungen', 'Payouts', 'Paiements')}</b><span data-hs-pay>{L('Richte deine Auszahlungen ein, damit Gäste direkt bei dir bezahlen können.', 'Set up payouts so guests can pay you directly.', 'Configure tes paiements pour que les participants te paient directement.')}</span></div>
+              <span class="pc-pill" data-hs-pay-ok hidden>{L('✓ Eingerichtet', '✓ Set up', '✓ Configuré')}</span>
+              <button type="button" class="pc-btn" data-hs-pay-btn>{L('Einrichten', 'Set up', 'Configurer')}</button>
             </div>
+          </div>
+          {/* Monthly statements and the yearly report, as Airbnb's earnings reports (Jirel 29.11.26). */}
+          <p class="pc-lab">{L('Abrechnungen', 'Statements', 'Relevés')}</p>
+          <div class="pc-card st" data-st>
+            <div class="st-top"><span>{L('Alle Buchungen über Twiggli, mit Provision und Auszahlung. Als PDF für deine Steuer.', 'Every booking through Twiggli, with commission and payout. As a PDF for your taxes.', 'Toutes les réservations via Twiggli, avec commission et versement. En PDF pour tes impôts.')}</span><select data-st-year aria-label="Jahr"></select></div>
+            <div class="st-list" data-st-list><p class="st-empty">{L('Wird geladen …', 'Loading …', 'Chargement …')}</p></div>
+            <button type="button" class="pc-btn st-year" data-st-yearpdf>{L('Jahresbericht als PDF', 'Yearly report as PDF', 'Rapport annuel en PDF')}</button>
+            <button type="button" class="pc-btn st-year" data-ha-go="earnings">{L('Alle Einnahmen ansehen', 'See all earnings', 'Voir tous les revenus')}</button>
           </div>
           {/* Twiggli vouchers (Jirel 23.11.26): the host says yes or no here, and can change it any time. */}
           <p class="pc-lab">{L('Gutscheine', 'Vouchers', 'Bons cadeaux')}</p>
@@ -781,6 +790,13 @@ const fields = [
         <h3 class="hd-pay-title" id="hd-pay-title">{t.stripeTitle}</h3>
         <p class="hd-pay-body" data-ha-stripe-body>{t.stripeBody}</p>
         <button type="button" class="hd-pay-btn" data-ha-stripe-go>{t.stripeBtn}</button>
+      </dialog>
+      {/* "Auszahlungen einrichten" inside Twiggli (Jirel 29.11.26): Stripe's embedded onboarding, so hosts never leave the dashboard. */}
+      <dialog class="hd-onb" data-ha-onb aria-labelledby="hd-onb-title">
+        <div class="hd-onb-top"><h3 id="hd-onb-title">{L('Auszahlungen einrichten', 'Set up payouts', 'Configurer les paiements')}</h3><button type="button" class="hd-onb-x" data-ha-onb-x aria-label="×">×</button></div>
+        <p class="hd-onb-sub">{L('Dein Bankkonto und ein paar Angaben, damit Gäste direkt bei dir bezahlen können. Sicher verarbeitet von unserem Partner Stripe.', 'Your bank account and a few details, so guests can pay you directly. Processed securely by our partner Stripe.', 'Ton compte bancaire et quelques infos, pour que les participants te paient directement. Traité en toute sécurité par notre partenaire Stripe.')}</p>
+        <div class="hd-onb-box" data-ha-onb-box><p class="hd-onb-wait">{L('Wird geladen …', 'Loading …', 'Chargement …')}</p></div>
+        <button type="button" class="hd-onb-link" data-ha-onb-link>{L('Du hast schon ein Stripe-Konto? Hier verknüpfen', 'Already have a Stripe account? Link it here', 'Tu as déjà un compte Stripe ? Relie-le ici')}</button>
       </dialog>
 
       <div data-ha-editor hidden>
@@ -918,6 +934,27 @@ const fields = [
             </div>
           </div>
           <div class="msg-list" data-msg-list></div>
+        </section>
+        {/* Einnahmen, as Airbnb's Earnings (Jirel 29.11.26): overview with a chart, upcoming, paid out, reports. */}
+        <section class="er" data-ha-panel="earnings" hidden>
+          <nav class="er-nav" data-er-nav>
+            <h2 class="er-h">{L('Einnahmen', 'Earnings', 'Revenus')}</h2>
+            <button type="button" data-er-tab="overview" aria-selected="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 20V11M10 20V5M15 20v-8M20 20V8M3 20h18"/></svg>{L('Übersicht', 'Overview', 'Aperçu')}</button>
+            <button type="button" data-er-tab="upcoming"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3"/></svg>{L('Anstehend', 'Upcoming', 'À venir')}</button>
+            <button type="button" data-er-tab="paid"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3.5v3M15.5 3.5v3M9 15l2 2 4-4"/></svg>{L('Ausgezahlt', 'Paid', 'Versé')}</button>
+            <button type="button" data-er-tab="reports"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20z"/><path d="M14 3.5V8h4"/></svg>{L('Berichte', 'Reports', 'Rapports')}</button>
+          </nav>
+          <div class="er-main">
+            <div class="er-years" data-er-years></div>
+            <div data-er-view="overview">
+              <h1 class="er-t">{L('Übersicht', 'Overview', 'Aperçu')}</h1>
+              <div class="er-chart" data-er-chart></div>
+              <div class="er-card" data-er-sum></div>
+            </div>
+            <div data-er-view="upcoming" hidden><h1 class="er-t">{L('Anstehend', 'Upcoming', 'À venir')}</h1><p class="er-sub">{L('Bezahlte Buchungen, deren Workshop noch kommt.', 'Paid bookings whose workshop is still ahead.', 'Réservations payées dont l’atelier est à venir.')}</p><div data-er-up></div></div>
+            <div data-er-view="paid" hidden><h1 class="er-t">{L('Ausgezahlt', 'Paid', 'Versé')}</h1><p class="er-sub">{L('Buchungen, deren Workshop stattgefunden hat.', 'Bookings whose workshop has taken place.', 'Réservations dont l’atelier a eu lieu.')}</p><div data-er-paid></div></div>
+            <div data-er-view="reports" hidden><h1 class="er-t">{L('Berichte', 'Reports', 'Rapports')}</h1><p class="er-sub">{L('Für jeden Monat ein PDF für deine Steuer, dazu dein Jahresbericht.', 'A PDF for every month for your taxes, plus your yearly report.', 'Un PDF par mois pour tes impôts, et ton rapport annuel.')}</p><div data-er-reports></div></div>
+          </div>
         </section>
         {/* Jirel only (28.11.26): every host and prospect in one table, in stages that update themselves; reminders after a preview. */}
         <section class="crm" data-ha-panel="crm" hidden>
@@ -2207,6 +2244,7 @@ const fields = [
         }));
       };
       let spWhere = '';
+      let erStart: () => void = () => {}; // Einnahmen (set further down)
       const showTab = (name: string) => {
         const was = root.querySelector<HTMLElement>('[data-ha-tab][aria-selected="true"]')?.dataset.haTab;
         if (name === 'messages' && was && was !== 'messages') spWhere = was;
@@ -2219,6 +2257,7 @@ const fields = [
         if (name === 'overview') { try { scheduleTips(); } catch { /* still starting */ } }
         if (name === 'profile') { renderProfile(); void pvDraw(); }
         if (name === 'crm') void crmLoad();
+        if (name === 'earnings') erStart();
         setPath();
       };
       root.querySelectorAll<HTMLButtonElement>('[data-ha-tab]').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.haTab!)));
@@ -2782,7 +2821,7 @@ const fields = [
         fixPhotos: TL('Fotos hochladen', 'Upload photos', 'Ajouter des photos'),
         fixEdit: TL('Workshop bearbeiten', 'Edit workshop', 'Modifier l’atelier'),
         fixStudio: TL('Adresse eintragen', 'Add address', 'Ajouter l’adresse'),
-        fixStripe: TL('Stripe verbinden', 'Connect Stripe', 'Connecter Stripe'),
+        fixStripe: TL('Auszahlungen einrichten', 'Set up payouts', 'Configurer les paiements'),
         fixDates: TL('Termin hinzufügen', 'Add a date', 'Ajouter une date'),
         fixVideo: TL('Video hinzufügen', 'Add a video', 'Ajouter une vidéo'),
         publish: TL('Meine Seite veröffentlichen', 'Publish my page', 'Publier ma page'),
@@ -2876,7 +2915,7 @@ const fields = [
         // Stripe: only once the server said it isn't connected.
         if (stripeReady === false) {
           out.push({ id: 'stripe', level: 1, title: TL('Gäste können noch nicht direkt bezahlen', 'Guests can’t pay straight away yet', 'Les invités ne peuvent pas encore payer directement'),
-            body: TL('Ohne Stripe können Gäste dir nur Anfragen schicken. Verbinde Stripe unter Einstellungen → Zahlungen, dann buchen und bezahlen sie sofort.', 'Without Stripe, guests can only send you requests. Connect Stripe in Settings → Payment and they can book and pay at once.', 'Sans Stripe, les invités peuvent seulement t’envoyer des demandes. Connecte Stripe dans Réglages → Paiement et ils réservent et paient tout de suite.'),
+            body: TL('Ohne Stripe können Gäste dir nur Anfragen schicken. Richte deine Auszahlungen unter Einstellungen → Zahlungen ein, dann buchen und bezahlen sie sofort.', 'Without Stripe, guests can only send you requests. Set up payouts in Settings → Payment and they can book and pay at once.', 'Sans Stripe, les invités peuvent seulement t’envoyer des demandes. Configure tes paiements dans Réglages → Paiement et ils réservent et paient tout de suite.'),
             fix: { label: TT.fixStripe, run: () => { openView('settings/payments'); setPath(); } } });
         }
         // No studio address.
@@ -3498,7 +3537,7 @@ const fields = [
               offerNote = res.payable
                 ? TL('Angebot gesendet. Der Gast hat einen Link bekommen, um direkt zu bezahlen.', 'Offer sent. The guest got a link to pay right away.', 'Offre envoyée. Le participant a reçu un lien pour payer directement.')
                 : res.why === 'stripe'
-                  ? TL('Angebot gesendet, aber ohne Bezahllink: Verbinde Stripe unter Einstellungen → Zahlungen, dann können Gäste Angebote direkt bezahlen.', 'Offer sent, but without a payment link: connect Stripe in Settings → Payment so guests can pay offers right away.', 'Offre envoyée, mais sans lien de paiement : connecte Stripe dans Réglages → Paiement pour que les participants paient directement.')
+                  ? TL('Angebot gesendet, aber ohne Bezahllink: Richte deine Auszahlungen unter Einstellungen → Zahlungen ein, dann können Gäste Angebote direkt bezahlen.', 'Offer sent, but without a payment link: set up payouts in Settings → Payment so guests can pay offers right away.', 'Offre envoyée, mais sans lien de paiement : configure tes paiements dans Réglages → Paiement pour que les participants paient directement.')
                   : '';
             }
           }
@@ -3521,7 +3560,7 @@ const fields = [
           // A voucher request whose card hold lapsed (7 days): say so plainly.
           const why = String((err as Error)?.message);
           const PRE: Record<string, string> = {
-            stripe: TL('Stripe ist noch nicht verbunden. Verbinde es unter Einstellungen → Zahlungen, dann geht es.', 'Stripe isn’t connected yet. Connect it in Settings → Payment and try again.', 'Stripe n’est pas encore connecté. Connecte-le dans Réglages → Paiement et réessaie.'),
+            stripe: TL('Deine Auszahlungen sind noch nicht eingerichtet. Verbinde es unter Einstellungen → Zahlungen, dann geht es.', 'Your payouts aren’t set up yet. Connect it in Settings → Payment and try again.', 'Tes paiements ne sont pas encore configurés. Connecte-le dans Réglages → Paiement et réessaie.'),
             price: TL('Gib den Preis gesamt an (mindestens € 5).', 'Enter the total price (at least €5).', 'Indique le prix total (au moins 5 €).'),
             date: TL('Das Datum der Anfrage ist schon vorbei.', 'The requested date has already passed.', 'La date demandée est déjà passée.'),
             email: TL('Für diesen Gast haben wir keine E-Mail-Adresse. Schreib uns kurz, wir kümmern uns.', 'We have no email address for this guest. Write to us and we’ll sort it out.', 'Nous n’avons pas d’e-mail pour ce participant. Écris-nous, on s’en occupe.'),
@@ -3999,6 +4038,7 @@ const fields = [
         stripeBox.showModal();
       };
       stripeBox.addEventListener('click', (e) => { if (e.target === stripeBox) stripeBox.close(); });
+      let stLoad: () => void = () => {}; // set below (statements)
       const loadStripe = async () => {
         try {
           const s = await api('hostStripe', { action: 'status' });
@@ -4016,6 +4056,7 @@ const fields = [
           }
           if (s.connected && !s.chargesEnabled) stripeBody.textContent = t.stripePending;
         } catch { stripeReady = null; }
+        stLoad();
       };
       // Hosts without Stripe can still type their price (Jirel 26.11.26: Anna's and
       // Olivia's dates came out as €0 because the field never let them type). The
@@ -4023,17 +4064,56 @@ const fields = [
       const priceHint = () => {
         let h = createForm.querySelector<HTMLElement>('[data-price-hint]');
         if (!h) { h = document.createElement('small'); h.dataset.priceHint = ''; h.className = 'price-hint'; fld('price').closest('label')?.after(h); }
-        h.textContent = stripeReady === true ? '' : TL('Ohne Stripe fragen Gäste erst an. Verbinde Stripe unter Einstellungen → Zahlungen, dann können sie direkt bezahlen.', 'Without Stripe, guests send a request first. Connect Stripe in Settings → Payments so they can pay right away.', 'Sans Stripe, les participants envoient d’abord une demande. Connecte Stripe dans Réglages → Paiements pour qu’ils paient directement.');
+        h.textContent = stripeReady === true ? '' : TL('Ohne Stripe fragen Gäste erst an. Richte deine Auszahlungen unter Einstellungen → Zahlungen ein, dann können sie direkt bezahlen.', 'Without Stripe, guests send a request first. Set up payouts in Settings → Payments so they can pay right away.', 'Sans Stripe, les participants envoient d’abord une demande. Configure tes paiements dans Réglages → Paiements pour qu’ils paient directement.');
         h.hidden = !h.textContent;
       };
       fld('price').addEventListener('focus', priceHint);
       // One button (Jirel 16.11.26): Stripe's own page lets the host pick an
       // existing account or create a new one. A host who started setting up
       // an account here and didn't finish goes back to that set-up instead.
+      // Embedded set-up first (Jirel 29.11.26): Stripe's onboarding inside a
+      // Twiggli dialog. Anything that fails falls back to Stripe's own page.
+      const ONB_PKS = ['pk_live_51PjLNWIx7vUfXYFskWRc3Ba54MqNB312S4GzlAJ4bbe3eK1o3YOZTz7150ygPSG484qrZyCnvGaCkTviUYYtBqvI0015xujyxS', 'pk_live_51Pyt7jRQ5Tx7BE7RD1fgKwJmYTYvPbmjjgMVDdUNZQwjxXTRN4rEyq2n4NgUD1MXZtMwP7GdB0qb79mrcI9jl77t000GDWu0V3'];
+      type SC = { init: (o: Record<string, unknown>) => { create: (c: string) => HTMLElement & { setOnExit: (f: () => void) => void } } };
+      const connectJs = () => new Promise<SC>((ok, no) => {
+        const w = window as unknown as { StripeConnect?: SC & { onLoad?: () => void } };
+        if (w.StripeConnect?.init) return ok(w.StripeConnect);
+        w.StripeConnect = w.StripeConnect || ({} as SC);
+        (w.StripeConnect as { onLoad?: () => void }).onLoad = () => ok(w.StripeConnect as SC);
+        const sc = document.createElement('script'); sc.src = 'https://connect-js.stripe.com/v1.0/connect.js'; sc.async = true;
+        sc.onerror = () => no(new Error('connect.js'));
+        document.head.append(sc);
+        setTimeout(() => no(new Error('connect.js timeout')), 12000);
+      });
+      const onbBox = $<HTMLDialogElement>('[data-ha-onb]');
+      $('[data-ha-onb-x]').addEventListener('click', () => onbBox.close());
+      onbBox.addEventListener('close', () => { void loadStripe(); });
+      const embedStripe = async (): Promise<boolean> => {
+        const lang = document.documentElement.lang;
+        const sess = await api('hostStripe', { action: 'session', lang }) as { clientSecret: string; platform: string };
+        const pk = ONB_PKS.find((k) => sess.platform && k.includes(sess.platform.replace(/^acct_/, '')));
+        if (!pk || !sess.clientSecret) return false;
+        const SC = await connectJs();
+        let first = true;
+        const inst = SC.init({
+          publishableKey: pk,
+          fetchClientSecret: async () => { if (first) { first = false; return sess.clientSecret; } return ((await api('hostStripe', { action: 'session', lang })) as { clientSecret: string }).clientSecret; },
+          locale: lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB',
+          appearance: { variables: { colorPrimary: '#6A3EEC', fontFamily: 'Poppins, system-ui, sans-serif', borderRadius: '12px', colorText: '#1f1a2e' } },
+          fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap' }],
+        });
+        const comp = inst.create('account-onboarding');
+        comp.setOnExit(() => onbBox.close());
+        const box = $('[data-ha-onb-box]'); box.replaceChildren(comp);
+        if (stripeBox.open) stripeBox.close();
+        onbBox.showModal();
+        return true;
+      };
       const openStripe = async (btn: HTMLButtonElement) => {
         btn.disabled = true; btn.textContent = t.stripeWait;
         const lang = document.documentElement.lang;
         const go = (action: string) => api('hostStripe', { action, lang }).then((x) => x.url as string);
+        try { if (await embedStripe()) { btn.disabled = false; btn.textContent = t.stripeBtn; return; } } catch (err) { console.warn('embedded onboarding', err); }
         try {
           location.href = stripeStarted
             ? await go('connect').catch(() => go('link'))
@@ -4046,6 +4126,143 @@ const fields = [
         }
       };
       stripeGo.addEventListener('click', () => openStripe(stripeGo));
+      // Statements (functions hostStatement): a row per month with a PDF, and the year.
+      const stYear = $<HTMLSelectElement>('[data-st-year]');
+      { const y0 = new Date().getFullYear(); for (let y = y0; y >= 2026; y--) stYear.append(new Option(String(y), String(y))); }
+      const stEur = (c: number) => (c / 100).toLocaleString(document.documentElement.lang === 'en' ? 'en-GB' : document.documentElement.lang === 'fr' ? 'fr-FR' : 'de-DE', { style: 'currency', currency: 'EUR' });
+      const stOpen = async (month: number | null) => {
+        const w = window.open('', '_blank');
+        try {
+          const r = await api('hostStatement', { slug, year: Number(stYear.value), action: 'doc', ...(month ? { month } : {}), lang: document.documentElement.lang }) as { html: string };
+          if (w) { w.document.open(); w.document.write(r.html); w.document.close(); setTimeout(() => { try { w.print(); } catch { /* the PDF button is on the page */ } }, 600); }
+        } catch (err) { if (w) w.close(); console.warn('statement', err); }
+      };
+      const loadStatements = async () => {
+        const list = $('[data-st-list]');
+        if (DEMO || !slug) { list.innerHTML = ''; const p = document.createElement('p'); p.className = 'st-empty'; p.textContent = TL('Noch keine Buchungen über Twiggli in diesem Jahr.', 'No bookings through Twiggli this year yet.', 'Pas encore de réservations via Twiggli cette année.'); list.append(p); return; }
+        try {
+          const r = await api('hostStatement', { slug, year: Number(stYear.value), action: 'list', lang: document.documentElement.lang }) as { months: { m: number; name: string; bookings: number; paid: number; fee: number; payout: number }[] };
+          const rows = r.months.filter((x) => x.bookings).reverse();
+          list.replaceChildren();
+          if (!rows.length) { const p = document.createElement('p'); p.className = 'st-empty'; p.textContent = TL('Noch keine Buchungen über Twiggli in diesem Jahr.', 'No bookings through Twiggli this year yet.', 'Pas encore de réservations via Twiggli cette année.'); list.append(p); return; }
+          for (const x of rows) {
+            const row = document.createElement('div'); row.className = 'st-row';
+            const a = document.createElement('div'); a.className = 'st-m';
+            const b = document.createElement('b'); b.textContent = x.name;
+            const sp = document.createElement('span'); sp.textContent = `${x.bookings} ${TL(x.bookings === 1 ? 'Buchung' : 'Buchungen', x.bookings === 1 ? 'booking' : 'bookings', x.bookings === 1 ? 'réservation' : 'réservations')} · ${TL('Provision', 'commission', 'commission')} ${stEur(x.fee)}`;
+            a.append(b, sp);
+            const v = document.createElement('span'); v.className = 'st-v'; v.textContent = stEur(x.payout);
+            const pdf = document.createElement('button'); pdf.type = 'button'; pdf.className = 'pc-btn'; pdf.textContent = 'PDF';
+            pdf.addEventListener('click', () => void stOpen(x.m));
+            row.append(a, v, pdf); list.append(row);
+          }
+        } catch (err) { list.textContent = String((err as Error).message); }
+      };
+      stLoad = () => { void loadStatements(); };
+      // ── Einnahmen (Jirel 29.11.26, as Airbnb's Earnings) ──
+      type ErLine = { day: string; what: string; people: number; paid: number; fee: number; payout: number; how: string; upcoming?: boolean };
+      type ErMonth = { m: number; name: string; bookings: number; paid: number; fee: number; payout: number; lines: ErLine[] };
+      const erCache: Record<number, ErMonth[]> = {};
+      let erYear = new Date().getFullYear(); let erMonth = new Date().getMonth() + 1; let erTab = 'overview';
+      const erLoc = () => (document.documentElement.lang === 'en' ? 'en-GB' : document.documentElement.lang === 'fr' ? 'fr-FR' : 'de-DE');
+      const erEur = (c: number) => (c / 100).toLocaleString(erLoc(), { style: 'currency', currency: 'EUR' });
+      const erDemo = (y: number): ErMonth[] => Array.from({ length: 12 }, (_, i) => {
+        const ls: ErLine[] = i === 9 ? [{ day: `${y}-10-11`, what: 'Vulva painting', people: 2, paid: 8000, fee: 1200, payout: 6800, how: 'stripe' }] : i === 10 ? [{ day: `${y}-11-07`, what: 'Vulva painting', people: 3, paid: 12000, fee: 1800, payout: 10200, how: 'stripe' }, { day: `${y}-11-21`, what: 'Private group', people: 6, paid: 24000, fee: 3600, payout: 20400, how: 'stripe' }] : i === 11 ? [{ day: `${y}-12-12`, what: 'Vulva painting', people: 2, paid: 8000, fee: 1200, payout: 6800, how: 'stripe', upcoming: true }] : [];
+        const s2 = (k: 'paid' | 'fee' | 'payout') => ls.reduce((n, l) => n + l[k], 0);
+        return { m: i + 1, name: new Date(Date.UTC(y, i, 15)).toLocaleDateString(erLoc(), { month: 'long', year: 'numeric', timeZone: 'UTC' }), bookings: ls.length, paid: s2('paid'), fee: s2('fee'), payout: s2('payout'), lines: ls };
+      }); // demo only (?demo=…), never for a real host
+      const erGet = async (y: number): Promise<ErMonth[]> => {
+        if (erCache[y]) return erCache[y];
+        if (DEMO) return (erCache[y] = erDemo(y));
+        const r = await api('hostStatement', { slug, year: y, action: 'list', lang: document.documentElement.lang }) as { months: ErMonth[] };
+        return (erCache[y] = r.months);
+      };
+      const erEl = (tag: string, cls: string, txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+      const erLineCard = (l: ErLine) => {
+        const c = erEl('div', 'er-line');
+        const d = erEl('div', 'er-day', new Date(`${l.day}T12:00:00`).toLocaleDateString(erLoc(), { day: 'numeric', month: 'short' }));
+        const t = erEl('div', 'er-what'); t.append(erEl('b', '', l.what), erEl('span', '', `${l.people ? `${l.people} ${TL(l.people === 1 ? 'Gast' : 'Gäste', l.people === 1 ? 'guest' : 'guests', l.people === 1 ? 'participant' : 'participants')} · ` : ''}${TL('Provision', 'commission', 'commission')} ${erEur(l.fee)}`));
+        const v = erEl('div', 'er-amt', `+${erEur(l.payout)}`);
+        c.append(d, t, v); return c;
+      };
+      const erEmpty = (txt: string) => erEl('p', 'er-empty', txt);
+      const erDraw = async () => {
+        root.querySelectorAll<HTMLButtonElement>('[data-er-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.erTab === erTab)));
+        root.querySelectorAll<HTMLElement>('[data-er-view]').forEach((v) => { v.hidden = v.dataset.erView !== erTab; });
+        const ys = $('[data-er-years]'); ys.replaceChildren();
+        for (let y = new Date().getFullYear(); y >= 2026; y--) { const b = erEl('button', 'er-pill', String(y)) as HTMLButtonElement; b.type = 'button'; b.setAttribute('aria-pressed', String(y === erYear)); b.addEventListener('click', () => { erYear = y; void erDraw(); }); ys.append(b); }
+        let months: ErMonth[] = [];
+        try { months = await erGet(erYear); } catch (err) { $('[data-er-sum]').textContent = String((err as Error).message); return; }
+        // Overview: a bar per month (Airbnb's chart), the chosen month below.
+        const max = Math.max(1, ...months.map((x) => x.payout));
+        const chart = $('[data-er-chart]'); chart.replaceChildren();
+        const bars = erEl('div', 'er-bars');
+        for (const x of months) {
+          const col = erEl('button', 'er-col') as HTMLButtonElement; col.type = 'button'; col.setAttribute('aria-pressed', String(x.m === erMonth));
+          const bar = erEl('span', 'er-bar'); bar.style.height = `${x.payout ? Math.max(3, Math.round(x.payout / max * 100)) : 0}%`;
+          if (x.lines.some((l) => l.upcoming)) bar.classList.add('has-up');
+          const lab = erEl('span', 'er-lab', new Date(Date.UTC(erYear, x.m - 1, 15)).toLocaleDateString(erLoc(), { month: 'short', timeZone: 'UTC' }).replace('.', '').slice(0, window.innerWidth < 560 ? 1 : 4));
+          col.append(bar, lab); col.title = `${x.name}: ${erEur(x.payout)}`;
+          col.addEventListener('click', () => { erMonth = x.m; void erDraw(); });
+          bars.append(col);
+        }
+        // Light guide lines with amounts on the right, as Airbnb's chart.
+        const top = (() => { const step = [5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000].find((v) => v * 3 >= max) ?? 1000000; return step * 3; })();
+        for (const x of [...bars.children] as HTMLElement[]) { const b = x.querySelector<HTMLElement>('.er-bar'); const v = months[[...bars.children].indexOf(x)].payout; if (b) b.style.height = `${v ? Math.max(2, Math.round(v / top * 100)) : 0}%`; }
+        const glines = erEl('div', 'er-grid-lines');
+        for (let i = 3; i >= 0; i--) { const g = erEl('div', 'er-gl'); g.style.bottom = `calc(36px + ${i / 3} * (100% - 36px))`; g.append(erEl('span', '', (top * i / 3 / 100).toLocaleString(erLoc(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }))); glines.append(g); }
+        chart.append(glines, bars);
+        const cur = months[erMonth - 1];
+        const paidNow = cur.lines.filter((l) => !l.upcoming).reduce((n, l) => n + l.payout, 0);
+        const upNow = cur.lines.filter((l) => l.upcoming).reduce((n, l) => n + l.payout, 0);
+        const sum = $('[data-er-sum]'); sum.replaceChildren();
+        sum.append(erEl('h3', '', cur.name));
+        const st = erEl('div', 'er-stats');
+        const stat = (v: number, label: string, cls: string) => { const d = erEl('div', 'er-stat'); d.append(erEl('b', '', erEur(v)), erEl('span', cls, label)); return d; };
+        st.append(stat(paidNow, TL('Ausgezahlt', 'Paid', 'Versé'), 'dot-paid'), stat(upNow, TL('Anstehend', 'Upcoming', 'À venir'), 'dot-up'), stat(cur.payout, TL('Gesamt', 'Total', 'Total'), ''));
+        sum.append(st);
+        if (cur.lines.length) {
+          sum.append(erEl('p', 'er-how', TL(`Gäste haben ${erEur(cur.paid)} bezahlt, davon ${erEur(cur.fee)} Provision an Twiggli. Der Rest gehört dir.`, `Guests paid ${erEur(cur.paid)}, of which ${erEur(cur.fee)} is Twiggli's commission. The rest is yours.`, `Les participants ont payé ${erEur(cur.paid)}, dont ${erEur(cur.fee)} de commission Twiggli. Le reste est pour toi.`)));
+          for (const l of cur.lines) sum.append(erLineCard(l));
+        } else sum.append(erEmpty(TL('In diesem Monat gab es keine Buchungen über Twiggli.', 'No bookings through Twiggli this month.', 'Pas de réservations via Twiggli ce mois-ci.')));
+        // Upcoming and paid out
+        const all = months.flatMap((x) => x.lines);
+        const up = $('[data-er-up]'); up.replaceChildren(...all.filter((l) => l.upcoming).map(erLineCard));
+        if (!up.children.length) up.append(erEmpty(TL('Gerade nichts Anstehendes.', 'Nothing upcoming right now.', 'Rien à venir pour le moment.')));
+        const pd = $('[data-er-paid]'); pd.replaceChildren(...all.filter((l) => !l.upcoming).reverse().map(erLineCard));
+        if (!pd.children.length) pd.append(erEmpty(TL('Noch keine Auszahlungen in diesem Jahr.', 'No payouts this year yet.', 'Pas encore de versements cette année.')));
+        // Reports: the latest month big, the others as tiles, plus the year.
+        const rp = $('[data-er-reports]'); rp.replaceChildren();
+        const nowM = erYear === new Date().getFullYear() ? new Date().getMonth() + 1 : 12;
+        const withData = months.filter((x) => x.bookings && x.m <= nowM).reverse();
+        const open = (m: number | null) => { if (DEMO) return; const keep = stYear.value; stYear.value = String(erYear); void stOpen(m).finally(() => { stYear.value = keep; }); };
+        if (withData[0]) {
+          const big = erEl('div', 'er-hero'); const x = withData[0];
+          big.append(erEl('span', 'er-new', TL('Neu', 'New', 'Nouveau')), erEl('h3', '', x.name), erEl('b', 'er-big', erEur(x.payout)));
+          const b = erEl('button', 'er-btn', TL('Bericht ansehen', 'View report', 'Voir le rapport')) as HTMLButtonElement; b.type = 'button'; b.addEventListener('click', () => open(x.m));
+          big.append(b); rp.append(big);
+        }
+        const grid = erEl('div', 'er-grid');
+        for (const x of months.slice().reverse()) {
+          if (x.m > new Date().getMonth() + 1 && erYear === new Date().getFullYear()) continue;
+          if (withData[0] && x.m === withData[0].m) continue;
+          const t = erEl('button', 'er-tile') as HTMLButtonElement; t.type = 'button';
+          t.append(erEl('b', '', x.name), erEl('span', '', erEur(x.payout)));
+          if (x.bookings) t.addEventListener('click', () => open(x.m)); else t.disabled = true;
+          grid.append(t);
+        }
+        const yr = erEl('button', 'er-tile er-tile-year') as HTMLButtonElement; yr.type = 'button';
+        yr.append(erEl('b', '', TL(`Jahresbericht ${erYear}`, `Yearly report ${erYear}`, `Rapport annuel ${erYear}`)), erEl('span', '', erEur(months.reduce((n, x) => n + x.payout, 0))));
+        yr.addEventListener('click', () => open(null)); grid.prepend(yr);
+        rp.append(grid);
+      };
+      root.querySelectorAll<HTMLButtonElement>('[data-er-tab]').forEach((b) => b.addEventListener('click', () => { erTab = b.dataset.erTab!; void erDraw(); }));
+      erStart = () => { void erDraw(); };
+      stYear.addEventListener('change', () => void loadStatements());
+      $('[data-st-yearpdf]').addEventListener('click', () => void stOpen(null));
+      $('[data-ha-onb-link]').addEventListener('click', async () => {
+        try { location.href = (await api('hostStripe', { action: 'link', lang: document.documentElement.lang })).url as string; } catch (err) { console.warn('link', err); }
+      });
       // In Settings the button goes straight to Stripe, no pop-up first.
       const payBtn = $<HTMLButtonElement>('[data-hs-pay-btn]');
       payBtn.addEventListener('click', () => openStripe(payBtn));
@@ -6109,8 +6326,8 @@ const fields = [
         const head = el('h2', 'ib-offer-h', TL(`Anfrage von ${name} vorab zusagen?`, `Pre-approve ${name}’s request?`, `Pré-accepter la demande de ${name} ?`));
         const parts: HTMLElement[] = [head];
         if (stripeReady === false) {
-          parts.push(el('p', 'ib-hint', TL(`Damit ${name} direkt bei dir bezahlen kann, verbinde zuerst Stripe (dauert ein paar Minuten). Oder sag ohne Zahlung zu und kläre die Bezahlung selbst.`, `So ${name} can pay you directly, connect Stripe first (takes a few minutes). Or accept without payment and settle it yourself.`, `Pour que ${name} puisse te payer directement, connecte d’abord Stripe (quelques minutes). Ou accepte sans paiement et règle-le toi-même.`)), sumUp);
-          const go = mk(TL('Stripe verbinden', 'Connect Stripe', 'Connecter Stripe')); go.classList.add('ib-act-main', 'ib-act-grad');
+          parts.push(el('p', 'ib-hint', TL(`Damit ${name} direkt bei dir bezahlen kann, verbinde zuerst Stripe (dauert ein paar Minuten). Oder sag ohne Zahlung zu und kläre die Bezahlung selbst.`, `So ${name} can pay you directly, set up payouts first (takes a few minutes). Or accept without payment and settle it yourself.`, `Pour que ${name} puisse te payer directement, connecte d’abord Stripe (quelques minutes). Ou accepte sans paiement et règle-le toi-même.`)), sumUp);
+          const go = mk(TL('Auszahlungen einrichten', 'Set up payouts', 'Configurer les paiements')); go.classList.add('ib-act-main', 'ib-act-grad');
           go.addEventListener('click', () => { dlg.close(); openView('settings/payments'); setPath(); });
           const plain = mk(TL('Ohne Zahlung zusagen', 'Accept without payment', 'Accepter sans paiement'));
           plain.addEventListener('click', () => { dlg.close(); void send(r, 'accept', {}, rnote, all); });
@@ -8386,6 +8603,62 @@ const fields = [
   @media (max-width: 760px) { .crm-bar { flex-wrap: wrap; } .crm-bar .crm-send { margin-left: 0; flex: 1; } .crm-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); } .crm-q { min-width: 0; width: 100%; } }
   .ib-offer-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #f1eaff; color: #4b2bb0; font-size: .86rem; font-weight: 600; }
   .nt-empty { list-style: none; padding: 14px 16px; font-size: .86rem; color: #6b6478; }
+  .hd-onb { border: 0; border-radius: 20px; padding: 22px; width: min(620px, 94vw); max-height: 92vh; } .hd-onb::backdrop { background: rgba(31, 26, 46, .45); }
+  .hd-onb-top { display: flex; justify-content: space-between; align-items: center; } .hd-onb-top h3 { margin: 0; font-size: 1.2rem; }
+  .hd-onb-x { border: 0; background: #f5f3f9; width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; }
+  .hd-onb-sub { margin: 6px 0 14px; font-size: .86rem; color: #6b6478; }
+  .hd-onb-box { min-height: 320px; } .hd-onb-wait { color: #8a8496; font-size: .9rem; }
+  .hd-onb-link { margin-top: 12px; border: 0; background: none; color: #6a3eec; font: inherit; font-size: .84rem; cursor: pointer; padding: 0; text-decoration: underline; }
+  .st { padding: 14px 16px; } .st-top { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: .84rem; color: #6b6478; margin-bottom: 8px; }
+  .st-top select { border: 1px solid #dcd8e4; border-radius: 10px; padding: 6px 10px; font: inherit; background: #fff; }
+  .st-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #f0eef4; }
+  .st-m { display: flex; flex-direction: column; } .st-m b { font-size: .92rem; } .st-m span { font-size: .78rem; color: #8a8496; }
+  .st-v { font-weight: 600; color: #1f9d55; } .st-empty { color: #8a8496; font-size: .86rem; margin: 6px 0; } .st-year { margin-top: 10px; }
+  .er { max-width: 820px; margin: 0 auto; }
+  .er-nav { display: flex; align-items: flex-end; gap: 4px; border-bottom: 1px solid rgba(31, 26, 46, .08); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; }
+  .er-h { font-size: 2.2rem; margin: 6px 0 14px; width: 100%; flex-basis: 100%; }
+  .er-nav { flex-wrap: wrap; }
+  .er-nav button { display: flex; align-items: center; gap: 8px; border: 0; background: none; font: inherit; font-size: .95rem; padding: 10px 12px 12px; cursor: pointer; color: #6b6478; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+  .er-nav button svg { width: 17px; height: 17px; }
+  .er-nav button[aria-selected="true"] { color: #1f1a2e; font-weight: 600; border-bottom-color: #1f1a2e; }
+  .er-nav button:hover { color: #1f1a2e; }
+  .er-t { display: none; } .er-sub { color: #6b6478; margin: 0 0 18px; }
+  .er-years { display: flex; gap: 8px; justify-content: flex-start; margin-bottom: 6px; }
+  .er-pill { border: 1px solid rgba(31, 26, 46, .08); background: rgba(255, 255, 255, .7); border-radius: 999px; padding: 7px 16px; font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer; backdrop-filter: blur(8px); }
+  .er-pill[aria-pressed="true"] { background: #1f1a2e; color: #fff; }
+  .er-chart { margin: 26px 0 20px; position: relative; padding-right: 64px; }
+  .er-grid-lines { position: absolute; inset: 0 0 0 0; pointer-events: none; } .er-gl { position: absolute; left: 0; right: 0; border-top: 1px solid #eeeaf4; } .er-gl span { position: absolute; right: 0; top: -9px; font-size: .74rem; color: #8a8496; background: transparent; }
+  .er-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; height: 260px; align-items: end; border-bottom: 1px solid #eeeaf4; padding-bottom: 36px; position: relative; }
+  .er-col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; border: 0; background: none; cursor: pointer; padding: 0; position: relative; }
+  .er-bar { display: block; background: linear-gradient(180deg, #6a3eec 0%, #a23fd0 55%, #e0408f 100%); border-radius: 8px 8px 0 0; min-height: 0; transition: opacity .15s; }
+  .er-bar.has-up { background: linear-gradient(180deg, #c9b8ff 0%, #e2b6e8 55%, #f5b3d0 100%); }
+  .er-col:hover .er-bar { opacity: .85; }
+  .er-lab { position: absolute; bottom: -32px; left: 50%; transform: translateX(-50%); font-size: .82rem; color: #6b6478; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .er-col[aria-pressed="true"] .er-lab { background: #1f1a2e; color: #fff; font-weight: 600; }
+  .er-card { background: rgba(255, 255, 255, .92); border: 1px solid rgba(31, 26, 46, .06); border-radius: 20px; padding: 22px 24px; box-shadow: 0 6px 24px rgba(31, 26, 46, .05); backdrop-filter: blur(12px); }
+  .er-chart { background: rgba(255, 255, 255, .92); border: 1px solid rgba(31, 26, 46, .06); border-radius: 20px; padding: 22px 70px 22px 22px !important; box-shadow: 0 6px 24px rgba(31, 26, 46, .05); }
+  .er-chart .er-grid-lines { inset: 22px 22px 22px 22px; }
+  .er-card h3 { margin: 0 0 14px; font-size: 1.05rem; }
+  .er-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding-bottom: 16px; border-bottom: 1px solid #f0eef4; margin-bottom: 14px; }
+  .er-stat b { display: block; font-size: 1.5rem; } .er-stat span { font-size: .86rem; color: #6b6478; }
+  .er-stat .dot-paid::before, .er-stat .dot-up::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #6a3eec; vertical-align: 1px; }
+  .er-stat .dot-up::before { background: #fff; border: 2px solid #9b7bff; width: 6px; height: 6px; }
+  .er-how { color: #4a4558; font-size: .9rem; margin: 0 0 12px; }
+  .er-line { display: flex; align-items: center; gap: 14px; padding: 12px 14px; background: #fff; border: 1px solid #eeeaf4; border-radius: 16px; margin-bottom: 8px; }
+  .er-day { min-width: 58px; text-align: center; background: #f6f2ff; color: #6a3eec; font-weight: 600; font-size: .82rem; border-radius: 10px; padding: 7px 4px; }
+  .er-what { flex: 1; min-width: 0; display: flex; flex-direction: column; } .er-what b { font-size: .95rem; } .er-what span { font-size: .8rem; color: #8a8496; }
+  .er-amt { font-weight: 700; color: #1f9d55; white-space: nowrap; }
+  .er-empty { color: #8a8496; }
+  .er-hero { position: relative; background: #fff; border: 1px solid #eeeaf4; border-radius: 22px; padding: 34px; text-align: center; box-shadow: 0 2px 12px rgba(31, 26, 46, .05); margin-bottom: 18px; }
+  .er-hero h3 { font-size: 1.9rem; margin: 10px 0 4px; } .er-big { display: block; font-size: 1.1rem; color: #1f9d55; margin-bottom: 16px; }
+  .er-new { background: #6a3eec; color: #fff; border-radius: 999px; padding: 3px 10px; font-size: .74rem; font-weight: 600; }
+  .er-btn { border: 0; background: #f3f0f8; border-radius: 12px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; } .er-btn:hover { background: #ebe6f5; }
+  .er-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .er-tile { background: #fff; border: 1px solid #eeeaf4; border-radius: 18px; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 26px 14px 18px; font: inherit; cursor: pointer; box-shadow: 0 2px 10px rgba(31, 26, 46, .03); }
+  .er-tile b { font-size: 1.05rem; text-align: center; } .er-tile span { color: #4a4558; }
+  .er-tile:disabled { cursor: default; opacity: .6; } .er-tile:not(:disabled):hover { border-color: #c9b8ff; }
+  .er-tile-year { background: #f6f2ff; border-color: #e5dcff; } .er-tile-year b { color: #4b2bb0; }
+  @media (max-width: 860px) { .er-h { font-size: 1.7rem; } .er-nav { flex-wrap: nowrap; } .er-nav .er-h { display: none; } .er-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .er-bars { gap: 3px; height: 180px; } .er-lab { font-size: .72rem; padding: 2px 6px; } .er-chart { padding: 16px 48px 16px 12px !important; } .er-chart .er-grid-lines { inset: 16px 12px 16px 12px; } .er-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; } .er-stat b { font-size: 1.02rem; } .er-stat span { font-size: .74rem; } .er-card { padding: 18px 16px; } .er-line { gap: 10px; padding: 10px 12px; } .er-day { min-width: 48px; font-size: .74rem; } .er-amt { font-size: .9rem; } }
   .imp { border: 1px dashed #c9bdf6; background: #faf8ff; border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; }
   .imp-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; } .imp-h b { font-size: .95rem; } .imp-h span { font-size: .84rem; color: #6b6478; }
   .imp-row { display: flex; gap: 8px; } .imp-row input { flex: 1; min-width: 0; border: 1px solid #dcd8e4; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: .9rem; background: #fff; }

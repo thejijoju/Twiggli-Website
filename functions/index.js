@@ -1709,6 +1709,185 @@ const caller = async (req) => {
 const grant = (email, slug) =>
   getFirestore().doc(`hostMembers/${email}`).set({ slugs: FieldValue.arrayUnion(slug), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
 
+// ── Monthly commission statement for hosts (Jirel 29.11.26) ─────────────
+// One email per host on the 2nd of each month for the month before: every
+// booking paid through Twiggli, what guests paid, the commission and what
+// the host received. It is the host's receipt for their tax return (the
+// "2 Belege" Aurélie asked for). Twiggli is a Kleinunternehmer: no VAT on
+// the commission (§ 19 UStG). Jirel can preview it first (statementPreview).
+const TWIGGLI_LEGAL = { name: 'Twiggli UG (haftungsbeschränkt)', addr: 'Rodenkirchener Str. 147, 50997 Köln', tax: '5219/5837/3439' };
+const monthRange = (ym) => { const [y, m] = ym.split('-').map(Number); return [Date.UTC(y, m - 1, 1) - 3600000, Date.UTC(y, m, 1) - 3600000]; };
+const lastMonth = () => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
+const ms = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : Number(t) || 0);
+/** Every line for every host in a month: { slug: [{ day, what, people, paid, fee, payout, how }] } (cents). */
+const statementLines = async (ym, range = null) => {
+  const [from, to] = range ?? monthRange(ym);
+  const db = getFirestore();
+  const out = {};
+  const add = (slug, line) => { if (slug) (out[slug] ??= []).push(line); };
+  const inMonth = (t) => t >= from && t < to;
+  for (const d of (await db.collection('bookings').where('status', '==', 'paid').get()).docs) {
+    const b = d.data(); const t = ms(b.paidAt) || ms(b.createdAt);
+    if (!inMonth(t) || !(b.amount > 0)) continue;
+    const paid = b.amount - (b.voucherCents ?? 0);
+    if (paid <= 0) continue; // fully paid by voucher: listed under vouchers below
+    add(b.slug, { day: b.date || new Date(t).toISOString().slice(0, 10), what: b.title || 'Workshop', people: b.people || 1, paid, fee: b.fee ?? 0, payout: paid - (b.fee ?? 0), how: 'stripe' });
+  }
+  for (const d of (await db.collection('voucherPayouts').get()).docs) {
+    const v = d.data(); const t = ms(v.at);
+    if (!inMonth(t)) continue;
+    add(v.hostSlug, { day: new Date(t).toISOString().slice(0, 10), what: v.what || 'Gutschein', people: 0, paid: v.voucherCents ?? 0, fee: v.feeCents ?? 0, payout: v.netCents ?? 0, how: v.status === 'paid' ? 'voucher' : 'voucher-bank' });
+  }
+  for (const d of (await db.collection('formRequests').where('hold.settled', '==', 'taken').get()).docs) {
+    const x = d.data(); const h = x.hold ?? {}; const t = Number(h.settledAt) || 0;
+    if (!inMonth(t) || !(h.chargeCents > 0)) continue;
+    add(x.hostSlug, { day: String(x.fields?.Date ?? '').match(/\d{4}-\d\d-\d\d/)?.[0] ?? new Date(t).toISOString().slice(0, 10), what: text(x.fields?.Workshop, 120) || 'Workshop', people: Number(String(x.fields?.People ?? '').match(/\d+/)?.[0]) || 1, paid: h.chargeCents, fee: h.feeCents ?? 0, payout: h.payoutCents ?? h.chargeCents, how: 'twiggli' });
+  }
+  for (const k of Object.keys(out)) out[k].sort((a, b) => a.day.localeCompare(b.day));
+  return out;
+};
+const STMT = {
+  de: { subj: (m) => `Deine Twiggli-Abrechnung ${m}`, hi: 'Hallo', intro: (m) => `hier ist deine Abrechnung für <b>${m}</b>: alle Buchungen, die über <b>Twiggli</b> bezahlt wurden, mit Provision und Auszahlung. Du kannst sie als Beleg für deine Steuer verwenden.`, cols: ['Datum', 'Workshop', 'Gäste zahlten', 'Provision', 'Für dich'], tot: 'Summe', how: { stripe: 'über Stripe, direkt an dich', voucher: 'Gutschein, an dein Stripe überwiesen', 'voucher-bank': 'Gutschein, Überweisung durch Twiggli', twiggli: 'über Twiggli kassiert, Überweisung durch Twiggli' }, owed: (e) => `Davon überweist dir <b>Twiggli</b> noch <b>${e}</b> auf dein Bankkonto.`, no: 'Rechnungsnummer', vat: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.', tax: 'Steuernummer', q: 'Fragen? Antworte einfach auf diese E-Mail.', bye: 'Liebe Grüße', sig: 'Jirel, Gründerin @ <b>Twiggli</b>', loc: 'de-DE' },
+  en: { subj: (m) => `Your Twiggli statement ${m}`, hi: 'Hi', intro: (m) => `here is your statement for <b>${m}</b>: every booking paid through <b>Twiggli</b>, with the commission and your payout. You can use it as a receipt for your taxes.`, cols: ['Date', 'Workshop', 'Guests paid', 'Commission', 'For you'], tot: 'Total', how: { stripe: 'via Stripe, straight to you', voucher: 'voucher, sent to your Stripe', 'voucher-bank': 'voucher, bank transfer by Twiggli', twiggli: 'collected by Twiggli, bank transfer by Twiggli' }, owed: (e) => `Of this, <b>Twiggli</b> will still transfer <b>${e}</b> to your bank account.`, no: 'Statement no.', vat: 'No VAT is charged under § 19 UStG (small business).', tax: 'Tax number', q: 'Questions? Just reply to this email.', bye: 'Warm regards', sig: 'Jirel, Founder @ <b>Twiggli</b>', loc: 'en-GB' },
+  fr: { subj: (m) => `Ton relevé Twiggli ${m}`, hi: 'Coucou', intro: (m) => `voici ton relevé pour <b>${m}</b> : toutes les réservations payées via <b>Twiggli</b>, avec la commission et ton versement. Tu peux l’utiliser comme justificatif pour tes impôts.`, cols: ['Date', 'Atelier', 'Payé par les participants', 'Commission', 'Pour toi'], tot: 'Total', how: { stripe: 'via Stripe, directement chez toi', voucher: 'bon cadeau, versé sur ton Stripe', 'voucher-bank': 'bon cadeau, virement par Twiggli', twiggli: 'encaissé par Twiggli, virement par Twiggli' }, owed: (e) => `Twiggli doit encore te virer <b>${e}</b> sur ton compte bancaire.`, no: 'N° de relevé', vat: 'TVA non applicable, art. 19 UStG (petite entreprise allemande).', tax: 'Numéro fiscal', q: 'Des questions ? Réponds simplement à cet e-mail.', bye: 'Belle journée', sig: 'Jirel, fondatrice @ <b>Twiggli</b>', loc: 'fr-FR' },
+};
+// Friendly layout (Jirel 29.11.26: "this table gives me whiplash… help hosts
+// focus on their craft"): one big number, the bookings as calm cards, the
+// commission explained in words, the legal lines small at the very bottom.
+const RPT = {
+  de: { earned: (p) => `Das hast du ${p} verdient`, from: (n, g) => `aus ${n} ${n === 1 ? 'Buchung' : 'Buchungen'}${g ? ` · ${g} ${g === 1 ? 'Gast' : 'Gäste'}` : ''}`, how: (paid, fee) => `Gäste haben <b>${paid}</b> bezahlt. Davon gehen <b>${fee}</b> als Provision an <b>Twiggli</b>, der Rest gehört dir.`, list: 'Deine Buchungen', months: 'Dein Jahr', top: 'Deine beliebtesten Workshops', none: 'In diesem Zeitraum gab es noch keine Buchungen über Twiggli.', guests: (n) => `${n} ${n === 1 ? 'Gast' : 'Gäste'}`, legal: 'Rechtliches' },
+  en: { earned: (p) => `You earned this ${p}`, from: (n, g) => `from ${n} ${n === 1 ? 'booking' : 'bookings'}${g ? ` · ${g} ${g === 1 ? 'guest' : 'guests'}` : ''}`, how: (paid, fee) => `Guests paid <b>${paid}</b>. <b>${fee}</b> of it is the <b>Twiggli</b> commission, the rest is yours.`, list: 'Your bookings', months: 'Your year', top: 'Your most popular workshops', none: 'No bookings through Twiggli in this period yet.', guests: (n) => `${n} ${n === 1 ? 'guest' : 'guests'}`, legal: 'Legal' },
+  fr: { earned: (p) => `Ce que tu as gagné ${p}`, from: (n, g) => `grâce à ${n} réservation${n === 1 ? '' : 's'}${g ? ` · ${g} participant${g === 1 ? '' : 's'}` : ''}`, how: (paid, fee) => `Les participants ont payé <b>${paid}</b>. <b>${fee}</b> vont à <b>Twiggli</b> comme commission, le reste est pour toi.`, list: 'Tes réservations', months: 'Ton année', top: 'Tes ateliers les plus demandés', none: 'Pas encore de réservations via Twiggli sur cette période.', guests: (n) => `${n} participant${n === 1 ? '' : 's'}`, legal: 'Mentions légales' },
+};
+/** The body both the email and the PDF use (inline styles, so it works in every mail app). */
+const reportBody = (lines, T, R, period, opts = {}) => {
+  const eur = (c) => (c / 100).toLocaleString(T.loc, { style: 'currency', currency: 'EUR' });
+  const sum = (k, ls = lines) => ls.reduce((n, l) => n + (l[k] || 0), 0);
+  const guests = lines.reduce((n, l) => n + (l.people || 0), 0);
+  const owed = lines.filter((l) => l.how === 'twiggli' || l.how === 'voucher-bank').reduce((n, l) => n + l.payout, 0);
+  const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(T.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const hero = `<div style="background:#fff;border:1px solid #eeeaf4;border-radius:18px;padding:22px 22px 18px;margin:16px 0 18px;box-shadow:0 2px 10px rgba(31,26,46,.04)">
+<div style="font-size:13px;color:#6b6478">${R.earned(esc(period))}</div>
+<div style="font-size:38px;font-weight:700;color:#1f9d55;line-height:1.15;margin:4px 0">${eur(sum('payout'))}</div>
+<div style="font-size:13px;color:#6b6478">${R.from(lines.length, guests)}</div>
+${lines.length ? `<div style="font-size:13px;color:#4a4558;margin-top:12px;line-height:1.55">${R.how(eur(sum('paid')), eur(sum('fee')))}</div>` : ''}
+${owed ? `<div style="font-size:13px;color:#4b2bb0;background:#f6f2ff;border-radius:12px;padding:8px 12px;margin-top:10px">💸 ${T.owed(eur(owed))}</div>` : ''}</div>`;
+  if (!lines.length) return `${hero}<p style="color:#8a8496;font-size:14px">${R.none}</p>`;
+  const card = (l) => `<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #eeeaf4;border-radius:14px;margin:0 0 8px;background:#fff">
+<div style="min-width:52px;text-align:center;background:#f6f2ff;border-radius:10px;padding:6px 4px;font-size:12px;font-weight:600;color:#6a3eec">${esc(day(l.day))}</div>
+<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">${esc(l.what)}</div><div style="font-size:12px;color:#8a8496">${l.people ? `${R.guests(l.people)} · ` : ''}${esc(T.how[l.how] ?? '')}</div></div>
+<div style="text-align:right;white-space:nowrap"><div style="font-size:15px;font-weight:700;color:#1f9d55">+${eur(l.payout)}</div><div style="font-size:11px;color:#a29bb0">${eur(l.paid)} − ${eur(l.fee)}</div></div></div>`;
+  let extra = '';
+  if (opts.byMonth) {
+    const max = Math.max(1, ...opts.byMonth.map(([, ls]) => sum('payout', ls)));
+    extra += `<h2 style="font-size:17px;margin:22px 0 10px">${R.months}</h2><div style="border:1px solid #eeeaf4;border-radius:18px;padding:18px 14px 10px;background:#fff"><div style="display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid #eeeaf4">` + opts.byMonth.map(([, ls]) => { const v = sum('payout', ls); return `<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%"><div style="height:${v ? Math.max(4, Math.round(v / max * 100)) : 0}%;background:linear-gradient(180deg,#6a3eec 0%,#a23fd0 55%,#e0408f 100%);border-radius:6px 6px 0 0"></div></div>`; }).join('') + `</div><div style="display:flex;gap:6px;margin-top:6px">` + opts.byMonth.map(([m, ls]) => `<div style="flex:1;text-align:center;font-size:10px;color:#6b6478">${esc(m.split(' ')[0].slice(0, 3))}<br><b style="color:#24272e;font-size:9.5px">${sum('payout', ls) ? eur(sum('payout', ls)).replace(/,00/, '') : ''}</b></div>`).join('') + `</div></div>`;
+    const byWs = {}; for (const l of lines) (byWs[l.what] ??= []).push(l);
+    const top = Object.entries(byWs).sort((x, y) => sum('payout', y[1]) - sum('payout', x[1])).slice(0, 5);
+    extra += `<h2 style="font-size:17px;margin:22px 0 10px">${R.top}</h2>` + top.map(([w, ls]) => `<div style="display:flex;justify-content:space-between;padding:10px 14px;border:1px solid #eeeaf4;border-radius:14px;margin:0 0 8px;font-size:14px"><span><b>${esc(w)}</b> <span style="color:#8a8496;font-size:12px">· ${ls.length}×</span></span><b style="color:#1f9d55">${eur(sum('payout', ls))}</b></div>`).join('');
+    return hero + extra;
+  }
+  return `${hero}<h2 style="font-size:17px;margin:20px 0 10px">${R.list}</h2>${lines.map(card).join('')}`;
+};
+const legalLines = (T, no) => `<p style="font-size:10.5px;color:#a29bb0;line-height:1.55;margin-top:26px;border-top:1px solid #eeeaf4;padding-top:10px">${T.no}: ${esc(no)} · ${new Date().toLocaleDateString(T.loc)}<br>${esc(TWIGGLI_LEGAL.name)} · ${esc(TWIGGLI_LEGAL.addr)} · ${T.tax} ${TWIGGLI_LEGAL.tax}<br>${T.vat}</p>`;
+const statementMail = (slug, ym, lines, who, lang) => {
+  const T = STMT[lang] ?? STMT.de; const R = RPT[lang] ?? RPT.de;
+  const month = new Date(`${ym}-15T12:00:00Z`).toLocaleDateString(T.loc, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const sum = (k) => lines.reduce((n, l) => n + (l[k] || 0), 0);
+  const no = `TW-${ym.replace('-', '')}-${slug.toUpperCase().slice(0, 12)}`;
+  const intro = { de: `deine Abrechnung für ${esc(month)} ist da. Du findest sie jederzeit auch in deinem Konto unter <i>Einstellungen → Zahlungen</i>, als PDF für deine Steuer.`, en: `your statement for ${esc(month)} is here. You'll also find it any time in your account under <i>Settings → Payment</i>, as a PDF for your taxes.`, fr: `ton relevé de ${esc(month)} est là. Tu le retrouves à tout moment dans ton compte, sous <i>Réglages → Paiement</i>, en PDF pour tes impôts.` }[lang] ?? '';
+  const html = `<div style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.6;color:#24272e;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="40" height="40" style="border-radius:10px"><p>${T.hi} ${esc(who?.firstName || '')},</p><p>${intro}</p>${reportBody(lines, T, R, { de: 'im ', en: 'in ', fr: 'en ' }[lang] + month)}<p>${T.q}</p><p>${T.bye} 💛<br>${T.sig}</p>${legalLines(T, no)}</div>`;
+  return { subject: T.subj(month), html, no, total: sum('paid'), fee: sum('fee') };
+};
+// The host's own reports in the dashboard (Jirel 29.11.26, as Airbnb's
+// earnings reports): one row per month with a PDF, and a yearly report.
+// The page prints the HTML as a PDF ("Als PDF speichern").
+const reportDoc = (slug, title, sub, lines, who, lang, byMonth, period = '') => {
+  const T = STMT[lang] ?? STMT.de; const R = RPT[lang] ?? RPT.de;
+  const no = `TW-${period || title.replace(/\D/g, '')}-${slug.toUpperCase().slice(0, 12)}`;
+  const when = byMonth ? title : ({ de: 'im ', en: 'in ', fr: 'en ' }[lang] ?? '') + title;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli ${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{margin:16mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Poppins,Tahoma,Arial,sans-serif;color:#24272e;max-width:640px;margin:28px auto;padding:0 18px;background:#fff}h1{font-size:28px;margin:22px 0 0}@media print{.noprint{display:none}}</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><img src="${SITE}/img/logo.png" width="36" height="36" style="border-radius:9px" alt=""><b style="font-size:20px">Twiggli</b></div><button class="noprint" onclick="print()" style="background:#6a3eec;color:#fff;border:0;border-radius:999px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer">PDF ⬇</button></div>
+<h1>${esc(title)}</h1><div style="color:#6b6478;font-size:14px">${esc(sub)} · ${esc(who?.name || who?.firstName || slug)}</div>
+${reportBody(lines, T, R, when, byMonth ? { byMonth } : {})}
+${legalLines(T, no)}
+</body></html>`;
+};
+export const hostStatement = onRequest({ region: 'europe-west3', maxInstances: 5, cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email) return res.status(401).json({ error: 'Not signed in' });
+  const slug = String(req.body?.slug ?? '');
+  if (!SLUG.test(slug) || !(ADMINS.includes(email) || (await mayEdit(email, slug)))) return res.status(403).json({ error: 'Not your page' });
+  let who = null; try { who = await hostContact(slug); } catch { /* sheet */ }
+  const lang = String(req.body?.lang ?? '') || (await hostPrefs(slug).catch(() => ({}))).lang || who?.lang || 'de';
+  const T = STMT[lang] ?? STMT.de;
+  const year = Number(String(req.body?.year ?? new Date().getUTCFullYear()));
+  if (!(year >= 2025 && year <= 2100)) return res.status(400).json({ error: 'year' });
+  const all = (await statementLines('', [Date.UTC(year, 0, 1) - 3600000, Date.UTC(year + 1, 0, 1) - 3600000]))[slug] ?? [];
+  const monthName = (m) => new Date(Date.UTC(year, m - 1, 15)).toLocaleDateString(T.loc, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const months = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
+    const [from, to] = monthRange(`${year}-${String(m).padStart(2, '0')}`);
+    const ls = all.filter((l) => { const t = Date.parse(`${l.day}T12:00:00Z`); return t >= from && t < to; });
+    return { m, name: monthName(m), lines: ls };
+  });
+  const sum = (k, ls) => ls.reduce((n, l) => n + (l[k] || 0), 0);
+  const action = String(req.body?.action ?? 'list');
+  if (action === 'list') {
+    const today = new Date().toISOString().slice(0, 10);
+    return res.status(200).json({ year, months: months.map((x) => ({ m: x.m, name: x.name, bookings: x.lines.length, paid: sum('paid', x.lines), fee: sum('fee', x.lines), payout: sum('payout', x.lines), lines: x.lines.map((l) => ({ ...l, upcoming: l.day > today })) })), total: { paid: sum('paid', all), fee: sum('fee', all), payout: sum('payout', all) } });
+  }
+  const m = Number(req.body?.month ?? 0);
+  if (m >= 1 && m <= 12) {
+    const x = months[m - 1];
+    return res.status(200).json({ html: reportDoc(slug, `${x.name}`, `${(STMT[lang] ?? STMT.de).subj('').trim()}`, x.lines, who, lang, null, `${year}${String(m).padStart(2, '0')}`) });
+  }
+  return res.status(200).json({ html: reportDoc(slug, String(year), lang === 'de' ? 'Jahresbericht' : lang === 'fr' ? 'Rapport annuel' : 'Earnings report', all, who, lang, months.map((x) => [x.name, x.lines])) });
+});
+
+/** On the 2nd at 08:40: last month's statement to every host who had bookings. */
+export const monthlyStatements = onCron({ schedule: '40 8 2 * *', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 1, timeoutSeconds: 300 }, async () => {
+  const ym = lastMonth();
+  const all = await statementLines(ym);
+  const db = getFirestore();
+  const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+  const log = []; const done = [];
+  for (const [slug, lines] of Object.entries(all)) {
+    const ref = db.doc(`statements/${ym}_${slug}`);
+    if ((await ref.get()).exists) continue; // never twice
+    let who = null; try { who = await hostContact(slug); } catch { /* sheet */ }
+    if (!who?.emails?.length) { done.push(`${slug}: NOT sent (no email)`); continue; }
+    const lang = (await hostPrefs(slug).catch(() => ({}))).lang || who.lang || HOST_LANG[slug] || 'de';
+    const m = statementMail(slug, ym, lines, who, lang);
+    try {
+      await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, replyTo: SENDER, to: who.emails, bcc: INBOX, subject: m.subject, html: m.html, text: m.html.replace(/<br>/g, '\n').replace(/<\/(p|tr)>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ') });
+      await ref.set({ slug, month: ym, no: m.no, totalCents: m.total, feeCents: m.fee, sentTo: who.emails, at: Date.now() });
+      done.push(`${slug}: ${(m.total / 100).toFixed(2)} € paid, ${(m.fee / 100).toFixed(2)} € commission`);
+      const t = new Date().toLocaleString('de-DE', { timeZone: 'Europe/Berlin', day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }).split(', ');
+      log.push([t[0], t[1], who.firstName || slug, `${slug} (Host)`, 'E-Mail', 'raus', `Monatsabrechnung ${ym} (${m.no}): ${(m.total / 100).toFixed(2)} € Umsatz, ${(m.fee / 100).toFixed(2)} € Provision`, '', `Gmail: ${m.subject}`, 'Twiggli (automatisch)']);
+    } catch (err) { done.push(`${slug}: NOT sent (${err?.message})`); }
+  }
+  if (log.length) await protokoll(log);
+  if (done.length) await mailJirel({ subject: `Monthly statements ${ym}: ${done.length} hosts`, text: done.join('\n') }).catch(() => {});
+});
+/** Jirel's preview: ?month=2026-11 (&slug=…) shows the statements without sending (signed in as admin, POST from the dashboard). */
+export const statementPreview = onRequest({ region: 'europe-west3', maxInstances: 2, cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email || !ADMINS.includes(email)) return res.status(403).json({ error: 'Admins only' });
+  const ym = /^\d{4}-\d\d$/.test(String(req.body?.month ?? '')) ? String(req.body.month) : lastMonth();
+  const all = await statementLines(ym);
+  const only = String(req.body?.slug ?? '');
+  const items = [];
+  for (const [slug, lines] of Object.entries(all)) {
+    if (only && slug !== only) continue;
+    let who = null; try { who = await hostContact(slug); } catch { /* sheet */ }
+    const lang = (await hostPrefs(slug).catch(() => ({}))).lang || who?.lang || 'de';
+    const m = statementMail(slug, ym, lines, who, lang);
+    items.push({ slug, to: who?.emails ?? [], subject: m.subject, html: m.html, totalCents: m.total, feeCents: m.fee });
+  }
+  return res.status(200).json({ month: ym, items });
+});
+
 // ── Jirel's host table (28.11.26) ───────────────────────────────────────
 // Everyone we work with or write to, in five stages that update themselves:
 // live (signed in + Stripe), stripe (signed in, no Stripe), invited
@@ -1771,9 +1950,9 @@ const crmContacts = async () => {
 
 const REMIND = {
   stripe: {
-    de: { s: 'Dein Twiggli-Konto: nur noch Stripe verbinden', h: (n) => `Hallo ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 Person hat' : `${r} Personen haben`}</b> in den letzten 30 Tagen nach deinem Workshop gefragt. ` : ''}Dein Konto auf <b>Twiggli</b> ist fast fertig: Es fehlt nur noch Stripe (ca. 5 Minuten). Danach können Gäste direkt bei dir buchen und das Geld kommt direkt bei dir an.`, b: 'Stripe jetzt verbinden', f: 'Wenn etwas hakt, antworte einfach auf diese E-Mail.', sig: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
-    en: { s: 'Your Twiggli account: just connect Stripe', h: (n) => `Hi ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 person has' : `${r} people have`}</b> asked about your workshop in the last 30 days. ` : ''}Your <b>Twiggli</b> account is almost ready: only Stripe is missing (about 5 minutes). Then guests can book you directly and the money goes straight to you.`, b: 'Connect Stripe now', f: 'If anything is unclear, just reply to this email.', sig: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
-    fr: { s: 'Ton compte Twiggli : plus que Stripe', h: (n) => `Bonjour ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 personne a' : `${r} personnes ont`}</b> demandé ton atelier ces 30 derniers jours. ` : ''}Ton compte <b>Twiggli</b> est presque prêt : il ne manque que Stripe (environ 5 minutes). Ensuite, les invités réservent directement chez toi et l’argent arrive directement chez toi.`, b: 'Connecter Stripe', f: 'Si quelque chose bloque, réponds simplement à cet e-mail.', sig: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
+    de: { s: 'Dein Twiggli-Konto: nur noch Auszahlungen einrichten', h: (n) => `Hallo ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 Person hat' : `${r} Personen haben`}</b> in den letzten 30 Tagen nach deinem Workshop gefragt. ` : ''}Dein Konto auf <b>Twiggli</b> ist fast fertig: Es fehlen nur noch deine Auszahlungen: Bankkonto und ein paar Angaben, direkt in deinem Konto (ca. 5 Minuten). Danach können Gäste direkt bei dir buchen und das Geld kommt direkt bei dir an.`, b: 'Auszahlungen einrichten', f: 'Wenn etwas hakt, antworte einfach auf diese E-Mail.', sig: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
+    en: { s: 'Your Twiggli account: just set up your payouts', h: (n) => `Hi ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 person has' : `${r} people have`}</b> asked about your workshop in the last 30 days. ` : ''}Your <b>Twiggli</b> account is almost ready: only your payouts are missing: your bank account and a few details, right in your account (about 5 minutes). Then guests can book you directly and the money goes straight to you.`, b: 'Set up payouts', f: 'If anything is unclear, just reply to this email.', sig: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
+    fr: { s: 'Ton compte Twiggli : plus que tes paiements', h: (n) => `Bonjour ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 personne a' : `${r} personnes ont`}</b> demandé ton atelier ces 30 derniers jours. ` : ''}Ton compte <b>Twiggli</b> est presque prêt : il ne manque que tes paiements : ton compte bancaire et quelques infos, directement dans ton compte (environ 5 minutes). Ensuite, les invités réservent directement chez toi et l’argent arrive directement chez toi.`, b: 'Configurer les paiements', f: 'Si quelque chose bloque, réponds simplement à cet e-mail.', sig: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
   },
   invite: {
     de: { s: 'Dein persönlicher Link zu Twiggli', h: (n) => `Hallo ${n},`, p: (r) => `${r ? `<b>${r === 1 ? '1 Person hat' : `${r} Personen haben`}</b> in den letzten 30 Tagen nach deinem Workshop gefragt. ` : ''}Dein Konto auf <b>Twiggli</b> wartet auf dich. Mit deinem persönlichen Link legst du es in einer Minute an. Danach kannst du unter <i>Angebote</i> einfach den Link zu deiner Website einfügen: <b>Twiggli</b> übernimmt deine Workshops als Entwurf, du prüfst und veröffentlichst.`, b: 'Konto anlegen', f: 'Die Plattform-Provision beträgt 15 %. Fragen? Antworte einfach auf diese E-Mail.', sig: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
@@ -1891,7 +2070,7 @@ export const hostCrm = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_P
       await db.collection('crmLog').add({ at: Date.now(), kind, slug: r.slugs[0] ?? '', name: r.name, by: email });
       result.push({ key: k, sent: true });
       const [d, t] = berlin();
-      log.push([d, t, r.person || r.name, `${r.name} (Host)`, 'E-Mail', 'raus', kind === 'stripe' ? 'Erinnerung: Stripe verbinden (Dashboard, automatisch)' : 'Erinnerung: persönlicher Konto-Link (Dashboard, automatisch)', '', `Gmail: ${m.subject}`, 'Twiggli Dashboard']);
+      log.push([d, t, r.person || r.name, `${r.name} (Host)`, 'E-Mail', 'raus', kind === 'stripe' ? 'Erinnerung: Auszahlungen einrichten (Dashboard, automatisch)' : 'Erinnerung: persönlicher Konto-Link (Dashboard, automatisch)', '', `Gmail: ${m.subject}`, 'Twiggli Dashboard']);
     } catch (err) { result.push({ key: k, sent: false, why: `mail: ${err?.message}` }); }
   }
   await dayRef.set({ count: today }, { merge: true });
@@ -2066,9 +2245,9 @@ export const hostJoin = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_
   const path = lang === 'de' ? '/de/host/account/' : lang === 'fr' ? '/fr/host/account/' : '/host/account/';
   const hi = first || name;
   const T = {
-    de: { subject: 'Willkommen bei Twiggli: lege jetzt dein Konto an', h: `Hallo ${esc(hi)},`, p1: 'schön, dass du dabei bist! Ich habe dich als Gastgeber*in bei <b>Twiggli</b> freigeschaltet.', p2: `So geht es weiter: Melde dich mit <b>dieser E-Mail-Adresse</b> an. Deine eigene Seite wartet dort schon auf dich. Trag deine Workshops, Fotos, Preise und Termine ein, verbinde Stripe für die Zahlungen und klicke dann auf „Seite veröffentlichen". Ich schaue sie mir an und schalte sie frei.`, btn: 'Konto anlegen', p3: 'Die Plattform-Provision beträgt 15 %. Wenn du Fragen hast, antworte einfach auf diese E-Mail.', sig: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
-    en: { subject: 'Welcome to Twiggli: create your account', h: `Hi ${esc(hi)},`, p1: 'lovely to have you! I have approved you as a host on <b>Twiggli</b>.', p2: 'Next step: sign in with <b>this email address</b>. Your own page is already waiting for you there. Add your workshops, photos, prices and dates, connect Stripe for payments, then click "Publish my page". I will have a look and switch it on.', btn: 'Create my account', p3: 'The platform commission is 15%. If you have any questions, just reply to this email.', sig: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
-    fr: { subject: 'Bienvenue sur Twiggli : crée ton compte', h: `Bonjour ${esc(hi)},`, p1: 'ravie de t’accueillir ! Je t’ai validé·e comme hôte sur <b>Twiggli</b>.', p2: 'Prochaine étape : connecte-toi avec <b>cette adresse e-mail</b>. Ta page t’y attend déjà. Ajoute tes ateliers, photos, prix et dates, connecte Stripe pour les paiements, puis clique sur « Publier ma page ». Je la regarde et je la mets en ligne.', btn: 'Créer mon compte', p3: 'La commission de la plateforme est de 15 %. Pour toute question, réponds simplement à cet e-mail.', sig: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
+    de: { subject: 'Willkommen bei Twiggli: lege jetzt dein Konto an', h: `Hallo ${esc(hi)},`, p1: 'schön, dass du dabei bist! Ich habe dich als Gastgeber*in bei <b>Twiggli</b> freigeschaltet.', p2: `So geht es weiter: Melde dich mit <b>dieser E-Mail-Adresse</b> an. Deine eigene Seite wartet dort schon auf dich. Trag deine Workshops, Fotos, Preise und Termine ein, richte deine Auszahlungen ein und klicke dann auf „Seite veröffentlichen". Ich schaue sie mir an und schalte sie frei.`, btn: 'Konto anlegen', p3: 'Die Plattform-Provision beträgt 15 %. Wenn du Fragen hast, antworte einfach auf diese E-Mail.', sig: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
+    en: { subject: 'Welcome to Twiggli: create your account', h: `Hi ${esc(hi)},`, p1: 'lovely to have you! I have approved you as a host on <b>Twiggli</b>.', p2: 'Next step: sign in with <b>this email address</b>. Your own page is already waiting for you there. Add your workshops, photos, prices and dates, set up your payouts, then click "Publish my page". I will have a look and switch it on.', btn: 'Create my account', p3: 'The platform commission is 15%. If you have any questions, just reply to this email.', sig: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
+    fr: { subject: 'Bienvenue sur Twiggli : crée ton compte', h: `Bonjour ${esc(hi)},`, p1: 'ravie de t’accueillir ! Je t’ai validé·e comme hôte sur <b>Twiggli</b>.', p2: 'Prochaine étape : connecte-toi avec <b>cette adresse e-mail</b>. Ta page t’y attend déjà. Ajoute tes ateliers, photos, prix et dates, configure tes paiements, puis clique sur « Publier ma page ». Je la regarde et je la mets en ligne.', btn: 'Créer mon compte', p3: 'La commission de la plateforme est de 15 %. Pour toute question, réponds simplement à cet e-mail.', sig: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
   }[lang];
   const html = `<div style="font-family:Tahoma,Verdana,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="44" height="44" style="border-radius:10px"><p>${T.h}</p><p>${T.p1}</p><p>${T.p2}</p><p><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${T.btn}</a></p><p>${T.p3}</p><p>${T.sig}</p></div>`;
   // Her personal link for this host (the same invite links as for prepared
@@ -2989,7 +3168,7 @@ const stripeReady = async (email) => {
 
 const newHostEvent = async (req, res, email, uid, body) => {
   const db = getFirestore();
-  if (!(await stripeReady(email))) return res.status(409).json({ error: 'stripe', message: 'Connect Stripe to publish' });
+  if (!(await stripeReady(email))) return res.status(409).json({ error: 'stripe', message: 'Set up payouts to publish' });
   const name = text(body.hostName, 80);
   if (!name) return res.status(400).json({ error: 'name', message: 'Please add your name or your studio’s name' });
   const appRef = db.doc(`hostApplications/${email}`);
@@ -3137,7 +3316,7 @@ export const hostEventSave = onRequest({ region: 'europe-west3', secrets: [GMAIL
   // (publicEvents "payable"), so editing them never needs Stripe first.
   const followsWorkshop = reqOnly === undefined && !!(ev.replaces || prev?.replaces);
   if (ev.price > 0 && reqOnly !== true && !followsWorkshop && !(await getFirestore().doc(`hostMembers/${owner}`).get()).data()?.stripe?.chargesEnabled) {
-    return res.status(409).json({ error: 'stripe', message: 'Connect Stripe before you set a price' });
+    return res.status(409).json({ error: 'stripe', message: 'Set up payouts before you set a price' });
   }
   if (id) {
     if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return res.status(400).json({ error: 'Bad id' });
@@ -3637,6 +3816,7 @@ const mailStripeNews = async (email, what) => {
   } catch (err) { console.error('stripe news mail', err?.message); }
 };
 
+let platformAcct = null; // Twiggli's own Stripe account id (cached per instance)
 export const hostStripe = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD] }, async (req, res) => {
   if (!allow(req, res)) return;
   const who = await callerIds(req);
@@ -3697,7 +3877,7 @@ export const hostStripe = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY, GMA
       redirect_uri: `${FUNCTIONS_URL}/hostStripeOAuth`, stripe_landing: 'login', 'stripe_user[email]': email });
     return res.status(200).json({ url: `https://connect.stripe.com/oauth/authorize?${q}` });
   }
-  if (action !== 'connect') return res.status(400).json({ error: 'Bad request' });
+  if (action !== 'connect' && action !== 'session') return res.status(400).json({ error: 'Bad request' });
   if (!accountId) {
     const p = new URLSearchParams({ type: 'standard', country: 'DE', email });
     p.set('metadata[twiggli_email]', email);
@@ -3706,6 +3886,18 @@ export const hostStripe = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY, GMA
     if (!r.ok) return res.status(502).json({ error: a?.error?.message ?? 'Stripe error' });
     accountId = a.id;
     await memberRef.set({ stripe: { accountId, chargesEnabled: false, createdAt: FieldValue.serverTimestamp() } }, { merge: true });
+  }
+  // "Auszahlungen einrichten" inside the Twiggli dashboard (Jirel 29.11.26):
+  // Stripe's embedded onboarding, so the host never leaves Twiggli. The page
+  // needs the platform's account id to pick the matching publishable key.
+  if (action === 'session') {
+    const p = new URLSearchParams({ account: accountId });
+    p.set('components[account_onboarding][enabled]', 'true');
+    const r = await stripe(key, 'account_sessions', p);
+    const sess = await r.json();
+    if (!r.ok) return res.status(502).json({ error: sess?.error?.message ?? 'Stripe error' });
+    platformAcct ??= await stripe(key, 'account').then((x) => x.json()).then((x) => String(x?.id ?? '')).catch(() => '');
+    return res.status(200).json({ clientSecret: sess.client_secret, platform: platformAcct });
   }
   // From the app: a page saying "go back to the app".
   const back = req.body?.app ? `${SITE}/stripe-connect-setup-completed/` : stripeBack(stripeLang(req.body?.lang));
