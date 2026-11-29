@@ -110,12 +110,18 @@ const priceText = !priceRange
   : priceRange[0] === 0 && priceRange[1] === 0 ? t.free
   : priceRange[0] === priceRange[1] ? `${money(priceRange[0])} · ${t.perPerson}`
   : `${money(priceRange[0])}–${money(priceRange[1])} · ${t.perPerson}`;
+// A date request for single places shows the price of the host's own dates,
+// not the group price (Cristina 29.11.26 saw "€35–€75" for a public workshop).
+const datedRange = getHostPriceRanges().get(host.slug);
+const wishPrice = takesIndividuals(host.slug) && datedRange
+  ? (datedRange[0] === datedRange[1] ? `${money(datedRange[0])} · ${t.perPerson}` : `${money(datedRange[0])}–${money(datedRange[1])} · ${t.perPerson}`)
+  : priceRange ? priceText : undefined;
 const wishAttrs = {
   'data-book': 'wish',
   'data-book-title': sessions[0]?.title ?? host.specialty,
   'data-book-host': host.name,
   'data-book-slug': host.slug,
-  'data-book-price': priceRange ? priceText : undefined,
+  'data-book-price': wishPrice,
   ...(takesIndividuals(host.slug) ? {} : { 'data-book-min': requestMin(host), 'data-book-group': `${host.groupRange[0]}–${host.groupRange[1]}` }),
 };
 

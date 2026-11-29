@@ -17,6 +17,7 @@ import { bigEventsCopy } from '../data/bigEvents.ts';
 import { contactEmail, requestEmail } from '../data/site.ts';
 import { LANG_META, type Lang } from '../lib/url.ts';
 import { VOUCHERS_ON, voucherHosts } from '../data/vouchers.ts';
+import { groupFormatsBySlug, requestLimits } from '../data/groupFormats.ts';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -30,6 +31,12 @@ const e = bigEventsCopy[lang].dialog;
 const ag = lang === 'de' ? { where: 'Wo?', host: 'Bei {host}', me: 'Bei mir', fee: '+€{fee} Anfahrt', addr: 'Adresse', addrPh: 'Straße, PLZ' }
   : lang === 'fr' ? { where: 'Où ?', host: 'Chez {host}', me: 'Chez moi', fee: '+€{fee} déplacement', addr: 'Adresse', addrPh: 'Rue, code postal' }
   : { where: 'Where?', host: 'At {host}’s', me: 'At my place', fee: '+€{fee} travel', addr: 'Address', addrPh: 'Street, postcode' };
+// Group formats with their own minimum (groupFormats.ts, Jirel 29.11.26).
+const fmc = lang === 'de'
+  ? { fmtLegend: 'Welches Format?', fmtFrom: 'ab {n} Personen', fmtTo: 'bis {n} Personen', fmtOther: 'Etwas anderes / noch offen', fmtNone: 'Für {n} Personen gibt es hier kein passendes Format. Möglich ab {min} Personen.', fmtTooMany: 'Für {n} Personen gibt es hier kein passendes Format. Möglich bis {max} Personen.', fmtPick: 'Bitte wähle ein Format.', fmtMin: 'Dieses Angebot ist ab {n} Personen buchbar.', fmtMax: 'Dieses Angebot ist bis {n} Personen buchbar.' }
+  : lang === 'fr'
+  ? { fmtLegend: 'Quel format ?', fmtFrom: 'à partir de {n} personnes', fmtTo: 'jusqu’à {n} personnes', fmtOther: 'Autre chose / pas encore décidé', fmtNone: 'Aucun format ne convient à {n} personnes ici. Possible à partir de {min} personnes.', fmtTooMany: 'Aucun format ne convient à {n} personnes ici. Possible jusqu’à {max} personnes.', fmtPick: 'Choisis un format, s’il te plaît.', fmtMin: 'Cette offre est réservable à partir de {n} personnes.', fmtMax: 'Cette offre est réservable jusqu’à {n} personnes.' }
+  : { fmtLegend: 'Which format?', fmtFrom: 'from {n} people', fmtTo: 'up to {n} people', fmtOther: 'Something else / not sure yet', fmtNone: 'No format here fits {n} people. Possible from {min} people.', fmtTooMany: 'No format here fits {n} people. Possible up to {max} people.', fmtPick: 'Please choose a format.', fmtMin: 'This offer can be booked from {n} people.', fmtMax: 'This offer can be booked for up to {n} people.' };
 const vc = lang === 'de'
   ? { voucherAdd: 'Gutschein hinzufügen', voucherSubtotal: 'Zwischensumme', voucherDiscount: 'Gutschein', voucherTotal: 'Gesamt', voucherRemove: 'Gutschein entfernen', voucherPh: 'Gutscheincode, z. B. TW-AB12-CD34', voucherApply: 'Einlösen', voucherChecking: 'Wird geprüft…', voucherOk: 'Gutschein über {amount} € wird angerechnet', voucherInvalid: 'Diesen Gutscheincode kennen wir leider nicht.', voucherExpired: 'Dieser Gutschein ist abgelaufen.', voucherUsed: 'Dieser Gutschein wurde schon eingelöst.', voucherHost: 'Dieser Gutschein gilt bei einem anderen Gastgeber.', voucherError: 'Das hat gerade nicht geklappt. Schick die Anfrage trotzdem, wir prüfen den Code.', reserveFree: 'Platz reservieren (0 €)', reserveRest: 'Weiter: {amount} reservieren', holdHint: 'Gutschein und Karte werden erst belastet, wenn der Gastgeber bestätigt. Sagt er ab, bleibt alles frei.', holdFailed: 'Die Zahlung konnte gerade nicht starten. Bitte versuch es gleich noch einmal.', cardTitle: 'Bezahlt wird nur, wenn {host} zusagt', cardBody: 'Jetzt werden {amount} nur auf deiner Karte reserviert, nicht abgebucht. {host} bestätigt uns innerhalb von 48 Stunden, ob dein Platz frei ist. Erst dann wird abgebucht und du bist gebucht. Klappt es nicht, wird die Reservierung aufgehoben und du zahlst nichts.', cardTotal: 'Gesamt', cardGo: 'Weiter: {amount} reservieren', cardLede: 'Sag uns, wer kommt. Deine Karte wird nur reserviert, bezahlt wird erst, wenn {host} zusagt.' }
   : { voucherAdd: 'Add a voucher', voucherSubtotal: 'Subtotal', voucherDiscount: 'Voucher', voucherTotal: 'Total', voucherRemove: 'Remove voucher', voucherPh: 'Voucher code, e.g. TW-AB12-CD34', voucherApply: 'Apply', voucherChecking: 'Checking…', voucherOk: 'Voucher worth €{amount} will be deducted', voucherInvalid: 'We don’t know this voucher code, sorry.', voucherExpired: 'This voucher has expired.', voucherUsed: 'This voucher has already been used.', voucherHost: 'This voucher is for a different host.', voucherError: 'That didn’t work just now. Send the request anyway and we’ll check the code.', reserveFree: 'Reserve your spot (€0)', reserveRest: 'Continue: reserve {amount}', holdHint: 'Your voucher and card are only charged once the host confirms. If they can’t, nothing is taken.', holdFailed: 'The payment could not start just now. Please try again in a moment.', cardTitle: 'You only pay if {host} accepts', cardBody: 'Right now {amount} is only reserved on your card, not charged. {host} confirms to us within 48 hours whether your spot is free. Only then are you charged and booked. If it doesn’t work out, the reservation is released and you pay nothing.', cardTotal: 'Total', cardGo: 'Continue: reserve {amount}', cardLede: 'Tell us who’s coming. Your card is only reserved: you pay once {host} accepts.' };
@@ -42,7 +49,9 @@ const vc = lang === 'de'
   data-contact={contactEmail}
   data-locale={LANG_META[lang].locale}
   data-lang={lang}
-  data-copy={JSON.stringify({ ...c, ...e, ...vc })}
+  data-copy={JSON.stringify({ ...c, ...e, ...vc, ...fmc })}
+  data-formats={JSON.stringify(groupFormatsBySlug(lang))}
+  data-limits={JSON.stringify(requestLimits(lang))}
   data-voucher-hosts={JSON.stringify(VOUCHERS_ON ? voucherHosts : [])}
 >
   <button type="button" class="book-close" data-book-close aria-label={c.close}>
@@ -75,6 +84,13 @@ const vc = lang === 'de'
         <input name="people" type="number" min="1" max="2000" value="1" inputmode="numeric" required />
         <small class="book-hint" data-book-min-hint hidden></small>
       </label>
+      {/* The host's formats, each with its own size (groupFormats.ts): only
+          those that fit the number of people can be picked. */}
+      <fieldset class="book-field book-field-wide book-fmt" data-book-fmt hidden>
+        <legend>{fmc.fmtLegend}</legend>
+        <div class="book-fmt-list" data-book-fmt-list></div>
+        <small class="book-hint" data-book-fmt-note hidden></small>
+      </fieldset>
       {/* Only where nothing is booked for a date yet: a group, or a workshop
           that runs on request. */}
       <label class="book-field book-field-wide" data-book-when-field hidden>
@@ -326,6 +342,56 @@ const vc = lang === 'de'
     let picked: DOMStringMap = {};
     // Redeeming a voucher (functions voucherCheck), as Luma's "Add a coupon".
     const voucherHostList: string[] = JSON.parse(dialog.dataset.voucherHosts || '[]');
+    // Formats with their own group size (groupFormats.ts, Jirel 29.11.26): a
+    // group picks only what fits; one offer's Inquire holds its own limits.
+    type Fmt = { title: string; aka?: string[]; min?: number; max?: number; price?: string };
+    const allFormats: Record<string, { formats: Fmt[]; note?: string; strict?: boolean }> = JSON.parse(dialog.dataset.formats || '{}');
+    const allLimits: { slug: string; titles: string[]; min?: number; max?: number }[] = JSON.parse(dialog.dataset.limits || '[]');
+    const fmtBox = dialog.querySelector<HTMLElement>('[data-book-fmt]');
+    const fmtList = dialog.querySelector<HTMLElement>('[data-book-fmt-list]');
+    const fmtNote = dialog.querySelector<HTMLElement>('[data-book-fmt-note]');
+    let fmts: Fmt[] = []; // the formats on show (empty: none)
+    let fmtOther = false; // "something else" offered too
+    let fmtSoft = false; // a date request for single places: formats only once it's a group
+    let oneLimit: { min?: number; max?: number } | null = null; // an Inquire's own limits
+    const norm = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
+    const fill = (t: string, v: Record<string, string | number>) => Object.entries(v).reduce((a, [k, x]) => a.replaceAll(`{${k}}`, String(x)), String(t ?? ''));
+    /** Grey out the formats that don't fit; say why nothing fits; block sending then. */
+    const fmtSync = () => {
+      if (!people) return;
+      const n = Number(people.value) || 0;
+      people.setCustomValidity('');
+      if (oneLimit) {
+        if (n && oneLimit.min && n < oneLimit.min) people.setCustomValidity(fill(copy.fmtMin, { n: oneLimit.min }));
+        else if (n && oneLimit.max && n > oneLimit.max) people.setCustomValidity(fill(copy.fmtMax, { n: oneLimit.max }));
+      }
+      if (!fmts.length || !fmtList || !fmtBox) return;
+      // Single places (date request at a host with public dates): formats
+      // only from the smallest group format's size on (Cristina, 7 people).
+      const lo = Math.min(...fmts.map((f) => f.min ?? 1));
+      const show = !fmtSoft || n >= lo;
+      fmtBox.hidden = !show;
+      fmtList.querySelectorAll<HTMLInputElement>('input[name="format"]').forEach((r) => { r.required = show; });
+      if (!show) return;
+      let fits = 0;
+      fmtList.querySelectorAll<HTMLInputElement>('input[name="format"]').forEach((r) => {
+        const f = fmts[Number(r.value)];
+        const ok = !f || !n || ((!f.min || n >= f.min) && (!f.max || n <= f.max));
+        r.disabled = !ok;
+        r.closest('label')?.classList.toggle('is-off', !ok);
+        if (!ok && r.checked) r.checked = false;
+        if (ok && f) fits++;
+      });
+      if (n && !fits && !fmtOther) {
+        const mins = fmts.map((f) => f.min ?? 1); const maxs = fmts.map((f) => f.max ?? Infinity);
+        const msg = n < Math.min(...mins) ? fill(copy.fmtNone, { n, min: Math.min(...mins) }) : fill(copy.fmtTooMany, { n, max: Math.max(...maxs) });
+        people.setCustomValidity(msg);
+        if (fmtNote) { fmtNote.hidden = false; fmtNote.textContent = msg; fmtNote.classList.add('is-warn'); }
+      } else if (fmtNote) {
+        const hostNote = allFormats[picked.bookSlug ?? '']?.note ?? '';
+        fmtNote.hidden = !hostNote; fmtNote.textContent = hostNote; fmtNote.classList.remove('is-warn');
+      }
+    };
     const q = <T extends HTMLElement = HTMLElement>(sel: string) => dialog.querySelector<T>(sel);
     const voucherBox = q('[data-book-voucher]');
     const voucherRow = q('[data-book-voucher-row]');
@@ -437,6 +503,7 @@ const vc = lang === 'de'
       voucherIn?.focus();
     });
     people?.addEventListener('input', totals);
+    people?.addEventListener('input', fmtSync);
     voucherIn?.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); checkVoucher(); } });
 
     const payCopy = () => (dialog.dataset.lang === 'de'
@@ -519,6 +586,42 @@ const vc = lang === 'de'
         people.placeholder = picked.bookGroup ?? (group ? `${min}+` : event ? '60' : '');
         if (minHint) { minHint.hidden = !(group || groupWish); minHint.textContent = group || groupWish ? String(copy.minPeople ?? '').replace('{n}', String(min)) : ''; }
       }
+      // The host's formats for a group or date request; one offer's own limits for its Inquire.
+      const hf = allFormats[picked.bookSlug ?? ''];
+      fmts = (group || kind === 'wish') && hf ? hf.formats : [];
+      fmtOther = fmts.length > 0 && !hf?.strict;
+      fmtSoft = kind === 'wish' && !picked.bookMin;
+      const title = norm(String(picked.bookTitle ?? ''));
+      const lim = kind === 'request' || kind === 'book' ? allLimits.find((l) => l.slug === picked.bookSlug && l.titles.some((t) => norm(t) && (title === norm(t) || title.startsWith(norm(t))))) : undefined;
+      oneLimit = lim ? { min: lim.min, max: lim.max } : null;
+      if (people && oneLimit?.min) {
+        people.min = String(oneLimit.min);
+        if (Number(people.value) < oneLimit.min) people.value = '';
+        people.placeholder = `${oneLimit.min}+`;
+        if (minHint) { minHint.hidden = false; minHint.textContent = fill(copy.fmtMin, { n: oneLimit.min }); }
+      }
+      if (people && fmts.length && !fmtSoft) {
+        const lo = Math.min(...fmts.map((f) => f.min ?? 1));
+        if (!fmtOther) { people.min = String(lo); if (minHint) { minHint.hidden = false; minHint.textContent = String(copy.minPeople ?? '').replace('{n}', String(lo)); } }
+      }
+      if (fmtBox && fmtList) {
+        fmtBox.hidden = !fmts.length;
+        const rows = fmts.map((f, i) => ({ f, i }));
+        fmtList.replaceChildren(...[...rows, ...(fmtOther ? [{ f: null as Fmt | null, i: -1 }] : [])].map(({ f, i }) => {
+          const label = document.createElement('label'); label.className = 'book-fmt-row';
+          const input = document.createElement('input'); input.type = 'radio'; input.name = 'format'; input.value = String(i); input.required = true;
+          const t = document.createElement('span'); t.className = 'book-fmt-t';
+          const b = document.createElement('b'); b.textContent = f ? f.title : copy.fmtOther;
+          t.append(b);
+          if (f) {
+            const sm = document.createElement('small');
+            sm.textContent = [f.min ? fill(copy.fmtFrom, { n: f.min }) : '', f.max ? fill(copy.fmtTo, { n: f.max }) : '', f.price ?? ''].filter(Boolean).join(' · ');
+            if (sm.textContent) t.append(sm);
+          }
+          label.append(input, t); return label;
+        }));
+      }
+      fmtSync();
       if (workshop) workshop.textContent = [picked.bookTitle, picked.bookHost].filter(Boolean).join(' · ');
       if (when) {
         when.textContent = [dateText(picked.bookDate), picked.bookTime, picked.bookPrice].filter(Boolean).join(' · ');
@@ -557,8 +660,12 @@ const vc = lang === 'de'
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      fmtSync();
       if (!form.reportValidity()) return;
       const data = new FormData(form);
+      const fmtOn = fmts.length > 0 && !fmtBox?.hidden;
+      const fmtIdx = fmtOn ? Number(data.get('format') ?? NaN) : NaN;
+      const fmt = Number.isInteger(fmtIdx) && fmtIdx >= 0 ? fmts[fmtIdx] : null;
       if (looksLikeBot(data)) return;
       const kind = picked.book || 'book';
       const label = kind === 'event' ? 'Multi-host event request' : kind === 'special' ? 'Special request' : kind === 'notify' ? 'Waiting list' : kind === 'group' ? 'Group booking request' : kind === 'studio' ? 'Studio rental request' : kind === 'membership' ? 'Membership request' : kind === 'retreat' ? 'Retreat information request' : kind === 'wish' ? 'Date request' : 'Booking request';
@@ -567,7 +674,8 @@ const vc = lang === 'de'
       const wishRough = kind === 'wish' || kind === 'notify' ? [...data.getAll('wishDays'), ...data.getAll('wishTimes')].map(String).join(', ') : '';
       const fields: Record<string, string> = {
         Type: label,
-        [kind === 'studio' ? 'Studio' : 'Workshop']: picked.bookTitle ?? '',
+        [kind === 'studio' ? 'Studio' : 'Workshop']: fmt ? fmt.title : picked.bookTitle ?? '',
+        ...(fmtOn ? { Format: fmt ? `${fmt.title}${fmt.min ? ` (from ${fmt.min} people)` : ''}` : 'Something else / not sure yet' } : {}),
         ...(picked.bookWhere ? { Address: picked.bookWhere } : {}),
         [kind === 'studio' ? 'District' : 'Host']: picked.bookHost ?? '',
         ...(picked.bookKeeper ? { 'Studio host': picked.bookKeeper } : {}),
@@ -578,7 +686,7 @@ const vc = lang === 'de'
         ...(kind === 'wish' ? { 'Roughly when': wishRough || 'not said', 'For the host': 'No date open (or none suits): open one, or suggest another date' } : {}),
         ...(kind === 'notify' && (wishDates.length || wishRough) ? { 'Other dates that would suit': [wishDates.map((d) => `${d} (${dateText(d)})`).join('; '), wishRough].filter(Boolean).join(' · '), 'For the host': 'Sold out: a spot if one frees up, or open an extra date' } : {}),
         Time: picked.bookTime ?? '',
-        Price: picked.bookPrice ?? '',
+        Price: fmt?.price ?? picked.bookPrice ?? '',
         ...(picked.bookGroup ? { 'Group size (host)': picked.bookGroup } : {}),
         ...(kind === 'studio' ? {
           'Start time': String(data.get('start') ?? ''),
@@ -616,7 +724,7 @@ const vc = lang === 'de'
         Language: dialog.dataset.lang ?? '',
       };
       const studioWhen = kind === 'studio' ? [fields['Start time'], fields.Hours && `${fields.Hours} h`, fields['How often'] === 'Regularly' ? 'regularly' : ''].filter(Boolean).join(', ') : '';
-      const subject = `${label}: ${picked.bookTitle ?? ''}${picked.bookHost ? ` · ${picked.bookHost}` : ''}${picked.bookDate ? ` — ${picked.bookDate}${fields.Time ? ` ${fields.Time}` : ''}` : wish ? ` — ${wish}` : wishDates.length ? ` — ${wishDates.join(', ')}` : wishRough ? ` — ${wishRough}` : ''}${studioWhen ? ` ${studioWhen}` : ''}${fields.Where && fields.Where !== 'not said yet' ? `, ${fields.Where === 'At their own venue' ? 'at their venue' : 'at the studio'}` : ''} (${fields.People})`;
+      const subject = `${label}: ${fmt ? fmt.title : picked.bookTitle ?? ''}${picked.bookHost ? ` · ${picked.bookHost}` : ''}${picked.bookDate ? ` — ${picked.bookDate}${fields.Time ? ` ${fields.Time}` : ''}` : wish ? ` — ${wish}` : wishDates.length ? ` — ${wishDates.join(', ')}` : wishRough ? ` — ${wishRough}` : ''}${studioWhen ? ` ${studioWhen}` : ''}${fields.Where && fields.Where !== 'not said yet' ? `, ${fields.Where === 'At their own venue' ? 'at their venue' : 'at the studio'}` : ''} (${fields.People})`;
       // A priced date from a host's Twiggli account: straight to payment on
       // the host's own Stripe (functions bookingCheckout), no request.
       if (picked.bookPay) {

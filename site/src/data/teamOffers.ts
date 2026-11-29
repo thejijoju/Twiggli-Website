@@ -13,14 +13,16 @@ export type TeamOffer = {
   price?: string;
   group?: string;
   groupEn?: string;
+  /** Fewest people the format runs for: the booking form holds a request to it (groupFormats.ts). */
+  min?: number;
 };
 
 export const teamOffers: TeamOffer[] = [
   { slug: 'evelyn', title: 'Bei euch: Lesezeichen sticken (Kreuzstich mit Folklore-Symbolen)', titleEn: 'At your office: embroidered bookmarks (cross-stitch with folklore symbols)', duration: '1.5 h', price: '€25', group: 'bis 30', groupEn: 'up to 30' },
   { slug: 'evelyn', title: 'Bei euch: Glasmalerei auf Teetasse oder Weinglas', titleEn: 'At your office: glass painting on a teacup or wine glass', duration: '1–1.5 h', price: '€30', group: 'bis 30', groupEn: 'up to 30' },
   { slug: 'evelyn', title: 'Bei euch: Stoffbeutel bedrucken mit 80 handgeschnitzten Stempeln', titleEn: 'At your office: tote bag printing with 80 hand-carved stamps', duration: '1.5 h', price: '€35', group: 'bis 20', groupEn: 'up to 20' },
-  { slug: 'petitejungle', title: 'Bei euch: Mini-Terrarium (ab 15 Personen)', titleEn: 'At your office: mini terrarium (from 15 people)', duration: '1 h', price: '€35 + VAT' },
-  { slug: 'petitejungle', title: 'Bei euch: Terrarium S, 1,5-Liter-Glas mit 2 Pflanzen (ab 10 Personen)', titleEn: 'At your office: Terrarium S, 1.5-litre glass with 2 plants (from 10 people)', duration: '1.5 h', price: '€55 + VAT' },
+  { slug: 'petitejungle', title: 'Bei euch: Mini-Terrarium (ab 15 Personen)', titleEn: 'At your office: mini terrarium (from 15 people)', duration: '1 h', price: '€35 + VAT', min: 15 },
+  { slug: 'petitejungle', title: 'Bei euch: Terrarium S, 1,5-Liter-Glas mit 2 Pflanzen (ab 10 Personen)', titleEn: 'At your office: Terrarium S, 1.5-litre glass with 2 plants (from 10 people)', duration: '1.5 h', price: '€55 + VAT', min: 10 },
   { slug: 'pia', title: 'Bei euch: kleine abstrakte Bilder auf Leinwand', titleEn: 'At your office: mini abstract artworks on canvas', duration: '1 h', price: '€40', group: '2–15', groupEn: '2–15' },
   { slug: 'aria', title: 'Bei euch: intuitives abstraktes Malen (ohne Wasser, passt in jeden Raum)', titleEn: 'At your office: intuitive abstract painting (no water needed, fits any room)', duration: '1–1.5 h', price: '€39–49', group: 'bis 99, ab 8 Personen 39 €', groupEn: 'up to 99, €39 from 8 people' },
   { slug: 'anne', title: 'Bei euch: kreativer Foto-Workshop mit Requisiten und dem eigenen Smartphone', titleEn: 'At your office: creative photography with props and your own smartphone', duration: '1–1.5 h', price: '€50' },
