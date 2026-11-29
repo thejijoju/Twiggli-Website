@@ -2281,6 +2281,9 @@ const fields = [
         { id: 'd14', kind: 'waitlist', ws: 'Basis-Siebdruckworkshop', meta: ['date:2026-12-16T18:30'], ago: 60 * 96, page: '/workshops/art/druckrausch/basis-siebdruckworkshop/' },
         { id: 'd15', kind: 'payout', earn: '245.00', ago: 60 * 120, go: 'settings/payments' },
       ];
+      // Only the demo shows the examples; real hosts see their real tips (Jirel 29.11.26:
+      // Ingo saw made-up bookings by "Annika" and "Tom" in his account).
+      const NT_LIST: Nt[] = DEMO ? NT_DEMO : [];
       const ntBox = $('[data-ha-nt]');
       const ntBell = $<HTMLButtonElement>('[data-ha-bell]');
       const ntList = $('[data-ha-nt-list]');
@@ -2289,7 +2292,7 @@ const fields = [
       const ntSave = (ids: string[]) => { try { localStorage.setItem(NT_READ, JSON.stringify(ids)); } catch { /* private window */ } };
       let hasPending = false;
       // The first four count as new until opened.
-      const ntUnread = () => { const r = ntRead(); return NT_DEMO.slice(0, 4).filter((n) => !r.includes(n.id)); };
+      const ntUnread = () => { const r = ntRead(); return NT_LIST.slice(0, 4).filter((n) => !r.includes(n.id)); };
       /** The page's tips on show (renderTips below); the bell lists them too. */
       let tipsNow: { id: string; level: number; title: string; body: string; soft?: boolean; note?: boolean; fix?: { label: string; run: () => void }; link?: { label: string; href: string } }[] = [];
       let spUnread = false;
@@ -2366,7 +2369,12 @@ const fields = [
           xb.addEventListener('click', (e) => { e.stopPropagation(); dismissTip(x); });
           li.append(b, xb); ntList.append(li);
         }
-        for (const n of NT_DEMO) {
+        if (!tipsNow.length && !NT_LIST.length) {
+          const li = document.createElement('li'); li.className = 'nt-empty';
+          li.textContent = ((de: string, en: string, fr: string) => (document.documentElement.lang === 'de' ? de : document.documentElement.lang === 'fr' ? fr : en))('Keine neuen Benachrichtigungen. Neue Anfragen und Nachrichten findest du unter Nachrichten.', 'No new notifications. New requests and messages are under Messages.', 'Aucune nouvelle notification. Les nouvelles demandes et messages sont dans Messages.');
+          ntList.append(li);
+        }
+        for (const n of NT_LIST) {
           const li = document.createElement('li');
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'nt-item'; if (unread.includes(n.id)) b.classList.add('is-new');
@@ -2396,7 +2404,7 @@ const fields = [
       });
       $('[data-ha-nt-all]').addEventListener('click', (e) => {
         e.stopPropagation();
-        ntSave(NT_DEMO.map((n) => n.id)); ntPaint(); paintDot();
+        ntSave(NT_LIST.map((n) => n.id)); ntPaint(); paintDot();
       });
       document.addEventListener('click', (e) => { if (!ntBox.hidden && !ntBox.contains(e.target as Node)) { ntBox.hidden = true; ntBell.setAttribute('aria-expanded', 'false'); } });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ntBox.hidden) { ntBox.hidden = true; ntBell.focus(); } });
@@ -8377,6 +8385,7 @@ const fields = [
   .crm-dlg-act { display: flex; justify-content: flex-end; gap: 10px; } .crm-dlg .crm-clear { color: #4a4558; }
   @media (max-width: 760px) { .crm-bar { flex-wrap: wrap; } .crm-bar .crm-send { margin-left: 0; flex: 1; } .crm-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); } .crm-q { min-width: 0; width: 100%; } }
   .ib-offer-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; background: #f1eaff; color: #4b2bb0; font-size: .86rem; font-weight: 600; }
+  .nt-empty { list-style: none; padding: 14px 16px; font-size: .86rem; color: #6b6478; }
   .imp { border: 1px dashed #c9bdf6; background: #faf8ff; border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; }
   .imp-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; } .imp-h b { font-size: .95rem; } .imp-h span { font-size: .84rem; color: #6b6478; }
   .imp-row { display: flex; gap: 8px; } .imp-row input { flex: 1; min-width: 0; border: 1px solid #dcd8e4; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: .9rem; background: #fff; }
