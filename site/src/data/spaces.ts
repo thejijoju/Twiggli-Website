@@ -72,16 +72,16 @@ const written: Space[] = [
     // "Up to twenty people seated", as she put it.
     capacity: 20,
     photos: ['/img/spaces/celina-1.jpg', '/img/spaces/celina-2.jpg', '/img/spaces/celina-3.jpg'],
-    // Her own rate, as she gave it to us.
+    // Her rate (15 € + VAT), shown gross like every price on Twiggli, rounded up (Jirel 29./30.11.26).
     price: {
-      en: '€15 per hour + VAT',
-      de: '15 € pro Stunde zzgl. MwSt.',
-      fr: '15 € de l’heure, hors TVA',
-      es: '15 € por hora + IVA',
-      it: '15 € l’ora + IVA',
-      nl: '€ 15 per uur excl. btw',
-      pl: '15 € za godzinę + VAT',
-      tr: 'Saatlik 15 € + KDV',
+      en: '€18 per hour incl. VAT',
+      de: '18 € pro Stunde inkl. MwSt.',
+      fr: '18 € de l’heure TTC',
+      es: '18 € por hora IVA incl.',
+      it: '18 € l’ora IVA incl.',
+      nl: '€ 18 per uur incl. btw',
+      pl: '18 € za godzinę z VAT',
+      tr: 'Saatlik 18 € (KDV dahil)',
     },
     suits: {
       en: 'Craft workshops · courses · team days · private groups',

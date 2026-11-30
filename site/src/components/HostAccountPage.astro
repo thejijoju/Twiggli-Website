@@ -862,7 +862,7 @@ const fields = [
               <label class="cal-f"><span>{t.cal.wsDesc}</span><textarea name="description" rows="6" maxlength="3000" placeholder={t.cal.wsDescPh}></textarea></label>
               <div class="cal-f-row">
                 <label class="cal-f"><span>{t.cal.wsDuration}</span><input name="duration" maxlength="12" placeholder="2.5 h" inputmode="decimal" /></label>
-                <label class="cal-f"><span>{t.cal.wsPrice}</span><input name="price" type="number" min="1" max="5000" step="1" placeholder="40" /></label>
+                <label class="cal-f"><span>{t.cal.wsPrice}</span><input name="price" type="number" min="1" max="5000" step="0.01" placeholder="40" /></label>
                 <label class="cal-f"><span>{t.cal.wsSeats}</span><input name="seats" type="number" min="1" max="500" step="1" placeholder="10" /></label>
               </div>
               <label class="cal-f"><span>{t.cal.wsNote}</span><input name="note" maxlength="220" placeholder={t.cal.wsNotePh} /></label>
@@ -1014,7 +1014,7 @@ const fields = [
                 <div class="cal-partner-row">
                   <label class="cal-f-lbl"><span>{L('Personen (max.)', 'People (max.)', 'Personnes (max.)')}</span><input type="number" name="capacity" min="1" max="500" placeholder="20" /></label>
                   <label class="cal-f-lbl"><span>{L('Größe', 'Size', 'Surface')}</span><input name="size" maxlength="40" placeholder="60 m²" /></label>
-                  <label class="cal-f-lbl"><span>{L('Preis pro Stunde (€)', 'Price per hour (€)', 'Prix par heure (€)')}</span><input type="number" name="price" min="1" max="5000" placeholder="25" /></label>
+                  <label class="cal-f-lbl"><span>{L('Endpreis pro Stunde, inkl. MwSt. (€)', 'Final price per hour, incl. VAT (€)', 'Prix final par heure, TTC (€)')}</span><input type="number" name="price" min="1" max="5000" placeholder="25" /></label>
                 </div>
                 <label class="cal-f-lbl"><span>{L('Zum Preis (optional)', 'About the price (optional)', 'À propos du prix (facultatif)')}</span><input name="priceNote" maxlength="80" placeholder={L('zzgl. MwSt., mind. 3 Stunden', '+ VAT, at least 3 hours', 'HT, 3 heures minimum')} /></label>
                 <p class="pw-fee" data-rm-fee></p>
@@ -1045,7 +1045,7 @@ const fields = [
                   <label class="cal-f-lbl"><span>{L('Was passiert im Workshop?', 'What happens in the workshop?', 'Que se passe-t-il pendant l’atelier ?')}</span><textarea name="pAbout" rows="3" maxlength="1500"></textarea></label>
                 </div>
                 <div class="cal-partner-row">
-                  <label class="cal-f-lbl"><span>{L('Preis pro Person (€)', 'Price per person (€)', 'Prix par personne (€)')}</span><input type="number" name="pPrice" min="0" max="2000" step="1" placeholder="55" required /><small>{L('inkl. Anreise, Material und allem, was du mitbringst', 'incl. travel, materials and everything you bring', 'déplacement, matériel et tout ce que tu apportes compris')}</small></label>
+                  <label class="cal-f-lbl"><span>{L('Endpreis pro Person, inkl. MwSt. (€)', 'Final price per person, incl. VAT (€)', 'Prix final par personne, TTC (€)')}</span><input type="number" name="pPrice" min="0" max="2000" step="0.01" placeholder="55" required /><small>{L('inkl. Anreise, Material und allem, was du mitbringst', 'incl. travel, materials and everything you bring', 'déplacement, matériel et tout ce que tu apportes compris')}</small></label>
                   <label class="cal-f-lbl"><span>{L('Gruppengröße', 'Group size', 'Taille du groupe')}</span><span class="cal-partner-pair"><input type="number" name="pMin" min="1" max="500" placeholder={L('von', 'from', 'de')} /><input type="number" name="pMax" min="1" max="500" placeholder={L('bis', 'to', 'à')} /></span><small>{L('von – bis Personen', 'from – to people', 'de – à personnes')}</small></label>
                   <label class="cal-f-lbl"><span>{L('Dauer', 'Length', 'Durée')}</span><input name="pDuration" maxlength="30" placeholder="1.5 h" /></label>
                 </div>
@@ -1072,7 +1072,7 @@ const fields = [
                 <div class="cal-partner-row">
                   <label class="cal-f-lbl"><span>{L('Datum', 'Date', 'Date')}</span><input type="date" name="date" required /></label>
                   <label class="cal-f-lbl"><span>{L('Uhrzeit', 'Time', 'Heure')}</span><input type="time" name="time" required /></label>
-                  <label class="cal-f-lbl"><span>{L('Preis pro Person (€)', 'Price per person (€)', 'Prix par personne (€)')}</span><input type="number" name="price" min="0" max="2000" /></label>
+                  <label class="cal-f-lbl"><span>{L('Endpreis pro Person, inkl. MwSt. (€)', 'Final price per person, incl. VAT (€)', 'Prix final par personne, TTC (€)')}</span><input type="number" name="price" min="0" max="2000" /></label>
                 </div>
                 <label class="cal-f-lbl"><span>{L('Nachricht an den Host (optional)', 'Message to the host (optional)', 'Message à l’hôte (facultatif)')}</span><textarea name="message" rows="3" maxlength="1500"></textarea></label>
               </div>
@@ -1339,7 +1339,7 @@ const fields = [
         <div class="ha-row">
           <label class="ha-field"><span>{t.slotTime}</span><input type="time" name="time" required /></label>
           <label class="ha-field"><span>{t.slotDuration}</span><input name="duration" maxlength="40" placeholder="2.5 h" /></label>
-          <label class="ha-field"><span>{t.slotPrice}</span><input type="number" name="price" min="0" max="2000" step="1" /></label>
+          <label class="ha-field"><span>{t.slotPrice}</span><input type="number" name="price" min="0" max="2000" step="0.01" /></label>
         </div>
         <button type="button" class="ha-link ha-remove" data-ha-remove>{t.removeSlot}</button>
       </fieldset>
@@ -2642,7 +2642,7 @@ const fields = [
             weekdays: Array.from(n.querySelectorAll<HTMLInputElement>('[name="day"]:checked')).map((d) => d.value),
             time: v('time').slice(0, 5),
             duration: v('duration') || null,
-            price: v('price') ? Math.round(Number(v('price'))) : null,
+            price: v('price') ? Math.round(Number(v('price')) * 100) / 100 : null,
             active: true,
           };
         });
