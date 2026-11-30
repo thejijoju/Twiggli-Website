@@ -2544,6 +2544,29 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
 // message: a note without changing the request's status.
 const ACTIONS = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', message: '' };
 
+/** Whether Jirel already answered the guest herself in Gmail (a "Re: …
+ *  #REF" email in Sent to the guest), e.g. with alternatives. Then a host's
+ *  later decline must not send the guest a second rejection (Jirel 30.11.26,
+ *  Olivia got two). Unknown (IMAP down) counts as not answered. */
+const twiggliAnswered = async (x) => {
+  if (!isEmail(x.email) || !x.relayRef) return false;
+  const client = new ImapFlow({ host: 'imap.gmail.com', port: 993, secure: true, auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() }, logger: false });
+  try {
+    await client.connect();
+    const sent = (await client.list()).find((b) => b.specialUse === '\\Sent')?.path ?? '[Gmail]/Sent Mail';
+    const lock = await client.getMailboxLock(sent);
+    try {
+      const uids = await client.search({ to: x.email, subject: `#${x.relayRef}`, since: new Date(Date.now() - 30 * 86400000) }, { uid: true });
+      for (const uid of (uids || []).slice(-20)) {
+        const m = await client.fetchOne(String(uid), { envelope: true }, { uid: true });
+        if (/^\s*(re|aw|antw)\s*:/i.test(String(m?.envelope?.subject ?? ''))) return true;
+      }
+      return false;
+    } finally { lock.release(); }
+  } catch (err) { console.warn('twiggliAnswered', err?.message); return false; }
+  finally { await client.logout().catch(() => {}); }
+};
+
 export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 10, cors: false }, async (req, res) => {
   if (!allow(req, res)) return;
   const email = await caller(req);
@@ -2630,7 +2653,26 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   } catch (err) { console.error('hostReply note failed', err?.message); }
   // The guest hears it straight away, through Twiggli (Jirel 27.11.26).
   // Pre-approvals and held cards send their own email to the guest.
-  if (!prepay && !x.hold?.card) {
+  // One host sends a guest at most one rejection (Jirel 30.11.26, Olivia got
+  // two for Ditte): no automatic decline when Jirel already answered this
+  // request herself, or when this host already declined this guest (this or
+  // another request) in the last 30 days.
+  let skipGuest = false, skipWhy = '';
+  if (action === 'decline' && isEmail(x.email)) {
+    try {
+      const since = Date.now() - 30 * 86400000;
+      const mine = String(x.email).toLowerCase();
+      const others = await getFirestore().collection('formRequests').where('email', '==', x.email).get();
+      if (others.docs.some((d) => d.data().hostSlug === x.hostSlug && (d.data().declineMailedAt ?? 0) > since && String(d.data().email ?? '').toLowerCase() === mine)) { skipGuest = true; skipWhy = 'this host already declined them'; }
+    } catch (err) { console.warn('decline check', err?.message); }
+    if (!skipGuest && await twiggliAnswered(x).catch(() => false)) { skipGuest = true; skipWhy = 'you had already written to them yourself'; }
+    if (skipGuest) {
+      try { await mailJirel({ subject: `Decline NOT sent to the guest (${skipWhy}): ${x.subject}`, text: `${email} declined, but ${skipWhy}, so ${x.email} got no second rejection. If they should hear something, write to them yourself.` }); } catch {}
+    } else {
+      await ref.update({ declineMailedAt: Date.now() }).catch(() => {});
+    }
+  }
+  if (!prepay && !x.hold?.card && !skipGuest) {
     try { await mailGuestFromHost(ref, x, entry, offerPay); } catch (err) { console.error('mailGuestFromHost', id, err?.message); }
   }
   return res.status(200).json({ status, ...(action === 'offer' ? { payable: !!offerPay, why: entry.why ?? '' } : {}) });
