@@ -1688,6 +1688,11 @@ const PARTNER_SEED = [
   { slug: 'anna-malerlebnisse', key: 'partner-bluetenzauber', title: 'Blütenzauber: Blumen malen mit Acryl',
     partner: { on: true, price: 50, min: null, max: 20, duration: '1–2 Std.', needs: '', concept: true,
       about: 'Jede*r malt Schritt für Schritt ein eigenes Blumenbild in Acryl auf einer kleinen Leinwandplatte, handlich genug fürs Reisegepäck. Deutsch und Englisch, alle Materialien inklusive.' } },
+  // Maximiliana's email of 30.11.26: 1.5–2 h (never 1 h), 45 € final price incl. VAT, up to 20 people,
+  // may be shown to other hotels; her title "Birdwatching Illustration".
+  { slug: 'maximiliana', key: 'partner-birdwatching-illustration', title: 'Birdwatching Illustration',
+    partner: { on: true, price: 45, min: null, max: 20, duration: '1,5–2 Std.', needs: '', concept: true,
+      about: 'A mindful, screen-free session: everyone learns to observe and sketch birds and adds touches of watercolour, sharpening focus and curiosity along the way. In English, all materials included.' } },
 ];
 export const partnerSeed = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', maxInstances: 1 }, async () => {
   const db = getFirestore();
