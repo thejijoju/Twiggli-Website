@@ -76,7 +76,11 @@ const parsePrice = (p?: string): { unit?: number; vat?: GroupFormat['vat'] } => 
 /** Every host's group formats, by slug (only hosts with at least one). */
 export const groupFormatsBySlug = (lang: Lang): Record<string, HostFormats> => {
   const out: Record<string, HostFormats> = {};
+  // What a host set in their own account wins over what we wrote down for them
+  // (every account works the same, Jirel 30.11.26): FORMATS only until then.
+  const own = new Set(groupListings().filter((e) => e.title && (e.groups?.min || e.groups?.max)).map((e) => e.slug));
   for (const [slug, f] of Object.entries(FORMATS)) {
+    if (own.has(slug)) continue;
     out[slug] = {
       formats: f.formats.map((x) => ({ title: pick(x.title, lang), aka: [x.title.de, x.title.en, x.title.fr], min: x.min, max: x.max, price: pick(x.price, lang), unit: x.unit, ...(f.vat ? { vat: f.vat } : {}), ...(f.fee ? { fee: f.fee } : {}) })),
       ...(f.note ? { note: pick(f.note, lang) } : {}),
@@ -84,11 +88,11 @@ export const groupFormatsBySlug = (lang: Lang): Record<string, HostFormats> => {
     };
   }
   for (const o of teamOffers) {
-    if (FORMATS[o.slug] || !o.min) continue;
+    if ((FORMATS[o.slug] && !own.has(o.slug)) || !o.min) continue;
     (out[o.slug] ??= { formats: [] }).formats.push({ title: lang === 'de' ? o.title : o.titleEn, aka: [o.title, o.titleEn], min: o.min, price: o.price, ...parsePrice(o.price), ...(o.fee ? { fee: o.fee } : {}), venue: true });
   }
   for (const e of groupListings()) {
-    if (FORMATS[e.slug] || !e.title) continue;
+    if ((FORMATS[e.slug] && !own.has(e.slug)) || !e.title) continue;
     (out[e.slug] ??= { formats: [] }).formats.push({
       title: e.title, aka: [e.title], min: e.groups?.min ?? undefined, max: e.groups?.max ?? undefined,
       ...(e.price ? { price: `€${e.price}`, unit: e.price } : {}),

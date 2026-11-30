@@ -2533,6 +2533,8 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
       id: d.id, subject: x.subject, fields: ADMINS.includes(email) ? x.fields : Object.fromEntries(Object.entries(x.fields ?? {}).filter(([k]) => !/^(Email|Phone|email)$/i.test(k)).map(([k, v]) => [k, /^(Message|Special notes)$/.test(k) ? maskContact(v) : k === 'Name' && x.fields?.Type !== 'Partner request' ? shortName(v) : v])), status: x.status,
       thread: ADMINS.includes(email) ? x.thread ?? [] : (x.thread ?? []).map((t) => (t.from === 'guest' ? { ...t, message: maskContact(t.message) } : t)), createdAt: x.createdAt?.toMillis?.() ?? 0,
       ...(x.preapproval ? { pre: { total: (x.preapproval.cents ?? 0) / 100, until: x.preapproval.until ?? 0 } } : {}),
+      // The total the server worked out at the request (as the guest saw it), for every host alike.
+      ...(x.quote?.total ? { quote: { total: x.quote.total, n: x.quote.n, unit: x.quote.unit, fee: x.quote.fee ?? 0 } } : {}),
       ...(x.hold ? { hold: { voucher: (x.hold.voucherCents ?? 0) / 100, card: (x.hold.chargeCents ?? 0) / 100, settled: x.hold.settled ?? '' } } : {}),
       guest: { requests: asked[x.email] ?? 1, cameFrom: String(x.fields?.['Came from'] ?? ''), lang: String(x.fields?.Language ?? '') },
     };
@@ -2542,7 +2544,10 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
 
 // offer: another date and/or price for the guest (Airbnb's "special offer");
 // message: a note without changing the request's status.
-const ACTIONS = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', message: '' };
+// close (Twiggli only, Jirel 30.11.26): a request Twiggli settled itself with the
+// guest (postponed, booked elsewhere, lost). It leaves the host's open requests
+// quietly: nobody is emailed.
+const ACTIONS = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', message: '', close: 'closed' };
 
 /** Whether Jirel already answered the guest herself in Gmail (a "Re: …
  *  #REF" email in Sent to the guest), e.g. with alternatives. Then a host's
@@ -2583,6 +2588,12 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   const snap = await ref.get();
   const x = snap.data();
   if (!x?.hostSlug || !(ADMINS.includes(email) || (await mySlugs(email)).includes(x.hostSlug))) return res.status(403).json({ error: 'Not your request' });
+  if (action === 'close') {
+    if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Twiggli only' });
+    if (x.hold && !x.hold.settled) return res.status(409).json({ error: 'hold', message: 'A card or voucher is still held: decline instead.' });
+    await ref.update({ status: 'closed', thread: FieldValue.arrayUnion({ by: email, action: 'close', at: Date.now(), ...(message ? { message } : {}) }) });
+    return res.status(200).json({ status: 'closed' });
+  }
   // A card hold (host without Stripe): the same as the email link: charged
   // on accept, released on decline, the guest is told either way.
   if (x.hold?.card && (action === 'accept' || action === 'decline')) {

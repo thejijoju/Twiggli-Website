@@ -25,6 +25,7 @@ import { hostDates } from '../data/hostDates.ts';
 import { availabilityNotes } from '../data/availability.ts';
 import { withHostSlots } from '../data/hostEdits.ts';
 import { voucherHosts } from '../data/vouchers.ts';
+import { teamOffers } from '../data/teamOffers.ts';
 import { writtenSpaces } from '../data/spaces.ts';
 import { href, withBase, type Lang } from '../lib/url.ts';
 
@@ -91,7 +92,9 @@ const siteFor = (slug: string) => ({
   dates: hostDates.filter((d) => d.slug === slug && d.date >= berlinToday && d.date <= lastDay && !inFeed.has(`${d.slug}|${d.date}|${d.time}`))
     .map((d) => ({ key: `date|${slug}|${d.date}|${d.time ?? ''}`, date: d.date, ...pickRow({ ...d, request: !d.onHostSite }) })),
   synced: feedRows.filter((w) => w.slug === slug && w.date >= berlinToday && w.date <= lastDay)
-    .map((w) => ({ date: w.date, ...pickRow(w), ...(w.soldOut ? { soldOut: true } : {}) })),
+    // Keyed as the site's own dates, so a host can take one over (edit it or call it off)
+    // like any other date (Aurélie 30.11.26): sessions.ts leaves a taken-over one out.
+    .map((w) => ({ key: `date|${slug}|${w.date}|${w.time ?? ''}`, date: w.date, ...pickRow(w), ...(w.soldOut ? { soldOut: true } : {}) })),
   notes: Object.fromEntries(Object.entries(availabilityNotes).filter(([k]) => k.startsWith(`${slug}|`))
     .map(([k, v]) => [k.slice(slug.length + 1), v.booked ?? v.going ?? 0])),
 });
@@ -130,7 +133,7 @@ const hosts = Object.fromEntries(
       const seen = new Set<string>();
       // duration/desc/request: for the tips on the Overview (is a length,
       // an own description there; runs on request, without dates).
-      type W = { title: string; price: string; image: string; key: string; dates: number; url: string; duration?: string; desc?: boolean; request?: boolean; text?: string; reel?: { video: string; poster: string } };
+      type W = { title: string; price: string; image: string; key: string; dates: number; url: string; duration?: string; desc?: boolean; request?: boolean; text?: string; reel?: { video: string; poster: string }; min?: number };
       const out: W[] = [];
       const add = (title: string, key: string, price?: string, image?: string, dates = 0, url = '', more: Partial<W> = {}) => {
         const k = title.trim().toLowerCase();
@@ -146,7 +149,7 @@ const hosts = Object.fromEntries(
         for (const s of previewSessionsFor(h.slug, lang)) add(s.title, s.workshopKey, s.price, s.image, 1, '', { duration: s.duration ?? '', desc: !!s.description, text: String(s.description ?? '').slice(0, 1500) });
         // A preview host is out of the on-request lists (seo.ts), so their
         // formats come from hosts/preview.ts.
-        for (const o of isPreviewHost(h.slug) ? previewOnRequestFor(h.slug, lang) : onRequestFor(h.slug, lang)) add(o.title, o.key ?? '', o.price, '', 0, '', { duration: o.duration ?? '', request: true });
+        for (const o of isPreviewHost(h.slug) ? previewOnRequestFor(h.slug, lang) : onRequestFor(h.slug, lang)) add(o.title, o.key ?? '', o.price, '', 0, '', { duration: o.duration ?? '', request: true, ...(() => { const m = teamOffers.find((x) => x.slug === h.slug && (x.title === o.title || x.titleEn === o.title))?.min; return m ? { min: m } : {}; })() });
       } catch { /* a host without listings: own dates only */ }
       // Every host has at least one listing (Jirel 20.11.26): a host whose page has
       // no workshop of its own yet gets one made from the page itself (what they
@@ -892,8 +895,8 @@ const fields = [
                 <legend>{L('Für Gruppen', 'For groups', 'Pour les groupes')}</legend>
                 <label class="cal-radio ws-grp"><input type="checkbox" name="groups" /><span><b>{L('Auch für private Gruppen und Teams auf Anfrage', 'Also for private groups and teams on request', 'Aussi pour groupes privés et équipes, sur demande')}</b><small>{L('Erscheint auf deiner Seite unter „Auf Anfrage“: Gruppen schicken dir eine Anfrage mit Wunschtermin, und du nimmst sie an oder lehnst sie ab.', 'Shows on your page under "On request": groups send you a request with the date they’d like, and you accept or decline.', 'Apparaît sur ta page sous « Sur demande » : les groupes t’envoient une demande avec la date souhaitée, et tu acceptes ou refuses.')}</small></span></label>
                 <div class="cal-f-row" data-ws-grp-size hidden>
-                  <label class="cal-f"><span>{L('Gruppe ab (Personen)', 'Group from (people)', 'Groupe à partir de (personnes)')}</span><input type="number" name="grpMin" min="1" max="500" step="1" placeholder="5" /></label>
-                  <label class="cal-f"><span>{L('bis (Personen)', 'up to (people)', 'jusqu’à (personnes)')}</span><input type="number" name="grpMax" min="1" max="500" step="1" placeholder="15" /></label>
+                  <label class="cal-f"><span>{L('Mindestens (Personen)', 'Minimum (people)', 'Minimum (personnes)')}</span><input type="number" name="grpMin" min="1" max="500" step="1" placeholder="5" /></label>
+                  <label class="cal-f"><span>{L('Höchstens (Personen)', 'Maximum (people)', 'Maximum (personnes)')}</span><input type="number" name="grpMax" min="1" max="500" step="1" placeholder="20" /></label>
                 </div>
               </fieldset>
               <p class="cal-msg" data-cal-ws-note role="status" hidden></p>
@@ -3102,7 +3105,7 @@ const fields = [
       });
 
       // ── Messages and Today: the requests for this host (functions hostInbox) ──
-      type Req = { id: string; subject: string; fields: Record<string, string>; status: string; thread: { action: string; when?: string; message?: string; at: number; prepay?: boolean; total?: number }[]; createdAt: number; pre?: { total: number; until: number } };
+      type Req = { id: string; subject: string; fields: Record<string, string>; status: string; thread: { action: string; when?: string; message?: string; at: number; prepay?: boolean; total?: number }[]; createdAt: number; pre?: { total: number; until: number }; quote?: { total: number; n?: number; unit?: number; fee?: number } };
       /** The thread to open in Messages (from the Calendar, the Overview or after an answer). */
       let msgFocus = '';
       let reqs: Req[] = [];
@@ -3123,7 +3126,7 @@ const fields = [
         }
         return res.json();
       };
-      const statusText: Record<string, string> = { pending: t.stPending, accepted: t.stAccepted, declined: t.stDeclined, suggested: t.stSuggested, offered: t.ib.offer };
+      const statusText: Record<string, string> = { pending: t.stPending, accepted: t.stAccepted, declined: t.stDeclined, suggested: t.stSuggested, offered: t.ib.offer, closed: TL('Von Twiggli geklärt', 'Settled by Twiggli', 'Réglée par Twiggli') };
       // A confirmed request is not paid unless a card or voucher hold was taken with it (Diana 24.11.26).
       // Pre-approved (Jirel 24.11.26): the guest has a payment link for 48 hours; paid, or lapsed.
       const stOf = (r: Req) => {
@@ -3333,7 +3336,16 @@ const fields = [
       const locale = ({ de: 'de-DE', fr: 'fr-FR' } as Record<string, string>)[document.documentElement.lang] ?? 'en-GB';
       const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
       const euro = (n: number) => `€ ${Math.round(n).toLocaleString(locale)}`;
-      const priceOf = (r: Req) => Number(String(r.fields.Price ?? '').replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+      /** One price per person, or 0 (no single price yet). A range such as "€35–75"
+       *  is not a price: stripping it read as 3575 (Aurélie 30.11.26, "€25.025"). */
+      const priceOf = (r: Req) => {
+        // The server's total (format price × people, plus a travel fee), as the guest saw it:
+        // per person here so every "price × people" in the account gives that total.
+        if (r.quote?.total) return Math.round((r.quote.total / (Number(r.fields.People) || r.quote.n || 1)) * 10000) / 10000;
+        const p = String(r.fields.Price ?? '');
+        if (/\d\s*[–—-]\s*€?\s*\d/.test(p)) return 0;
+        return Number(p.match(/\d+(?:[.,]\d{1,2})?/)?.[0]?.replace(',', '.') ?? 0) || 0;
+      };
       const peopleOf = (r: Req) => Number(r.fields.People) || 1;
       const WD = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
       // Today: one card per open request with the hours left to answer; a tap
@@ -3481,7 +3493,8 @@ const fields = [
       let pastReqs: Req[] = [];
       const upcomingReqs = (items: Req[]) => {
         const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
-        const past = (r: Req) => { const d = /\d{4}-\d\d-\d\d/.exec(r.fields?.Date || '')?.[0]; return !!d && d < today; };
+        // Closed by Twiggli (settled with the guest directly): with the past ones, never open.
+        const past = (r: Req) => { if (r.status === 'closed') return true; const d = /\d{4}-\d\d-\d\d/.exec(r.fields?.Date || '')?.[0]; return !!d && d < today; };
         pastReqs = items.filter(past);
         return items.filter((r) => !past(r));
       };
@@ -3535,7 +3548,7 @@ const fields = [
             // Demo: as the server would (hostReply), nothing sent.
             await new Promise((ok) => setTimeout(ok, 300));
             if (new URLSearchParams(location.search).has('fail')) throw new Error('demo fail');
-            const STATUS: Record<string, string> = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered' };
+            const STATUS: Record<string, string> = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', close: 'closed' };
             r.thread = [...(r.thread ?? []), { action, ...extra, at: Date.now() } as Req['thread'][number]];
             if (STATUS[action]) r.status = STATUS[action];
             if (action === 'accept' && extra.prepay) { r.status = 'preapproved'; r.pre = { total: Number(extra.total), until: Date.now() + 48 * 3600 * 1000 }; }
@@ -3864,7 +3877,8 @@ const fields = [
             it.addEventListener('click', () => {
               chosen = o; pkList.hidden = true; pkBtn.setAttribute('aria-expanded', 'false'); pkShow();
               // A different workshop: its usual price becomes the starting point.
-              const p = Number(String(o.price).replace(/[^\d.,]/g, '').replace(',', '.')) || 0;
+              // One price only: a range ("€65–85") gives no starting point (it read as 6585).
+              const p = /\d\s*[–—-]\s*€?\s*\d/.test(String(o.price)) ? 0 : Number(String(o.price).match(/\d+(?:[.,]\d{1,2})?/)?.[0]?.replace(',', '.') ?? 0) || 0;
               if (p) { sub.value = String(Math.round(p * (Number(gs.value) || 1))); usual.textContent = say(t.ib.oUsual, { each: eur(p) }); paint(); }
               pkBtn.focus();
             });
@@ -4742,7 +4756,10 @@ const fields = [
           const m = ownEvents.find((e) => calKey(e.title) === w.key && e.media?.some((x) => x.type !== 'video'))?.media?.find((x) => x.type !== 'video');
           w.image = m?.url || hosts[slug]?.photos?.[0] || '';
         }
-        return out;
+        // Deleted stays deleted, wherever the workshop came from (its own dates, the
+        // site's schedule, the host's booking page): Aurélie 30.11.26, "Löschen" did nothing.
+        const gone = new Set(state.filter((x) => x.status === 'deleted').map((x) => x.key));
+        return out.filter((w) => !gone.has(w.key));
       };
       const calNum = (price?: string) => { const m = /\d+(?:[.,]\d+)?/.exec(price ?? ''); return m ? Math.round(Number(m[0].replace(',', '.'))) : null; };
       const calEnd = (start: string, duration?: string) => {
@@ -4773,7 +4790,7 @@ const fields = [
               return { ...common(r), date: iso(d), repeat: 'weekly', until: end, vid: `v:${r.key}:${wd}`, virtual: { key: r.key }, wkey: r.wkey, ...(r.request ? { onRequest: true } : {}) } as Ev;
             })),
             ...(site?.dates ?? []).map((r) => ({ ...common(r), date: r.date, repeat: 'once', vid: `v:${r.key}`, virtual: { key: r.key } }) as Ev),
-            ...(site?.synced ?? []).map((r, i) => ({ ...common(r), date: r.date, repeat: 'once', vid: `s:${i}`, seats: null,
+            ...(site?.synced ?? []).map((r, i) => ({ ...common(r), date: r.date, repeat: 'once', vid: `s:${i}`, seats: null, ...(r.key ? { virtual: { key: r.key } } : {}),
               synced: { url: r.url ?? '', ...(typeof r.spots === 'number' ? { left: r.spots } : {}), ...(r.soldOut ? { soldOut: true } : {}) } }) as Ev),
           ];
         }
@@ -4970,7 +4987,7 @@ const fields = [
         }
       };
       const calSave = (ev: Ev, change: Partial<Ev>, wait = 0) => {
-        if (calIsBusy(ev) || ev.synced) return;
+        if (calIsBusy(ev) || (ev.synced && !ev.virtual)) return;
         const p = calPending.get(ev) ?? { before: calSnap(ev), timer: 0 };
         window.clearTimeout(p.timer);
         Object.assign(ev, change);
@@ -5125,7 +5142,8 @@ const fields = [
         } else if (ev?.synced) {
           // From the host's own booking page: shown here, changed there.
           const sy = ev.synced;
-          row(t.cal.places, sy.soldOut ? t.cal.soldOut : typeof sy.left === 'number' ? say(t.cal.leftN, { n: String(sy.left) }) : '–');
+          // No count on the shop's side: say where the places are kept rather than a bare "–" (Aurélie 30.11.26).
+          row(t.cal.places, sy.soldOut ? t.cal.soldOut : typeof sy.left === 'number' ? say(t.cal.leftN, { n: String(sy.left) }) : TL('wie auf deiner Buchungsseite', 'as on your booking page', 'comme sur ta page de réservation'));
           const box = el('div', 'cal-sync');
           let host = '';
           try { host = sy.url ? new URL(sy.url).hostname.replace(/^www\./, '') : ''; } catch { /* not a url */ }
@@ -5230,7 +5248,7 @@ const fields = [
           const all = calBtn('cal-btn2', say(t.cal.removeWeekly, { day: wdName, time: ev.start }), () => void calSlotAction(ev, s.date, 'weekly', say(t.cal.removeWeeklyQ, { day: wdName, time: ev.start })));
           fix.disabled = busy; one.disabled = busy; all.disabled = busy;
           acts.append(fix, one, all);
-        } else if (ev && !ev.synced && ev.start) {
+        } else if (ev && (!ev.synced || ev.virtual) && ev.start) {
           const edit = calBtn('cal-btn', t.cal.editDate, async () => {
             if (calIsBusy(ev)) return;
             // A date of the site's own schedule is taken over first, so the form edits the dashboard's copy.
@@ -5595,6 +5613,13 @@ const fields = [
         const lnote = $('[data-lst-note]');
         try {
           if (!calDemo) await api('hostListing', { slug, key: w.key, title: w.title, price: w.price || '', image: w.image || '', status });
+          // Deleted: its own dates in the dashboard go with it (taken-over site dates stay
+          // replaced, functions hostEventDelete), so nothing brings the workshop back.
+          if (status === 'deleted') {
+            const mine = ownEvents.filter((x) => x.id && (x.wkey === w.key || calKey(x.title) === w.key || w.alias?.includes(calKey(x.title))));
+            for (const x of mine) if (!calDemo) await api('hostEventDelete', { id: x.id });
+            ownEvents = ownEvents.filter((x) => !mine.includes(x));
+          }
           const items = calListings.slug === slug ? calListings.items.filter((x) => x.key !== w.key) : [];
           items.push({ key: w.key, title: w.title, price: w.price || '', image: w.image || '', status } as (typeof calListings.items)[number]);
           calListings = { slug, items };
@@ -5693,9 +5718,13 @@ const fields = [
           // this workshop's cards when it has none of its own (sessions.ts).
           const reel = wsReel(w);
           const reelOn = !!reel && !((e as { hidden?: string[] }).hidden ?? []).includes(reel.video);
-          const hasVid = (e.media ?? []).some((m) => m.type === 'video') || reelOn;
+          // A video on one of its dates counts too (Aurélie 30.11.26: the video she added
+          // with a date still said "No video yet" on the offer).
+          const evVid = ownEvents.filter((x) => x.wkey === w.key || calKey(x.title) === w.key || w.alias?.includes(calKey(x.title)))
+            .flatMap((x) => x.media ?? []).find((m) => m.type === 'video' && !encoding.has(m.url));
+          const hasVid = (e.media ?? []).some((m) => m.type === 'video') || reelOn || !!evVid;
           // A workshop video plays on hover (mouse) or on tap (phone), muted (Jirel 20.11.26).
-          const vid = (e.media ?? []).find((m) => m.type === 'video' && !encoding.has(m.url)) ?? (reelOn ? { type: 'video', url: reel!.video, thumb: reel!.poster } : undefined);
+          const vid = (e.media ?? []).find((m) => m.type === 'video' && !encoding.has(m.url)) ?? (reelOn ? { type: 'video', url: reel!.video, thumb: reel!.poster } : evVid);
           if (vid) {
             const v = document.createElement('video');
             Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'none' });
@@ -5718,6 +5747,9 @@ const fields = [
           const price = e.price ? `€${e.price}` : (w.price || b?.price || '');
           pill(price ? `${price} ${TL('pro Person', 'per person', 'par personne')}` : '');
           if (e.seats) pill(`${e.seats} ${TL('Plätze', 'spots', 'places')}`);
+          // The group size, on every card that takes groups (Aurélie 30.11.26).
+          const gs = (e as { groups?: { on?: boolean; min?: number | null; max?: number | null } }).groups;
+          if (gs?.on) pill(`👥 ${gs.min && gs.max ? `${gs.min}–${gs.max}` : gs.min ? TL(`ab ${gs.min}`, `from ${gs.min}`, `dès ${gs.min}`) : gs.max ? TL(`bis ${gs.max}`, `up to ${gs.max}`, `jusqu’à ${gs.max}`) : TL('Gruppen', 'groups', 'groupes')}${gs.min || gs.max ? ` ${TL('Pers.', 'people', 'pers.')}` : ''}`);
           const booking = e.booking || w.booking || (b?.request ? 'request' : '');
           if (booking === 'instant') pill(TL('✓ Sofort buchbar', '✓ Instant booking', '✓ Réservation directe'), 'is-go');
           else if (booking === 'request') pill(TL('✉ Auf Anfrage', '✉ On request', '✉ Sur demande'), 'is-req');
@@ -6146,15 +6178,37 @@ const fields = [
             const d = document.createElement('p'); d.textContent = it.description.slice(0, 160) + (it.description.length > 160 ? ' …' : '');
             txt.append(b, meta, d);
             const use = document.createElement('button'); use.type = 'button'; use.className = 'lst-new'; use.textContent = TL('Übernehmen', 'Use this', 'Utiliser');
+            // Into an offer that already exists, or as a new one (Aurélie 30.11.26: taking over
+            // "Terrarium M&S" from her site made a second offer instead of filling in hers).
+            const words = (x: string) => new Set(calKey(x).split('-').filter((w) => w.length > 2));
+            const mine = calWorkshops();
+            const iw = words(it.title);
+            const score = (w: Ws) => [...words(w.title)].filter((x) => iw.has(x)).length;
+            const best = mine.filter((w) => score(w) >= 2).sort((a, b) => score(b) - score(a))[0];
+            const into = document.createElement('select'); into.className = 'imp-into';
+            into.setAttribute('aria-label', TL('Wohin übernehmen', 'Where to put it', 'Où l’ajouter'));
+            into.append(new Option(TL('Als neues Angebot', 'As a new offer', 'Comme nouvelle offre'), ''),
+              ...mine.map((w) => new Option(`${TL('In', 'Into', 'Dans')} „${w.title}“`, w.key, false, w === best)));
             use.addEventListener('click', async () => {
               use.disabled = true; use.textContent = TL('Einen Moment …', 'One moment …', 'Un instant …');
               let med: { type: 'photo'; url: string }[] = [];
               try { if (it.images[0]) med = [{ type: 'photo', url: (await api('hostImport', { action: 'photo', slug, url: it.images[0] }) as { url: string }).url }]; } catch { /* no photo, they add one */ }
-              openCreate({ title: it.title, description: it.description.trim(), price: it.price ?? undefined, media: med.length ? med : undefined } as unknown as Ev);
-              if (it.duration) { fld('end').value = hm(mins(fld('start').value) + it.duration); renderWhen(); }
+              const w = mine.find((x) => x.key === into.value);
+              if (w) {
+                // The offer's own form, with the site's text and photo added (saved when they press Save).
+                calEditWs(w);
+                if (it.description.trim()) wsF<HTMLTextAreaElement>('description').value = it.description.trim();
+                if (it.price && !wsF('price').value) wsF('price').value = String(it.price);
+                for (const m of med) if (!wsMedia.some((x) => x.url === m.url)) wsMedia = [...wsMedia, m];
+                wsDrawMedia();
+              } else {
+                openCreate({ title: it.title, description: it.description.trim(), price: it.price ?? undefined, media: med.length ? med : undefined } as unknown as Ev);
+                if (it.duration) { fld('end').value = hm(mins(fld('start').value) + it.duration); renderWhen(); }
+              }
               use.disabled = false; use.textContent = TL('Übernehmen', 'Use this', 'Utiliser');
             });
-            card.append(img, txt, use); list.append(card);
+            const go = document.createElement('div'); go.className = 'imp-go'; go.append(into, use);
+            card.append(img, txt, go); list.append(card);
           }
         } catch (err) { impNote(TL('Die Website ließ sich nicht lesen. Prüfe den Link, oder lege den Workshop mit „Neuer Workshop“ selbst an.', 'We couldn’t read that website. Check the link, or add the workshop yourself with “New workshop”.', 'Impossible de lire ce site. Vérifie le lien ou ajoute l’atelier toi-même.')); console.warn(err); }
         finally { btn.disabled = false; }
@@ -6189,10 +6243,14 @@ const fields = [
         const booking = e.booking || (first?.request === true ? 'request' : first?.request === false || ((first?.price ?? 0) > 0 && !first?.virtual && !first?.replaces) ? 'instant' : 'request');
         (wsForm.querySelector<HTMLInputElement>(`[name="booking"][value="${booking}"]`))!.checked = true;
         const grp = (e as { groups?: { on?: boolean; min?: number | null; max?: number | null } }).groups;
-        wsF('groups').checked = !!grp?.on;
-        wsF('grpMin').value = grp?.min ? String(grp.min) : '';
+        // Not chosen yet: an offer on request is a group offer (Aurélie 30.11.26 couldn't
+        // find where to set the minimum: the size fields stayed hidden behind the box).
+        wsF('groups').checked = grp ? !!grp.on : booking === 'request';
+        // The minimum we already know (written to us, teamOffers) until the host sets one.
+        const knownMin = ((hosts[slug] as unknown as { workshops?: { key: string; title: string; min?: number }[] }).workshops ?? []).find((b) => b.key === w.key || calKey(b.title) === w.key || w.alias?.includes(calKey(b.title)))?.min;
+        wsF('grpMin').value = grp?.min ? String(grp.min) : !grp && knownMin ? String(knownMin) : '';
         wsF('grpMax').value = grp?.max ? String(grp.max) : '';
-        $('[data-ws-grp-size]').hidden = !grp?.on;
+        $('[data-ws-grp-size]').hidden = !wsF('groups').checked;
         wsDrawMedia();
         whereUI($('[data-wh="ws"]')).set({ where: e.where ?? 'studio', place: e.place });
         wsF('atGuest').checked = !!e.atGuest;
@@ -6292,6 +6350,8 @@ const fields = [
             : say(hold.card ? t.ib.holdCard : t.ib.holdVoucher, { v: eur2(hold.voucher), c: eur2(hold.card) }))]));
         } else if (r.status === 'offered' && lastOf(r, 'offer')?.total) out.push(moneyBox(lastOf(r, 'offer')!.total!, feePct)); // what the offer would bring
         else if (r.pre?.total) out.push(moneyBox(r.pre.total, feePct)); // the total the host pre-approved
+        else if (r.status === 'closed') { /* settled by Twiggli: no money to show */ }
+        else if (r.quote?.total) out.push(moneyBox(r.quote.total, feePct)); // the total the guest saw when asking (server)
         else if (each) out.push(moneyBox(each * ppl, feePct));
         else out.push(el('p', 'msg-mnote', t.cal.mNoPrice));
         // Where it stands.
@@ -6300,8 +6360,9 @@ const fields = [
         const stateLine = r.status === 'offered' && offer ? say(t.cal.mOffered, { what: [offer.total ? eurC(offer.total) : offer.price ? `${eurC(offer.price)} ${t.ib.perPerson}` : '', offer.when || [offer.date, offer.time].filter(Boolean).join(' ')].filter(Boolean).join(' · ') })
           : r.status === 'suggested' && sug ? say(t.cal.mSuggested, { when: sug.when ?? '' })
           : r.status === 'accepted' ? (hold ? t.cal.mApproved : t.ib.accepted) : r.status === 'declined' ? t.ib.declined
+          : r.status === 'closed' ? TL('Twiggli hat diese Anfrage direkt mit dem Gast geklärt. Für dich ist nichts mehr zu tun.', 'Twiggli settled this request with the guest directly. Nothing left for you to do.', 'Twiggli a réglé cette demande directement avec le participant. Tu n’as plus rien à faire.')
           : ['preapproved', 'paid', 'expired'].includes(r.status) ? stOf(r) : '';
-        if (stateLine) out.push(el('p', `msg-state${r.status === 'declined' || r.status === 'expired' ? ' is-off' : ''}`, `${stateLine}${['offered', 'suggested'].includes(r.status) ? ` ${say(t.cal.msgViaUs, { name: firstName(r) })}` : ''}`));
+        if (stateLine) out.push(el('p', `msg-state${r.status === 'declined' || r.status === 'expired' || r.status === 'closed' ? ' is-off' : ''}`, `${stateLine}${['offered', 'suggested'].includes(r.status) ? ` ${say(t.cal.msgViaUs, { name: firstName(r) })}` : ''}`));
         // The buttons for that state.
         const note = el('p', 'msg-note'); note.setAttribute('role', 'status');
         const mk = (label: string, cls = 'cal-btn2') => { const b = el('button', cls, label) as HTMLButtonElement; b.type = 'button'; return b; };
@@ -6327,6 +6388,16 @@ const fields = [
           no.addEventListener('click', () => askDecline(r, note, all));
           acts.append(offerB, no);
         }
+        // Twiggli only (an admin looking at a host's account): close a request
+        // settled with the guest directly. Nobody is emailed (functions hostReply).
+        if (isAdmin && ['pending', 'suggested', 'offered'].includes(r.status) && !(hold && !hold.settled)) {
+          const close = mk(TL('Schließen (nur Twiggli)', 'Close (Twiggli only)', 'Clore (Twiggli seulement)'));
+          close.addEventListener('click', () => {
+            if (!confirm(TL('Diese Anfrage schließen? Niemand bekommt eine E-Mail.', 'Close this request? Nobody is emailed.', 'Clore cette demande ? Personne ne reçoit d’e-mail.'))) return;
+            void send(r, 'close', {}, note, [...acts.querySelectorAll<HTMLButtonElement>('button')]);
+          });
+          acts.append(close);
+        }
         if (acts.childElementCount) out.push(acts, note);
         return out;
       };
@@ -6348,7 +6419,8 @@ const fields = [
           el('span', '', ppl === 1 ? t.ib.guest1 : say(t.ib.guests, { n: String(ppl) })), earnLine);
         const inp = document.createElement('input');
         inp.type = 'number'; inp.min = '5'; inp.step = '1'; inp.inputMode = 'decimal';
-        if (each) inp.value = String(Math.round(each * ppl * 100) / 100);
+        if (r.quote?.total) inp.value = String(r.quote.total);
+        else if (each) inp.value = String(Math.round(each * ppl * 100) / 100);
         const tot = el('label', 'ib-box'); tot.append(el('small', '', TL('Preis gesamt, den der Gast bezahlt (€)', 'Total the guest pays (€)', 'Total payé par le participant (€)')), inp);
         const upd = () => { const v = Number(inp.value); earnLine.textContent = v > 0 ? say(t.ib.acEarn, { amt: `€ ${keep(v).toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` }) : ''; };
         inp.addEventListener('input', upd); upd();
@@ -8709,10 +8781,12 @@ const fields = [
   .imp-row { display: flex; gap: 8px; } .imp-row input { flex: 1; min-width: 0; border: 1px solid #dcd8e4; border-radius: 10px; padding: 9px 12px; font: inherit; font-size: .9rem; background: #fff; }
   .imp-note { font-size: .84rem; color: #4a4558; margin: 8px 0 0; } .imp-note:empty { display: none; }
   .imp-list { display: grid; gap: 10px; margin-top: 10px; } .imp-list:empty { display: none; }
+  .imp-go { display: grid; gap: 6px; align-content: start; }
+  .imp-into { font: inherit; font-size: 0.85rem; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(106, 62, 236, 0.25); background: #fff; max-width: 220px; }
   .imp-card { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; background: #fff; border: 1px solid #ebe7f2; border-radius: 12px; padding: 10px; }
   .imp-img { width: 72px; height: 72px; border-radius: 9px; background: #efeaf9 center/cover no-repeat; }
   .imp-txt { min-width: 0; display: flex; flex-direction: column; gap: 2px; } .imp-txt b { font-size: .9rem; } .imp-txt span { font-size: .8rem; color: #6a3eec; font-weight: 600; } .imp-txt p { margin: 0; font-size: .8rem; color: #6b6478; }
-  @media (max-width: 560px) { .imp-card { grid-template-columns: 56px 1fr; } .imp-img { width: 56px; height: 56px; } .imp-card .lst-new { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .imp-card { grid-template-columns: 56px 1fr; } .imp-img { width: 56px; height: 56px; } .imp-card .imp-go { grid-column: 1 / -1; } .imp-into { max-width: none; } }
   .lst-top { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
   .lst-top .cal-h { margin: 0 0 10px; }
   .lst-top .ha-sub { margin: 0; }

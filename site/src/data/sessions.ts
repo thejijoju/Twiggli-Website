@@ -490,10 +490,14 @@ function liveSessions(hosts: Host[], lang: Lang): Session[] {
   const bySlug = new Map(hosts.map((h) => [h.slug, h]));
   const sessions: Session[] = [];
   const usp = (slug: string, title: string) => getWorkshopUsp(slug, title, lang);
-  const feed = ((liveData.workshops ?? []) as LiveWorkshop[])
-    .map((w) => (isOpenStudio(w) ? { ...w, title: 'Open studio', openStudio: true } : w));
+  const fed = ((liveData.workshops ?? []) as LiveWorkshop[]);
   // Dates hosts sent us themselves; the feed's own entry wins on a clash.
-  const inFeed = new Set(feed.map((w) => `${w.slug}|${w.date}|${w.time}`));
+  const inFeed = new Set(fed.map((w) => `${w.slug}|${w.date}|${w.time}`));
+  const feed = fed
+    // Taken over in the host's Calendar tab (edited or called off there, Aurélie 30.11.26):
+    // the dashboard date stands in for the one read from their booking page.
+    .filter((w) => !isReplaced(`date|${w.slug}|${w.date}|${w.time ?? ''}`))
+    .map((w) => (isOpenStudio(w) ? { ...w, title: 'Open studio', openStudio: true } : w));
   const offSite = new Set<LiveWorkshop>();
   const source = new Map<LiveWorkshop, Session['source']>();
   const workshops = [
