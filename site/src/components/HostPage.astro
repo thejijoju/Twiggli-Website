@@ -104,7 +104,8 @@ const priceRange = (host.groupPrice == null ? undefined
     : Array.isArray(host.groupPrice) ? host.groupPrice
     : [host.groupPrice, host.groupPrice] as [number, number])
   ?? getHostPriceRanges().get(host.slug);
-const money = (n: number) => `€${Math.round(n)}`;
+// Cents where a price has them (gross prices such as €41.65, Jirel 29.11.26).
+const money = (n: number) => `€${Number.isInteger(n) ? n : n.toFixed(2).replace('.', lang === 'en' ? '.' : ',')}`;
 const priceText = !priceRange
   ? t.priceUnknown
   : priceRange[0] === 0 && priceRange[1] === 0 ? t.free

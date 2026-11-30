@@ -6674,3 +6674,10 @@ body:has(.legal-soft) { background-color: #fffdfb; background-image: linear-grad
 .book-dialog .book-fmt-row input[type="radio"] { width: 18px; min-width: 18px; height: 18px; padding: 0; margin: 2px 0 0; flex: none; border: 0; box-shadow: none; background: none; }
 .book-dialog .book-fmt-t { flex: 1; min-width: 0; text-align: left; }
 .book-dialog .book-fmt-t b { color: var(--color-text, #1f1a2e); }
+/* The total before sending (Jirel 29.11.26, as Airbnb) */
+.book-quote { background: #fff; border: 1px solid rgba(31, 26, 46, 0.12); border-radius: 14px; padding: 14px 16px; }
+.book-quote[hidden] { display: none; }
+.book-quote-h { display: block; font-size: 14px; margin-bottom: 8px; }
+.book-quote-rows { display: grid; gap: 6px; }
+.book-quote-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--color-text-muted); }
+.book-quote-row.is-total { color: var(--color-text, #1f1a2e); font-weight: 700; font-size: 16px; border-top: 1px solid rgba(31, 26, 46, 0.12); padding-top: 8px; margin-top: 2px; }

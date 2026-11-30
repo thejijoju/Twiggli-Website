@@ -874,6 +874,32 @@ export const groupSizeProblem = async (slug, fields) => {
   return null;
 };
 
+/** The total for the guest, worked out here as in the form (Jirel 29.11.26,
+ *  as Airbnb): gross price per person × people, plus the venue extra unless
+ *  waived. Prices on Twiggli are always gross, never net. null when no single
+ *  price is known. */
+const quoteFor = (f, n, atVenue) => {
+  if (!f?.unit || !n) return null;
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const sub = r2(f.unit * n);
+  const venue = atVenue || !!f.venue;
+  const fee = f.fee && venue && !(f.fee.freeFrom && n >= f.fee.freeFrom) ? f.fee.amount : 0;
+  const base = r2(sub + fee);
+  if (f.vat === 'gross') { const net = r2(base / 1.19); return { n, unit: f.unit, sub, fee, net, tax: r2(base - net), total: base, vat: 'gross' }; }
+  return { n, unit: f.unit, sub, fee, net: f.vat === 'none' ? base : null, tax: f.vat === 'none' ? 0 : null, total: base, vat: f.vat ?? null };
+};
+export const groupQuote = async (slug, fields) => {
+  if (!slug) return null;
+  const n = parseInt(String(fields.People ?? '').replace(/[^\d]/g, ''), 10);
+  const d = await groupFormatsData();
+  if (!d || !n) return null;
+  const ws = fmtNorm(fields.Workshop);
+  const f = (d.formats?.[slug]?.formats ?? []).find((x) => titleMatches(ws, x.titles))
+    ?? (d.limits ?? []).find((l) => l.slug === slug && titleMatches(ws, l.titles));
+  return f ? quoteFor(f, n, fields.Where === 'At their own venue') : null;
+};
+const quoteText = (q) => `€${q.total.toFixed(2)}${q.vat === 'gross' ? ' incl. VAT' : q.vat === 'none' ? ' (no VAT)' : ' (as the host gives the price)'}: ${q.n} × €${q.unit}${q.fee ? ` + €${q.fee} travel & set-up` : ''}`;
+
 export const formRequest = onRequest(
   { region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 10, cors: false },
   async (req, res) => {
@@ -923,6 +949,10 @@ export const formRequest = onRequest(
       return res.status(400).json({ success: 'false', message: 'size', ...sizeBad });
     }
 
+    // The guest's total, worked out again here: what the form showed is not trusted.
+    const quote = await groupQuote(SLUG.test(String(body._hostSlug ?? '')) ? String(body._hostSlug) : '', fields).catch(() => null);
+    if (quote) fields.Total = quoteText(quote); else delete fields.Total;
+
     // A voucher code in a booking: checked again here, so the email says
     // whether it is good, and the request is noted on the voucher.
     let voucherHash = '';
@@ -948,6 +978,7 @@ export const formRequest = onRequest(
     const doc = await getFirestore().collection('formRequests').add({
       subject, email, fields, origin: req.get('origin') ?? '', createdAt: FieldValue.serverTimestamp(), mailed: false,
       ...(duplicateOf ? { duplicateOf } : {}),
+      ...(quote ? { quote } : {}),
       // A request for one host lands in their Messages (hostInbox).
       ...(hostSlug && !duplicateOf ? { hostSlug, status: 'pending', thread: [] } : {}),
     });
@@ -1101,6 +1132,7 @@ const notifyHostRequest = async (doc, email, f) => {
   const people = Number(String(f.People ?? '').match(/\d+/)?.[0] ?? 0);
   const prices = String(f.Price ?? '').replace(/\./g, '').match(/\d+(?:,\d+)?/g)?.map((x) => Number(x.replace(',', '.'))) ?? [];
   const one = prices.length === 1 ? prices[0] : 0;
+  const quote = data.quote ?? null; // the guest's total (groupQuote)
   const eur = (n) => `€${(Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '')}`;
   const when = String(f.Date ?? '').replace(/^(?:preferred: )?\d{4}-\d\d-\d\d \((.*?)\)$/, '$1').replace(/^flexible: /, '');
   const often = /regular/i.test(String(f['How often'] ?? ''));
@@ -1143,7 +1175,7 @@ const notifyHostRequest = async (doc, email, f) => {
         : `${gName ? esc(gName) : 'Ein Gast'} hat über <b>Twiggli</b> bei dir angefragt. Bitte nimm an, mach ein Gegenangebot oder sag ab, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`,
       date: type === 'Date request' ? `Der Gast hat keinen passenden Termin gefunden. Magst du einen öffnen oder einen anderen vorschlagen?` : '',
       rows: studio ? [['Raum', what], ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People]]
-        : [['Workshop', what], ...(f.Where ? [['Wo', f.Where]] : []), ['Datum', when], ['Uhrzeit', f.Time], ['Personen', f.People], ['Preis pro Person', f.Price]],
+        : [['Workshop', what], ...(f.Where ? [['Wo', f.Where]] : []), ['Datum', when], ['Uhrzeit', f.Time], ['Personen', f.People], ['Preis pro Person', f.Price], ...(quote ? [['Gesamt für den Gast', `${eur(quote.total)}${quote.vat === 'gross' ? ' inkl. MwSt.' : ''}${quote.fee ? `, davon ${eur(quote.fee)} Anfahrt` : ''}`]] : [])],
       msg: 'Nachricht', earn: 'Mögliche Einnahmen', earnNote: (g) => `${eur(g)} gesamt, ${eur(g * 0.85)} nach 15 % Twiggli-Provision${type === 'Partner request' ? '' : ' (falls für dich vereinbart)'}`,
       contact: 'Kontakt', bye: 'Liebe Grüße', sig: 'Jirel, Gründerin @ <b>Twiggli</b>',
       yes: 'Annehmen', no: 'Ablehnen', act: `Beides öffnet die Anfrage direkt in deinem <b>Twiggli</b>-Konto, und der Gast bekommt deine Antwort automatisch.`,
@@ -1159,7 +1191,7 @@ const notifyHostRequest = async (doc, email, f) => {
         : `${gName ? esc(gName) : 'A guest'} sent you a request on <b>Twiggli</b>. Please accept, make a counter-offer or decline, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`,
       date: type === 'Date request' ? `The guest didn't find a date that works. Could you open one, or suggest another?` : '',
       rows: studio ? [['Space', what], ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People]]
-        : [['Workshop', what], ...(f.Where ? [['Where', f.Where]] : []), ['Date', when], ['Time', f.Time], ['People', f.People], ['Price per person', f.Price]],
+        : [['Workshop', what], ...(f.Where ? [['Where', f.Where]] : []), ['Date', when], ['Time', f.Time], ['People', f.People], ['Price per person', f.Price], ...(quote ? [['Total for the guest', `${eur(quote.total)}${quote.vat === 'gross' ? ' incl. VAT' : ''}${quote.fee ? `, incl. ${eur(quote.fee)} travel` : ''}`]] : [])],
       msg: 'Message', earn: 'Your earnings', earnNote: (g) => `${eur(g)} in total, ${eur(g * 0.85)} after the 15% Twiggli commission${type === 'Partner request' ? '' : ' (where agreed with you)'}`,
       contact: 'Contact', bye: 'Warm regards', sig: 'Jirel, Founder @ <b>Twiggli</b>',
       yes: 'Accept', no: 'Decline', act: `Both open the request straight in your <b>Twiggli</b> account, and the guest gets your answer automatically.`,
@@ -1175,7 +1207,7 @@ const notifyHostRequest = async (doc, email, f) => {
         : `${gName ? esc(gName) : 'Une personne'} t’a envoyé une demande sur <b>Twiggli</b>. Accepte, fais une contre-offre ou refuse, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`,
       date: type === 'Date request' ? `La personne n’a pas trouvé de date qui convient. Tu peux en ouvrir une ou en proposer une autre ?` : '',
       rows: studio ? [['Espace', what], ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People]]
-        : [['Atelier', what], ...(f.Where ? [['Où', f.Where]] : []), ['Date', when], ['Heure', f.Time], ['Personnes', f.People], ['Prix par personne', f.Price]],
+        : [['Atelier', what], ...(f.Where ? [['Où', f.Where]] : []), ['Date', when], ['Heure', f.Time], ['Personnes', f.People], ['Prix par personne', f.Price], ...(quote ? [['Total pour le client', `${eur(quote.total)}${quote.vat === 'gross' ? ' TTC' : ''}${quote.fee ? `, dont ${eur(quote.fee)} de déplacement` : ''}`]] : [])],
       msg: 'Message', earn: 'Revenus possibles', earnNote: (g) => `${eur(g)} au total, ${eur(g * 0.85)} après la commission Twiggli de 15 %${type === 'Partner request' ? '' : ' (si convenue avec toi)'}`,
       contact: 'Contact', bye: 'Bises', sig: 'Jirel, fondatrice @ <b>Twiggli</b>',
       yes: 'Accepter', no: 'Refuser', act: `Les deux ouvrent la demande directement dans ton espace <b>Twiggli</b>, et la personne reçoit ta réponse automatiquement.`,
@@ -1183,7 +1215,8 @@ const notifyHostRequest = async (doc, email, f) => {
     },
   }[lang] ?? null;
   if (!T) return '';
-  const gross = !studio && one && people ? one * people : 0;
+  // The host's earnings: without VAT (theirs to pay over), with the venue extra.
+  const gross = !studio && quote ? (quote.net ?? quote.total) : !studio && one && people ? one * people : 0;
   const cell = 'padding:9px 0;border-bottom:1px solid #efe9e2;font-size:14px';
   const table = T.rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="${cell};color:#6b7076">${esc(k)}</td><td align="right" style="${cell};font-weight:bold">${esc(v)}</td></tr>`).join('');
   const message = maskContact(String((studio ? f['Special notes'] : f.Message) ?? '').trim(), lang);
@@ -3482,7 +3515,7 @@ export const partnerRequest = onRequest({ region: 'europe-west3', secrets: [GMAI
   const pt = listing?.edit?.partner;
   const title = text(b.title, 160) || listing?.edit?.title || listing?.title || key;
   const day = new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const price = Math.round(Number(b.price)) || pt?.price || 0;
+  const price = Math.round(Number(b.price) * 100) / 100 || pt?.price || 0;
   const fields = {
     Type: 'Partner request', Workshop: title, Host: slug, Date: `${date} (${day})`, Time: text(b.time, 10),
     People: String(Math.max(1, Math.min(500, Math.round(Number(b.people)) || 1))), ...(price ? { Price: `€${price}` } : {}),
@@ -3636,7 +3669,7 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
     return res.status(200).json({ ok: true });
   }
   if (b.action === 'edit') {
-    const n = Math.round(Number(b.price));
+    const n = Math.round(Number(b.price) * 100) / 100; // gross prices can have cents (Jirel 29.11.26)
     const seats = Math.round(Number(b.seats));
     // Title, price and line (as before), and now the rest of the workshop
     // (Jirel 18.11.26): what it is, how long, places per date, pictures and
@@ -4233,7 +4266,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
     }
   }
   const pct = Number.isFinite(member.commissionPct) ? Math.max(0, Math.min(30, member.commissionPct)) : DEFAULT_COMMISSION;
-  const total = ev.price * 100 * people;
+  const total = Math.round(ev.price * 100) * people; // whole cents (prices can have cents)
   // A Twiggli voucher (07.11.26): its value comes off the price. The guest
   // pays the rest on the host's Stripe; Twiggli pays the voucher part out to
   // the host with the monthly voucher payout (minus 15%, as agreed). The
@@ -4318,7 +4351,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
   const voucherLine = voucherCents ? (de ? `Gutschein −€${(voucherCents / 100).toFixed(2).replace(/\.00$/, '')} angerechnet` : `Voucher −€${(voucherCents / 100).toFixed(2).replace(/\.00$/, '')} applied`) : '';
   p.set('line_items[0][quantity]', voucherCents ? '1' : String(people));
   p.set('line_items[0][price_data][currency]', 'eur');
-  p.set('line_items[0][price_data][unit_amount]', String(voucherCents ? charge : ev.price * 100));
+  p.set('line_items[0][price_data][unit_amount]', String(voucherCents ? charge : Math.round(ev.price * 100)));
   p.set('line_items[0][price_data][product_data][name]', `${voucherCents ? `${people}× ` : ''}${ev.title} · ${when}`);
   p.set('line_items[0][price_data][product_data][description]', [voucherLine, (CANCEL_TEXT[ev.cancel] ?? CANCEL_TEXT['7d'])[de ? 0 : 1], ev.location].filter(Boolean).join(' · '));
   if (fee > 0) p.set('payment_intent_data[application_fee_amount]', String(fee));

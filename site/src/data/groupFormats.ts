@@ -22,55 +22,77 @@ export type GroupFormat = {
   min?: number;
   max?: number;
   price?: string;
+  /** For the total the guest sees before sending (Jirel 29.11.26, as Airbnb):
+   *  price per person, always the guest's final price (Jirel 29.11.26: hosts
+   *  give gross prices, never net): 'gross' = incl. VAT, 'none' = no VAT
+   *  (Kleinunternehmen), unset = not confirmed yet ("as the host gives it"). */
+  unit?: number;
+  vat?: 'gross' | 'none';
+  /** A flat extra at the client's venue, waived from freeFrom people on. */
+  fee?: { amount: number; freeFrom?: number };
+  /** Always at the client's venue (a "Bei euch" offer). */
+  venue?: boolean;
 };
 /** strict: only these formats (conditions in writing). Otherwise the form
  *  adds "something else / not sure yet", open to any group size. */
 export type HostFormats = { formats: GroupFormat[]; note?: string; strict?: boolean };
 
 type Tr = Record<'de' | 'en' | 'fr', string>;
-type HandFormat = { title: Tr; min?: number; max?: number; price: Tr };
+type HandFormat = { title: Tr; min?: number; max?: number; price: Tr; unit: number };
 
 /** Conditions hosts gave us in writing. */
-const FORMATS: Record<string, { formats: HandFormat[]; note?: Tr }> = {
+const FORMATS: Record<string, { formats: HandFormat[]; note?: Tr; vat?: GroupFormat['vat']; fee?: GroupFormat['fee'] }> = {
   // Aurélie's email of 29.11.26 ("présenter mes conditions telles qu'elles sont").
   petitejungle: {
     formats: [
-      { title: { de: 'Mini-Terrarium (XS), 1 Std.', en: 'Mini terrarium (XS), 1 h', fr: 'Mini-terrarium (XS), 1 h' }, min: 15,
-        price: { de: '€35 + MwSt. pro Person', en: '€35 + VAT per person', fr: '35 € HT par personne' } },
-      { title: { de: 'Terrarium S (1,5-Liter-Glas), 1,5 Std.', en: 'Terrarium S (1.5-litre jar), 1.5 h', fr: 'Terrarium S (bocal de 1,5 l), 1 h 30' }, min: 10,
-        price: { de: '€55 + MwSt. pro Person', en: '€55 + VAT per person', fr: '55 € HT par personne' } },
-      { title: { de: 'Terrarium M (5-Liter-Glas), 2 Std.', en: 'Terrarium M (5-litre jar), 2 h', fr: 'Terrarium M (bocal de 5 l), 2 h' }, min: 7,
-        price: { de: '€75 + MwSt. pro Person', en: '€75 + VAT per person', fr: '75 € HT par personne' } },
+      { title: { de: 'Mini-Terrarium (XS), 1 Std.', en: 'Mini terrarium (XS), 1 h', fr: 'Mini-terrarium (XS), 1 h' }, min: 15, unit: 42,
+        price: { de: '€42 pro Person', en: '€42 per person', fr: '42 € par personne' } },
+      { title: { de: 'Terrarium S (1,5-Liter-Glas), 1,5 Std.', en: 'Terrarium S (1.5-litre jar), 1.5 h', fr: 'Terrarium S (bocal de 1,5 l), 1 h 30' }, min: 10, unit: 66,
+        price: { de: '€66 pro Person', en: '€66 per person', fr: '66 € par personne' } },
+      { title: { de: 'Terrarium M (5-Liter-Glas), 2 Std.', en: 'Terrarium M (5-litre jar), 2 h', fr: 'Terrarium M (bocal de 5 l), 2 h' }, min: 7, unit: 90,
+        price: { de: '€90 pro Person', en: '€90 per person', fr: '90 € par personne' } },
     ],
+    // Gross, as every price on Twiggli (Jirel 29.11.26): her 35/55/75 € and 90 € HT + 19 %, rounded up to whole euros (Jirel 30.11.26).
+    vat: 'gross',
+    fee: { amount: 108, freeFrom: 20 },
     note: {
-      de: 'Bei euch vor Ort: zusätzlich €90 + MwSt. für Anfahrt und Aufbau, ab 20 Personen inklusive.',
-      en: 'At your venue: plus €90 + VAT for travel and set-up, included from 20 people.',
-      fr: 'Chez vous : forfait de 90 € HT pour le déplacement et l’installation, offert à partir de 20 personnes.',
+      de: 'Bei euch vor Ort: zusätzlich €108 für Anfahrt und Aufbau, ab 20 Personen inklusive.',
+      en: 'At your venue: plus €108 for travel and set-up, included from 20 people.',
+      fr: 'Chez vous : forfait de 108 € pour le déplacement et l’installation, offert à partir de 20 personnes.',
     },
   },
 };
 
 const pick = (t: Tr, lang: Lang): string => (lang === 'de' ? t.de : lang === 'fr' ? t.fr : t.en);
+/** How a host's own prices are meant (written by the host). */
+const HOST_VAT: Record<string, GroupFormat['vat']> = { petitejungle: 'gross' };
+/** "€41.65" → 41.65. Every price on Twiggli is gross (Jirel 29.11.26): never net. */
+const parsePrice = (p?: string): { unit?: number; vat?: GroupFormat['vat'] } => {
+  const n = Number(String(p ?? '').replace(',', '.').match(/\d+(\.\d+)?/)?.[0] ?? NaN);
+  if (!Number.isFinite(n) || /[–-]\s*€?\d/.test(String(p))) return {}; // a range: no single price
+  return { unit: n, ...(/inkl|incl|ttc/i.test(String(p)) ? { vat: 'gross' as const } : {}) };
+};
 
 /** Every host's group formats, by slug (only hosts with at least one). */
 export const groupFormatsBySlug = (lang: Lang): Record<string, HostFormats> => {
   const out: Record<string, HostFormats> = {};
   for (const [slug, f] of Object.entries(FORMATS)) {
     out[slug] = {
-      formats: f.formats.map((x) => ({ title: pick(x.title, lang), aka: [x.title.de, x.title.en, x.title.fr], min: x.min, max: x.max, price: pick(x.price, lang) })),
+      formats: f.formats.map((x) => ({ title: pick(x.title, lang), aka: [x.title.de, x.title.en, x.title.fr], min: x.min, max: x.max, price: pick(x.price, lang), unit: x.unit, ...(f.vat ? { vat: f.vat } : {}), ...(f.fee ? { fee: f.fee } : {}) })),
       ...(f.note ? { note: pick(f.note, lang) } : {}),
       strict: true,
     };
   }
   for (const o of teamOffers) {
     if (FORMATS[o.slug] || !o.min) continue;
-    (out[o.slug] ??= { formats: [] }).formats.push({ title: lang === 'de' ? o.title : o.titleEn, aka: [o.title, o.titleEn], min: o.min, price: o.price });
+    (out[o.slug] ??= { formats: [] }).formats.push({ title: lang === 'de' ? o.title : o.titleEn, aka: [o.title, o.titleEn], min: o.min, price: o.price, ...parsePrice(o.price), ...(o.fee ? { fee: o.fee } : {}), venue: true });
   }
   for (const e of groupListings()) {
     if (FORMATS[e.slug] || !e.title) continue;
     (out[e.slug] ??= { formats: [] }).formats.push({
       title: e.title, aka: [e.title], min: e.groups?.min ?? undefined, max: e.groups?.max ?? undefined,
-      ...(e.price ? { price: `€${e.price}` } : {}),
+      ...(e.price ? { price: `€${e.price}`, unit: e.price } : {}),
+      ...(HOST_VAT[e.slug] ? { vat: HOST_VAT[e.slug] } : {}),
     });
   }
   // Only worth a choice where at least one format has a size limit.
@@ -80,9 +102,10 @@ export const groupFormatsBySlug = (lang: Lang): Record<string, HostFormats> => {
 
 /** Size limits for a single offer's own "Inquire" (request) button: every
  *  format above plus teamOffers with a `min`, matched by title. */
-export const requestLimits = (lang: Lang): { slug: string; titles: string[]; min?: number; max?: number }[] => {
-  const out: { slug: string; titles: string[]; min?: number; max?: number }[] = [];
-  for (const [slug, h] of Object.entries(groupFormatsBySlug(lang))) for (const f of h.formats) if (f.min || f.max) out.push({ slug, titles: [f.title, ...(f.aka ?? [])], min: f.min, max: f.max });
-  for (const o of teamOffers) if (o.min) out.push({ slug: o.slug, titles: [o.title, o.titleEn], min: o.min });
+export type RequestLimit = { slug: string; titles: string[]; min?: number; max?: number } & Pick<GroupFormat, 'unit' | 'vat' | 'fee' | 'venue'>;
+export const requestLimits = (lang: Lang): RequestLimit[] => {
+  const out: RequestLimit[] = [];
+  for (const [slug, h] of Object.entries(groupFormatsBySlug(lang))) for (const f of h.formats) if (f.min || f.max || f.unit) out.push({ slug, titles: [f.title, ...(f.aka ?? [])], min: f.min, max: f.max, unit: f.unit, vat: f.vat, fee: f.fee, venue: f.venue });
+  for (const o of teamOffers) if (o.min || o.fee) out.push({ slug: o.slug, titles: [o.title, o.titleEn], min: o.min, ...parsePrice(o.price), ...(o.fee ? { fee: o.fee } : {}), venue: true });
   return out;
 };
