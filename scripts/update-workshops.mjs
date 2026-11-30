@@ -3168,7 +3168,16 @@ function fromShopify(jsonText, source) {
       const open = (product.variants ?? []).filter((v) => v.available !== false);
       if (nd && open.length) {
         const year = nd[3].length === 2 ? `20${nd[3]}` : nd[3];
-        const date = `${year}-${nd[2].padStart(2, '0')}-${nd[1].padStart(2, '0')}`;
+        let date = `${year}-${nd[2].padStart(2, '0')}-${nd[1].padStart(2, '0')}`;
+        // The title's date wins: a product copied from an older one can keep the
+        // old date in its text (Aurélie 30.11.26: "10.02.27" read as 09.12.26 18:15,
+        // the 09.12 evening twice and its link pointing at the February one).
+        const td = productTitle.match(/(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})\b/);
+        if (td) {
+          const tDate = `${td[3].length === 2 ? `20${td[3]}` : td[3]}-${td[2].padStart(2, '0')}-${td[1].padStart(2, '0')}`;
+          if (tDate !== date) console.log(`[${source.slug}] shopify: "${product.title}" says ${date} in its text, the title's ${tDate} is kept`);
+          date = tDate;
+        }
         const span = Number(nd[6]) + Number(nd[7]) / 60 - (Number(nd[4]) + Number(nd[5]) / 60);
         const prices = open.map((v) => Math.round(Number(v.price))).filter((n) => n > 0);
         const lo = Math.min(...prices);
