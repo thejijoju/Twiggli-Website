@@ -1678,6 +1678,27 @@ export const holdDecide = onRequest({ region: 'europe-west3', secrets: [STRIPE_S
 /** Every hour: card holds the host hasn't answered. A reminder to the host
  *  after a day; released (nothing charged, guest told) after
  *  HOLD_ANSWER_HOURS, or once the workshop date has passed. */
+// ── Partner offers agreed by email (Jirel 30.11.26) ──────────────────────
+// Offers a host confirmed in writing for the hotel partner programme go into
+// their account (Angebote → Partner), as if they had entered them: written
+// once, only where that listing has no partner terms yet, so a host's own
+// later change is never overwritten.
+const PARTNER_SEED = [
+  // Antje's email of 30.11.26: 50 € final price, up to 20 people, may be shown to other hotels.
+  { slug: 'anna-malerlebnisse', key: 'partner-bluetenzauber', title: 'Blütenzauber: Blumen malen mit Acryl',
+    partner: { on: true, price: 50, min: null, max: 20, duration: '1–2 Std.', needs: '', concept: true,
+      about: 'Jede*r malt Schritt für Schritt ein eigenes Blumenbild in Acryl auf einer kleinen Leinwandplatte, handlich genug fürs Reisegepäck. Deutsch und Englisch, alle Materialien inklusive.' } },
+];
+export const partnerSeed = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', maxInstances: 1 }, async () => {
+  const db = getFirestore();
+  for (const x of PARTNER_SEED) {
+    const ref = db.doc(`hostListings/${x.slug}__${x.key}`);
+    const prev = (await ref.get()).data();
+    if (prev?.edit?.partner) continue;
+    await ref.set({ slug: x.slug, key: x.key, title: prev?.title ?? x.title, status: prev?.status ?? 'live', edit: { ...(prev?.edit ?? {}), partner: x.partner }, by: 'twiggli (agreed by email)', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+});
+
 export const holdCheck = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [STRIPE_SECRET_KEY, GMAIL_APP_PASSWORD], maxInstances: 1 }, async () => {
   const snap = await getFirestore().collection('formRequests').where('status', '==', 'pending').get();
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
