@@ -3692,6 +3692,33 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
     try { await mailJirel({ subject: `${slug}: page video ${b.video === null ? 'removed' : 'replaced'}`, text: `${email} ${b.video === null ? 'removed the page video' : 'uploaded a new page video'} for "${slug}". The site follows within the hour.` }); } catch {}
     return res.status(200).json({ ok: true });
   }
+  // The page itself (Profile tab, Jirel 01.12.26: nothing about a host on the site
+  // they can't edit themselves): its texts and facts per language in
+  // hostProfiles/{slug}_{lang} (the build lays them over the site's copy), and its
+  // photos (card, wide banner, gallery in order) in hostProfiles/{slug}_media.
+  if (b.action === 'pageGet') {
+    const lang = b.lang === 'de' ? 'de' : 'en';
+    const [p, m] = await Promise.all([getFirestore().doc(`hostProfiles/${slug}_${lang}`).get(), getFirestore().doc(`hostProfiles/${slug}_media`).get()]);
+    return res.status(200).json({ profile: p.data() ?? null, media: m.data() ?? null });
+  }
+  if (b.action === 'page') {
+    const lang = b.lang === 'de' ? 'de' : 'en';
+    const f = b.fields ?? {};
+    const LIM = { specialty: 60, blurb: 1200, group_size: 40, duration: 40, languages: 60, price_note: 120 };
+    const fields = Object.fromEntries(Object.entries(LIM).filter(([k]) => k in f).map(([k, n]) => [k, String(f[k] ?? '').replace(/\r/g, '').trim().slice(0, n)]));
+    // Photos: our own files (/img/hosts/…) or the host's uploads to Storage, nothing else.
+    const okUrl = (u) => typeof u === 'string' && u.length <= 600 && (/^\/img\/hosts\/[\w.-]+$/.test(u) || /^https:\/\/firebasestorage\.googleapis\.com\//.test(u));
+    const ph = b.photos;
+    const photos = ph && typeof ph === 'object' ? {
+      card: okUrl(ph.card) ? ph.card : '', wide: okUrl(ph.wide) ? ph.wide : '',
+      gallery: (Array.isArray(ph.gallery) ? ph.gallery : []).filter(okUrl).slice(0, 12),
+    } : null;
+    const db = getFirestore();
+    if (Object.keys(fields).length) await db.doc(`hostProfiles/${slug}_${lang}`).set({ slug, lang, ...fields, updated_at: new Date().toISOString(), updated_by: email }, { merge: true });
+    if (photos) await db.doc(`hostProfiles/${slug}_media`).set({ slug, lang: 'media', photos, updated_at: new Date().toISOString(), updated_by: email }, { merge: true });
+    try { await mailJirel({ subject: `${slug}: page edited`, text: `${email} edited the page "${slug}" (${lang}): ${Object.keys(fields).join(', ') || '-'}${photos ? `; photos: card ${photos.card ? 'set' : '-'}, wide ${photos.wide ? 'set' : '-'}, gallery ${photos.gallery.length}` : ''}. The site follows within the hour.` }); } catch {}
+    return res.status(200).json({ ok: true });
+  }
   // Twiggli vouchers (Settings → Payment, Jirel 23.11.26): the host says yes or
   // no to the voucher terms themselves, and can change it. Saved with who and
   // when in hostVoucher/{slug} (the written proof); publicEvents hands the
