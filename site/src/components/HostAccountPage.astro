@@ -900,7 +900,7 @@ const fields = [
               </div>
               <fieldset class="cal-f ws-opts">
                 <legend>{L('Preisstufen', 'Price options', 'Options de prix')} <em>({L('optional', 'optional', 'facultatif')})</em></legend>
-                <p class="cal-ws-hint">{L('Zum Beispiel zwei Glasgrößen (S 65 €, M 85 €) oder ein günstigerer Preis ab 8 Personen. Gäste wählen dann eine Stufe. Alle Preise sind Endpreise inkl. MwSt.', 'For example two jar sizes (S €65, M €85) or a lower price from 8 people. Guests then pick one. All prices are final prices incl. VAT.', 'Par exemple deux tailles de bocal (S 65 €, M 85 €) ou un prix plus bas à partir de 8 personnes. Les participants en choisissent une. Tous les prix sont TTC.')}</p>
+                <p class="cal-ws-hint">{L('Zum Beispiel zwei Glasgrößen (S 65 €, M 85 €) oder ein günstigerer Preis ab 8 Personen. Gäste wählen dann eine Stufe. Alle Preise sind Bruttopreise inkl. MwSt.', 'For example two jar sizes (S €65, M €85) or a lower price from 8 people. Guests then pick one. All prices are final prices incl. VAT.', 'Par exemple deux tailles de bocal (S 65 €, M 85 €) ou un prix plus bas à partir de 8 personnes. Les participants en choisissent une. Tous les prix sont TTC.')}</p>
                 <div class="ws-opt-list" data-ws-opts></div>
                 <button type="button" class="cal-btn2" data-ws-opt-add>{L('+ Preisstufe hinzufügen', '+ Add a price option', '+ Ajouter une option')}</button>
               </fieldset>
@@ -909,7 +909,7 @@ const fields = [
               {/* The same workshop at the studio and at the guest's (Anna 24.11.26). */}
               <div class="ws-ag" data-ws-ag>
                 <label class="cal-radio"><input type="checkbox" name="atGuest" /><span><b>{L('Auch bei Gästen vor Ort (Büro, Zuhause)', 'Also at the guest’s place (office, home)', 'Aussi chez les invités (bureau, domicile)')}</b></span></label>
-                <label class="cal-f ws-ag-fee" data-ws-ag-fee hidden><span>{L('Aufpreis vor Ort (€, pauschal)', 'Extra for coming to you (€, flat)', 'Supplément sur place (€, forfait)')} <em>({L('optional', 'optional', 'facultatif')})</em></span><input name="atGuestFee" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="0" /></label>
+                <label class="cal-f ws-ag-fee" data-ws-ag-fee hidden><span>{L('Aufpreis vor Ort, brutto (€, pauschal)', 'Extra for coming to you, incl. VAT (€, flat)', 'Supplément sur place, TTC (€, forfait)')} <em>({L('optional', 'optional', 'facultatif')})</em></span><input name="atGuestFee" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="0" /></label>
                 <label class="cal-f ws-ag-fee" data-ws-ag-free hidden><span>{L('Aufpreis entfällt ab (Personen)', 'No extra from (people)', 'Offert à partir de (personnes)')} <em>({L('optional', 'optional', 'facultatif')})</em></span><input name="atGuestFeeFreeFrom" type="number" min="2" max="500" step="1" inputmode="numeric" placeholder="20" /></label>
               </div>
               <fieldset class="cal-f">
@@ -1054,12 +1054,12 @@ const fields = [
                 <div class="cal-partner-row">
                   <label class="cal-f-lbl"><span>{L('Personen (max.)', 'People (max.)', 'Personnes (max.)')}</span><input type="number" name="capacity" min="1" max="500" placeholder="20" /></label>
                   <label class="cal-f-lbl"><span>{L('Größe', 'Size', 'Surface')}</span><input name="size" maxlength="40" placeholder="60 m²" /></label>
-                  <label class="cal-f-lbl"><span>{L('Endpreis pro Stunde, inkl. MwSt. (€)', 'Final price per hour, incl. VAT (€)', 'Prix final par heure, TTC (€)')}</span><input type="number" name="price" min="1" max="5000" placeholder="25" /></label>
+                  <label class="cal-f-lbl"><span>{L('Bruttopreis pro Stunde, inkl. MwSt. (€)', 'Final price per hour, incl. VAT (€)', 'Prix final par heure, TTC (€)')}</span><input type="number" name="price" min="1" max="5000" placeholder="25" /></label>
                 </div>
-                <label class="cal-f-lbl"><span>{L('Zum Preis (optional)', 'About the price (optional)', 'À propos du prix (facultatif)')}</span><input name="priceNote" maxlength="80" placeholder={L('zzgl. MwSt., mind. 3 Stunden', '+ VAT, at least 3 hours', 'HT, 3 heures minimum')} /></label>
+                <label class="cal-f-lbl"><span>{L('Zum Preis (optional)', 'About the price (optional)', 'À propos du prix (facultatif)')}</span><input name="priceNote" maxlength="80" placeholder={L('z. B. mind. 3 Stunden, Endreinigung inklusive', 'e.g. at least 3 hours, final cleaning included', 'ex. 3 heures minimum, ménage compris')} /></label>
                 <fieldset class="cal-f ws-opts">
                   <legend>{L('Was Gäste mieten können', 'What guests can rent', 'Ce que l’on peut louer')} <em>({L('optional', 'optional', 'facultatif')})</em></legend>
-                  <p class="cal-ws-hint">{L('Zum Beispiel „Ganzes Studio“, „Raum 1“, „Raum 2“ oder „Ein Arbeitsplatz“, jeweils mit eigenem Preis pro Stunde. Gäste wählen bei der Anfrage genau eine Option.', 'For example "Whole studio", "Room 1", "Room 2" or "One desk", each with its own price per hour. Guests pick exactly one when they ask.', 'Par exemple « Tout le studio », « Salle 1 », « Salle 2 » ou « Un poste », chacun avec son prix à l’heure. On en choisit une seule en demandant.')}</p>
+                  <p class="cal-ws-hint">{L('Zum Beispiel „Ganzes Studio“, „Raum 1“, „Raum 2“ oder „Ein Arbeitsplatz“, jeweils mit eigenem Preis pro Stunde. Gäste wählen bei der Anfrage genau eine Option. Alle Preise sind Bruttopreise inkl. MwSt.', 'For example "Whole studio", "Room 1", "Room 2" or "One desk", each with its own price per hour. Guests pick exactly one when they ask. All prices are final prices incl. VAT.', 'Par exemple « Tout le studio », « Salle 1 », « Salle 2 » ou « Un poste », chacun avec son prix à l’heure. On en choisit une seule en demandant. Tous les prix sont TTC.')}</p>
                   <div class="ws-opt-list" data-rm-opts></div>
                   <button type="button" class="cal-btn2" data-rm-opt-add>{L('+ Option hinzufügen', '+ Add an option', '+ Ajouter une option')}</button>
                 </fieldset>
@@ -1091,7 +1091,7 @@ const fields = [
                   <label class="cal-f-lbl"><span>{L('Was passiert im Workshop?', 'What happens in the workshop?', 'Que se passe-t-il pendant l’atelier ?')}</span><textarea name="pAbout" rows="3" maxlength="1500"></textarea></label>
                 </div>
                 <div class="cal-partner-row">
-                  <label class="cal-f-lbl"><span>{L('Endpreis pro Person, inkl. MwSt. (€)', 'Final price per person, incl. VAT (€)', 'Prix final par personne, TTC (€)')}</span><input type="number" name="pPrice" min="0" max="2000" step="0.01" placeholder="55" required /><small>{L('inkl. Anreise, Material und allem, was du mitbringst', 'incl. travel, materials and everything you bring', 'déplacement, matériel et tout ce que tu apportes compris')}</small></label>
+                  <label class="cal-f-lbl"><span>{L('Bruttopreis pro Person, inkl. MwSt. (€)', 'Final price per person, incl. VAT (€)', 'Prix final par personne, TTC (€)')}</span><input type="number" name="pPrice" min="0" max="2000" step="0.01" placeholder="55" required /><small>{L('inkl. Anreise, Material und allem, was du mitbringst', 'incl. travel, materials and everything you bring', 'déplacement, matériel et tout ce que tu apportes compris')}</small></label>
                   <label class="cal-f-lbl"><span>{L('Gruppengröße', 'Group size', 'Taille du groupe')}</span><span class="cal-partner-pair"><input type="number" name="pMin" min="1" max="500" placeholder={L('von', 'from', 'de')} /><input type="number" name="pMax" min="1" max="500" placeholder={L('bis', 'to', 'à')} /></span><small>{L('von – bis Personen', 'from – to people', 'de – à personnes')}</small></label>
                   <label class="cal-f-lbl"><span>{L('Dauer', 'Length', 'Durée')}</span><input name="pDuration" maxlength="30" placeholder="1.5 h" /></label>
                 </div>
@@ -1118,7 +1118,7 @@ const fields = [
                 <div class="cal-partner-row">
                   <label class="cal-f-lbl"><span>{L('Datum', 'Date', 'Date')}</span><input type="date" name="date" required /></label>
                   <label class="cal-f-lbl"><span>{L('Uhrzeit', 'Time', 'Heure')}</span><input type="time" name="time" required /></label>
-                  <label class="cal-f-lbl"><span>{L('Endpreis pro Person, inkl. MwSt. (€)', 'Final price per person, incl. VAT (€)', 'Prix final par personne, TTC (€)')}</span><input type="number" name="price" min="0" max="2000" /></label>
+                  <label class="cal-f-lbl"><span>{L('Bruttopreis pro Person, inkl. MwSt. (€)', 'Final price per person, incl. VAT (€)', 'Prix final par personne, TTC (€)')}</span><input type="number" name="price" min="0" max="2000" /></label>
                 </div>
                 <label class="cal-f-lbl"><span>{L('Nachricht an den Host (optional)', 'Message to the host (optional)', 'Message à l’hôte (facultatif)')}</span><textarea name="message" rows="3" maxlength="1500"></textarea></label>
               </div>
@@ -6065,7 +6065,7 @@ const fields = [
         const inp = (name: string, ph: string, type: string, v: string) => { const i = document.createElement('input'); i.name = name; i.placeholder = ph; i.type = type; i.value = v; i.setAttribute('aria-label', ph); if (type === 'number') { i.min = '1'; i.step = name === 'rPrice' ? '0.01' : '1'; } else i.maxLength = name === 'rLabel' ? 60 : 40; return i; };
         const x = el('button', 'ws-opt-x', '×') as HTMLButtonElement; x.type = 'button'; x.setAttribute('aria-label', TL('Entfernen', 'Remove', 'Retirer'));
         x.addEventListener('click', () => row.remove());
-        row.append(inp('rLabel', TL('z. B. Ganzes Studio', 'e.g. Whole studio', 'ex. Tout le studio'), 'text', o.label ?? ''), inp('rPrice', TL('€ pro Std.', '€ per hour', '€ / heure'), 'number', o.price ? String(o.price) : ''),
+        row.append(inp('rLabel', TL('z. B. Ganzes Studio', 'e.g. Whole studio', 'ex. Tout le studio'), 'text', o.label ?? ''), inp('rPrice', TL('€/Std. brutto', '€/h incl. VAT', '€/h TTC'), 'number', o.price ? String(o.price) : ''),
           inp('rCap', TL('bis Pers.', 'up to', 'jusqu’à'), 'number', o.capacity ? String(o.capacity) : ''), inp('rSize', TL('Größe', 'Size', 'Surface'), 'text', o.size ?? ''), x);
         $('[data-rm-opts]').append(row);
       };
@@ -6349,7 +6349,7 @@ const fields = [
         const inp = (name: string, ph: string, type = 'number', v = '') => { const i = document.createElement('input'); i.name = name; i.placeholder = ph; i.type = type; i.value = v; if (type === 'number') { i.min = name === 'oPrice' ? '1' : '1'; i.step = name === 'oPrice' ? '0.01' : '1'; i.inputMode = 'decimal'; } else i.maxLength = 60; i.setAttribute('aria-label', ph); return i; };
         const x = el('button', 'ws-opt-x', '×') as HTMLButtonElement; x.type = 'button'; x.setAttribute('aria-label', TL('Entfernen', 'Remove', 'Retirer'));
         x.addEventListener('click', () => row.remove());
-        row.append(inp('oLabel', TL('z. B. Größe S', 'e.g. Size S', 'ex. Taille S'), 'text', o.label ?? ''), inp('oPrice', TL('Preis €', 'Price €', 'Prix €'), 'number', o.price ? String(o.price) : ''),
+        row.append(inp('oLabel', TL('z. B. Größe S', 'e.g. Size S', 'ex. Taille S'), 'text', o.label ?? ''), inp('oPrice', TL('€ brutto', '€ incl. VAT', '€ TTC'), 'number', o.price ? String(o.price) : ''),
           inp('oMin', TL('ab Pers.', 'from', 'dès'), 'number', o.min ? String(o.min) : ''), inp('oMax', TL('bis Pers.', 'up to', 'jusqu’à'), 'number', o.max ? String(o.max) : ''), x);
         $('[data-ws-opts]').append(row);
       };
@@ -8955,10 +8955,10 @@ const fields = [
   .hd-pe-b { width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.9); cursor: pointer; font-size: 0.85rem; line-height: 1; }
   .hd-pe-ph.is-card .hd-pe-b:first-child { background: #6a3eec; color: #fff; }
   .hd-pe-dlg .ha-card { box-shadow: none; padding: 0; background: none; }
-  .ws-opt { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 6px; align-items: center; }
-  .ws-opt input { font: inherit; font-size: 0.9rem; padding: 8px 10px; border-radius: 10px; border: 1px solid #ddd6ea; min-width: 0; }
+  .ws-opt { display: grid; grid-template-columns: 1.8fr 1.3fr 1fr 1fr auto; gap: 6px; align-items: center; }
+  .ws-opt input { font: inherit; font-size: 0.85rem; padding: 8px 8px; border-radius: 10px; border: 1px solid #ddd6ea; min-width: 0; }
   .ws-opt-x { border: 0; background: none; font-size: 1.2rem; cursor: pointer; color: #888; }
-  @media (max-width: 560px) { .ws-opt { grid-template-columns: 1fr 1fr; } .ws-opt input[name="oLabel"] { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .ws-opt { grid-template-columns: 1fr 1fr; } .ws-opt input[name="oLabel"], .ws-opt input[name="rLabel"] { grid-column: 1 / -1; } }
   .imp-into { font: inherit; font-size: 0.85rem; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(106, 62, 236, 0.25); background: #fff; max-width: 220px; }
   .imp-card { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; background: #fff; border: 1px solid #ebe7f2; border-radius: 12px; padding: 10px; }
   .imp-img { width: 72px; height: 72px; border-radius: 9px; background: #efeaf9 center/cover no-repeat; }
