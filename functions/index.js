@@ -1712,6 +1712,10 @@ const PARTNER_SEED = [
   { slug: 'pia', key: 'partner-joyful-painting', title: 'Joyful Painting',
     partner: { on: true, price: 45, min: 6, max: 20, duration: '2 Std.', needs: '', concept: true,
       about: 'A light-hearted painting session: everyone lets go and paints funny, silly, joyful pictures with acrylics, no experience needed. In English and German, all materials included.' } },
+  // Faye's email of 01.12.26: 50 € incl. VAT, 90 min, German too (more flexible in English), other hotels OK.
+  { slug: 'faye', key: 'partner-incense-making', title: 'The Art of Chinese Incense Making',
+    partner: { on: true, price: 50, min: null, max: 20, duration: '90 Min.', needs: '', concept: true,
+      about: 'Everyone explores aromatic woods, herbs and botanicals, blends and shapes their own incense and takes it home to dry. In English or German, all materials included.' } },
   // Anastasia's email of 01.12.26: 50 € final price incl. travel, max 16 people, no VAT, other hotels OK.
   { slug: 'thebequem', key: 'partner-candle-making', title: 'Candle Making: Make Perfumed Candles from Scratch',
     partner: { on: true, price: 50, min: null, max: 16, duration: '2,5 Std.', needs: '', concept: true,
