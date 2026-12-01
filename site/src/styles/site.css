@@ -6681,3 +6681,6 @@ body:has(.legal-soft) { background-color: #fffdfb; background-image: linear-grad
 .book-quote-rows { display: grid; gap: 6px; }
 .book-quote-row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--color-text-muted); }
 .book-quote-row.is-total { color: var(--color-text, #1f1a2e); font-weight: 700; font-size: 16px; border-top: 1px solid rgba(31, 26, 46, 0.12); padding-top: 8px; margin-top: 2px; }
+
+/* What guests can rent in a space (Celina 01.12.26): whole studio, one room, a desk. */
+.space-opts ul { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; }

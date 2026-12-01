@@ -154,6 +154,11 @@ const marks = spaces.map((space) => ({
                 </div>
                 {space.size && <div><dt>{t.labelSize}</dt><dd>{typeof space.size === 'string' ? space.size : space.size[lang]}</dd></div>}
                 <div><dt>{t.labelPrice}</dt><dd>{space.price?.[lang] ?? t.priceOnRequest}</dd></div>
+                {space.options?.length ? (
+                  <div class="space-opts"><dt>{lang === 'de' ? 'Zu mieten' : lang === 'fr' ? 'À louer' : 'To rent'}</dt><dd><ul>{space.options.map((o) => (
+                    <li><b>{o.label}</b>{[o.capacity ? (lang === 'de' ? `bis ${o.capacity} Pers.` : lang === 'fr' ? `jusqu’à ${o.capacity} pers.` : `up to ${o.capacity} people`) : '', o.size ?? '', o.price ? (lang === 'de' ? `${o.price} € / Std.` : lang === 'fr' ? `${o.price} € / h` : `€${o.price} / h`) : ''].filter(Boolean).map((x) => ` · ${x}`).join('')}</li>
+                  ))}</ul></dd></div>
+                ) : null}
                 {space.included && <div><dt>{t.labelIncluded}</dt><dd>{space.included[lang]}</dd></div>}
                 {space.access && <div><dt>{t.labelAccess}</dt><dd>{space.access[lang]}</dd></div>}
               </dl>
@@ -173,6 +178,7 @@ const marks = spaces.map((space) => ({
                 data-book-where={space.address}
                 data-book-keeper={host ? (host.firstName ?? host.name) : (space.manager ?? undefined)}
                 data-book-price={space.price?.[lang] ?? t.priceOnRequest}
+                data-book-options={space.options?.length ? JSON.stringify(space.options) : undefined}
                 data-book-group={sizeText(space.capacity)}
               >
                 {bookingCopy[lang].studioAsk}

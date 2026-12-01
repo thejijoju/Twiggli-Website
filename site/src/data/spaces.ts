@@ -60,6 +60,9 @@ export type Space = {
   /** A line under the card's details, for what the host wants said about
    *  the terms — a written agreement for a standing booking, say. */
   terms?: Record<Lang, string>;
+  /** What guests can rent, as the host listed it (Celina 01.12.26): the whole studio,
+   *  one room or another, a desk; each with its own price per hour. A request names one. */
+  options?: { label: string; price?: number | null; capacity?: number | null; size?: string }[];
 };
 
 const written: Space[] = [
@@ -456,7 +459,15 @@ export const spaces: Space[] = (() => {
       ...(h.price ? { price: perHour(h.price, h.priceNote ?? '') } : {}),
       ...(h.included ? { included: all(h.included) } : {}),
       ...(h.access ? { access: all(h.access) } : {}),
+      ...(h.options?.length ? { options: h.options } : {}),
     };
+    // With options, the rate reads "from" the lowest one, and the room holds as many as the largest.
+    if (next.options?.length) {
+      const ps = next.options.map((o) => o.price).filter((x): x is number => !!x);
+      if (ps.length) next.price = Object.fromEntries(LANGS.map((l) => [l, `${l === 'de' ? `ab ${Math.min(...ps)} € pro Stunde` : l === 'fr' ? `dès ${Math.min(...ps)} € de l’heure` : `from €${Math.min(...ps)} per hour`}${h.priceNote ? ` ${h.priceNote}` : ''}`])) as Record<Lang, string>;
+      const caps = next.options.map((o) => o.capacity).filter((x): x is number => !!x);
+      if (caps.length && !next.capacity) next.capacity = Math.max(...caps);
+    }
     if (i >= 0) list[i] = next; else list.push(next);
   }
   return list;

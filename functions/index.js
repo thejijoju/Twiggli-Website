@@ -3746,6 +3746,9 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
       on: p.on === true, name: text(p.name, 80), district: text(p.district, 40), capacity: n(p.capacity, 500), size: text(p.size, 40),
       price: n(p.price, 5000), priceNote: text(p.priceNote, 80), included: long(p.included, 400), suits: long(p.suits, 300),
       about: long(p.about, 1500), access: long(p.access, 300), photos,
+      // What guests can rent (Celina 01.12.26: the whole studio, or one room or another):
+      // each option with its own price per hour and size; a guest asks for one of them.
+      options: (Array.isArray(p.options) ? p.options : []).slice(0, 8).map((o) => ({ label: text(o?.label, 60), price: n(o?.price, 5000), capacity: n(o?.capacity, 500), size: text(o?.size, 40) })).filter((o) => o.label),
     };
     const sref = getFirestore().doc(`hostSpace/${slug}`);
     const prev = (await sref.get()).data();
