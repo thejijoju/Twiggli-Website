@@ -868,12 +868,24 @@ const fields = [
                 <label class="cal-f"><span>{t.cal.wsPrice}</span><input name="price" type="number" min="1" max="5000" step="0.01" placeholder="40" /></label>
                 <label class="cal-f"><span>{t.cal.wsSeats}</span><input name="seats" type="number" min="1" max="500" step="1" placeholder="10" /></label>
               </div>
+              {/* Everything an offer needs lives here, as on Airbnb or Konfetti (Jirel 01.12.26): per person or
+                  per group, and price options with their own group size (jar sizes, a lower price from 8 people). */}
+              <div class="cal-f-row">
+                <label class="cal-f"><span>{L('Der Preis gilt', 'The price is', 'Le prix est')}</span><select name="priceUnit"><option value="person">{L('pro Person', 'per person', 'par personne')}</option><option value="group">{L('für die ganze Gruppe', 'for the whole group', 'pour tout le groupe')}</option></select></label>
+              </div>
+              <fieldset class="cal-f ws-opts">
+                <legend>{L('Preisstufen', 'Price options', 'Options de prix')} <em>({L('optional', 'optional', 'facultatif')})</em></legend>
+                <p class="cal-ws-hint">{L('Zum Beispiel zwei Glasgrößen (S 65 €, M 85 €) oder ein günstigerer Preis ab 8 Personen. Gäste wählen dann eine Stufe. Alle Preise sind Endpreise inkl. MwSt.', 'For example two jar sizes (S €65, M €85) or a lower price from 8 people. Guests then pick one. All prices are final prices incl. VAT.', 'Par exemple deux tailles de bocal (S 65 €, M 85 €) ou un prix plus bas à partir de 8 personnes. Les participants en choisissent une. Tous les prix sont TTC.')}</p>
+                <div class="ws-opt-list" data-ws-opts></div>
+                <button type="button" class="cal-btn2" data-ws-opt-add>{L('+ Preisstufe hinzufügen', '+ Add a price option', '+ Ajouter une option')}</button>
+              </fieldset>
               <label class="cal-f"><span>{t.cal.wsNote}</span><input name="note" maxlength="220" placeholder={t.cal.wsNotePh} /></label>
               <WhereFields lang={lang} kind="ws" />
               {/* The same workshop at the studio and at the guest's (Anna 24.11.26). */}
               <div class="ws-ag" data-ws-ag>
                 <label class="cal-radio"><input type="checkbox" name="atGuest" /><span><b>{L('Auch bei Gästen vor Ort (Büro, Zuhause)', 'Also at the guest’s place (office, home)', 'Aussi chez les invités (bureau, domicile)')}</b></span></label>
                 <label class="cal-f ws-ag-fee" data-ws-ag-fee hidden><span>{L('Aufpreis vor Ort (€, pauschal)', 'Extra for coming to you (€, flat)', 'Supplément sur place (€, forfait)')} <em>({L('optional', 'optional', 'facultatif')})</em></span><input name="atGuestFee" type="number" min="0" max="5000" step="1" inputmode="numeric" placeholder="0" /></label>
+                <label class="cal-f ws-ag-fee" data-ws-ag-free hidden><span>{L('Aufpreis entfällt ab (Personen)', 'No extra from (people)', 'Offert à partir de (personnes)')} <em>({L('optional', 'optional', 'facultatif')})</em></span><input name="atGuestFeeFreeFrom" type="number" min="2" max="500" step="1" inputmode="numeric" placeholder="20" /></label>
               </div>
               <fieldset class="cal-f">
                 <legend>{t.cal.wsMedia}</legend>
@@ -5744,8 +5756,11 @@ const fields = [
           const meta = el('div', 'lst-meta');
           const pill = (txt: string, cls = '') => { if (txt) meta.append(el('span', `lst-pill ${cls}`, txt)); };
           pill(e.duration || b?.duration || '');
-          const price = e.price ? `€${e.price}` : (w.price || b?.price || '');
-          pill(price ? `${price} ${TL('pro Person', 'per person', 'par personne')}` : '');
+          const eo = (e as { options?: { price: number }[]; priceUnit?: string });
+          const ps = eo.options?.length ? eo.options.map((o) => o.price) : [];
+          const price = ps.length ? (Math.min(...ps) === Math.max(...ps) ? `€${ps[0]}` : `€${Math.min(...ps)}–${Math.max(...ps)}`) : e.price ? `€${e.price}` : (w.price || b?.price || '');
+          pill(price ? `${price} ${eo.priceUnit === 'group' ? TL('pro Gruppe', 'per group', 'par groupe') : TL('pro Person', 'per person', 'par personne')}` : '');
+          if (ps.length) pill(`${ps.length} ${TL('Preisstufen', 'price options', 'options de prix')}`);
           if (e.seats) pill(`${e.seats} ${TL('Plätze', 'spots', 'places')}`);
           // The group size, on every card that takes groups (Aurélie 30.11.26).
           const gs = (e as { groups?: { on?: boolean; min?: number | null; max?: number | null } }).groups;
@@ -6214,6 +6229,22 @@ const fields = [
         finally { btn.disabled = false; }
       });
       wsDlg.addEventListener('close', () => { if (!$('[data-lst-list]').closest<HTMLElement>('[data-ha-panel]')!.hidden) void renderLst(); });
+      // Price options of an offer: one row each (label, price, min, max).
+      type WsOpt = { label: string; price: number | null; min?: number | null; max?: number | null };
+      const wsOptRow = (o: Partial<WsOpt> = {}) => {
+        const row = el('div', 'ws-opt');
+        const inp = (name: string, ph: string, type = 'number', v = '') => { const i = document.createElement('input'); i.name = name; i.placeholder = ph; i.type = type; i.value = v; if (type === 'number') { i.min = name === 'oPrice' ? '1' : '1'; i.step = name === 'oPrice' ? '0.01' : '1'; i.inputMode = 'decimal'; } else i.maxLength = 60; i.setAttribute('aria-label', ph); return i; };
+        const x = el('button', 'ws-opt-x', '×') as HTMLButtonElement; x.type = 'button'; x.setAttribute('aria-label', TL('Entfernen', 'Remove', 'Retirer'));
+        x.addEventListener('click', () => row.remove());
+        row.append(inp('oLabel', TL('z. B. Größe S', 'e.g. Size S', 'ex. Taille S'), 'text', o.label ?? ''), inp('oPrice', TL('Preis €', 'Price €', 'Prix €'), 'number', o.price ? String(o.price) : ''),
+          inp('oMin', TL('ab Pers.', 'from', 'dès'), 'number', o.min ? String(o.min) : ''), inp('oMax', TL('bis Pers.', 'up to', 'jusqu’à'), 'number', o.max ? String(o.max) : ''), x);
+        $('[data-ws-opts]').append(row);
+      };
+      $('[data-ws-opt-add]').addEventListener('click', () => wsOptRow());
+      const wsOpts = (): WsOpt[] => [...$('[data-ws-opts]').querySelectorAll<HTMLElement>('.ws-opt')].map((r) => {
+        const v = (n: string) => r.querySelector<HTMLInputElement>(`[name="${n}"]`)!.value.trim();
+        return { label: v('oLabel'), price: Number(v('oPrice').replace(',', '.')) || null, min: Number(v('oMin')) || null, max: Number(v('oMax')) || null };
+      }).filter((o) => o.label && o.price);
       const calEditWs = (w: Ws) => {
         wsCur = w;
         wsForm.reset();
@@ -6245,7 +6276,9 @@ const fields = [
         const grp = (e as { groups?: { on?: boolean; min?: number | null; max?: number | null } }).groups;
         // Not chosen yet: an offer on request is a group offer (Aurélie 30.11.26 couldn't
         // find where to set the minimum: the size fields stayed hidden behind the box).
-        wsF('groups').checked = grp ? !!grp.on : booking === 'request';
+        // Only an offer without dates (groups & companies) starts as a group offer: a workshop
+        // with dates that takes requests stays as it is until the host ticks the box.
+        wsF('groups').checked = grp ? !!grp.on : booking === 'request' && !evs.length;
         // The minimum we already know (written to us, teamOffers) until the host sets one.
         const knownMin = ((hosts[slug] as unknown as { workshops?: { key: string; title: string; min?: number }[] }).workshops ?? []).find((b) => b.key === w.key || calKey(b.title) === w.key || w.alias?.includes(calKey(b.title)))?.min;
         wsF('grpMin').value = grp?.min ? String(grp.min) : !grp && knownMin ? String(knownMin) : '';
@@ -6255,6 +6288,11 @@ const fields = [
         whereUI($('[data-wh="ws"]')).set({ where: e.where ?? 'studio', place: e.place });
         wsF('atGuest').checked = !!e.atGuest;
         wsF('atGuestFee').value = e.atGuestFee ? String(e.atGuestFee) : '';
+        const ex = e as { atGuestFeeFreeFrom?: number | null; priceUnit?: string; options?: WsOpt[] };
+        wsF('atGuestFeeFreeFrom').value = ex.atGuestFeeFreeFrom ? String(ex.atGuestFeeFreeFrom) : '';
+        wsF<HTMLSelectElement>('priceUnit').value = ex.priceUnit === 'group' ? 'group' : 'person';
+        $('[data-ws-opts]').replaceChildren();
+        for (const o of ex.options ?? []) wsOptRow(o);
         wsAgPaint();
         wsDlg.showModal();
         wsF('title').focus();
@@ -6266,6 +6304,8 @@ const fields = [
         const onlyGuest = wsForm.querySelector<HTMLInputElement>('[name="w-where"]:checked')?.value === 'guest';
         $('[data-ws-ag]').hidden = onlyGuest;
         $('[data-ws-ag-fee]').hidden = onlyGuest || !wsF('atGuest').checked;
+        // "Free from" belongs to the extra, wherever the workshop happens at the guest's.
+        $('[data-ws-ag-free]').hidden = !(onlyGuest || wsF('atGuest').checked);
       }
       wsF('atGuest').addEventListener('change', wsAgPaint);
       $('[data-wh="ws"]').addEventListener('change', wsAgPaint);
@@ -6286,7 +6326,8 @@ const fields = [
           ...(() => { const w = whereUI($('[data-wh="ws"]')).get(); return { where: w.where, place: w.place ?? null }; })(),
         };
         const ag = body.where !== 'guest' && wsF('atGuest').checked;
-        Object.assign(body, { atGuest: ag, atGuestFee: ag ? Math.max(0, Math.round(Number(wsF('atGuestFee').value) || 0)) || null : null });
+        Object.assign(body, { atGuest: ag, atGuestFee: ag ? Math.max(0, Math.round(Number(wsF('atGuestFee').value) || 0)) || null : null,
+          atGuestFeeFreeFrom: Number(wsF('atGuestFeeFreeFrom').value) || null, priceUnit: wsF<HTMLSelectElement>('priceUnit').value, options: wsOpts() });
         const btn = $<HTMLButtonElement>('[data-cal-ws-save]');
         wsBusy = true; btn.disabled = true;
         wsNote(t.saving);
@@ -6305,7 +6346,7 @@ const fields = [
           // Shown at once here; the public page follows with the next hourly build.
           const items = calListings.slug === slug ? calListings.items : [];
           const had = items.find((x) => x.key === wsCur!.key);
-          const edit = { title, price: body.price, note: body.note, description: body.description, duration, seats: body.seats, media: wsMedia, booking, hidden: [...wsGone], groups: body.groups, partner: (had?.edit as { partner?: unknown } | null | undefined)?.partner, where: body.where, place: body.place, atGuest: (body as { atGuest?: boolean }).atGuest, atGuestFee: (body as { atGuestFee?: number | null }).atGuestFee };
+          const edit = { title, price: body.price, note: body.note, description: body.description, duration, seats: body.seats, media: wsMedia, booking, hidden: [...wsGone], groups: body.groups, partner: (had?.edit as { partner?: unknown } | null | undefined)?.partner, where: body.where, place: body.place, atGuest: (body as { atGuest?: boolean }).atGuest, atGuestFee: (body as { atGuestFee?: number | null }).atGuestFee, atGuestFeeFreeFrom: (body as { atGuestFeeFreeFrom?: number | null }).atGuestFeeFreeFrom, priceUnit: (body as { priceUnit?: string }).priceUnit, options: (body as { options?: unknown[] }).options };
           if (had) had.edit = edit;
           else items.push({ key: wsCur.key, title: wsCur.title, status: 'live', image: wsCur.image, price: wsCur.price ?? '', edit });
           calListings = { slug, items };
@@ -8782,6 +8823,11 @@ const fields = [
   .imp-note { font-size: .84rem; color: #4a4558; margin: 8px 0 0; } .imp-note:empty { display: none; }
   .imp-list { display: grid; gap: 10px; margin-top: 10px; } .imp-list:empty { display: none; }
   .imp-go { display: grid; gap: 6px; align-content: start; }
+  .ws-opt-list { display: grid; gap: 6px; margin: 6px 0; }
+  .ws-opt { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 6px; align-items: center; }
+  .ws-opt input { font: inherit; font-size: 0.9rem; padding: 8px 10px; border-radius: 10px; border: 1px solid #ddd6ea; min-width: 0; }
+  .ws-opt-x { border: 0; background: none; font-size: 1.2rem; cursor: pointer; color: #888; }
+  @media (max-width: 560px) { .ws-opt { grid-template-columns: 1fr 1fr; } .ws-opt input[name="oLabel"] { grid-column: 1 / -1; } }
   .imp-into { font: inherit; font-size: 0.85rem; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(106, 62, 236, 0.25); background: #fff; max-width: 220px; }
   .imp-card { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; background: #fff; border: 1px solid #ebe7f2; border-radius: 12px; padding: 10px; }
   .imp-img { width: 72px; height: 72px; border-radius: 9px; background: #efeaf9 center/cover no-repeat; }

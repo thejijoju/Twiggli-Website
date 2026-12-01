@@ -304,17 +304,17 @@ export function getOnRequestAll(lang: Lang): OnRequestWorkshop[] {
       district: host.area ?? host.place,
       bookUrl: 'https://www.twiggli.com/corporatebookings/',
       ...(e.duration || s?.duration ? { duration: e.duration || s?.duration } : {}),
-      ...(e.price ? { price: `€${e.price}` } : s?.price ? { price: s.price } : {}),
+      ...(listingPrice(e, lang) ? { price: listingPrice(e, lang) } : s?.price ? { price: s.price } : {}),
       request: true,
     });
   }
-  return out.map(withOfferEdit);
+  return out.map((o) => withOfferEdit(o, lang));
 }
 
 /** A host's own title, price and line for the workshop (dashboard edit). */
-function withOfferEdit(o: OnRequestWorkshop): OnRequestWorkshop {
+function withOfferEdit(o: OnRequestWorkshop, lang: Lang): OnRequestWorkshop {
   const e = o.key ? listingEdit(o.host.slug, o.key) : undefined;
-  return e ? { ...o, ...(e.title ? { title: e.title } : {}), ...(e.price ? { price: `€${e.price}` } : {}), ...(e.note ? { usp: e.note } : {}), ...(e.duration ? { duration: e.duration } : {}) } : o;
+  return e ? { ...o, ...(e.title ? { title: e.title } : {}), ...(listingPrice(e, lang) ? { price: listingPrice(e, lang) } : {}), ...(e.note ? { usp: e.note } : {}), ...(e.duration ? { duration: e.duration } : {}) } : o;
 }
 
 export function getOnRequest(lang: Lang): OnRequestWorkshop[] {
@@ -626,7 +626,8 @@ function withListingEdit(s: Session, today: number, lang: Lang): Session {
   if (!e) return s;
   const out: Session = { ...s };
   if (e.title) out.title = e.title;
-  if (e.price) out.price = `€${e.price}`;
+  const lp = listingPrice(e, lang);
+  if (lp) out.price = lp;
   if (e.note) out.usp = e.note;
   if (e.description) out.description = e.description;
   if (e.duration) out.duration = e.duration;
@@ -748,5 +749,5 @@ export function previewOnRequestFor(slug: string, lang: Lang): OnRequestWorkshop
     ...(o.duration ? { duration: o.duration } : {}),
     ...(o.price ? { price: o.price } : {}),
     request: true,
-  } satisfies OnRequestWorkshop)).map(withOfferEdit);
+  } satisfies OnRequestWorkshop)).map((o) => withOfferEdit(o, lang));
 }

@@ -881,7 +881,7 @@ export const groupSizeProblem = async (slug, fields) => {
 const quoteFor = (f, n, atVenue) => {
   if (!f?.unit || !n) return null;
   const r2 = (x) => Math.round(x * 100) / 100;
-  const sub = r2(f.unit * n);
+  const sub = r2(f.per === 'group' ? f.unit : f.unit * n); // a group price is the same for any size
   const venue = atVenue || !!f.venue;
   const fee = f.fee && venue && !(f.fee.freeFrom && n >= f.fee.freeFrom) ? f.fee.amount : 0;
   const base = r2(sub + fee);
@@ -3610,6 +3610,14 @@ export const partnerRequest = onRequest({ region: 'europe-west3', secrets: [GMAI
   return res.status(200).json({ ok: true, id: doc.id, sent });
 });
 
+/** A listing's price options, as the host entered them: a label, a gross price (cents
+ *  allowed) and, for groups, its own minimum and maximum. Empty rows are dropped. */
+const listingOptions = (list) => (Array.isArray(list) ? list : []).slice(0, 8).map((o) => {
+  const price = Math.round(Number(o?.price) * 100) / 100;
+  const size = (v) => { const x = Math.round(Number(v)); return x >= 1 && x <= 500 ? x : null; };
+  return { label: text(o?.label, 60), price: Number.isFinite(price) && price > 0 && price <= 20000 ? price : null, min: size(o?.min), max: size(o?.max) };
+}).filter((o) => o.label && o.price);
+
 export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 5, cors: false }, async (req, res) => {
   if (!allow(req, res)) return;
   const email = await caller(req);
@@ -3769,6 +3777,13 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
       // Also at the guest's place (office, home), with a flat extra in € (Anna 24.11.26).
       atGuest: b.atGuest === true && b.where !== 'guest',
       atGuestFee: b.atGuest === true && b.where !== 'guest' && Number.isFinite(Number(b.atGuestFee)) && Number(b.atGuestFee) > 0 ? Math.min(5000, Math.round(Number(b.atGuestFee))) : null,
+      // The extra for coming to the guest is waived from this many people on (Petite Jungle: from 20).
+      atGuestFeeFreeFrom: b.atGuest === true && Number(b.atGuestFeeFreeFrom) > 1 ? Math.min(500, Math.round(Number(b.atGuestFeeFreeFrom))) : null,
+      // Everything a host offers lives in their account (Jirel 01.12.26, as Airbnb, Konfetti,
+      // Luma): price per person or per group, and price options with their own group size
+      // (Petite Jungle's jar sizes S/M, Aria's lower price from 8 people).
+      priceUnit: b.priceUnit === 'group' ? 'group' : 'person',
+      options: listingOptions(b.options),
     };
     const prev = (await ref.get()).data();
     // The partner-workshop terms are set in their own section (action 'partner'): kept here.

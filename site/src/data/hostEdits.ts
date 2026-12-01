@@ -37,6 +37,21 @@ export type ListingEdit = {
   groups?: { on?: boolean; min?: number | null; max?: number | null };
   /** Where it usually happens: 'other' with its visible line, or at the guest's. */
   where?: 'studio' | 'other' | 'guest'; location?: string; locExact?: boolean; district?: string;
+  /** Also at the guest's (office, home), with a flat extra waived from atGuestFeeFreeFrom people on. */
+  atGuest?: boolean; atGuestFee?: number | null; atGuestFeeFreeFrom?: number | null;
+  /** The price is per person (default) or for the whole group. */
+  priceUnit?: 'person' | 'group';
+  /** Price options (jar sizes, a lower price from 8 people …), each with its own group size. */
+  options?: { label: string; price: number; min?: number | null; max?: number | null }[];
+};
+/** The price a host's listing shows: its options as a span ("€65–85"), and "per group"
+ *  where the price is for the whole group (Jirel 01.12.26). Undefined without a price. */
+export const listingPrice = (e: ListingEdit, lang: string): string | undefined => {
+  const ps = e.options?.length ? e.options.map((o) => o.price) : e.price ? [e.price] : [];
+  if (!ps.length) return undefined;
+  const lo = Math.min(...ps), hi = Math.max(...ps);
+  const span = lo === hi ? `€${lo}` : `€${lo}–${hi}`;
+  return e.priceUnit === 'group' ? `${span} ${lang === 'de' ? 'pro Gruppe' : lang === 'fr' ? 'par groupe' : 'per group'}` : span;
 };
 const listingEdits = new Map(((edits as { listingEdits?: ListingEdit[] }).listingEdits ?? []).map((e) => [`${e.slug}|${e.key}`, e]));
 /** A host's own title, price per person and short line for a workshop. */
