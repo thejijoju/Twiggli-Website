@@ -1725,6 +1725,16 @@ const PARTNER_SEED = [
   { slug: 'petitejungle', key: 'partner-terrarium-s', title: 'Terrarium S (1,5-Liter-Glas mit 2 Pflanzen)',
     partner: { on: true, price: 66, min: 10, max: 40, duration: '1,5 Std.', needs: '', concept: true,
       about: 'Alle bauen ein Terrarium im 1,5-Liter-Glas mit zwei Pflanzen, gut zu transportieren. Auf Deutsch, Englisch oder Französisch, Material inklusive. Anfahrt und Aufbau 108 €, ab 20 Personen inklusive.' } },
+  // Celina's email of 01.12.26: straw stars 45 € incl. VAT, 90 min, 15–20, German and English, VAT, other hotels OK
+  // (she also offers notebook binding, her bestseller; price for hotels still to agree).
+  { slug: 'celina', key: 'partner-strohsterne', title: 'Strohsterne binden',
+    partner: { on: true, price: 45, min: null, max: 20, duration: '90 Min.', needs: '', concept: true,
+      about: 'Alle binden zwei eigene Strohsterne nach traditioneller Technik, ein kleines handgemachtes Andenken, das in jeden Koffer passt. Deutsch und Englisch, alles Material inklusive.' } },
+  // Evelyn's email of 01.12.26: 35 € final price (no VAT, §19) incl. a take-home embroidery kit, 90 min, up to 20,
+  // English or German (also Hungarian/Romanian), other hotels OK; needs tables, good light, seats, ideally water/tea.
+  { slug: 'evelyn', key: 'partner-embroidered-bookmarks', title: 'Embroidered Bookmarks with Folklore Symbols',
+    partner: { on: true, price: 35, min: null, max: 20, duration: '90 Min.', needs: 'Tische, gutes Licht, Sitzplätze für alle, gern Wasser oder Tee', concept: true,
+      about: 'Everyone learns easy cross-stitch and embroiders their own bookmark with folklore symbols, and takes home a small embroidery kit with fabric, threads, a needle and patterns to keep stitching. In English or German, all materials included, set-up and clean-up by Evelyn.' } },
   // Anastasia's email of 01.12.26: 50 € final price incl. travel, max 16 people, no VAT, other hotels OK.
   { slug: 'thebequem', key: 'partner-candle-making', title: 'Candle Making: Make Perfumed Candles from Scratch',
     partner: { on: true, price: 50, min: null, max: 16, duration: '2,5 Std.', needs: '', concept: true,
