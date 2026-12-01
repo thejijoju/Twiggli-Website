@@ -12,7 +12,7 @@ import { teamOffers } from './teamOffers.ts';
 import { getHosts, getWorkshopReel, getWorkshopUsp, type Host } from './content.ts';
 import type { Lang } from '../lib/url.ts';
 import liveData from './live-workshops.json';
-import { withHostSlots, accountDates, isHiddenListing, isReplaced, isReplacedSlot, listingEdit, studioOf, groupListings } from './hostEdits.ts';
+import { withHostSlots, accountDates, isHiddenListing, isReplaced, isReplacedSlot, listingEdit, listingPrice, studioOf, groupListings } from './hostEdits.ts';
 import { availabilityNotes } from './availability.ts';
 
 /** Places left on a date: the feed's or the host's count (or one the host
