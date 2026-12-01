@@ -33,6 +33,8 @@ export type GroupFormat = {
   fee?: { amount: number; freeFrom?: number };
   /** Always at the client's venue (a "Bei euch" offer). */
   venue?: boolean;
+  /** The price is for the whole group, not per person (Angelo's Brew-Off). */
+  per?: 'group';
 };
 /** strict: only these formats (conditions in writing). Otherwise the form
  *  adds "something else / not sure yet", open to any group size. */
@@ -98,10 +100,25 @@ export const groupFormatsBySlug = (lang: Lang): Record<string, HostFormats> => {
   }
   for (const e of groupListings()) {
     if ((FORMATS[e.slug] && !own.has(e.slug)) || !e.title || isHiddenListing(e.slug, e.key)) continue;
+    // Every price on Twiggli is the guest's final price (gross, Jirel 29.11.26).
+    const common = {
+      vat: HOST_VAT[e.slug] ?? ('gross' as const),
+      ...(e.priceUnit === 'group' ? { per: 'group' as const } : {}),
+      ...(e.atGuestFee && (e.atGuest || e.where === 'guest') ? { fee: { amount: e.atGuestFee, ...(e.atGuestFeeFreeFrom ? { freeFrom: e.atGuestFeeFreeFrom } : {}) } } : {}),
+      ...(e.where === 'guest' ? { venue: true } : {}),
+    };
+    const each = (p: number) => `€${p}${e.priceUnit === 'group' ? (lang === 'de' ? ' pro Gruppe' : lang === 'fr' ? ' par groupe' : ' per group') : ''}`;
+    // Its price options, each a format of its own with its own size (Jirel 01.12.26).
+    if (e.options?.length) {
+      for (const o of e.options) (out[e.slug] ??= { formats: [] }).formats.push({
+        title: `${e.title}: ${o.label}`, aka: [`${e.title}: ${o.label}`], min: o.min ?? e.groups?.min ?? undefined, max: o.max ?? e.groups?.max ?? undefined,
+        price: each(o.price), unit: o.price, ...common,
+      });
+      continue;
+    }
     (out[e.slug] ??= { formats: [] }).formats.push({
       title: e.title, aka: [e.title], min: e.groups?.min ?? undefined, max: e.groups?.max ?? undefined,
-      ...(e.price ? { price: `€${e.price}`, unit: e.price } : {}),
-      ...(HOST_VAT[e.slug] ? { vat: HOST_VAT[e.slug] } : {}),
+      ...(e.price ? { price: each(e.price), unit: e.price } : {}), ...common,
     });
   }
   // Only worth a choice where at least one format has a size limit.
@@ -111,10 +128,10 @@ export const groupFormatsBySlug = (lang: Lang): Record<string, HostFormats> => {
 
 /** Size limits for a single offer's own "Inquire" (request) button: every
  *  format above plus teamOffers with a `min`, matched by title. */
-export type RequestLimit = { slug: string; titles: string[]; min?: number; max?: number } & Pick<GroupFormat, 'unit' | 'vat' | 'fee' | 'venue'>;
+export type RequestLimit = { slug: string; titles: string[]; min?: number; max?: number } & Pick<GroupFormat, 'unit' | 'vat' | 'fee' | 'venue' | 'per'>;
 export const requestLimits = (lang: Lang): RequestLimit[] => {
   const out: RequestLimit[] = [];
-  for (const [slug, h] of Object.entries(groupFormatsBySlug(lang))) for (const f of h.formats) if (f.min || f.max || f.unit) out.push({ slug, titles: [f.title, ...(f.aka ?? [])], min: f.min, max: f.max, unit: f.unit, vat: f.vat, fee: f.fee, venue: f.venue });
+  for (const [slug, h] of Object.entries(groupFormatsBySlug(lang))) for (const f of h.formats) if (f.min || f.max || f.unit) out.push({ slug, titles: [f.title, ...(f.aka ?? [])], min: f.min, max: f.max, unit: f.unit, vat: f.vat, fee: f.fee, venue: f.venue, ...(f.per ? { per: f.per } : {}) });
   const seen = new Set(out.map((x) => `${x.slug}|${x.titles.map(slugify).join('|')}`));
   for (const o of teamOffers) if ((o.min || o.fee) && !isHiddenListing(o.slug, slugify(o.title)) && ![...seen].some((k) => k.startsWith(`${o.slug}|`) && k.split('|').includes(slugify(o.title)))) out.push({ slug: o.slug, titles: [o.title, o.titleEn], min: o.min, ...parsePrice(o.price), ...(o.fee ? { fee: o.fee } : {}), venue: true });
   return out;
