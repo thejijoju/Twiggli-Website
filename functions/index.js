@@ -1694,6 +1694,53 @@ const PARTNER_SEED = [
     partner: { on: true, price: 45, min: null, max: 20, duration: '1,5–2 Std.', needs: '', concept: true,
       about: 'A mindful, screen-free session: everyone learns to observe and sketch birds and adds touches of watercolour, sharpening focus and curiosity along the way. In English, all materials included.' } },
 ];
+/** The site's own key for a title (site/src/data/sessions.ts slugify), so a seeded
+ *  listing is the very offer the site and the host's dashboard already show. */
+const siteKey = (t) => String(t).toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+  .slice(0, 60).replace(/-+$/, '') || 'workshop';
+
+/** Offers we wrote down by hand from hosts' emails (teamOffers.ts, groupFormats.ts),
+ *  put into each host's own account (Jirel 01.12.26: everything on the site is in the
+ *  host's account, where they edit, pause and delete it). Only fields the host has not
+ *  set yet are filled, so nothing a host changed is ever overwritten. */
+const G = (min, max) => ({ on: true, min: min ?? null, max: max ?? null });
+const AT = { where: 'guest', booking: 'request' };
+const LISTING_SEED = [
+  { slug: 'evelyn', title: 'Bei euch: Lesezeichen sticken (Kreuzstich mit Folklore-Symbolen)', edit: { ...AT, price: 25, duration: '1.5 h', groups: G(null, 30) } },
+  { slug: 'evelyn', title: 'Bei euch: Glasmalerei auf Teetasse oder Weinglas', edit: { ...AT, price: 30, duration: '1.5 h', groups: G(null, 30) } },
+  { slug: 'evelyn', title: 'Bei euch: Stoffbeutel bedrucken mit 80 handgeschnitzten Stempeln', edit: { ...AT, price: 35, duration: '1.5 h', groups: G(null, 20) } },
+  // Aurélie's email of 29.11.26 (gross, rounded up 30.11.26): XS from 15, S from 10, M from 7; 108 € travel, free from 20.
+  { slug: 'petitejungle', title: 'Bei euch: Mini-Terrarium (ab 15 Personen)', edit: { ...AT, price: 42, duration: '1 h', groups: G(15, null), atGuestFee: 108, atGuestFeeFreeFrom: 20 } },
+  { slug: 'petitejungle', title: 'Bei euch: Terrarium S, 1,5-Liter-Glas mit 2 Pflanzen (ab 10 Personen)', edit: { ...AT, price: 66, duration: '1.5 h', groups: G(10, null), atGuestFee: 108, atGuestFeeFreeFrom: 20 } },
+  { slug: 'petitejungle', title: 'Terrarium M für Teams (5-Liter-Glas)', edit: { booking: 'request', where: 'studio', price: 90, duration: '2 h', groups: G(7, null), atGuest: true, atGuestFee: 108, atGuestFeeFreeFrom: 20 } },
+  { slug: 'pia', title: 'Bei euch: kleine abstrakte Bilder auf Leinwand', edit: { ...AT, price: 40, duration: '1 h', groups: G(2, 15) } },
+  { slug: 'aria', title: 'Bei euch: intuitives abstraktes Malen (ohne Wasser, passt in jeden Raum)', edit: { ...AT, duration: '1.5 h', groups: G(null, 99),
+    options: [{ label: 'Bis 7 Personen', price: 49, min: null, max: 7 }, { label: 'Ab 8 Personen', price: 39, min: 8, max: 99 }] } },
+  { slug: 'anne', title: 'Bei euch: kreativer Foto-Workshop mit Requisiten und dem eigenen Smartphone', edit: { ...AT, price: 50, duration: '1.5 h', groups: G(null, null) } },
+  { slug: 'angelo', title: 'Bei euch: Coffee Brew-Off Challenge, Team Rot gegen Team Grün', edit: { ...AT, price: 298, priceUnit: 'group', groups: G(null, null) } },
+  // Faye's prices are ranges (52–58, 18–22): left to her, the page keeps showing her range.
+  { slug: 'faye', title: 'Bei euch: chinesische Räucherwerk-Herstellung', edit: { ...AT, duration: '1.5 h', groups: G(null, 25) } },
+  { slug: 'faye', title: 'Bei euch: Ritual-Pause mit Duft & TCM (Akupressur, Atmung)', edit: { ...AT, duration: '1 h', groups: G(null, 40) } },
+  { slug: 'faye', title: 'Bei euch: Ritual-Pause mit Gua Sha & Gesichtspflege', edit: { ...AT, price: 15, duration: '1 h', groups: G(null, 20) } },
+  { slug: 'celina', title: 'Bei euch: Strohsterne binden', edit: { ...AT, price: 45, duration: '1.5 h', groups: G(null, null) } },
+  { slug: 'celina', title: 'Bei euch: Christbaumschmuck aus Aluminiumfolie prägen', edit: { ...AT, price: 29, duration: '1.5 h', groups: G(null, null) } },
+];
+export const listingSeed = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', maxInstances: 1 }, async () => {
+  const db = getFirestore();
+  for (const x of LISTING_SEED) {
+    const key = siteKey(x.title);
+    const ref = db.doc(`hostListings/${x.slug}__${key}`);
+    const prev = (await ref.get()).data();
+    if (prev?.seeded) continue; // once only: after that it is the host's
+    const was = prev?.edit ?? {};
+    const edit = { ...was };
+    for (const [k, v] of Object.entries(x.edit)) if (edit[k] === undefined || edit[k] === null || edit[k] === '') edit[k] = v;
+    if (!edit.title) edit.title = x.title;
+    await ref.set({ slug: x.slug, key, title: prev?.title ?? x.title, status: prev?.status ?? 'live', edit, seeded: Date.now(), by: prev?.by ?? 'twiggli (agreed by email)', updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  }
+});
+
 export const partnerSeed = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', maxInstances: 1 }, async () => {
   const db = getFirestore();
   for (const x of PARTNER_SEED) {
