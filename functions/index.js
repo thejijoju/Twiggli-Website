@@ -1697,6 +1697,25 @@ const PARTNER_SEED = [
   { slug: 'maximiliana', key: 'partner-birdwatching-illustration', title: 'Birdwatching Illustration',
     partner: { on: true, price: 45, min: null, max: 20, duration: '1,5–2 Std.', needs: '', concept: true,
       about: 'A mindful, screen-free session: everyone learns to observe and sketch birds and adds touches of watercolour, sharpening focus and curiosity along the way. In English, all materials included.' } },
+  // Karen's email of 30.11.26: 50 € gross, German and English, charges VAT, may be shown to other hotels.
+  { slug: 'karen-rose', key: 'partner-duftwerkstatt', title: 'Duftwerkstatt: dein persönlicher Auszeit-Roll-on',
+    partner: { on: true, price: 50, min: null, max: 20, duration: '60 Min.', needs: '', concept: true,
+      about: 'An Duftstreifen erkunden alle ätherische Öle und ihre Wirkung und mischen aus ihren Favoriten und Mandelöl einen eigenen 10-ml-Roll-on für unterwegs. Deutsch und Englisch, alles Material inklusive.' } },
+  // Chris & Kora's email of 30.11.26: both formats at 50 € gross, 90 min, 15–20 people, German and English, VAT, other hotels OK.
+  { slug: 'atelier-sinn', key: 'partner-natural-beauty', title: 'Natural Beauty: Create Your Own Skincare',
+    partner: { on: true, price: 50, min: null, max: 20, duration: '90 Min.', needs: '', concept: true,
+      about: 'Aus ausgewählten natürlichen Zutaten stellen alle ihre eigenen Pflegeprodukte her, abgefüllt in kleine, reisefreundliche Behälter zum Mitnehmen. Deutsch und Englisch, Material sowie Auf- und Abbau inklusive.' } },
+  { slug: 'atelier-sinn', key: 'partner-creative-embroidery', title: 'Creative Embroidery: Textile Art',
+    partner: { on: true, price: 50, min: null, max: 20, duration: '90 Min.', needs: '', concept: true,
+      about: 'Mit ausgewählten Stoffen, farbigen Garnen und dekorativen Elementen gestalten alle ein eigenes kleines textiles Kunstwerk und probieren verschiedene Sticktechniken aus, ganz ohne Vorkenntnisse. Deutsch und Englisch, Material sowie Auf- und Abbau inklusive.' } },
+  // Pia's email of 01.12.26: a new joyful painting format (name to come), 45 € incl. VAT, 6–20 people, 2 h, EN/DE, other hotels OK.
+  { slug: 'pia', key: 'partner-joyful-painting', title: 'Joyful Painting',
+    partner: { on: true, price: 45, min: 6, max: 20, duration: '2 Std.', needs: '', concept: true,
+      about: 'A light-hearted painting session: everyone lets go and paints funny, silly, joyful pictures with acrylics, no experience needed. In English and German, all materials included.' } },
+  // Anastasia's email of 01.12.26: 50 € final price incl. travel, max 16 people, no VAT, other hotels OK.
+  { slug: 'thebequem', key: 'partner-candle-making', title: 'Candle Making: Make Perfumed Candles from Scratch',
+    partner: { on: true, price: 50, min: null, max: 16, duration: '2,5 Std.', needs: '', concept: true,
+      about: 'Everyone dives into the world of perfumery, creates their own scent and pours two perfumed candles to take home. In English, all materials included.' } },
 ];
 /** The site's own key for a title (site/src/data/sessions.ts slugify), so a seeded
  *  listing is the very offer the site and the host's dashboard already show. */
