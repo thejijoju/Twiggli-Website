@@ -1127,7 +1127,10 @@ const notifyHostRequest = async (doc, email, f) => {
   const soon = iso === today ? 'today' : iso === tomorrow ? 'tomorrow' : '';
   const guest = String(f.Name ?? '').trim();
   const gFirst = guest.split(/\s+/)[0] || guest;
-  const gName = type === 'Partner request' ? guest : shortName(guest); // "Cristina R." (Jirel 29.11.26, as Airbnb)
+  const gName = type === 'Partner request' ? guest : studio ? gFirst : shortName(guest); // "Cristina R." (Jirel 29.11.26, as Airbnb)
+  // Room rentals go straight to the host (Jirel 01.12.26): the guest's first name and
+  // email, no surname, and a reply reaches the guest directly. No commission on rooms.
+  const gMail = studio && isEmail(String(f.Email ?? email ?? '').trim()) ? String(f.Email ?? email).trim() : '';
   const what = String((studio ? f.Studio : f.Workshop) ?? '').trim();
   const people = Number(String(f.People ?? '').match(/\d+/)?.[0] ?? 0);
   const prices = String(f.Price ?? '').replace(/\./g, '').match(/\d+(?:,\d+)?/g)?.map((x) => Number(x.replace(',', '.'))) ?? [];
@@ -1171,10 +1174,10 @@ const notifyHostRequest = async (doc, email, f) => {
       hi: `Hallo${who.firstName ? ` ${esc(who.firstName)}` : ''},`,
       intro: soon
         ? `${gName ? esc(gName) : 'Ein Gast'} möchte ${soon === 'today' ? '<b>heute</b>' : '<b>morgen</b>'} zu dir kommen. Bitte antworte so schnell wie möglich, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`
-        : studio ? `Jemand möchte über <b>Twiggli</b> deinen Raum mieten. Bitte antworte mit Verfügbarkeit und Preis, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`
+        : studio ? `${gName ? esc(gName) : 'Jemand'} möchte über <b>Twiggli</b> deinen Raum mieten. Bitte melde dich direkt mit Verfügbarkeit und Preis: Wenn du auf diese E-Mail antwortest, geht deine Antwort direkt an ${gName ? esc(gName) : 'den Gast'}${gMail ? ` (${esc(gMail)})` : ''}.`
         : `${gName ? esc(gName) : 'Ein Gast'} hat über <b>Twiggli</b> bei dir angefragt. Bitte nimm an, mach ein Gegenangebot oder sag ab, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`,
       date: type === 'Date request' ? `Der Gast hat keinen passenden Termin gefunden. Magst du einen öffnen oder einen anderen vorschlagen?` : '',
-      rows: studio ? [['Raum', what], ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People]]
+      rows: studio ? [['Raum', what], ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People], ['Vorname', gFirst], ['E-Mail', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Wo', f.Where]] : []), ['Datum', when], ['Uhrzeit', f.Time], ['Personen', f.People], ['Preis pro Person', f.Price], ...(quote ? [['Gesamt für den Gast', `${eur(quote.total)}${quote.vat === 'gross' ? ' inkl. MwSt.' : ''}${quote.fee ? `, davon ${eur(quote.fee)} Anfahrt` : ''}`]] : [])],
       msg: 'Nachricht', earn: 'Mögliche Einnahmen', earnNote: (g) => `${eur(g)} gesamt, ${eur(g * 0.85)} nach 15 % Twiggli-Provision${type === 'Partner request' ? '' : ' (falls für dich vereinbart)'}`,
       contact: 'Kontakt', bye: 'Liebe Grüße', sig: 'Jirel, Gründerin @ <b>Twiggli</b>',
@@ -1187,10 +1190,10 @@ const notifyHostRequest = async (doc, email, f) => {
       hi: `Hi${who.firstName ? ` ${esc(who.firstName)}` : ''},`,
       intro: soon
         ? `${gName ? esc(gName) : 'A guest'} would like to come <b>${soon}</b>. Please answer as soon as you can, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`
-        : studio ? `Someone would like to rent your space through <b>Twiggli</b>. Please answer with availability and price, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`
+        : studio ? `${gName ? esc(gName) : 'Someone'} would like to rent your space through <b>Twiggli</b>. Please get in touch directly with availability and price: replying to this email goes straight to ${gName ? esc(gName) : 'the guest'}${gMail ? ` (${esc(gMail)})` : ''}.`
         : `${gName ? esc(gName) : 'A guest'} sent you a request on <b>Twiggli</b>. Please accept, make a counter-offer or decline, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`,
       date: type === 'Date request' ? `The guest didn't find a date that works. Could you open one, or suggest another?` : '',
-      rows: studio ? [['Space', what], ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People]]
+      rows: studio ? [['Space', what], ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People], ['First name', gFirst], ['Email', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Where', f.Where]] : []), ['Date', when], ['Time', f.Time], ['People', f.People], ['Price per person', f.Price], ...(quote ? [['Total for the guest', `${eur(quote.total)}${quote.vat === 'gross' ? ' incl. VAT' : ''}${quote.fee ? `, incl. ${eur(quote.fee)} travel` : ''}`]] : [])],
       msg: 'Message', earn: 'Your earnings', earnNote: (g) => `${eur(g)} in total, ${eur(g * 0.85)} after the 15% Twiggli commission${type === 'Partner request' ? '' : ' (where agreed with you)'}`,
       contact: 'Contact', bye: 'Warm regards', sig: 'Jirel, Founder @ <b>Twiggli</b>',
@@ -1203,10 +1206,10 @@ const notifyHostRequest = async (doc, email, f) => {
       hi: `Coucou${who.firstName ? ` ${esc(who.firstName)}` : ''},`,
       intro: soon
         ? `${gName ? esc(gName) : 'Une personne'} aimerait venir <b>${soon === 'today' ? 'aujourd’hui' : 'demain'}</b>. Réponds dès que possible, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`
-        : studio ? `Quelqu’un aimerait louer ton espace via <b>Twiggli</b>. Réponds avec tes disponibilités et ton prix, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`
+        : studio ? `${gName ? esc(gName) : 'Quelqu’un'} aimerait louer ton espace via <b>Twiggli</b>. Contacte la personne directement avec tes disponibilités et ton prix : en répondant à ce mail, ta réponse va directement à ${gName ? esc(gName) : 'la personne'}${gMail ? ` (${esc(gMail)})` : ''}.`
         : `${gName ? esc(gName) : 'Une personne'} t’a envoyé une demande sur <b>Twiggli</b>. Accepte, fais une contre-offre ou refuse, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`,
       date: type === 'Date request' ? `La personne n’a pas trouvé de date qui convient. Tu peux en ouvrir une ou en proposer une autre ?` : '',
-      rows: studio ? [['Espace', what], ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People]]
+      rows: studio ? [['Espace', what], ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People], ['Prénom', gFirst], ['E-mail', gMail]]
         : [['Atelier', what], ...(f.Where ? [['Où', f.Where]] : []), ['Date', when], ['Heure', f.Time], ['Personnes', f.People], ['Prix par personne', f.Price], ...(quote ? [['Total pour le client', `${eur(quote.total)}${quote.vat === 'gross' ? ' TTC' : ''}${quote.fee ? `, dont ${eur(quote.fee)} de déplacement` : ''}`]] : [])],
       msg: 'Message', earn: 'Revenus possibles', earnNote: (g) => `${eur(g)} au total, ${eur(g * 0.85)} après la commission Twiggli de 15 %${type === 'Partner request' ? '' : ' (si convenue avec toi)'}`,
       contact: 'Contact', bye: 'Bises', sig: 'Jirel, fondatrice @ <b>Twiggli</b>',
@@ -1219,7 +1222,8 @@ const notifyHostRequest = async (doc, email, f) => {
   const gross = !studio && quote ? (quote.net ?? quote.total) : !studio && one && people ? one * people : 0;
   const cell = 'padding:9px 0;border-bottom:1px solid #efe9e2;font-size:14px';
   const table = T.rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="${cell};color:#6b7076">${esc(k)}</td><td align="right" style="${cell};font-weight:bold">${esc(v)}</td></tr>`).join('');
-  const message = maskContact(String((studio ? f['Special notes'] : f.Message) ?? '').trim(), lang);
+  const rawMsg = String((studio ? f['Special notes'] : f.Message) ?? '').trim();
+  const message = studio ? rawMsg : maskContact(rawMsg, lang); // a room request is direct anyway
   // No email or phone for the host (Jirel 27.11.26): everything goes through
   // Twiggli (relayMail), so bookings stay on the platform.
   const contact = ''; // no name either (Jirel 29.11.26)
@@ -1254,7 +1258,7 @@ ${gross ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 4px;font-siz
   const ref = await relayRef(doc);
   const sent = await mail.sendMail({
     from: { name: 'Twiggli', address: SENDER }, to: who.emails, ...(INBOX ? { cc: INBOX } : {}),
-    replyTo: SENDER, subject: `${T.subject} · #${ref}`, text, html,
+    replyTo: studio && gMail ? gMail : SENDER, subject: `${T.subject} · #${ref}`, text, html,
   });
   await doc.update({ hostMailedAt: FieldValue.serverTimestamp(), hostMailedTo: who.emails, ...(sent?.messageId ? { relayIds: FieldValue.arrayUnion(sent.messageId) } : {}) });
   return `sent to ${who.emails.join(', ')} (${lang})`;
