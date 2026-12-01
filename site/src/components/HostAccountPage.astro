@@ -408,7 +408,7 @@ const fields = [
 
       <dialog class="ha-join" data-ha-join>
         <form method="dialog" class="ha-join-f" data-ha-join-form>
-          <h2>{L('Neuen Host freigeben', 'Approve a new host', 'Valider un nouvel hôte')}</h2>
+          <div class="ha-join-head"><h2>{L('Neuen Host freigeben', 'Approve a new host', 'Valider un nouvel hôte')}</h2><button type="button" class="cal-x" data-ha-join-x aria-label={L('Schließen', 'Close', 'Fermer')}>×</button></div>
           <p class="ha-lede">{L('Nach deinem Check: Du bekommst den persönlichen Link des Hosts zum Kopieren. Schick ihn in deiner eigenen E-Mail; damit legt der Host sein Konto an und füllt seine Seite selbst aus. Live geht sie erst nach deiner Freigabe.', 'After your check: you get the host’s personal link to copy. Send it in your own email; with it they create their account and fill in their page themselves. It only goes live once you approve it.', 'Après ta vérification : tu reçois le lien personnel de l’hôte à copier. Envoie-le dans ton propre e-mail ; avec, l’hôte crée son compte et remplit sa page. Elle ne passe en ligne qu’après ta validation.')}</p>
           <label><span>{L('Name oder Studio', 'Name or studio', 'Nom ou atelier')}</span><input name="name" required maxlength="80" /></label>
           <label><span>{L('Vorname (für die Anrede)', 'First name (for the greeting)', 'Prénom (pour la salutation)')}</span><input name="first" maxlength="40" /></label>
@@ -7122,8 +7122,16 @@ const fields = [
       const joinBox = $<HTMLDialogElement>('[data-ha-join]');
       const joinForm = $<HTMLFormElement>('[data-ha-join-form]');
       const joinMsg = $('[data-ha-join-msg]');
-      $('[data-ha-join-open]').addEventListener('click', (e) => { e.stopPropagation(); joinMsg.textContent = ''; joinForm.reset(); $('[data-ha-join-link]').hidden = true; $<HTMLButtonElement>('[data-ha-join-copy]').textContent = TL('Link kopieren', 'Copy link', 'Copier le lien'); joinBox.showModal(); });
+      $('[data-ha-join-open]').addEventListener('click', (e) => { e.stopPropagation(); joinMsg.textContent = ''; joinForm.reset(); $('[data-ha-join-link]').hidden = true; $('[data-ha-join-cancel]').textContent = TL('Abbrechen', 'Cancel', 'Annuler'); $<HTMLButtonElement>('[data-ha-join-copy]').textContent = TL('Link kopieren', 'Copy link', 'Copier le lien'); joinBox.showModal(); });
       $('[data-ha-join-cancel]').addEventListener('click', () => joinBox.close());
+      $('[data-ha-join-x]').addEventListener('click', () => joinBox.close());
+      // Every window in the dashboard closes the way people expect (Jirel 01.12.26): with its ×,
+      // with Esc (the browser's own), and with a click outside it.
+      root.querySelectorAll<HTMLDialogElement>('dialog').forEach((d) => d.addEventListener('click', (e) => {
+        if (e.target !== d) return;
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+      }));
       const joinLabel = () => { $('[data-ha-join-send]').textContent = joinForm.querySelector<HTMLInputElement>('[name="sendEmail"]')!.checked ? TL('Freigeben & E-Mail senden', 'Approve & send email', 'Valider & envoyer') : TL('Freigeben & Link erstellen', 'Approve & get link', 'Valider & créer le lien'); };
       joinForm.querySelector('[name="sendEmail"]')!.addEventListener('change', joinLabel);
       joinForm.addEventListener('reset', () => setTimeout(joinLabel));
@@ -7145,6 +7153,8 @@ const fields = [
             : TL('Freigegeben! Kopiere den Link und schick ihn in deiner E-Mail:', 'Approved! Copy the link and send it in your email:', 'Validé ! Copie le lien et envoie-le dans ton e-mail :');
           $('[data-ha-join-url]').textContent = r.link;
           $('[data-ha-join-link]').hidden = false;
+          // Done: the way out reads as such.
+          $('[data-ha-join-cancel]').textContent = TL('Fertig', 'Done', 'Terminé');
         } catch (err) { joinMsg.textContent = `${t.cal.inviteFail} (${err instanceof Error ? err.message : err})`; }
         send.disabled = false;
       });
@@ -8936,6 +8946,8 @@ const fields = [
   .imp-note { font-size: .84rem; color: #4a4558; margin: 8px 0 0; } .imp-note:empty { display: none; }
   .imp-list { display: grid; gap: 10px; margin-top: 10px; } .imp-list:empty { display: none; }
   .imp-go { display: grid; gap: 6px; align-content: start; }
+  .ha-join-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .ha-join-head h2 { margin: 0; }
   .ws-opt-list { display: grid; gap: 6px; margin: 6px 0; }
   .hd-pe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 8px 0; }
   .hd-pe-ph { position: relative; aspect-ratio: 1; border-radius: 12px; background: #eee center / cover; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 6px; border: 2px solid transparent; }
