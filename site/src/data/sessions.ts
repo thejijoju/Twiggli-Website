@@ -294,7 +294,9 @@ export function getOnRequestAll(lang: Lang): OnRequestWorkshop[] {
     const s = dated.find((x) => x.host.slug === e.slug && x.workshopKey === e.key);
     const title = e.title || s?.title;
     if (!title) continue;
-    const size = e.groups?.min || e.groups?.max ? ` (${[e.groups?.min, e.groups?.max].filter(Boolean).join('–')} ${lang === 'de' ? 'Personen' : 'people'})` : '';
+    const size = e.groups?.min && e.groups?.max ? ` (${e.groups.min}–${e.groups.max} ${lang === 'de' ? 'Personen' : 'people'})`
+      : e.groups?.min ? ` (${lang === 'de' ? `ab ${e.groups.min} Personen` : `from ${e.groups.min} people`})`
+      : e.groups?.max ? ` (${lang === 'de' ? `bis ${e.groups.max} Personen` : `up to ${e.groups.max} people`})` : '';
     out.push({
       id: `req-${e.slug}-${hash(`${title}-groups`)}`,
       // Its own key, so the workshop's edit (its title) doesn't overwrite "… for groups".

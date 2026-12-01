@@ -4760,6 +4760,9 @@ const fields = [
           if (ws && st?.edit?.booking) ws.booking = st.edit.booking;
         }
         for (const x of state) if (x.status === 'paused') add(x.edit?.title || x.title, x.image, x.price, x.key, [x.title]);
+        // Offers that live only in the account (a group offer we put there from the host's
+        // email, Jirel 01.12.26): every offer on the site shows here, to edit, pause or delete.
+        for (const x of state) if (x.status === 'live' && x.edit && !x.key.startsWith('partner-') && !out.some((w) => w.key === x.key)) add(x.edit.title || x.title, (x.edit.media ?? []).find((m) => m.type === 'photo')?.url || x.image || '', x.price, x.key, [x.title]);
         const site = hosts[slug]?.site;
         for (const r of [...(site?.series ?? []), ...(site?.dates ?? []), ...(site?.synced ?? [])]) add(r.title, '', r.price ?? '', (r as { wkey?: string }).wkey ?? '', r.titleEn ? [r.titleEn] : []);
         for (const ev of ownEvents) add(ev.title, '', '', ev.wkey ?? '', ev.titleEn ? [ev.titleEn] : []);
