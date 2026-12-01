@@ -6,7 +6,9 @@
 import edits from './host-edits.json';
 
 type ProfileRow = {
-  slug: string; lang: 'en' | 'de';
+  slug: string; lang: 'en' | 'de' | 'media';
+  /** lang 'media': the page's photos as the host arranged them (Profile tab). */
+  photos?: { card?: string; wide?: string; gallery?: string[] };
   specialty?: string | null; studio?: string | null; blurb?: string | null; group_size?: string | null;
   duration?: string | null; place?: string | null; languages?: string | null; price_note?: string | null;
 };
@@ -53,6 +55,10 @@ export const listingPrice = (e: ListingEdit, lang: string): string | undefined =
   const span = lo === hi ? `€${lo}` : `€${lo}–${hi}`;
   return e.priceUnit === 'group' ? `${span} ${lang === 'de' ? 'pro Gruppe' : lang === 'fr' ? 'par groupe' : 'per group'}` : span;
 };
+/** The page's photos as the host set them in the Profile tab (Jirel 01.12.26):
+ *  card, wide banner and gallery in order. Undefined = never touched. */
+export const pagePhotosFor = (slug: string): { card?: string; wide?: string; gallery?: string[] } | undefined =>
+  profiles.find((p) => p.slug === slug && p.lang === 'media')?.photos;
 const listingEdits = new Map(((edits as { listingEdits?: ListingEdit[] }).listingEdits ?? []).map((e) => [`${e.slug}|${e.key}`, e]));
 /** A host's own title, price per person and short line for a workshop. */
 export const listingEdit = (slug: string, key: string): ListingEdit | undefined => listingEdits.get(`${slug}|${key}`);

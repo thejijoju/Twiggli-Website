@@ -15,7 +15,7 @@ import { hosts as hostsTr } from './hosts/tr.ts';
 import { preview, previewSlugs } from './hosts/preview.ts';
 import { archivedSlugs } from './hosts/archived.ts';
 import { goneSlugs } from './hostEdits.ts';
-import { withHostEdits, pageVideoFor } from './hostEdits.ts';
+import { withHostEdits, pageVideoFor, pagePhotosFor } from './hostEdits.ts';
 
 /** The blank cream squares the design export dropped in for hosts whose
  *  photography had not been shot yet — byte-identical fillers, two sizes and
@@ -1656,15 +1656,19 @@ const allHosts = (lang: Lang): Host[] =>
     // The host's own choice in the Profile tab wins over the reel in this repo.
     const own = pageVideoFor(h.slug);
     const reel = own === undefined ? reels[h.slug] : own ?? undefined;
-    const photo = shipped(`/img/hosts/${h.slug}.jpg`);
-    const wide = shipped(`/img/hosts/${h.slug}-wide.jpg`);
+    // The host's own choice in the Profile tab wins over the pictures in this repo.
+    const mine = pagePhotosFor(h.slug);
+    const pic = (u?: string) => (!u ? undefined : /^https:/.test(u) ? u : shipped(u));
+    const photo = mine ? pic(mine.card) : shipped(`/img/hosts/${h.slug}.jpg`);
+    const wide = mine ? pic(mine.wide) : shipped(`/img/hosts/${h.slug}-wide.jpg`);
     // Numbered pictures, in order, stopping at the first gap so a missing
     // -3 cannot hide a -4 that was meant to show.
     const gallery: string[] = [];
-    for (let n = 1; n <= 8; n++) {
-      const pic = shipped(`/img/hosts/${h.slug}-${n}.jpg`);
-      if (!pic) break;
-      gallery.push(pic);
+    if (mine) for (const u of mine.gallery ?? []) { const p = pic(u); if (p) gallery.push(p); }
+    else for (let n = 1; n <= 8; n++) {
+      const p = shipped(`/img/hosts/${h.slug}-${n}.jpg`);
+      if (!p) break;
+      gallery.push(p);
     }
     return {
       ...h,

@@ -125,6 +125,9 @@ const hosts = Object.fromEntries(
     photos: [...new Set([h.photo, ...(h.gallery ?? [])].filter((x): x is string => !!x))].slice(0, 8),
     // The square card picture (cropped small on purpose) and whether the page has a video.
     card: h.photo ?? '',
+    // The page's own pictures as they are now, for the Profile tab's photo editor (Jirel 01.12.26).
+    wide: (h as unknown as { wide?: string }).wide ?? '',
+    gallery: (h as unknown as { gallery?: string[] }).gallery ?? [],
     video: !!h.video,
     // The page video itself, for the Profile tab (replace or remove it, Jirel 23.11.26).
     pageVideo: h.video ? { video: h.video, poster: h.poster ?? '' } : null,
@@ -484,6 +487,28 @@ const fields = [
           </div>
           <p class="hd-pv-note" data-ha-pv-note role="status"></p>
         </section>
+        {/* Everything on the page is the host's to change (Jirel 01.12.26): texts, facts and photos. */}
+        <section class="hd-pe" data-ha-pe hidden>
+          <h2>{L('Deine Seite', 'Your page', 'Ta page')}</h2>
+          <p class="hd-pv-hint">{L('Text, Fakten und Fotos, so wie Gäste sie auf deiner Seite sehen. Änderungen sind innerhalb einer Stunde online.', 'Text, facts and photos, as guests see them on your page. Changes are online within the hour.', 'Texte, infos et photos, tels que les participants les voient sur ta page. En ligne en moins d’une heure.')}</p>
+          <div class="hd-pv-act"><button type="button" class="lst-btn" data-ha-pe-open>{L('Seite bearbeiten', 'Edit your page', 'Modifier ta page')}</button></div>
+        </section>
+        <dialog class="cal-ws hd-pe-dlg" data-ha-pe-dlg aria-labelledby="hd-pe-title">
+          <div class="cal-ws-form">
+            <header class="cal-ws-head">
+              <h2 id="hd-pe-title">{L('Deine Seite bearbeiten', 'Edit your page', 'Modifier ta page')}</h2>
+              <button type="button" class="cal-x" data-ha-pe-close aria-label={t.cal.close}>×</button>
+            </header>
+            <div data-ha-pe-body></div>
+            <fieldset class="cal-f hd-pe-photos">
+              <legend>{L('Fotos deiner Seite', 'Photos on your page', 'Photos de ta page')}</legend>
+              <p class="cal-ws-hint">{L('★ = Kartenbild (in Listen und Suchergebnissen). Mit ‹ › sortierst du die Galerie, mit × löschst du ein Foto.', '★ = card picture (in lists and search results). Use ‹ › to sort the gallery, × to delete a photo.', '★ = photo de la carte (listes et résultats). ‹ › pour trier la galerie, × pour supprimer.')}</p>
+              <div class="hd-pe-grid" data-ha-pe-grid></div>
+              <label class="cal-btn2">{L('+ Fotos hochladen', '+ Upload photos', '+ Importer des photos')}<input type="file" accept="image/*" multiple data-ha-pe-up hidden /></label>
+              <p class="cal-ws-hint" data-ha-pe-up-note role="status"></p>
+            </fieldset>
+          </div>
+        </dialog>
         <div class="hd-prof-list" data-ha-prof-list></div>
         <p class="hd-prof-empty" data-ha-prof-empty hidden>{L('Noch keine Workshops auf deiner Seite.', 'No workshops on your page yet.', 'Pas encore d’ateliers sur ta page.')}</p>
       </section>
@@ -2612,6 +2637,61 @@ const fields = [
           showText();
         });
       });
+      // ── The page in the Profile tab (Jirel 01.12.26): texts, facts and photos, all the host's. ──
+      type PePhotos = { card: string; wide: string; gallery: string[] };
+      let pePhotos: PePhotos = { card: '', wide: '', gallery: [] };
+      const peDlg = $<HTMLDialogElement>('[data-ha-pe-dlg]');
+      // The text form moves into the dialog; studio name and address stay in Settings.
+      pageForm.removeAttribute('data-ha-panel'); pageForm.removeAttribute('data-ha-old'); pageForm.hidden = false;
+      for (const n of ['studio', 'place']) (pageForm.elements.namedItem(n) as HTMLElement | null)?.closest('label')?.setAttribute('hidden', '');
+      $('[data-ha-pe-body]').append(pageForm);
+      pageForm.insertBefore($('.hd-pe-photos'), pageForm.querySelector('.ha-save'));
+      const peDraw = () => {
+        const grid = $('[data-ha-pe-grid]');
+        const all = [...new Set([pePhotos.card, ...pePhotos.gallery].filter(Boolean))];
+        grid.replaceChildren(...all.map((u) => {
+          const box = el('div', `hd-pe-ph${u === pePhotos.card ? ' is-card' : ''}`);
+          box.style.backgroundImage = `url("${u.replace(/"/g, '%22')}")`;
+          const b = (txt: string, label: string, fn: () => void) => { const x = el('button', 'hd-pe-b', txt) as HTMLButtonElement; x.type = 'button'; x.setAttribute('aria-label', label); x.title = label; x.addEventListener('click', () => { fn(); peDraw(); }); return x; };
+          const i = pePhotos.gallery.indexOf(u);
+          const mv = (d: number) => { const j = i + d; if (i < 0 || j < 0 || j >= pePhotos.gallery.length) return; const g = pePhotos.gallery; [g[i], g[j]] = [g[j], g[i]]; };
+          box.append(
+            b('★', TL('Als Kartenbild', 'Use as card picture', 'Photo de la carte'), () => { pePhotos.card = u; if (!pePhotos.gallery.includes(u)) pePhotos.gallery.unshift(u); }),
+            b('‹', TL('Nach vorne', 'Move left', 'Vers la gauche'), () => mv(-1)),
+            b('›', TL('Nach hinten', 'Move right', 'Vers la droite'), () => mv(1)),
+            b('×', TL('Löschen', 'Delete', 'Supprimer'), () => { pePhotos.gallery = pePhotos.gallery.filter((x) => x !== u); if (pePhotos.card === u) pePhotos.card = pePhotos.gallery[0] ?? ''; }));
+          return box;
+        }));
+      };
+      $('[data-ha-pe-open]').addEventListener('click', () => {
+        // Nothing loaded yet (demo, or a page never edited): start from what the page shows now.
+        const hb = hosts[slug] as unknown as { en?: Profile; de?: Profile; card?: string; wide?: string; gallery?: string[] };
+        for (const l of ['en', 'de'] as const) if (!Object.values(texts[l]).some(Boolean)) texts[l] = { ...(hb?.[l] ?? {}) };
+        if (!pePhotos.card && !pePhotos.gallery.length) pePhotos = { card: hb?.card ?? '', wide: hb?.wide ?? '', gallery: [...(hb?.gallery ?? [])] };
+        // Start in the dashboard's language (German page text for a German dashboard).
+        if (document.documentElement.lang === 'de' && textLang !== 'de') { const r = pageForm.querySelector<HTMLInputElement>('input[name="textlang"][value="de"]'); if (r) { r.checked = true; textLang = 'de'; } }
+        showText(); peDraw(); note(pageForm, '', true); peDlg.showModal();
+      });
+      $('[data-ha-pe-close]').addEventListener('click', () => peDlg.close());
+      $<HTMLInputElement>('[data-ha-pe-up]').addEventListener('change', async (e) => {
+        const inp = e.target as HTMLInputElement;
+        const n = $('[data-ha-pe-up-note]');
+        if (!inp.files?.length) return;
+        n.textContent = t.uploading;
+        try {
+          if (DEMO || !cfg.firebase.storageBucket) throw new Error('no bucket');
+          const store = getStorage(app0);
+          for (const f of Array.from(inp.files).slice(0, 8)) {
+            const r = storageRef(store, `hostMedia/${slug}/page-${Date.now()}-${f.name.replace(/[^\w.-]/g, '_')}`);
+            await uploadBytes(r, f, { contentType: f.type });
+            pePhotos.gallery.push(await getDownloadURL(r));
+          }
+          if (!pePhotos.card) pePhotos.card = pePhotos.gallery[0] ?? '';
+          n.textContent = t.uploadDone;
+          peDraw();
+        } catch { n.textContent = fill(t.uploadFail, cfg.contact); }
+        inp.value = '';
+      });
       pageForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         texts[textLang] = readText();
@@ -2619,9 +2699,8 @@ const fields = [
         btn.disabled = true; btn.textContent = t.saving;
         let ok = true;
         try {
-          await setDoc(doc(db, 'hostProfiles', `${slug}_${textLang}`), {
-            slug, lang: textLang, ...texts[textLang], updated_at: new Date().toISOString(), updated_by: email,
-          });
+          const { studio: _s, place: _p, ...fields } = texts[textLang];
+          if (!DEMO) await api('hostListing', { slug, action: 'page', lang: textLang, fields, photos: pePhotos });
         } catch { ok = false; }
         btn.disabled = false; btn.textContent = t.save;
         note(pageForm, ok ? t.saved : fill(t.error, cfg.contact), ok);
@@ -2715,6 +2794,11 @@ const fields = [
           return base;
         };
         texts = { en: saved('en'), de: saved('de') };
+        // The page's photos as the host arranged them, else the ones the page shows now.
+        const mediaRow = rows.find((p) => p.lang === 'media') as unknown as { photos?: PePhotos } | undefined;
+        const hb = h as unknown as { card?: string; wide?: string; gallery?: string[] } | undefined;
+        pePhotos = mediaRow?.photos ? { card: mediaRow.photos.card ?? '', wide: mediaRow.photos.wide ?? '', gallery: [...(mediaRow.photos.gallery ?? [])] }
+          : { card: hb?.card ?? '', wide: hb?.wide ?? '', gallery: [...(hb?.gallery ?? [])] };
         fillStudio();
         showText();
         slotsBox.replaceChildren();
@@ -3235,6 +3319,7 @@ const fields = [
       pvDraw = async () => {
         const box = $('[data-ha-pv-box]');
         const sec = $('[data-ha-pv]');
+        $('[data-ha-pe]').hidden = !slug;
         if (!slug) { sec.hidden = true; return; }
         sec.hidden = false;
         if (pvNow === undefined) {
@@ -8827,6 +8912,12 @@ const fields = [
   .imp-list { display: grid; gap: 10px; margin-top: 10px; } .imp-list:empty { display: none; }
   .imp-go { display: grid; gap: 6px; align-content: start; }
   .ws-opt-list { display: grid; gap: 6px; margin: 6px 0; }
+  .hd-pe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 8px 0; }
+  .hd-pe-ph { position: relative; aspect-ratio: 1; border-radius: 12px; background: #eee center / cover; display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 6px; border: 2px solid transparent; }
+  .hd-pe-ph.is-card { border-color: #6a3eec; }
+  .hd-pe-b { width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.9); cursor: pointer; font-size: 0.85rem; line-height: 1; }
+  .hd-pe-ph.is-card .hd-pe-b:first-child { background: #6a3eec; color: #fff; }
+  .hd-pe-dlg .ha-card { box-shadow: none; padding: 0; background: none; }
   .ws-opt { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr auto; gap: 6px; align-items: center; }
   .ws-opt input { font: inherit; font-size: 0.9rem; padding: 8px 10px; border-radius: 10px; border: 1px solid #ddd6ea; min-width: 0; }
   .ws-opt-x { border: 0; background: none; font-size: 1.2rem; cursor: pointer; color: #888; }
