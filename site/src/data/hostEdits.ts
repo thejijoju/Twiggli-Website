@@ -235,5 +235,5 @@ export const voucherChoiceSlugs = (): string[] => [...voucherChoices.keys()];
 
 /** Rooms hosts rent out, as they entered them in their Listings ("Raum vermieten",
  *  Jirel 23.11.26). on: false means they took it off the page. */
-export type HostSpace = { slug: string; on?: boolean; name?: string; district?: string; capacity?: number | null; size?: string; price?: number | null; priceNote?: string; included?: string; suits?: string; about?: string; access?: string; photos?: string[] };
+export type HostSpace = { slug: string; on?: boolean; name?: string; district?: string; capacity?: number | null; size?: string; price?: number | null; priceNote?: string; included?: string; suits?: string; about?: string; access?: string; photos?: string[]; options?: { label: string; price?: number | null; capacity?: number | null; size?: string }[] };
 export const hostSpaces: HostSpace[] = (edits as { spaces?: HostSpace[] }).spaces ?? [];

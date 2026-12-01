@@ -1057,6 +1057,12 @@ const fields = [
                   <label class="cal-f-lbl"><span>{L('Endpreis pro Stunde, inkl. MwSt. (€)', 'Final price per hour, incl. VAT (€)', 'Prix final par heure, TTC (€)')}</span><input type="number" name="price" min="1" max="5000" placeholder="25" /></label>
                 </div>
                 <label class="cal-f-lbl"><span>{L('Zum Preis (optional)', 'About the price (optional)', 'À propos du prix (facultatif)')}</span><input name="priceNote" maxlength="80" placeholder={L('zzgl. MwSt., mind. 3 Stunden', '+ VAT, at least 3 hours', 'HT, 3 heures minimum')} /></label>
+                <fieldset class="cal-f ws-opts">
+                  <legend>{L('Was Gäste mieten können', 'What guests can rent', 'Ce que l’on peut louer')} <em>({L('optional', 'optional', 'facultatif')})</em></legend>
+                  <p class="cal-ws-hint">{L('Zum Beispiel „Ganzes Studio“, „Raum 1“, „Raum 2“ oder „Ein Arbeitsplatz“, jeweils mit eigenem Preis pro Stunde. Gäste wählen bei der Anfrage genau eine Option.', 'For example "Whole studio", "Room 1", "Room 2" or "One desk", each with its own price per hour. Guests pick exactly one when they ask.', 'Par exemple « Tout le studio », « Salle 1 », « Salle 2 » ou « Un poste », chacun avec son prix à l’heure. On en choisit une seule en demandant.')}</p>
+                  <div class="ws-opt-list" data-rm-opts></div>
+                  <button type="button" class="cal-btn2" data-rm-opt-add>{L('+ Option hinzufügen', '+ Add an option', '+ Ajouter une option')}</button>
+                </fieldset>
                 <p class="pw-fee" data-rm-fee></p>
                 <label class="cal-f-lbl"><span>{L('Wofür eignet sich der Raum?', 'What does the space suit?', 'Pour quoi convient l’espace ?')}</span><input name="suits" maxlength="300" placeholder={L('Workshops, Teamevents, Fotoshootings', 'Workshops, team events, photo shoots', 'Ateliers, événements d’équipe, shootings')} /></label>
                 <label class="cal-f-lbl"><span>{L('Beschreibung', 'Description', 'Description')}</span><textarea name="about" rows="4" maxlength="1500"></textarea></label>
@@ -1405,7 +1411,7 @@ const fields = [
 
   type Profile = Record<string, string>;
   type Slot = { title: string; weekdays: string[]; time: string; duration?: string | null; price?: number | null };
-  type Sp = { on?: boolean; name?: string; district?: string; capacity?: number | null; size?: string; price?: number | null; priceNote?: string; included?: string; suits?: string; about?: string; access?: string; photos?: string[] };
+  type Sp = { on?: boolean; name?: string; district?: string; capacity?: number | null; size?: string; price?: number | null; priceNote?: string; included?: string; suits?: string; about?: string; access?: string; photos?: string[]; options?: { label: string; price?: number | null; capacity?: number | null; size?: string }[] };
   type HostData = { name: string; first?: string; find?: string; voucher?: boolean; space?: Sp | null; page: string; en: Profile; de: Profile; slots: Slot[]; photos: string[]; draft?: boolean; card?: string; video?: boolean };
 
   const root = document.querySelector<HTMLElement>('[data-ha]');
@@ -6036,6 +6042,7 @@ const fields = [
         const info = el('div', 'pw-info');
         info.append(el('b', '', sp.name ?? ''));
         info.append(el('span', '', [sp.district, sp.capacity ? TL(`bis ${sp.capacity} Personen`, `up to ${sp.capacity} people`, `jusqu’à ${sp.capacity} personnes`) : '', sp.size, sp.price ? TL(`${sp.price} € pro Stunde`, `€${sp.price} per hour`, `${sp.price} € de l’heure`) : TL('Preis auf Anfrage', 'Price on request', 'Prix sur demande')].filter(Boolean).join(' · ')));
+        if (sp.options?.length) info.append(el('small', '', sp.options.map((o) => `${o.label}${o.price ? ` ${o.price} €/h` : ''}`).join(' · ')));
         if (sp.photos?.length) info.append(el('small', '', TL(`${sp.photos.length} Fotos`, `${sp.photos.length} photos`, `${sp.photos.length} photos`)));
         const ed = el('button', 'lst-btn2', TL('Ändern', 'Edit', 'Modifier')) as HTMLButtonElement; ed.type = 'button';
         ed.addEventListener('click', () => roomOpen());
@@ -6051,6 +6058,22 @@ const fields = [
         if (calDemo || DEMO || !slug) return;
         try { const r = await api('hostListing', { slug, action: 'spaceGet' }); if (r.set) { spCur = r.space as Sp; spDraw(); } } catch { /* shown from the page */ }
       };
+      // What guests can rent: one row per option (label, €/h, people, size).
+      type RmOpt = NonNullable<Sp['options']>[number];
+      const rmOptRow = (o: Partial<RmOpt> = {}) => {
+        const row = el('div', 'ws-opt');
+        const inp = (name: string, ph: string, type: string, v: string) => { const i = document.createElement('input'); i.name = name; i.placeholder = ph; i.type = type; i.value = v; i.setAttribute('aria-label', ph); if (type === 'number') { i.min = '1'; i.step = name === 'rPrice' ? '0.01' : '1'; } else i.maxLength = name === 'rLabel' ? 60 : 40; return i; };
+        const x = el('button', 'ws-opt-x', '×') as HTMLButtonElement; x.type = 'button'; x.setAttribute('aria-label', TL('Entfernen', 'Remove', 'Retirer'));
+        x.addEventListener('click', () => row.remove());
+        row.append(inp('rLabel', TL('z. B. Ganzes Studio', 'e.g. Whole studio', 'ex. Tout le studio'), 'text', o.label ?? ''), inp('rPrice', TL('€ pro Std.', '€ per hour', '€ / heure'), 'number', o.price ? String(o.price) : ''),
+          inp('rCap', TL('bis Pers.', 'up to', 'jusqu’à'), 'number', o.capacity ? String(o.capacity) : ''), inp('rSize', TL('Größe', 'Size', 'Surface'), 'text', o.size ?? ''), x);
+        $('[data-rm-opts]').append(row);
+      };
+      $('[data-rm-opt-add]').addEventListener('click', () => rmOptRow());
+      const rmOpts = (): RmOpt[] => [...$('[data-rm-opts]').querySelectorAll<HTMLElement>('.ws-opt')].map((r) => {
+        const v = (n: string) => r.querySelector<HTMLInputElement>(`[name="${n}"]`)!.value.trim();
+        return { label: v('rLabel'), price: Number(v('rPrice').replace(',', '.')) || null, capacity: Number(v('rCap')) || null, size: v('rSize') };
+      }).filter((o) => o.label);
       const roomOpen = () => {
         const sp = spStart() ?? {};
         spForm.reset();
@@ -6065,6 +6088,8 @@ const fields = [
         spF('included').value = sp.included ?? '';
         spF('access').value = sp.access ?? '';
         spPhotos = [...(sp.photos ?? [])];
+        $('[data-rm-opts]').replaceChildren();
+        for (const o of sp.options ?? []) rmOptRow(o);
         spPhotosDraw(); spFee();
         $('[data-rm-note]').hidden = true; $('[data-rm-up-note]').textContent = '';
         spDlg.showModal();
@@ -6104,7 +6129,7 @@ const fields = [
         ev.preventDefault();
         const sp: Sp = { on: true, name: spF('name').value.trim(), district: spF<HTMLSelectElement>('district').value, capacity: Number(spF('capacity').value) || null, size: spF('size').value.trim(),
           price: Number(spF('price').value) || null, priceNote: spF('priceNote').value.trim(), suits: spF('suits').value.trim(), about: spF<HTMLTextAreaElement>('about').value.trim(),
-          included: spF('included').value.trim(), access: spF('access').value.trim(), photos: spPhotos };
+          included: spF('included').value.trim(), access: spF('access').value.trim(), photos: spPhotos, options: rmOpts() };
         const note = $('[data-rm-note]');
         if (!sp.name) { note.hidden = false; note.textContent = TL('Bitte gib dem Raum einen Namen.', 'Please give the space a name.', 'Donne un nom à l’espace.'); return; }
         note.hidden = false; note.textContent = TL('Wird gespeichert …', 'Saving …', 'Enregistrement …');

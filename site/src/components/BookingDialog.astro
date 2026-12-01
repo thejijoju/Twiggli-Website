@@ -176,6 +176,11 @@ const vc = lang === 'de'
       </fieldset>
       {/* A studio request: when it starts, for how long, once or regularly. */}
       <div class="book-studio" data-book-studio hidden>
+        {/* What they want to rent, where the host offers several (Celina 01.12.26): exactly one. */}
+        <fieldset class="book-field book-field-wide book-often" data-book-sopts hidden>
+          <legend>{lang === 'de' ? 'Was möchtest du mieten?' : lang === 'fr' ? 'Que veux-tu louer ?' : 'What would you like to rent?'}</legend>
+          <div class="book-often-chips" data-book-sopts-list></div>
+        </fieldset>
         <label class="book-field">
           <span>{c.start}</span>
           <input name="start" type="time" step="900" />
@@ -582,6 +587,21 @@ const vc = lang === 'de'
       // its message box is for special notes.
       const studio = kind === 'studio';
       if (studioBox) studioBox.hidden = !studio;
+      // The space's options, one to pick (required when there are any).
+      const sBox = dialog.querySelector<HTMLElement>('[data-book-sopts]');
+      const sList = dialog.querySelector<HTMLElement>('[data-book-sopts-list]');
+      if (sBox && sList) {
+        let opts: { label: string; price?: number | null; capacity?: number | null }[] = [];
+        try { opts = studio && picked.bookOptions ? JSON.parse(picked.bookOptions) : []; } catch { opts = []; }
+        sBox.hidden = !opts.length;
+        sList.replaceChildren(...opts.map((o, i) => {
+          const l = document.createElement('label');
+          const r = document.createElement('input'); r.type = 'radio'; r.name = 'sopt'; r.value = o.label; r.required = true; r.checked = i === 0 && opts.length === 1;
+          const sp = document.createElement('span');
+          sp.textContent = [o.label, o.price ? (locale.startsWith('de') ? `${o.price} €/Std.` : `€${o.price}/h`) : ''].filter(Boolean).join(' · ');
+          l.append(r, sp); return l;
+        }));
+      }
       // A group chooses where; the choice is required, and their own venue
       // asks where that is.
       const group = kind === 'group';
@@ -720,7 +740,8 @@ const vc = lang === 'de'
       const wishRough = kind === 'wish' || kind === 'notify' ? [...data.getAll('wishDays'), ...data.getAll('wishTimes')].map(String).join(', ') : '';
       const fields: Record<string, string> = {
         Type: label,
-        [kind === 'studio' ? 'Studio' : 'Workshop']: fmt ? fmt.title : picked.bookTitle ?? '',
+        [kind === 'studio' ? 'Studio' : 'Workshop']: fmt ? fmt.title : kind === 'studio' && data.get('sopt') ? `${picked.bookTitle ?? ''} · ${String(data.get('sopt'))}` : picked.bookTitle ?? '',
+        ...(kind === 'studio' && data.get('sopt') ? { Option: String(data.get('sopt')) } : {}),
         ...(fmtOn ? { Format: fmt ? `${fmt.title}${fmt.min ? ` (from ${fmt.min} people)` : ''}` : 'Something else / not sure yet' } : {}),
         ...(picked.bookWhere ? { Address: picked.bookWhere } : {}),
         [kind === 'studio' ? 'District' : 'Host']: picked.bookHost ?? '',
@@ -771,7 +792,7 @@ const vc = lang === 'de'
         Language: dialog.dataset.lang ?? '',
       };
       const studioWhen = kind === 'studio' ? [fields['Start time'], fields.Hours && `${fields.Hours} h`, fields['How often'] === 'Regularly' ? 'regularly' : ''].filter(Boolean).join(', ') : '';
-      const subject = `${label}: ${fmt ? fmt.title : picked.bookTitle ?? ''}${picked.bookHost ? ` · ${picked.bookHost}` : ''}${picked.bookDate ? ` — ${picked.bookDate}${fields.Time ? ` ${fields.Time}` : ''}` : wish ? ` — ${wish}` : wishDates.length ? ` — ${wishDates.join(', ')}` : wishRough ? ` — ${wishRough}` : ''}${studioWhen ? ` ${studioWhen}` : ''}${fields.Where && fields.Where !== 'not said yet' ? `, ${fields.Where === 'At their own venue' ? 'at their venue' : 'at the studio'}` : ''} (${fields.People})`;
+      const subject = `${label}: ${fmt ? fmt.title : fields.Option ? `${picked.bookTitle ?? ''} · ${fields.Option}` : picked.bookTitle ?? ''}${picked.bookHost ? ` · ${picked.bookHost}` : ''}${picked.bookDate ? ` — ${picked.bookDate}${fields.Time ? ` ${fields.Time}` : ''}` : wish ? ` — ${wish}` : wishDates.length ? ` — ${wishDates.join(', ')}` : wishRough ? ` — ${wishRough}` : ''}${studioWhen ? ` ${studioWhen}` : ''}${fields.Where && fields.Where !== 'not said yet' ? `, ${fields.Where === 'At their own venue' ? 'at their venue' : 'at the studio'}` : ''} (${fields.People})`;
       // A priced date from a host's Twiggli account: straight to payment on
       // the host's own Stripe (functions bookingCheckout), no request.
       if (picked.bookPay) {
