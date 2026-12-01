@@ -12,7 +12,8 @@
  *     with Mindest- and Höchstzahl), via host-edits.json. */
 import type { Lang } from '../lib/url.ts';
 import { teamOffers } from './teamOffers.ts';
-import { groupListings } from './hostEdits.ts';
+import { groupListings, isHiddenListing } from './hostEdits.ts';
+import { slugify } from './sessions.ts';
 
 export type GroupFormat = {
   /** Shown in the form and sent to the host as the workshop. */
@@ -87,12 +88,16 @@ export const groupFormatsBySlug = (lang: Lang): Record<string, HostFormats> => {
       strict: true,
     };
   }
+  // One entry per offer (Jirel 01.12.26: never twice): the host's own listing of an
+  // offer replaces the written-down one, and what the host paused or deleted is gone.
+  const listed = new Set(groupListings().filter((e) => e.title).map((e) => `${e.slug}|${e.key}`));
+  const gone = (slug: string, title: string) => isHiddenListing(slug, slugify(title));
   for (const o of teamOffers) {
-    if ((FORMATS[o.slug] && !own.has(o.slug)) || !o.min) continue;
+    if ((FORMATS[o.slug] && !own.has(o.slug)) || !o.min || gone(o.slug, o.title) || listed.has(`${o.slug}|${slugify(o.title)}`)) continue;
     (out[o.slug] ??= { formats: [] }).formats.push({ title: lang === 'de' ? o.title : o.titleEn, aka: [o.title, o.titleEn], min: o.min, price: o.price, ...parsePrice(o.price), ...(o.fee ? { fee: o.fee } : {}), venue: true });
   }
   for (const e of groupListings()) {
-    if ((FORMATS[e.slug] && !own.has(e.slug)) || !e.title) continue;
+    if ((FORMATS[e.slug] && !own.has(e.slug)) || !e.title || isHiddenListing(e.slug, e.key)) continue;
     (out[e.slug] ??= { formats: [] }).formats.push({
       title: e.title, aka: [e.title], min: e.groups?.min ?? undefined, max: e.groups?.max ?? undefined,
       ...(e.price ? { price: `€${e.price}`, unit: e.price } : {}),
@@ -110,6 +115,7 @@ export type RequestLimit = { slug: string; titles: string[]; min?: number; max?:
 export const requestLimits = (lang: Lang): RequestLimit[] => {
   const out: RequestLimit[] = [];
   for (const [slug, h] of Object.entries(groupFormatsBySlug(lang))) for (const f of h.formats) if (f.min || f.max || f.unit) out.push({ slug, titles: [f.title, ...(f.aka ?? [])], min: f.min, max: f.max, unit: f.unit, vat: f.vat, fee: f.fee, venue: f.venue });
-  for (const o of teamOffers) if (o.min || o.fee) out.push({ slug: o.slug, titles: [o.title, o.titleEn], min: o.min, ...parsePrice(o.price), ...(o.fee ? { fee: o.fee } : {}), venue: true });
+  const seen = new Set(out.map((x) => `${x.slug}|${x.titles.map(slugify).join('|')}`));
+  for (const o of teamOffers) if ((o.min || o.fee) && !isHiddenListing(o.slug, slugify(o.title)) && ![...seen].some((k) => k.startsWith(`${o.slug}|`) && k.split('|').includes(slugify(o.title)))) out.push({ slug: o.slug, titles: [o.title, o.titleEn], min: o.min, ...parsePrice(o.price), ...(o.fee ? { fee: o.fee } : {}), venue: true });
   return out;
 };
