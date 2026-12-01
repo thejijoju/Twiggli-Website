@@ -1716,6 +1716,15 @@ const PARTNER_SEED = [
   { slug: 'faye', key: 'partner-incense-making', title: 'The Art of Chinese Incense Making',
     partner: { on: true, price: 50, min: null, max: 20, duration: '90 Min.', needs: '', concept: true,
       about: 'Everyone explores aromatic woods, herbs and botanicals, blends and shapes their own incense and takes it home to dry. In English or German, all materials included.' } },
+  // Aurélie's email of 01.12.26: her own terms unchanged (35 € / 55 € net, travel 90 € net, free from 20),
+  // 1 h, one of FR/DE/EN (or DE+EN with step-by-step cards), up to 20 guided alone, up to 40 at once with helpers;
+  // other hotels OK; she suggests format S for groups under 15 too.
+  { slug: 'petitejungle', key: 'partner-mini-terrarium', title: 'Mini-Terrarium zum Mitnehmen',
+    partner: { on: true, price: 42, min: 15, max: 40, duration: '1 Std.', needs: '', concept: true,
+      about: 'Alle gestalten ihr eigenes kleines Terrarium im Glas mit Pflanzen, Moos und Steinen und nehmen es mit. Auf Deutsch, Englisch oder Französisch, Material inklusive. Anfahrt und Aufbau 108 €, ab 20 Personen inklusive.' } },
+  { slug: 'petitejungle', key: 'partner-terrarium-s', title: 'Terrarium S (1,5-Liter-Glas mit 2 Pflanzen)',
+    partner: { on: true, price: 66, min: 10, max: 40, duration: '1,5 Std.', needs: '', concept: true,
+      about: 'Alle bauen ein Terrarium im 1,5-Liter-Glas mit zwei Pflanzen, gut zu transportieren. Auf Deutsch, Englisch oder Französisch, Material inklusive. Anfahrt und Aufbau 108 €, ab 20 Personen inklusive.' } },
   // Anastasia's email of 01.12.26: 50 € final price incl. travel, max 16 people, no VAT, other hotels OK.
   { slug: 'thebequem', key: 'partner-candle-making', title: 'Candle Making: Make Perfumed Candles from Scratch',
     partner: { on: true, price: 50, min: null, max: 16, duration: '2,5 Std.', needs: '', concept: true,
