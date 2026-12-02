@@ -3235,7 +3235,7 @@ const fields = [
         }
         return res.json();
       };
-      const statusText: Record<string, string> = { pending: t.stPending, accepted: t.stAccepted, declined: t.stDeclined, suggested: t.stSuggested, offered: t.ib.offer, closed: TL('Von Twiggli geklärt', 'Settled by Twiggli', 'Réglée par Twiggli') };
+      const statusText: Record<string, string> = { pending: t.stPending, accepted: t.stAccepted, declined: t.stDeclined, suggested: t.stSuggested, offered: t.ib.offer, closed: TL('Von Twiggli geklärt', 'Settled by Twiggli', 'Réglée par Twiggli'), cancelled: TL('Gast hat abgesagt', 'Guest cancelled', 'Annulée par la personne') };
       // A confirmed request is not paid unless a card or voucher hold was taken with it (Diana 24.11.26).
       // Pre-approved (Jirel 24.11.26): the guest has a payment link for 48 hours; paid, or lapsed.
       const stOf = (r: Req) => {
@@ -3604,7 +3604,7 @@ const fields = [
       const upcomingReqs = (items: Req[]) => {
         const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
         // Closed by Twiggli (settled with the guest directly): with the past ones, never open.
-        const past = (r: Req) => { if (r.status === 'closed') return true; const d = /\d{4}-\d\d-\d\d/.exec(r.fields?.Date || '')?.[0]; return !!d && d < today; };
+        const past = (r: Req) => { if (r.status === 'closed' || r.status === 'cancelled') return true; const d = /\d{4}-\d\d-\d\d/.exec(r.fields?.Date || '')?.[0]; return !!d && d < today; };
         pastReqs = items.filter(past);
         return items.filter((r) => !past(r));
       };
@@ -3658,7 +3658,7 @@ const fields = [
             // Demo: as the server would (hostReply), nothing sent.
             await new Promise((ok) => setTimeout(ok, 300));
             if (new URLSearchParams(location.search).has('fail')) throw new Error('demo fail');
-            const STATUS: Record<string, string> = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', close: 'closed' };
+            const STATUS: Record<string, string> = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', close: 'closed', cancel: 'cancelled' };
             r.thread = [...(r.thread ?? []), { action, ...extra, at: Date.now() } as Req['thread'][number]];
             if (STATUS[action]) r.status = STATUS[action];
             if (action === 'accept' && extra.prepay) { r.status = 'preapproved'; r.pre = { total: Number(extra.total), until: Date.now() + 48 * 3600 * 1000 }; }
@@ -6533,7 +6533,7 @@ const fields = [
             : say(hold.card ? t.ib.holdCard : t.ib.holdVoucher, { v: eur2(hold.voucher), c: eur2(hold.card) }))]));
         } else if (r.status === 'offered' && lastOf(r, 'offer')?.total) out.push(moneyBox(lastOf(r, 'offer')!.total!, feePct)); // what the offer would bring
         else if (r.pre?.total) out.push(moneyBox(r.pre.total, feePct)); // the total the host pre-approved
-        else if (r.status === 'closed') { /* settled by Twiggli: no money to show */ }
+        else if (r.status === 'closed' || r.status === 'cancelled') { /* settled or called off: no money to show */ }
         else if (r.quote?.total) out.push(moneyBox(r.quote.total, feePct)); // the total the guest saw when asking (server)
         else if (each) out.push(moneyBox(each * ppl, feePct));
         else out.push(el('p', 'msg-mnote', t.cal.mNoPrice));
@@ -6543,9 +6543,10 @@ const fields = [
         const stateLine = r.status === 'offered' && offer ? say(t.cal.mOffered, { what: [offer.total ? eurC(offer.total) : offer.price ? `${eurC(offer.price)} ${t.ib.perPerson}` : '', offer.when || [offer.date, offer.time].filter(Boolean).join(' ')].filter(Boolean).join(' · ') })
           : r.status === 'suggested' && sug ? say(t.cal.mSuggested, { when: sug.when ?? '' })
           : r.status === 'accepted' ? (hold ? t.cal.mApproved : t.ib.accepted) : r.status === 'declined' ? t.ib.declined
+          : r.status === 'cancelled' ? TL('Der Gast hat abgesagt. Für dich ist nichts mehr zu tun.', 'The guest cancelled. Nothing left for you to do.', 'La personne a annulé. Tu n’as plus rien à faire.')
           : r.status === 'closed' ? TL('Twiggli hat diese Anfrage direkt mit dem Gast geklärt. Für dich ist nichts mehr zu tun.', 'Twiggli settled this request with the guest directly. Nothing left for you to do.', 'Twiggli a réglé cette demande directement avec le participant. Tu n’as plus rien à faire.')
           : ['preapproved', 'paid', 'expired'].includes(r.status) ? stOf(r) : '';
-        if (stateLine) out.push(el('p', `msg-state${r.status === 'declined' || r.status === 'expired' || r.status === 'closed' ? ' is-off' : ''}`, `${stateLine}${['offered', 'suggested'].includes(r.status) ? ` ${say(t.cal.msgViaUs, { name: firstName(r) })}` : ''}`));
+        if (stateLine) out.push(el('p', `msg-state${r.status === 'declined' || r.status === 'expired' || r.status === 'closed' || r.status === 'cancelled' ? ' is-off' : ''}`, `${stateLine}${['offered', 'suggested'].includes(r.status) ? ` ${say(t.cal.msgViaUs, { name: firstName(r) })}` : ''}`));
         // The buttons for that state.
         const note = el('p', 'msg-note'); note.setAttribute('role', 'status');
         const mk = (label: string, cls = 'cal-btn2') => { const b = el('button', cls, label) as HTMLButtonElement; b.type = 'button'; return b; };
@@ -6580,6 +6581,16 @@ const fields = [
             void send(r, 'close', {}, note, [...acts.querySelectorAll<HTMLButtonElement>('button')]);
           });
           acts.append(close);
+        }
+        // Twiggli only: the guest called it off by email (Jirel 02.12.26). Same as the guest's own
+        // link: status "cancelled", host and buttons told, a card hold released.
+        if (isAdmin && ['pending', 'suggested', 'offered', 'preapproved'].includes(r.status)) {
+          const gone = mk(TL('Gast hat abgesagt', 'Guest cancelled', 'Annulé par la personne'));
+          gone.addEventListener('click', () => {
+            if (!confirm(TL('Als vom Gast abgesagt markieren? Der Host bekommt eine kurze E-Mail, eine reservierte Zahlung wird freigegeben.', 'Mark as cancelled by the guest? The host gets a short email, and a held payment is released.', 'Marquer comme annulé par la personne ? L’hôte reçoit un court e-mail, et un paiement réservé est libéré.'))) return;
+            void send(r, 'cancel', {}, note, [...acts.querySelectorAll<HTMLButtonElement>('button')]);
+          });
+          acts.append(gone);
         }
         if (acts.childElementCount) out.push(acts, note);
         return out;
