@@ -1334,6 +1334,12 @@ const fields = [
               </div>
               <div class="hd-pop hd-times" data-ha-times role="listbox" hidden></div>
             </div>
+            {/* Group offer (Gruppen & Firmen, Jirel 02.12.26): no date or time, only its length;
+                groups send their own wish date with the request. */}
+            <div class="hd-box" data-ha-groupbox hidden>
+              <p class="hd-group-note">{L('Auf Anfrage: Ohne feste Termine. Gruppen und Firmen schicken dir ihr Wunschdatum mit der Anfrage, und du sagst zu oder schlägst einen anderen Tag vor.', 'On request: no fixed dates. Groups and companies send you their preferred date with their request, and you accept or suggest another day.', 'Sur demande : pas de dates fixes. Les groupes et entreprises t’envoient leur date souhaitée avec la demande, et tu acceptes ou proposes un autre jour.')}</p>
+              <label class="hd-row"><span class="hd-k">{L('Dauer', 'Length', 'Durée')}</span><input class="hd-num hd-dur" type="text" name="duration" maxlength="40" placeholder={L('z. B. 2 Std.', 'e.g. 2 h', 'p. ex. 2 h')} /></label>
+            </div>
             <div class="hd-box">
               <input type="hidden" name="location" />
               <WhereFields lang={lang} kind="date" />
@@ -4148,6 +4154,8 @@ const fields = [
         wkey?: string; onRequest?: boolean;
         /** The Angebote section it was created under ("+ Add" next to Open dates or Groups). */
         section?: 'cal' | 'group';
+        /** A group offer: no date at all, on request only (Jirel 02.12.26); its length as text. */
+        groupOffer?: boolean; duration?: string;
         /** Calendar tab: read from the host's own booking page; shown, not edited. */
         synced?: { url: string; left?: number; soldOut?: boolean };
       };
@@ -4681,9 +4689,15 @@ const fields = [
       }
       // Which section "+ Hinzufügen" was tapped in: a group offer is saved "on request" (guests ask, never pay on the spot).
       let createKind: 'cal' | 'group' | '' = '';
+      let createGroup = false;
       const openCreate = (ev?: Ev, kind: 'cal' | 'group' | '' = '') => {
         createKind = ev ? '' : kind;
+        // A group offer has no date (Jirel 02.12.26: the form insisted on one).
+        createGroup = ev ? !!ev.groupOffer : kind === 'group';
         createForm.reset();
+        $('[data-ha-whenbox]').hidden = createGroup;
+        $('[data-ha-groupbox]').hidden = !createGroup;
+        fld('duration').value = ev?.duration ?? '';
         const h = hosts[slug];
         const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
         fld('id').value = ev?.id ?? '';
@@ -4730,16 +4744,18 @@ const fields = [
           languages: fld('languages').value.trim(), cancel: fld<HTMLSelectElement>('cancel').value,
           visibility: fld<HTMLSelectElement>('visibility').value, media,
           ...(createKind === 'group' ? { request: true } : createKind === 'cal' ? { request: false } : {}),
+          // A group offer: no date or time, only its length (Jirel 02.12.26).
+          ...(createGroup ? { groupOffer: true, request: true, section: 'group', date: '', start: '', end: '', until: '', repeat: 'once', duration: fld('duration').value.trim() } : {}),
           // Remember where the host clicked "+ Add" (Jirel 26.11.26).
           ...(createKind ? { section: createKind } : {}),
         };
         const note = $('[data-ha-create-note]');
         // Places that make sense (Jirel 23.11.26: a date went up with 0 places, then 2 places from 5).
-        if (body.seats === null || body.seats < 1) { note.textContent = TL('Bitte gib mindestens 1 Platz an.', 'Please give at least 1 place.', 'Indique au moins 1 place.'); fld('seats').focus(); return; }
+        if (!createGroup && (body.seats === null || body.seats < 1)) { note.textContent = TL('Bitte gib mindestens 1 Platz an.', 'Please give at least 1 place.', 'Indique au moins 1 place.'); fld('seats').focus(); return; }
         if (body.seats && body.minGuests && body.minGuests > body.seats) { note.textContent = TL(`Du hast ${body.seats} Plätze, der Termin findet aber erst ab ${body.minGuests} Personen statt. So kommt er nie zustande. Bitte prüf die beiden Zahlen.`, `You have ${body.seats} places, but the date only runs from ${body.minGuests} people, so it could never run. Please check both numbers.`, `Tu as ${body.seats} places, mais la date n’a lieu qu’à partir de ${body.minGuests} personnes : elle ne pourrait jamais avoir lieu. Vérifie les deux chiffres.`); fld('seats').focus(); return; }
         // A place, always (Jirel 26.11.26), unless it happens at the guest's.
         const bw = body as unknown as { where?: string; location?: string };
-        if (bw.where !== 'guest' && !String(bw.location ?? '').trim()) {
+        if (!createGroup && bw.where !== 'guest' && !String(bw.location ?? '').trim()) {
           note.textContent = bw.where === 'other'
             ? TL('Bitte gib an, wo der Workshop stattfindet (Name oder Adresse).', 'Please say where the workshop takes place (name or address).', 'Indique où l’atelier a lieu (nom ou adresse).')
             : TL('Bitte trag deine Studio-Adresse ein (Einstellungen → Konto) oder wähle „Woanders“ bzw. „Bei den Gästen“.', 'Please add your studio address (Settings → Account), or choose “Somewhere else” or “At the guests’ place”.', 'Ajoute l’adresse de ton studio (Réglages → Compte) ou choisis « Ailleurs » ou « Chez les participants ».');
@@ -4749,14 +4765,15 @@ const fields = [
         if (body.price === null && createKind !== 'group') { note.textContent = TL('Bitte gib einen Preis pro Person an (0 nur, wenn es kostenlos ist).', 'Please enter a price per person (0 only if it is free).', 'Indique un prix par personne (0 seulement si c’est gratuit).'); note.dataset.ok = 'false'; fld('price').focus(); return; }
         // A price without Stripe: the date takes requests until Stripe is connected.
         if ((body.price ?? 0) > 0 && stripeReady !== true) (body as Record<string, unknown>).request = true;
-        if (!body.title || !body.date || !body.start) { note.textContent = t.titlePh; note.dataset.ok = 'false'; fld('title').focus(); return; }
+        if (!body.title || (!createGroup && (!body.date || !body.start))) { note.textContent = t.titlePh; note.dataset.ok = 'false'; fld('title').focus(); return; }
         const btn = createForm.querySelector<HTMLButtonElement>('.hd-publish')!;
         btn.disabled = true;
         try {
           await api('hostEventSave', body);
           note.textContent = t.published; note.dataset.ok = 'true';
           await loadInbox();
-          showTab('calendar');
+          // A group offer has no calendar: back to Angebote, where it now shows under Gruppen & Firmen.
+          showTab(createGroup ? 'listings' : 'calendar');
         } catch {
           note.textContent = fill(t.error, cfg.contact); note.dataset.ok = 'false';
         }
@@ -4770,7 +4787,7 @@ const fields = [
           const m = ev.media?.[0];
           if (m && m.type !== 'video') { const i = document.createElement('img'); i.src = m.url; i.alt = ''; card.append(i); }
           else card.append(el('span', 'hd-ph', m ? '▶' : hdEmoji()));
-          const d = new Date(`${ev.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' });
+          const d = ev.date ? new Date(`${ev.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }) : TL('Auf Anfrage', 'On request', 'Sur demande');
           const txt = el('div', 'hd-ev-t');
           txt.append(el('b', '', ev.title), el('span', '', [`${d} · ${ev.start}${ev.end ? `–${ev.end}` : ''}`, repeatText[ev.repeat ?? ''] ?? '', ev.seats ? t.seatsN.replace('{n}', String(ev.seats)) : '', ev.minGuests ? t.runsFromN.replace('{n}', String(ev.minGuests)) : '', ev.price ? `€${ev.price}` : ''].filter(Boolean).join(' · ')));
           const acts = el('div', 'hd-ev-acts');
@@ -4906,6 +4923,7 @@ const fields = [
       /** A date series' dates between from and to (yyyy-mm-dd), cancelled single dates left out. */
       const calOcc = (ev: Ev, from: string, to: string): string[] => {
         const out: string[] = [];
+        if (!ev.date) return out; // a group offer: no dates
         const until = ev.until || '9999-12-31'; // no end date: runs on (Jirel 18.11.26)
         // Local noon and whole days only: no shift around midnight or DST, in any time zone.
         const [y0, m0, d0] = ev.date.split('-').map(Number);
@@ -8269,6 +8287,8 @@ const fields = [
   .hd-pay-btn:disabled { opacity: 0.7; cursor: default; }
   .hd-publish { width: 100%; margin-top: 14px; padding: 15px; border: 0; border-radius: 14px; font: inherit; font-weight: 600; font-size: 1rem; color: #fff; background: var(--color-accent); cursor: pointer; box-shadow: 0 10px 12px -10px rgba(106, 62, 236, 0.7); }
   .hd-publish:disabled { opacity: 0.6; }
+  .hd-group-note { margin: 0; padding: 12px 14px; font-size: 0.9rem; color: #555; line-height: 1.5; }
+  .hd-dur { width: 9em; text-align: left; }
   .hd-publish-note { margin: 8px 0 0; text-align: center; font-size: 0.8rem; color: var(--color-text-muted); }
   .hd-publish-note[data-ok='false'] { color: #b42318; }
   .hd-dates-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }

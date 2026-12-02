@@ -154,6 +154,8 @@ type EventRow = {
   wkey?: string; onRequest?: boolean;
   /** Single dates of a series the host cancelled, and places changed for one date (Calendar tab). */
   exceptions?: string[]; seatsByDate?: Record<string, number>;
+  /** A group offer (Angebote → Gruppen & Firmen): no date, groups ask with their own wish date. */
+  groupOffer?: boolean; duration?: string;
 };
 const events = ((edits as { events?: EventRow[] }).events ?? []);
 
@@ -181,6 +183,7 @@ export function accountDates(daysAhead = 100): {
   const last = new Date(today.getTime() + daysAhead * 86400000);
   const out: ReturnType<typeof accountDates> = [];
   for (const e of events) {
+    if (e.groupOffer || !e.date) continue; // group offers have no dates (accountGroupOffers)
     const first = new Date(`${e.date}T00:00:00Z`);
     const until = e.until ? new Date(`${e.until}T00:00:00Z`) : last; // no end date: runs on (Jirel 18.11.26)
     const step = (d: Date): Date => {
@@ -225,6 +228,21 @@ export function accountDates(daysAhead = 100): {
     }
   }
   return out;
+}
+
+/** Group offers hosts created in their account (Angebote → Gruppen & Firmen + Hinzufügen,
+ *  Jirel 02.12.26): on request only, no dates; shown with the host's other on-request offers. */
+export function accountGroupOffers(): { slug: string; title: string; titleEn?: string; price?: string; duration?: string;
+  seats?: number; minGuests?: number; languages?: string; district?: string; atGuest?: boolean }[] {
+  return events.filter((e) => e.groupOffer).map((e) => ({
+    slug: e.slug, title: e.title, ...(e.titleEn ? { titleEn: e.titleEn } : {}),
+    ...(typeof e.price === 'number' && e.price > 0 ? { price: `€${e.price}` } : {}),
+    ...(e.duration ? { duration: e.duration } : {}),
+    ...(typeof e.seats === 'number' && e.seats > 0 ? { seats: e.seats } : {}),
+    ...(typeof e.minGuests === 'number' && e.minGuests > 1 ? { minGuests: e.minGuests } : {}),
+    ...(e.languages ? { languages: e.languages } : {}),
+    ...(e.where === 'guest' ? { atGuest: true } : e.district ? { district: e.district } : {}),
+  }));
 }
 
 /** A host's own yes (true) or no (false) to Twiggli vouchers, from Settings → Payment;
