@@ -1816,6 +1816,9 @@ const PARTNER_SEED = [
   { slug: 'fave-studio', key: 'partner-printmaking', title: 'Printmaking with fave studio',
     partner: { on: true, price: 50, min: null, max: 25, duration: '1,5–2 Std.', needs: '', concept: true,
       about: 'Guided by two interior designers, everyone designs their own motifs, cuts them into stamps and prints them onto fabric, playing with shapes, colours and composition. Light and flat, easy to pack. In English (questions also in German, Italian, French, Spanish), all materials included.' } },
+  { slug: 'pigi', key: 'partner-greek-cooking', title: 'Greek cooking with Pigi: batzina & tzatziki',
+    partner: { on: true, price: 35, min: null, max: 20, duration: '2 Std.', needs: 'Oven and work surfaces at the hotel (Pigi brings the rest)', concept: true,
+      about: 'Together the group bakes batzina, a rustic Thessalian zucchini and feta pie, and stirs fresh tzatziki, then everyone sits down to eat. Hands-on, no experience needed. In English, German or Greek.' } },
 ];
 /** The site's own key for a title (site/src/data/sessions.ts slugify), so a seeded
  *  listing is the very offer the site and the host's dashboard already show. */
