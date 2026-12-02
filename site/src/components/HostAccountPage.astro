@@ -8318,7 +8318,8 @@ const fields = [
   .ha .hd-create .hd-row input:not([type='checkbox']):not([type='radio']), .ha .hd-create .hd-row textarea, .ha .hd-create .hd-row select { border: 0; background: none; padding: 4px 0; }
   .ha .hd-create .hd-row input.hd-num:not([type='checkbox']) { width: 72px; flex: none; text-align: right; }
   .ha .hd-create .hd-row input.hd-short:not([type='checkbox']) { width: 130px; flex: none; text-align: right; }
-  .ha .hd-create .hd-row select { width: auto; flex: none; }
+  .ha .hd-create .hd-row select { width: auto; flex: 0 1 auto; min-width: 0; max-width: 62%; margin-left: auto; text-overflow: ellipsis; }
+  .ha .hd-create .hd-row { min-width: 0; overflow: hidden; }
   .ha .hd-create .hd-chip select { border: 0; background: none; padding: 0; width: auto; }
   .ha .hd-create .hd-dt input:not([type='checkbox']) { border: 0; background: #f6f2ec; padding: 7px 10px; min-width: 0; }
   .hd-create > * { min-width: 0; }
