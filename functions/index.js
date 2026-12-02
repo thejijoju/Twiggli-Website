@@ -1739,7 +1739,11 @@ const PARTNER_SEED = [
   // everyone makes THREE pieces, A6 or A5, small enough for the luggage.
   { slug: 'olivia', key: 'partner-alcohol-ink-art', title: 'Alcohol Ink Art',
     partner: { on: true, price: 40, min: null, max: 20, duration: '1,5–2 Std.', needs: '', concept: true,
-      about: 'Everyone plays with vibrant alcohol inks on paper and watches the colours flow into textures and patterns of their own, no experience needed, and takes home three small artworks in A6 or A5, easy to pack. In English, all materials included.' } },
+      about: 'Everyone plays with vibrant alcohol inks on paper and watches the colours flow into textures and patterns of their own, no experience needed, and takes home three small artworks in A6 or A5, easy to pack. In English, all materials included.' } },  // fave studio's email of 02.12.26: 50 € final price, 1.5–2 h, up to 25 people, small business (no VAT),
+  // other clients OK; photos: hand-cut stamps printed on fabric.
+  { slug: 'fave-studio', key: 'partner-printmaking', title: 'Printmaking with fave studio',
+    partner: { on: true, price: 50, min: null, max: 25, duration: '1,5–2 Std.', needs: '', concept: true,
+      about: 'Guided by two interior designers, everyone designs their own motifs, cuts them into stamps and prints them onto fabric, playing with shapes, colours and composition. Light and flat, easy to pack. In English (questions also in German, Italian, French, Spanish), all materials included.' } },
 ];
 /** The site's own key for a title (site/src/data/sessions.ts slugify), so a seeded
  *  listing is the very offer the site and the host's dashboard already show. */
