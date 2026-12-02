@@ -1829,7 +1829,10 @@ const PARTNER_SEED = [
   // Ana's emails of 02.12.26: yes to 40 € final price and to other hotels; new photo sent the same day.
   { slug: 'ana', key: 'partner-resonant-body', title: 'Resonant Body: Breathe, Move, Reconnect',
     partner: { on: true, price: 40, min: null, max: 20, duration: '1,5 Std.', needs: '', concept: true,
-      about: 'Playful, accessible exercises with breath, movement and voice help the team let go of stress and reconnect with themselves and each other, no experience needed. In English, German, Spanish, French or Portuguese.' } },
+      about: 'Playful, accessible exercises with breath, movement and voice help the team let go of stress and reconnect with themselves and each other, no experience needed. In English, German, Spanish, French or Portuguese.' } },  // Anna Martynenko's email of 02.12.26 (20:42): yes to 35 € for large groups, 1.5 h afternoon/evening, no VAT, other hotels yes.
+  { slug: 'anne', key: 'partner-creative-photography', title: 'Creative Photography Workshop',
+    partner: { on: true, price: 35, min: null, max: 20, duration: '1,5 Std.', needs: 'A closed room with a table and chairs; a projector or screen is ideal for big groups', concept: true,
+      about: 'Playful portrait photography with props, poses and colours: in pairs or small groups, the team creates fun and unexpected portraits of each other with their own smartphones. No experience needed.' } },
 ];
 /** The site's own key for a title (site/src/data/sessions.ts slugify), so a seeded
  *  listing is the very offer the site and the host's dashboard already show. */
