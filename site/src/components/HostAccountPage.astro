@@ -1337,7 +1337,7 @@ const fields = [
             {/* Group offer (Gruppen & Firmen, Jirel 02.12.26): no date or time, only its length;
                 groups send their own wish date with the request. */}
             <div class="hd-box" data-ha-groupbox hidden>
-              <p class="hd-group-note">{L('Auf Anfrage: Ohne feste Termine. Gruppen und Firmen schicken dir ihr Wunschdatum mit der Anfrage, und du sagst zu oder schlägst einen anderen Tag vor.', 'On request: no fixed dates. Groups and companies send you their preferred date with their request, and you accept or suggest another day.', 'Sur demande : pas de dates fixes. Les groupes et entreprises t’envoient leur date souhaitée avec la demande, et tu acceptes ou proposes un autre jour.')}</p>
+              <p class="hd-group-note"><b>{L('Auf Anfrage, ohne feste Termine.', 'On request, no fixed dates.', 'Sur demande, sans dates fixes.')}</b> {L('Gruppen und Firmen fragen mit ihrem Wunschtermin an (oder mehreren möglichen Terminen). Du sagst zu oder schlägst einen anderen Tag vor.', 'Groups and companies ask with the date they’d like (or a few possible dates). You accept or suggest another day.', 'Les groupes et entreprises demandent avec la date souhaitée (ou plusieurs dates possibles). Tu acceptes ou proposes un autre jour.')}</p>
               <label class="hd-row"><span class="hd-k">{L('Dauer', 'Length', 'Durée')}</span><input class="hd-num hd-dur" type="text" name="duration" maxlength="40" placeholder={L('z. B. 2 Std.', 'e.g. 2 h', 'p. ex. 2 h')} /></label>
             </div>
             <div class="hd-box">
@@ -4697,6 +4697,13 @@ const fields = [
         createForm.reset();
         $('[data-ha-whenbox]').hidden = createGroup;
         $('[data-ha-groupbox]').hidden = !createGroup;
+        // For a group: the group size, not places on a date.
+        const kOf = (n: string) => fld(n).closest('label')?.querySelector<HTMLElement>('.hd-k');
+        for (const [n, de, en, fr] of [['seats', 'Höchstens (Personen)', 'Maximum (people)', 'Maximum (personnes)'], ['minGuests', 'Mindestens (Personen)', 'Minimum (people)', 'Minimum (personnes)']]) {
+          const k = kOf(n); if (!k) continue;
+          k.dataset.orig ??= k.innerHTML;
+          if (createGroup) k.textContent = TL(de, en, fr); else k.innerHTML = k.dataset.orig;
+        }
         fld('duration').value = ev?.duration ?? '';
         const h = hosts[slug];
         const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
@@ -6410,7 +6417,10 @@ const fields = [
         // find where to set the minimum: the size fields stayed hidden behind the box).
         // Only an offer without dates (groups & companies) starts as a group offer: a workshop
         // with dates that takes requests stays as it is until the host ticks the box.
-        wsF('groups').checked = grp ? !!grp.on : booking === 'request' && !evs.length;
+        // A group offer (no dates) is on request by definition: the box is only for workshops with dates.
+        const grpOnly = !evs.some((x) => calOcc(x, calToday(), '9999-12-31').length) && (booking === 'request' || evs.some((x) => x.groupOffer || x.section === 'group'));
+        wsF('groups').checked = grpOnly || (grp ? !!grp.on : false);
+        wsF('groups').closest('label')!.hidden = grpOnly;
         // The minimum we already know (written to us, teamOffers) until the host sets one.
         const knownMin = ((hosts[slug] as unknown as { workshops?: { key: string; title: string; min?: number }[] }).workshops ?? []).find((b) => b.key === w.key || calKey(b.title) === w.key || w.alias?.includes(calKey(b.title)))?.min;
         wsF('grpMin').value = grp?.min ? String(grp.min) : !grp && knownMin ? String(knownMin) : '';
