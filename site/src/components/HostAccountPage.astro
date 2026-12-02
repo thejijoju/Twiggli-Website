@@ -4729,7 +4729,7 @@ const fields = [
         fld<HTMLSelectElement>('cancel').value = ev?.cancel ?? '7d';
         fld<HTMLSelectElement>('visibility').value = ev?.visibility ?? 'public';
         media = ev?.media?.length ? [...ev.media] : (h?.photos?.[0] ? [{ type: 'photo', url: h.photos[0] }] : []);
-        createForm.querySelector<HTMLButtonElement>('.hd-publish')!.textContent = ev?.id ? t.saveChanges : t.publish;
+        createForm.querySelector<HTMLButtonElement>('.hd-publish')!.textContent = ev?.id ? t.saveChanges : createGroup ? TL('Angebot veröffentlichen', 'Publish offer', 'Publier l’offre') : t.publish;
         $('[data-ha-create-note]').textContent = t.publishNote;
         closePops();
         renderWhen();
