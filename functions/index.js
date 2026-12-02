@@ -379,7 +379,7 @@ const EMOJI = [
 ];
 const emojiFor = (title) => EMOJI.find(([re]) => re.test(String(title ?? '')))?.[1] ?? '✨';
 
-const confirmGuest = async (to, f, ref = '') => {
+const confirmGuest = async (to, f, ref = '', cancelUrl = '') => {
   const de = String(f.Language ?? '').startsWith('de');
   const name = String(f.Name ?? '').trim().split(/\s+/)[0];
   const what = /any space|beliebiges Studio|tout atelier/i.test(String(f.Studio ?? '')) ? (de ? 'Raum in Berlin' : 'Studio space in Berlin') : (f.Workshop || f.Studio || f.Type);
@@ -486,7 +486,7 @@ const confirmGuest = async (to, f, ref = '') => {
 <tr><td style="padding:18px 30px 0">
 <p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${t.nextHead}</p>
 <p style="margin:0;font-size:14px;line-height:1.6;color:#454a50">${cardHeld ? '' : t.next}${runsNote ? `<br><br>${runsNote}` : ''}${voucherNote ? `${cardHeld ? '' : '<br><br>'}${voucherNote}` : ''}</p>
-<p style="margin:18px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${t.q}<br><br>${t.bye} 💛<br>${t.sig}</p>
+<p style="margin:18px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${t.q}<br><br>${t.bye} 💛<br>${t.sig}</p>${cancelLine(cancelUrl, de)}
 </td></tr>
 <tr><td style="padding:14px 30px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
 </table></div>`;
@@ -1272,7 +1272,7 @@ const deliverRequest = async (doc, subject, email, fields) => {
   if (isEmail(email) && /request/i.test(String(fields.Type ?? '')) && !/voucher/i.test(String(fields.Type ?? ''))) {
     let ref = '';
     try { if ((await doc.get()).data()?.hostSlug) ref = await relayRef(doc); } catch { /* no ref: replies go to Jirel */ }
-    try { await confirmGuest(email, fields, ref); } catch (err) { console.error('guest confirmation failed', doc.id, err?.message); }
+    try { await confirmGuest(email, fields, ref, await cancelLink(doc.id).catch(() => '')); } catch (err) { console.error('guest confirmation failed', doc.id, err?.message); }
   }
   // The host hears about it straight away (Jirel, 09.11.26); the note to
   // Jirel below says whether it went out.
@@ -1418,7 +1418,8 @@ const mailGuestFromHost = async (ref, x, entry, pay = null) => {
   const tail = de ? `Antworte einfach auf diese E-Mail, wir geben deine Antwort direkt an ${esc(host)} weiter.` : `Just reply to this email and we'll pass your answer straight on to ${esc(host)}.`;
   // An offer the guest can take straight away: pay on Twiggli (host's Stripe).
   const payBox = pay ? `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Angebot annehmen &amp; bezahlen' : 'Accept &amp; pay'}</a></p><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${de ? `Bezahlen ist bis ${esc(pay.until)} möglich, sicher über Stripe. Danach ist dein Platz fest gebucht.` : `You can pay until ${esc(pay.until)}, securely with Stripe. Then your place is booked for sure.`}</p>` : '';
-  const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${payBox}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>`);
+  const cancel = a === 'decline' || x.status === 'paid' ? '' : cancelLine(await cancelLink(ref.id), de);
+  const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${payBox}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>${cancel ? `<br><br>${cancel}` : ''}`);
   const subject = de ? `${host}: ${a === 'accept' ? 'Zusage' : a === 'decline' ? 'Absage' : a === 'offer' ? 'Angebot' : 'Nachricht'} zu ${ws}` : `${host}: ${a === 'accept' ? 'confirmed' : a === 'decline' ? 'declined' : a === 'offer' ? 'offer' : 'message'} about ${ws}`;
   await relaySend(ref, { to: x.email, subject, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
 };
@@ -1464,23 +1465,26 @@ export const inboxRelay = onCron({ schedule: 'every 2 minutes', timeZone: 'Europ
   try {
     const uids = await client.search({ since: new Date(Date.now() - 2 * 86400000), subject: '#' }, { uid: true });
     for (const uid of (uids || []).slice(-60)) {
-      const msg = await client.fetchOne(String(uid), { source: true, envelope: true }, { uid: true });
-      if (!msg?.source) continue;
-      const mid = String(msg.envelope?.messageId ?? `uid-${uid}`);
+      // The envelope first: an email already handled is skipped without downloading it.
+      const head = await client.fetchOne(String(uid), { envelope: true }, { uid: true });
+      const mid = String(head?.envelope?.messageId ?? `uid-${uid}`);
       const seenRef = db.doc(`relayIn/${createHash('sha256').update(mid).digest('hex').slice(0, 40)}`);
       if ((await seenRef.get()).exists) continue;
+      const msg = await client.fetchOne(String(uid), { source: true, envelope: true }, { uid: true });
+      if (!msg?.source) continue;
       const subj = String(msg.envelope?.subject ?? '');
       const code = subj.match(/#([A-Z2-9]{8})\b/)?.[1];
       const from = String(msg.envelope?.from?.[0]?.address ?? '').toLowerCase();
       if (!code || !isEmail(from) || [String(SENDER).toLowerCase(), String(INBOX).toLowerCase()].includes(from)) { await seenRef.set({ at: Date.now(), skipped: true }); continue; }
       const q = await db.collection('formRequests').where('relayRef', '==', code).limit(1).get();
-      if (q.empty) { await seenRef.set({ at: Date.now(), skipped: 'no request' }); continue; }
+      // Never silently (Jirel 02.12.26: Marie's two answers vanished): Jirel hears of it.
+      if (q.empty) { await seenRef.set({ at: Date.now(), skipped: 'no request' }); await mailJirel({ subject: `NOT passed on (request not found): ${from} on #${code}`, text: `${subj}\n\nNo request with this code was found, so nothing was passed on. Please forward it yourself if it is meant for a host or guest.` }).catch(() => {}); continue; }
       const ref = q.docs[0].ref;
       const x = q.docs[0].data();
       const parsed = await simpleParser(msg.source);
       const body = replyOnly(parsed.text || String(parsed.html ?? '').replace(/<[^>]+>/g, ' '));
       await seenRef.set({ at: Date.now(), request: ref.id, from });
-      if (!body) continue;
+      if (!body) { await mailJirel({ subject: `NOT passed on (empty text): ${from} on #${code}: ${x.subject}`, text: 'The reply had no readable text after the quote was cut off. Please look at it in the inbox and forward it yourself.' }).catch(() => {}); continue; }
       // Pass on ONLY answers to Twiggli's own automatic emails (Jirel 29.11.26:
       // Aurélie's note to Jirel, a reply to Jirel's personal email in the same
       // thread, reached the guest). Anything else, or a note that greets Jirel
@@ -1580,6 +1584,63 @@ const voucherPayout = async (voucherHash, hostSlug, cents, refId, what = '') => 
 // The guest is told either way, and is only charged on Accept.
 const HOLD_ANSWER_HOURS = 48;
 const decideLink = async (id, act) => `${FUNCTIONS_URL}/holdDecide?r=${id}&a=${act}&k=${sign(await approveKey(), `decide-${act}`, id)}`;
+/** The guest's own "call off my request" link (Jirel 02.12.26: a guest who decides
+ *  otherwise must be able to say so, and the host's buttons must go away). */
+const cancelLink = async (id) => `${FUNCTIONS_URL}/guestCancel?r=${id}&k=${sign(await approveKey(), 'guest-cancel', id)}`;
+/** One line under a guest email: decided otherwise? call it off here. */
+const cancelLine = (url, de) => url ? `<p style="margin:0 0 18px;font-size:12px;color:#8a8f96">${de ? 'Doch keine Zeit oder anders entschieden?' : 'Changed your plans?'} <a href="${url}" style="color:#8a8f96">${de ? 'Anfrage absagen' : 'Cancel this request'}</a></p>` : '';
+/** The guest called the request off (their link, or Twiggli marking their email):
+ *  status "cancelled", a card hold released, the host and Jirel told. */
+const cancelByGuest = async (ref, by) => {
+  const x = (await ref.get()).data();
+  if (!x) throw new Error('not found');
+  if (x.status === 'cancelled') return 'cancelled';
+  if (x.status === 'paid' || x.hold?.settled === 'taken') throw new Error('already booked and paid');
+  if (x.hold && !x.hold.settled) await settleHold(ref, x, false);
+  await ref.update({ status: 'cancelled', thread: FieldValue.arrayUnion({ by, from: 'guest', action: 'cancel', at: Date.now() }) });
+  const who = await hostContact(x.hostSlug).catch(() => null);
+  const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || who?.lang || HOST_LANG[x.hostSlug] || 'de';
+  const g = shortName(x.fields?.Name) || ({ de: 'Der Gast', fr: 'La personne', en: 'Your guest' }[lang] ?? 'Your guest');
+  const ws = text(x.fields?.Workshop || x.fields?.Studio || '', 120) || 'Workshop';
+  if (who?.emails?.length) {
+    const T = { de: [`${g} hat abgesagt`, `${esc(g)} hat die Anfrage für <b>${esc(ws)}</b> abgesagt. Für dich ist nichts mehr zu tun${x.hold ? ', und es wurde nichts abgebucht' : ''}. Danke für deine schnelle Antwort!`, 'Liebe Grüße', 'Gründerin'],
+      fr: [`${g} a annulé`, `${esc(g)} a annulé la demande pour <b>${esc(ws)}</b>. Tu n’as plus rien à faire${x.hold ? ', et rien n’a été débité' : ''}. Merci pour ta réponse rapide !`, 'Bises', 'fondatrice'],
+      en: [`${g} cancelled`, `${esc(g)} cancelled the request for <b>${esc(ws)}</b>. Nothing left for you to do${x.hold ? ', and nothing was charged' : ''}. Thank you for answering so quickly!`, 'Warm regards', 'Founder'] }[lang] ?? null;
+    const t = T ?? [`${g} cancelled`, `${esc(g)} cancelled the request for <b>${esc(ws)}</b>.`, 'Warm regards', 'Founder'];
+    const html = mailText(`${t[1]}<br><br>${t[2]} 💛<br>Jirel, ${t[3]} @ <b>Twiggli</b>`);
+    try { await relaySend(ref, { to: who.emails, subject: `${t[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') }); } catch (err) { console.error('cancel host mail', ref.id, err?.message); }
+  }
+  try { await mailJirel({ subject: `Guest cancelled: ${x.subject}`, text: `${by === 'guest' ? 'The guest cancelled with their link' : `${by} marked it cancelled by the guest`}. Host ${x.hostSlug} was told${x.hold ? '; the card/voucher hold was released' : ''}.\n\nGuest: ${x.email || 'no email'}` }); } catch {}
+  return 'cancelled';
+};
+
+/** The guest's link: GET asks (so mail scanners can't cancel for them), POST does it. */
+export const guestCancel = onRequest({ region: 'europe-west3', secrets: [STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD], maxInstances: 5 }, async (req, res) => {
+  const q = req.method === 'POST' ? { ...req.query, ...(req.body ?? {}) } : req.query;
+  const id = String(q.r ?? ''); const k = String(q.k ?? '');
+  const page = (msg, form = '') => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><div style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:12vh auto;padding:0 20px;font-size:16px;line-height:1.6;color:#24272e"><p style="font-size:22px;font-weight:bold;color:#6a3eec">Twiggli</p>${msg}${form}</div>`);
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !/^[0-9a-f]{64}$/.test(k)) return page('<p>This link is not valid.</p>');
+  const a = Buffer.from(sign(await approveKey(), 'guest-cancel', id)); const b = Buffer.from(k);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return page('<p>This link is not valid.</p>');
+  const ref = getFirestore().doc(`formRequests/${id}`);
+  const x = (await ref.get()).data();
+  if (!x) return page('<p>This request no longer exists.</p>');
+  const de = reqLang(x) === 'de';
+  const ws = esc(String(x.fields?.Workshop || x.fields?.Studio || 'Workshop'));
+  if (x.status === 'cancelled') return page(`<p>${de ? 'Diese Anfrage ist schon abgesagt. Danke für deine Rückmeldung!' : 'This request is already cancelled. Thank you for letting us know!'}</p>`);
+  if (x.status === 'paid' || x.hold?.settled === 'taken') return page(`<p>${de ? 'Diese Buchung ist schon bestätigt und bezahlt. Schreib uns bitte kurz an hello@twiggli.com, dann klären wir es mit dir.' : 'This booking is already confirmed and paid. Please write to hello@twiggli.com and we’ll sort it out with you.'}</p>`);
+  if (req.method !== 'POST') {
+    return page(`<p>${de ? `Deine Anfrage für <b>${ws}</b> absagen? Der Gastgeber bekommt Bescheid${x.hold ? ', und es wird nichts abgebucht' : ''}.` : `Cancel your request for <b>${ws}</b>? The host is told${x.hold ? ', and nothing is charged' : ''}.`}</p>`,
+      `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:#6a3eec;color:#fff;border:0;padding:12px 24px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${de ? 'Ja, absagen' : 'Yes, cancel'}</button></form>`);
+  }
+  try {
+    await cancelByGuest(ref, 'guest');
+    return page(`<p>${de ? 'Erledigt, deine Anfrage ist abgesagt, und der Gastgeber weiß Bescheid. Danke! Wir freuen uns, wenn du ein anderes Mal wiederkommst. 💛' : 'Done: your request is cancelled and the host knows. Thank you! We hope to see you another time. 💛'}</p>`);
+  } catch (err) {
+    console.error('guestCancel', id, err?.message);
+    return page(`<p>${de ? 'Das hat leider nicht geklappt. Schreib uns bitte kurz an hello@twiggli.com.' : 'Sorry, that didn’t work. Please write to hello@twiggli.com.'}</p>`);
+  }
+});
 
 /** The guest's email once the host has answered a card hold (or not in time). */
 const mailHoldGuest = async (x, outcome, where) => {
@@ -2651,7 +2712,7 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
 // close (Twiggli only, Jirel 30.11.26): a request Twiggli settled itself with the
 // guest (postponed, booked elsewhere, lost). It leaves the host's open requests
 // quietly: nobody is emailed.
-const ACTIONS = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', message: '', close: 'closed' };
+const ACTIONS = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', message: '', close: 'closed', cancel: 'cancelled' };
 
 /** Whether Jirel already answered the guest herself in Gmail (a "Re: …
  *  #REF" email in Sent to the guest), e.g. with alternatives. Then a host's
@@ -2692,6 +2753,14 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   const snap = await ref.get();
   const x = snap.data();
   if (!x?.hostSlug || !(ADMINS.includes(email) || (await mySlugs(email)).includes(x.hostSlug))) return res.status(403).json({ error: 'Not your request' });
+  // The guest called it off by email (Jirel 02.12.26, Marie/ACKER): Twiggli marks it, as the guest's own link does.
+  if (action === 'cancel') {
+    if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Twiggli only' });
+    try { return res.status(200).json({ status: await cancelByGuest(ref, email) }); } catch (err) {
+      console.error('cancelByGuest', id, err?.message);
+      return res.status(409).json({ error: 'cancel', message: String(err?.message ?? 'Could not cancel') });
+    }
+  }
   if (action === 'close') {
     if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Twiggli only' });
     if (x.hold && !x.hold.settled) return res.status(409).json({ error: 'hold', message: 'A card or voucher is still held: decline instead.' });
