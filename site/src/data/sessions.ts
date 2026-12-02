@@ -310,7 +310,8 @@ export function getOnRequestAll(lang: Lang): OnRequestWorkshop[] {
       request: true,
     });
   }
-  return out.map((o) => withOfferEdit(o, lang));
+  // A "… für Gruppen" entry takes everything from its workshop (Celina 02.12.26: one place to edit).
+  return out.map((o) => (o.key?.endsWith('-groups') ? o : withOfferEdit(o, lang)));
 }
 
 /** A host's own title, price and line for the workshop (dashboard edit). */

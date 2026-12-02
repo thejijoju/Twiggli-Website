@@ -151,8 +151,9 @@ const hosts = Object.fromEntries(
         for (const w of workshopsFor(h.slug, lang)) add(w.title, w.key, w.sessions[0]?.price, w.sessions[0]?.image, w.sessions.length, href(lang, `/workshops/${h.activity}/${h.slug}/${w.key}/`), { duration: w.sessions[0]?.duration ?? '', desc: w.sessions.some((x) => !!x.description), text: String(w.sessions.find((x) => !!x.description)?.description ?? '').slice(0, 1500) });
         for (const s of previewSessionsFor(h.slug, lang)) add(s.title, s.workshopKey, s.price, s.image, 1, '', { duration: s.duration ?? '', desc: !!s.description, text: String(s.description ?? '').slice(0, 1500) });
         // A preview host is out of the on-request lists (seo.ts), so their
-        // formats come from hosts/preview.ts.
-        for (const o of isPreviewHost(h.slug) ? previewOnRequestFor(h.slug, lang) : onRequestFor(h.slug, lang)) add(o.title, o.key ?? '', o.price, '', 0, '', { duration: o.duration ?? '', request: true, ...(() => { const m = teamOffers.find((x) => x.slug === h.slug && (x.title === o.title || x.titleEn === o.title))?.min; return m ? { min: m } : {}; })() });
+        // formats come from hosts/preview.ts. The site's "… für Gruppen" entries are made from a
+        // workshop's own group switch: no card of their own, so nothing is entered twice (Celina 02.12.26).
+        for (const o of isPreviewHost(h.slug) ? previewOnRequestFor(h.slug, lang) : onRequestFor(h.slug, lang)) if (!o.key?.endsWith('-groups')) add(o.title, o.key ?? '', o.price, '', 0, '', { duration: o.duration ?? '', request: true, ...(() => { const m = teamOffers.find((x) => x.slug === h.slug && (x.title === o.title || x.titleEn === o.title))?.min; return m ? { min: m } : {}; })() });
       } catch { /* a host without listings: own dates only */ }
       // Every host has at least one listing (Jirel 20.11.26): a host whose page has
       // no workshop of its own yet gets one made from the page itself (what they

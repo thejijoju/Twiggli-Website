@@ -1688,6 +1688,8 @@ export const holdDecide = onRequest({ region: 'europe-west3', secrets: [STRIPE_S
 // once, only where that listing has no partner terms yet, so a host's own
 // later change is never overwritten.
 const PARTNER_SEED = [
+  // Celina 02.12.26: "nicht doppelt eintragen". Where the host already has the workshop as a group offer,
+  // the partner terms go ON that listing (same key), not into a separate concept.
   // Antje's email of 30.11.26: 50 € final price, up to 20 people, may be shown to other hotels.
   { slug: 'anna-malerlebnisse', key: 'partner-bluetenzauber', title: 'Blütenzauber: Blumen malen mit Acryl',
     partner: { on: true, price: 50, min: null, max: 20, duration: '1–2 Std.', needs: '', concept: true,
@@ -1713,28 +1715,23 @@ const PARTNER_SEED = [
     partner: { on: true, price: 45, min: 6, max: 20, duration: '2 Std.', needs: '', concept: true,
       about: 'A light-hearted painting session: everyone lets go and paints funny, silly, joyful pictures with acrylics, no experience needed. In English and German, all materials included.' } },
   // Faye's email of 01.12.26: 50 € incl. VAT, 90 min, German too (more flexible in English), other hotels OK.
-  { slug: 'faye', key: 'partner-incense-making', title: 'The Art of Chinese Incense Making',
-    partner: { on: true, price: 50, min: null, max: 20, duration: '90 Min.', needs: '', concept: true,
-      about: 'Everyone explores aromatic woods, herbs and botanicals, blends and shapes their own incense and takes it home to dry. In English or German, all materials included.' } },
+  { slug: 'faye', key: 'bei-euch-chinesische-raeucherwerk-herstellung', title: 'Bei euch: chinesische Räucherwerk-Herstellung',
+    partner: { on: true, price: 50, min: null, max: 20, duration: '90 Min.', needs: '' } },
   // Aurélie's email of 01.12.26: her own terms unchanged (35 € / 55 € net, travel 90 € net, free from 20),
   // 1 h, one of FR/DE/EN (or DE+EN with step-by-step cards), up to 20 guided alone, up to 40 at once with helpers;
   // other hotels OK; she suggests format S for groups under 15 too.
-  { slug: 'petitejungle', key: 'partner-mini-terrarium', title: 'Mini-Terrarium zum Mitnehmen',
-    partner: { on: true, price: 42, min: 15, max: 40, duration: '1 Std.', needs: '', concept: true,
-      about: 'Alle gestalten ihr eigenes kleines Terrarium im Glas mit Pflanzen, Moos und Steinen und nehmen es mit. Auf Deutsch, Englisch oder Französisch, Material inklusive. Anfahrt und Aufbau 108 €, ab 20 Personen inklusive.' } },
-  { slug: 'petitejungle', key: 'partner-terrarium-s', title: 'Terrarium S (1,5-Liter-Glas mit 2 Pflanzen)',
-    partner: { on: true, price: 66, min: 10, max: 40, duration: '1,5 Std.', needs: '', concept: true,
-      about: 'Alle bauen ein Terrarium im 1,5-Liter-Glas mit zwei Pflanzen, gut zu transportieren. Auf Deutsch, Englisch oder Französisch, Material inklusive. Anfahrt und Aufbau 108 €, ab 20 Personen inklusive.' } },
+  { slug: 'petitejungle', key: 'bei-euch-mini-terrarium-ab-15-personen', title: 'Bei euch: Mini-Terrarium (ab 15 Personen)',
+    partner: { on: true, price: 42, min: 15, max: 40, duration: '1 Std.', needs: '' } },
+  { slug: 'petitejungle', key: 'bei-euch-terrarium-s-1-5-liter-glas-mit-2-pflanzen-ab-10-per', title: 'Bei euch: Terrarium S, 1,5-Liter-Glas mit 2 Pflanzen (ab 10 Personen)',
+    partner: { on: true, price: 66, min: 10, max: 40, duration: '1,5 Std.', needs: '' } },
   // Celina's email of 01.12.26: straw stars 45 € incl. VAT, 90 min, 15–20, German and English, VAT, other hotels OK
   // (she also offers notebook binding, her bestseller; price for hotels still to agree).
-  { slug: 'celina', key: 'partner-strohsterne', title: 'Strohsterne binden',
-    partner: { on: true, price: 45, min: null, max: 20, duration: '90 Min.', needs: '', concept: true,
-      about: 'Alle binden zwei eigene Strohsterne nach traditioneller Technik, ein kleines handgemachtes Andenken, das in jeden Koffer passt. Deutsch und Englisch, alles Material inklusive.' } },
+  { slug: 'celina', key: 'bei-euch-strohsterne-binden', title: 'Bei euch: Strohsterne binden',
+    partner: { on: true, price: 45, min: null, max: 20, duration: '90 Min.', needs: '' } },
   // Evelyn's email of 01.12.26: 35 € final price (no VAT, §19) incl. a take-home embroidery kit, 90 min, up to 20,
   // English or German (also Hungarian/Romanian), other hotels OK; needs tables, good light, seats, ideally water/tea.
-  { slug: 'evelyn', key: 'partner-embroidered-bookmarks', title: 'Embroidered Bookmarks with Folklore Symbols',
-    partner: { on: true, price: 35, min: null, max: 20, duration: '90 Min.', needs: 'Tische, gutes Licht, Sitzplätze für alle, gern Wasser oder Tee', concept: true,
-      about: 'Everyone learns easy cross-stitch and embroiders their own bookmark with folklore symbols, and takes home a small embroidery kit with fabric, threads, a needle and patterns to keep stitching. In English or German, all materials included, set-up and clean-up by Evelyn.' } },
+  { slug: 'evelyn', key: 'bei-euch-lesezeichen-sticken-kreuzstich-mit-folklore-symbole', title: 'Bei euch: Lesezeichen sticken (Kreuzstich mit Folklore-Symbolen)',
+    partner: { on: true, price: 35, min: null, max: 20, duration: '90 Min.', needs: 'Tische, gutes Licht, Sitzplätze für alle, gern Wasser oder Tee' } },
   // Anastasia's email of 01.12.26: 50 € final price incl. travel, max 16 people, no VAT, other hotels OK.
   { slug: 'thebequem', key: 'partner-candle-making', title: 'Candle Making: Make Perfumed Candles from Scratch',
     partner: { on: true, price: 50, min: null, max: 16, duration: '2,5 Std.', needs: '', concept: true,
