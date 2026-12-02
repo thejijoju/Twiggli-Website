@@ -1819,6 +1819,17 @@ const PARTNER_SEED = [
   { slug: 'pigi', key: 'partner-greek-cooking', title: 'Greek cooking with Pigi: batzina & tzatziki',
     partner: { on: true, price: 35, min: null, max: 20, duration: '2 Std.', needs: 'Oven and work surfaces at the hotel (Pigi brings the rest)', concept: true,
       about: 'Together the group bakes batzina, a rustic Thessalian zucchini and feta pie, and stirs fresh tzatziki, then everyone sits down to eat. Hands-on, no experience needed. In English, German or Greek.' } },
+  // Chelti's email of 02.12.26: yes to both tastings at 40 € and 50 € final price, from 15 people.
+  { slug: 'chelti', key: 'partner-georgian-wine-klein-aber-fein', title: '„Klein, aber fein“: Georgische Weine entdecken',
+    partner: { on: true, price: 40, min: 15, max: 20, duration: '1,5–2 Std.', needs: '', concept: true,
+      about: 'Ein genussvoller Einstieg: fünf ausgewählte georgische Weine, präsentiert von einem Sommelier, mit Brot und herzhaften Dips.' } },
+  { slug: 'chelti', key: 'partner-georgian-wine-georgien-erleben', title: '„Georgien erleben“: mit Qvevri-Weinen',
+    partner: { on: true, price: 50, min: 15, max: 20, duration: '1,5–2 Std.', needs: '', concept: true,
+      about: 'Fünf edle Weine, darunter traditionelle Qvevri-Weine aus der Tonamphore, mit georgischen Antipasti und Brot.' } },
+  // Ana's emails of 02.12.26: yes to 40 € final price and to other hotels; new photo sent the same day.
+  { slug: 'ana', key: 'partner-resonant-body', title: 'Resonant Body: Breathe, Move, Reconnect',
+    partner: { on: true, price: 40, min: null, max: 20, duration: '1,5 Std.', needs: '', concept: true,
+      about: 'Playful, accessible exercises with breath, movement and voice help the team let go of stress and reconnect with themselves and each other, no experience needed. In English, German, Spanish, French or Portuguese.' } },
 ];
 /** The site's own key for a title (site/src/data/sessions.ts slugify), so a seeded
  *  listing is the very offer the site and the host's dashboard already show. */
