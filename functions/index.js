@@ -1735,7 +1735,11 @@ const PARTNER_SEED = [
   // Anastasia's email of 01.12.26: 50 € final price incl. travel, max 16 people, no VAT, other hotels OK.
   { slug: 'thebequem', key: 'partner-candle-making', title: 'Candle Making: Make Perfumed Candles from Scratch',
     partner: { on: true, price: 50, min: null, max: 16, duration: '2,5 Std.', needs: '', concept: true,
-      about: 'Everyone dives into the world of perfumery, creates their own scent and pours two perfumed candles to take home. In English, all materials included.' } },
+      about: 'Everyone dives into the world of perfumery, creates their own scent and pours two perfumed candles to take home. In English, all materials included.' } },  // Olivia's emails of 02.12.26: 40 € final price, no VAT, English only (very intuitive), other hotels OK;
+  // everyone makes THREE pieces, A6 or A5, small enough for the luggage.
+  { slug: 'olivia', key: 'partner-alcohol-ink-art', title: 'Alcohol Ink Art',
+    partner: { on: true, price: 40, min: null, max: 20, duration: '1,5–2 Std.', needs: '', concept: true,
+      about: 'Everyone plays with vibrant alcohol inks on paper and watches the colours flow into textures and patterns of their own, no experience needed, and takes home three small artworks in A6 or A5, easy to pack. In English, all materials included.' } },
 ];
 /** The site's own key for a title (site/src/data/sessions.ts slugify), so a seeded
  *  listing is the very offer the site and the host's dashboard already show. */
