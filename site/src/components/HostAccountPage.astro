@@ -1086,7 +1086,8 @@ const fields = [
             <form class="cal-ws-form" data-pw-form>
               <h2>{L('Partner-Workshop', 'Partner workshop', 'Atelier partenaire')}</h2>
               <div class="cal-partner">
-                <label class="cal-f-lbl"><span>{L('Welcher Workshop?', 'Which workshop?', 'Quel atelier ?')}</span><select name="pKey" data-pw-key></select></label>
+                <label class="cal-f-lbl" data-pw-pick><span>{L('Welcher Workshop?', 'Which workshop?', 'Quel atelier ?')}</span><select name="pKey" data-pw-key></select></label>
+                <p class="pw-editing" data-pw-editing hidden></p>
                 <div class="pw-concept" data-pw-concept hidden>
                   <label class="cal-f-lbl"><span>{L('Name des Konzepts', 'Name of the concept', 'Nom du concept')}</span><input name="pTitle" maxlength="120" placeholder={L('z. B. Mini-Keramik für Hotelgäste', 'e.g. mini ceramics for hotel guests', 'p. ex. mini céramique pour clients d’hôtel')} /></label>
                   <label class="cal-f-lbl"><span>{L('Was passiert im Workshop?', 'What happens in the workshop?', 'Que se passe-t-il pendant l’atelier ?')}</span><textarea name="pAbout" rows="3" maxlength="1500"></textarea></label>
@@ -1098,6 +1099,10 @@ const fields = [
                 </div>
                 <p class="pw-fee" data-pw-fee>{L('Von diesem Preis gehen 15 % Twiggli-Provision ab.', 'Twiggli’s 15% commission is taken from this price.', 'La commission Twiggli de 15 % est déduite de ce prix.')}</p>
                 <label class="cal-f-lbl"><span>{L('Was brauchst du vor Ort?', 'What do you need on site?', 'De quoi as-tu besoin sur place ?')}</span><textarea name="pNeeds" rows="2" maxlength="500" placeholder={L('z. B. Tische, Strom, Wasser, etwa 1 Stunde Aufbau', 'e.g. tables, power, water, about 1 hour to set up', 'p. ex. tables, électricité, eau, environ 1 h d’installation')}></textarea></label>
+                <span class="cal-f-lbl"><span>{L('Fotos (1–3), die Hotels und Firmen sehen', 'Photos (1–3) that hotels and companies see', 'Photos (1 à 3) que voient hôtels et entreprises')}</span></span>
+                <div class="rm-photos" data-pw-photos></div>
+                <label class="cal-btn2 rm-up" data-pw-up-lbl>{L('Fotos hochladen', 'Upload photos', 'Ajouter des photos')}<input type="file" accept="image/*" multiple data-pw-up hidden /></label>
+                <p class="cal-ws-hint" data-pw-up-note role="status"></p>
               </div>
               <p class="cal-msg" data-pw-note role="status" hidden></p>
               <footer class="cal-ws-foot">
@@ -5969,7 +5974,7 @@ const fields = [
           info.append(el('span', '', facts));
           if (pt.needs) info.append(el('small', '', `${TL('Vor Ort', 'On site', 'Sur place')}: ${pt.needs}`));
           const ed = el('button', 'lst-btn2', TL('Ändern', 'Edit', 'Modifier')) as HTMLButtonElement; ed.type = 'button';
-          ed.addEventListener('click', () => pwOpen(x.key));
+          ed.addEventListener('click', () => pwOpen(x.key, true));
           const rm = el('button', 'lst-btn2', TL('Entfernen', 'Remove', 'Retirer')) as HTMLButtonElement; rm.type = 'button';
           rm.addEventListener('click', () => void pwSave(x.key, x.title, { ...pt, on: false }));
           const dup = el('button', 'lst-btn2', TL('Duplizieren', 'Duplicate', 'Dupliquer')) as HTMLButtonElement; dup.type = 'button';
@@ -5990,7 +5995,7 @@ const fields = [
         // The room they rent out, loaded once per host (defined further down).
         queueMicrotask(() => { try { void roomLoad(); } catch { /* not ready yet */ } });
       };
-      type Pw = { on?: boolean; price?: number | null; min?: number | null; max?: number | null; duration?: string; needs?: string; concept?: boolean; about?: string };
+      type Pw = { on?: boolean; price?: number | null; min?: number | null; max?: number | null; duration?: string; needs?: string; concept?: boolean; about?: string; photos?: string[] };
       // "Copy to …": the same workshop in another section, as a new listing the host
       // can change (Jirel 02.12.26: Pia wanted her partner workshop among her listings too).
       type DupSrc = { title: string; description?: string; price?: number | null; seats?: number | null; minGuests?: number | null; duration?: string; media?: { type: string; url: string }[] };
@@ -6026,9 +6031,23 @@ const fields = [
       if (pwDlg.parentElement !== root) root.append(pwDlg);
       const pwForm = $<HTMLFormElement>('[data-pw-form]');
       const pwF = <T extends HTMLElement = HTMLInputElement>(n: string) => pwForm.elements.namedItem(n) as unknown as T;
-      const pwOpen = (key = '') => {
+      let pwPhotos: string[] = [];
+      const pwPhotosDraw = () => {
+        $('[data-pw-photos]').replaceChildren(...pwPhotos.map((u) => {
+          const f = el('figure', 'rm-ph');
+          const img = document.createElement('img'); img.src = u; img.alt = ''; img.loading = 'lazy';
+          const x = el('button', 'rm-ph-x', '✕') as HTMLButtonElement; x.type = 'button'; x.setAttribute('aria-label', TL('Foto entfernen', 'Remove photo', 'Retirer la photo'));
+          x.addEventListener('click', () => { pwPhotos = pwPhotos.filter((y) => y !== u); pwPhotosDraw(); });
+          f.append(img, x);
+          return f;
+        }));
+        $('[data-pw-up-lbl]').style.display = pwPhotos.length >= 3 ? 'none' : '';
+      };
+      // edit: the host tapped "Edit" on one partner workshop, so no workshop list (Pia 02.12.26: it looked like choosing another one).
+      const pwOpen = (key = '', edit = false) => {
         const items = calListings.slug === slug ? calListings.items : [];
         const sel = $<HTMLSelectElement>('[data-pw-key]');
+        $('[data-pw-pick]').style.display = edit ? 'none' : '';
         // The site's workshops, the host's own partner concepts, and "new concept" (Jirel 23.11.26).
         const concepts = items.filter((x) => (x.edit as { partner?: Pw } | null)?.partner?.concept && !pwWs.some((w) => w.key === x.key));
         sel.replaceChildren(...pwWs.map((w) => new Option(w.title, w.key)), ...concepts.map((x) => new Option(x.title, x.key)), new Option(TL('+ Neues Konzept nur für Partner-Events', '+ New concept just for partner events', '+ Nouveau concept pour les événements partenaires'), '__new'));
@@ -6046,6 +6065,14 @@ const fields = [
           pwF('pMax').value = pt.max ? String(pt.max) : '';
           pwF('pDuration').value = pt.duration ?? '';
           pwF<HTMLTextAreaElement>('pNeeds').value = pt.needs ?? '';
+          const ed = (cur?.edit ?? null) as WsEdit | null;
+          // Its own partner photos, else the workshop's first photos to start with.
+          pwPhotos = [...((pt as { photos?: string[] }).photos ?? (ed?.media ?? []).filter((m) => m.type === 'photo').map((m) => m.url).slice(0, 3))];
+          pwPhotosDraw();
+          $('[data-pw-up-note]').textContent = '';
+          const ttl = $('[data-pw-editing]');
+          ttl.hidden = !edit || isConcept;
+          ttl.textContent = ed?.title || cur?.title || sel.selectedOptions[0]?.text || '';
         };
         sel.onchange = fillFrom;
         fillFrom();
@@ -6337,11 +6364,34 @@ const fields = [
         if (!title) return;
         // A new concept gets its own key ("partner-…"); it has no page on the site.
         const key = picked === '__new' ? `partner-${Date.now().toString(36)}` : picked;
-        const pt: Pw = { on: true, price: Number(pwF('pPrice').value) || null, min: Number(pwF('pMin').value) || null, max: Number(pwF('pMax').value) || null, duration: pwF('pDuration').value.trim(), needs: pwF<HTMLTextAreaElement>('pNeeds').value.trim(), ...(concept ? { concept: true, about: pwF<HTMLTextAreaElement>('pAbout').value.trim() } : {}) };
+        const pt: Pw = { on: true, price: Number(pwF('pPrice').value) || null, min: Number(pwF('pMin').value) || null, max: Number(pwF('pMax').value) || null, duration: pwF('pDuration').value.trim(), needs: pwF<HTMLTextAreaElement>('pNeeds').value.trim(), photos: pwPhotos.slice(0, 3), ...(concept ? { concept: true, about: pwF<HTMLTextAreaElement>('pAbout').value.trim() } : {}) };
         if (old && concept) old.title = title;
         const note = $('[data-pw-note]'); note.hidden = false; note.textContent = TL('Wird gespeichert …', 'Saving …', 'Enregistrement …');
         try { await pwSave(key, title, pt); pwDlg.close(); }
         catch { note.textContent = fill(t.error, cfg.contact); }
+      });
+      $<HTMLInputElement>('[data-pw-up]').addEventListener('change', async (e) => {
+        const inp = e.target as HTMLInputElement;
+        const files = inp.files;
+        const note = $('[data-pw-up-note]');
+        if (!files?.length) return;
+        note.textContent = t.uploading;
+        try {
+          const room = Math.max(0, 3 - pwPhotos.length);
+          if (calDemo || DEMO) { for (const f of Array.from(files).slice(0, room)) pwPhotos.push(URL.createObjectURL(f)); }
+          else {
+            if (!cfg.firebase.storageBucket) throw new Error('no bucket');
+            const store = getStorage(app0);
+            for (const f of Array.from(files).slice(0, room)) {
+              const r = storageRef(store, `hostMedia/${slug}/${Date.now()}-${f.name.replace(/[^\w.-]/g, '_')}`);
+              await uploadBytes(r, f, { contentType: f.type });
+              pwPhotos.push(await getDownloadURL(r));
+            }
+          }
+          pwPhotos = pwPhotos.slice(0, 3);
+          note.textContent = t.uploadDone; pwPhotosDraw();
+        } catch { note.textContent = fill(t.uploadFail, cfg.contact); }
+        inp.value = '';
       });
       $('[data-lst-new]').addEventListener('click', () => openCreate());
       // Import from the host's website (functions hostImport).
@@ -9064,6 +9114,7 @@ const fields = [
   .lst-hint { margin: 6px 0 0; font-size: .75rem; color: #b25d00; }
   .lst-act { grid-column: 2; align-self: end; display: flex; flex-wrap: wrap; gap: 6px; }
   .lst-btn { border: 0; background: #6a3eec; color: #fff; border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: .74rem; font-weight: 600; cursor: pointer; }
+  .pw-editing { margin: 0 0 6px; font-weight: 600; font-size: 1rem; color: #24272e; }
   .lst-dup-menu { position: absolute; z-index: 20; display: flex; flex-direction: column; background: #fff; border: 1px solid #e6e1f5; border-radius: 12px; box-shadow: 0 6px 22px rgba(80, 40, 140, .14); padding: 6px; min-width: 180px; }
   .lst-dup-menu button { border: 0; background: none; text-align: left; padding: 8px 10px; border-radius: 8px; font-family: inherit; font-size: .82rem; color: #24272e; cursor: pointer; }
   .lst-dup-menu button:hover { background: #f3effd; color: #6a3eec; }
