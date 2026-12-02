@@ -3357,7 +3357,11 @@ const cleanEvent = (b, uid = '', bunny = new Set()) => {
   const start = String(b.start ?? '');
   const end = String(b.end ?? '');
   const title = text(b.title, 120);
-  if (!SLUG.test(slug) || !YMD.test(date) || !HHMM.test(start) || (end && !HHMM.test(end)) || !title) return null;
+  // A group offer (Angebote → Gruppen & Firmen, Jirel 02.12.26): no date or time at all,
+  // groups send their own wish date with the request.
+  const group = b.groupOffer === true;
+  if (!SLUG.test(slug) || !title) return null;
+  if (group ? (date || start || end) : (!YMD.test(date) || !HHMM.test(start) || (end && !HHMM.test(end)))) return null;
   const num = (v, max) => { const n = Math.round(Number(v)); return Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
   const until = String(b.until ?? '');
   return {
@@ -3392,6 +3396,7 @@ const cleanEvent = (b, uid = '', bunny = new Set()) => {
     ...(typeof b.replaces === 'string' && REPLACES.test(b.replaces) ? { replaces: b.replaces } : {}),
     ...(b.titleEn !== undefined ? { titleEn: text(b.titleEn, 120) } : {}),
     ...(typeof b.request === 'boolean' ? { request: b.request } : {}),
+    ...(group ? { groupOffer: true, request: true, section: 'group', repeat: 'once', until: '', duration: text(b.duration, 40) } : {}),
     // The workshop's page key (its title may differ), and whether this is a
     // weekly "on request" slot taken over from the site (guests ask; never paid on the spot).
     ...(typeof b.wkey === 'string' && LISTING_KEY.test(b.wkey) ? { wkey: b.wkey } : {}),
@@ -3570,7 +3575,7 @@ export const hostEventSave = onRequest({ region: 'europe-west3', secrets: [GMAIL
   if (!(await mayEdit(email, ev.slug))) return res.status(403).json({ error: 'Not your page' });
   if (ev.where) Object.assign(ev, await placeLine(ev));
   // Every new date needs a place (Jirel 26.11.26), unless it is at the guest's.
-  if (!req.body?.id && !ev.replaces && ev.where !== 'guest' && !String(ev.location ?? '').trim()) {
+  if (!req.body?.id && !ev.replaces && !ev.groupOffer && ev.where !== 'guest' && !String(ev.location ?? '').trim()) {
     return res.status(400).json({ error: 'where', message: 'Please say where the workshop takes place' });
   }
   const owner = await pageOwner(ev.slug, email);
@@ -3604,7 +3609,7 @@ export const hostEventSave = onRequest({ region: 'europe-west3', secrets: [GMAIL
   }
   // A new date needs a number of places (Jirel 26.11.26: never "?" or 0);
   // dates taken over from the site's schedule (replaces) keep theirs.
-  if (!ev.replaces && !(ev.seats > 0)) return res.status(400).json({ error: 'seats', message: 'Please give the number of places' });
+  if (!ev.replaces && !ev.groupOffer && !(ev.seats > 0)) return res.status(400).json({ error: 'seats', message: 'Please give the number of places' });
   const doc = await col.add({ ...ev, by: owner, editedBy: email, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
   // Several dates picked at once in the calendar (Jirel 25.11.26: Anna's 60
   // dates sent 60 emails): one email for the batch, from its last date.
@@ -3617,7 +3622,8 @@ export const hostEventSave = onRequest({ region: 'europe-west3', secrets: [GMAIL
     return res.status(200).json({ id: doc.id });
   }
   try {
-    await mailJirel({ subject: `New date from ${ev.slug}: ${ev.title}, ${ev.date} ${ev.start}`, text: `${email} added "${ev.title}" on ${ev.date} at ${ev.start} (${ev.repeat}), ${ev.seats ?? '?'} seats, €${ev.price ?? '?'}${ev.minGuests ? `, runs from ${ev.minGuests}` : ''}.` });
+    if (ev.groupOffer) await mailJirel({ subject: `New group offer from ${ev.slug}: ${ev.title}`, text: `${email} added the group offer "${ev.title}" (on request, no dates)${ev.price ? `, €${ev.price} per person` : ''}${ev.seats ? `, up to ${ev.seats} people` : ''}${ev.minGuests ? `, from ${ev.minGuests}` : ''}. The site follows within the hour.` });
+    else await mailJirel({ subject: `New date from ${ev.slug}: ${ev.title}, ${ev.date} ${ev.start}`, text: `${email} added "${ev.title}" on ${ev.date} at ${ev.start} (${ev.repeat}), ${ev.seats ?? '?'} seats, €${ev.price ?? '?'}${ev.minGuests ? `, runs from ${ev.minGuests}` : ''}.` });
   } catch (err) { console.error('event note failed', err?.message); }
   return res.status(200).json({ id: doc.id });
 });

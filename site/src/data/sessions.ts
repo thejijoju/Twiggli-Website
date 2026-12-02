@@ -12,7 +12,7 @@ import { teamOffers } from './teamOffers.ts';
 import { getHosts, getWorkshopReel, getWorkshopUsp, type Host } from './content.ts';
 import type { Lang } from '../lib/url.ts';
 import liveData from './live-workshops.json';
-import { withHostSlots, accountDates, isHiddenListing, isReplaced, isReplacedSlot, listingEdit, listingPrice, studioOf, groupListings } from './hostEdits.ts';
+import { withHostSlots, accountDates, isHiddenListing, isReplaced, isReplacedSlot, listingEdit, listingPrice, studioOf, groupListings, accountGroupOffers } from './hostEdits.ts';
 import { availabilityNotes } from './availability.ts';
 
 /** Places left on a date: the feed's or the host's count (or one the host
@@ -279,6 +279,26 @@ export function getOnRequestAll(lang: Lang): OnRequestWorkshop[] {
       host,
       title: lang !== 'de' ? o.titleEn : o.title,
       district: lang === 'de' ? 'bei euch vor Ort' : 'at your venue',
+      bookUrl: 'https://www.twiggli.com/corporatebookings/',
+      ...(o.duration ? { duration: o.duration } : {}),
+      ...(o.price ? { price: o.price } : {}),
+      request: true,
+    });
+  }
+  // Group offers hosts created themselves in their account (Gruppen & Firmen, Jirel 02.12.26).
+  for (const o of accountGroupOffers()) {
+    const host = bySlug.get(o.slug);
+    if (!host || isHiddenListing(o.slug, slugify(o.title)) || out.some((x) => x.host.slug === o.slug && x.key === slugify(o.title))) continue;
+    const size = o.minGuests && o.seats ? ` (${o.minGuests}–${o.seats} ${lang === 'de' ? 'Personen' : 'people'})`
+      : o.seats ? ` (${lang === 'de' ? `bis ${o.seats} Personen` : `up to ${o.seats} people`})`
+      : o.minGuests ? ` (${lang === 'de' ? `ab ${o.minGuests} Personen` : `from ${o.minGuests} people`})` : '';
+    const title = lang !== 'de' && o.titleEn ? o.titleEn : o.title;
+    out.push({
+      id: `req-${o.slug}-${hash(o.title)}`,
+      key: slugify(o.title),
+      host,
+      title: `${title}${size}`,
+      district: o.atGuest ? (lang === 'de' ? 'bei euch vor Ort' : 'at your venue') : o.district ?? host.area ?? host.place,
       bookUrl: 'https://www.twiggli.com/corporatebookings/',
       ...(o.duration ? { duration: o.duration } : {}),
       ...(o.price ? { price: o.price } : {}),
