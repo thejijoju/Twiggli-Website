@@ -3970,7 +3970,10 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
     const p = b.partner ?? {};
     const n = (v, max) => { const x = Math.round(Number(v)); return x > 0 && x <= max ? x : null; };
     // A new concept only for partner events (no page on the site): its own title and a short description.
-    const partner = { on: p.on === true, price: n(p.price, 2000), min: n(p.min, 500), max: n(p.max, 500), duration: text(p.duration, 30), needs: text(p.needs, 500), ...(p.concept === true ? { concept: true, about: String(p.about ?? '').replace(/\r/g, '').trim().slice(0, 1500) } : {}) };
+    const partner = { on: p.on === true, price: n(p.price, 2000), min: n(p.min, 500), max: n(p.max, 500), duration: text(p.duration, 30), needs: text(p.needs, 500), ...(p.concept === true ? { concept: true, about: String(p.about ?? '').replace(/\r/g, '').trim().slice(0, 1500) } : {}),
+      // Up to 3 photos for hotels and companies (Pia 02.12.26), only from this host's uploads or the site.
+      photos: (Array.isArray(p.photos) ? p.photos : []).filter((u) => typeof u === 'string' && u.length <= 600
+        && (/^\/img\/hosts\/[a-z0-9-]+\.(jpg|png|webp)$/.test(u) || (u.startsWith('https://firebasestorage.googleapis.com/v0/b/') && u.includes(`hostMedia%2F${slug}%2F`)))).slice(0, 3) };
     const prev = (await ref.get()).data();
     await ref.set({ slug, key, title: prev?.title ?? title, status: prev?.status ?? 'live', edit: { ...(prev?.edit ?? {}), partner }, by: email, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     try {
@@ -3978,7 +3981,7 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
       await mailJirel({
         subject: partner.on ? `${slug}: "${title || key}" ${was ? 'partner terms changed' : 'joins the partner network'} 🤝` : `${slug}: "${title || key}" left the partner network`,
         text: partner.on
-          ? `${email} offers "${title || key}" (${slug}) on site at partners: €${partner.price ?? '?'} per person incl. travel and materials, ${partner.min ?? '?'}–${partner.max ?? '?'} people, ${partner.duration || '?'}; needs on site: ${partner.needs || '-'}.${partner.concept ? ` New concept: ${partner.about || '-'}` : ''}`
+          ? `${email} offers "${title || key}" (${slug}) on site at partners: €${partner.price ?? '?'} per person incl. travel and materials, ${partner.min ?? '?'}–${partner.max ?? '?'} people, ${partner.duration || '?'}; needs on site: ${partner.needs || '-'}; ${partner.photos.length} photo(s).${partner.concept ? ` New concept: ${partner.about || '-'}` : ''}`
           : `${email} no longer offers "${title || key}" (${slug}) on site at partners.`,
       });
     } catch {}
