@@ -1449,7 +1449,18 @@ const replyOnly = (t) => {
     if (/\b(schrieb am|a écrit|wrote)\b.*:\s*$/i.test(l)) break; // "Twiggli <…> schrieb am So., 29. Nov. 2026, 14:05:"
     if (/^-{2,}\s*(Original|Ursprüngliche)/i.test(l) || /^_{5,}/.test(l)) break;
     if (/^(From|Von|De):\s/i.test(l) && out.length) break;
+    // The signature stays with Twiggli (Jirel 02.12.26: Marie's company, address, logos and
+    // register details reached the host): stop at a signature mark or an image placeholder,
+    // and after a sign-off keep only the next line (the first name).
+    if (/^--\s*$/.test(l) || /^\s*\[(cid:|image|bild|logo|banner)/i.test(l) || /^\s*\[[^\]]{1,40}\]\s*$/.test(l)) break;
+    if (/^(Sent from|Gesendet von|Envoyé de) my/i.test(l)) break;
     out.push(l);
+    if (/^\s*(viele|liebe|herzliche|beste|freundliche|schöne|sonnige)\s+grüße|^\s*(mit\s+)?(freundlichen|besten|herzlichen|lieben)\s+grüßen|^\s*(lg|vg|best|kind|warm)\s+(regards|wishes)|^\s*(best|cheers|thanks|thank you|bises|cordialement|bien à (toi|vous)|grazie|saluti)[,!.]?\s*$/i.test(l)) {
+      const i = lines.indexOf(l);
+      const next = lines.slice(i + 1).find((x) => x.trim());
+      if (next && next.trim().length <= 40 && !/@|\d{3}|\[/.test(next)) out.push(next.trim());
+      break;
+    }
   }
   return out.join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 4000);
 };
