@@ -995,16 +995,15 @@ export const formRequest = onRequest(
     // once the host accepts (hostReply); a decline releases them, and an
     // unanswered hold lapses after 7 days.
     const totalCents = Math.round(Number(body._totalCents));
-    // Paying by card on a request to a host without Stripe (Jirel 27.11.26):
+    // Paying by card on a request (Jirel 27.11.26, every host since 03.12.26):
     // the whole price is held on the guest's card on Twiggli's Stripe, the
     // host confirms to us (Accept / Decline in the email or the dashboard),
     // and only then is the card charged. No answer within HOLD_ANSWER_HOURS:
-    // released, nothing charged (holdCheck). Hosts with Stripe keep their
-    // own flow (pre-approval on their account).
-    let cardHold = false;
-    if (body._cardHold === true && !voucherHash && hostSlug && totalCents >= 500 && totalCents < 1000000 && !ARCHIVED_HOSTS.has(hostSlug)) {
-      try { cardHold = !(await hostStripeReady(hostSlug)); } catch (err) { console.error('card hold stripe check', hostSlug, err?.message); }
-    }
+    // released, nothing charged (holdCheck). Since 03.12.26 for EVERY host,
+    // with or without Stripe (Jirel: "for every booking request, payment
+    // details need to be put in and only charged when the host accepts");
+    // Twiggli pays the host out by bank transfer, minus the commission.
+    const cardHold = body._cardHold === true && !voucherHash && !!hostSlug && totalCents >= 500 && totalCents < 1000000 && !ARCHIVED_HOSTS.has(hostSlug);
     if ((body._voucherHold === true && voucherHash || cardHold) && hostSlug && totalCents > 0 && totalCents < 1000000) {
       const vRef = voucherHash ? getFirestore().doc(`voucherCodes/${voucherHash}`) : null;
       let voucherCents = 0;
