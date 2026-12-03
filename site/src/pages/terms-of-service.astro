@@ -116,15 +116,22 @@ const toc = [
     at checkout is the price you pay.
   </p>
   <p>
-    Payments are processed by <span class="fill-in">[payment provider]</span>. We
+    Payments are processed by Stripe. We
     do not store your full card details. Your payment provider's terms apply
     alongside ours.
   </p>
   <p>
-    Listing a workshop is free. When a paid booking completes, we deduct a service
-    fee of <span class="fill-in">[fee %]</span> from the host's payout. Hosts are
-    paid out <span class="fill-in">[payout schedule, e.g. within 7 days of the
-    workshop taking place]</span>.
+    Listing a workshop is free. When a paid booking completes, we keep a service
+    fee of 15 % of the booking price; the host receives the rest. A host's first
+    paid booking through Twiggli is free of this fee. Where a host has agreed a
+    different fee with us in writing, that fee applies.
+  </p>
+  <p>
+    Hosts with a connected Stripe account receive their share in that account when
+    the guest pays (or, for a booking request, when the host accepts it); Stripe
+    then pays it out to their bank on their Stripe payout schedule. Hosts without
+    Stripe are paid by bank transfer. The value of gift vouchers redeemed with a
+    host is paid out once a month.
   </p>
   <p>
     Free workshops carry no fee for anyone. A host may still ask participants to
@@ -159,16 +166,21 @@ const toc = [
   <h2 id="cancellation">7. Cancellations and refunds</h2>
   <h3>If you cancel</h3>
   <p>
-    You can cancel a booking in the app. What you get back depends on when you
-    cancel:
+    Each workshop shows its cancellation policy before you book, and it is
+    repeated at checkout and in your confirmation. The host chooses one of these:
   </p>
   <ul>
-    <li>More than <span class="fill-in">[X]</span> hours before the start: full
-      refund.</li>
-    <li>Less than <span class="fill-in">[X]</span> hours before the start:
-      <span class="fill-in">[partial refund / no refund]</span>.</li>
-    <li>No-show: no refund.</li>
+    <li>Free cancellation up to 24 hours before the start.</li>
+    <li>Free cancellation up to 7 days before the start (used when nothing else is
+      stated).</li>
+    <li>Free cancellation up to 14 days before the start.</li>
+    <li>No refund, but you can move to a later date.</li>
+    <li>No refund on cancellation.</li>
   </ul>
+  <p>
+    If you cancel within the free period, you get a full refund. After it, or if
+    you don't show up, there is no refund unless the host agrees otherwise.
+  </p>
   <h3>If the host cancels</h3>
   <p>
     You get a full refund, automatically, to your original payment method. If a
@@ -231,7 +243,9 @@ const toc = [
     <li>Break the law, or use Twiggli to arrange something illegal or unsafe.</li>
     <li>Post content that is misleading, hateful, harassing, sexually explicit or
       violent.</li>
-    <li>Take bookings or payments off-platform to avoid our fees.</li>
+    <li>Take bookings or payments off-platform to avoid our fees. This includes
+      guests you met through Twiggli who come back for another workshop, and asking
+      guests to contact you or pay you outside Twiggli.</li>
     <li>Post fake listings, fake reviews, or impersonate someone else.</li>
     <li>Scrape, reverse-engineer, overload or attempt to break our systems.</li>
     <li>Use anyone's personal data from a booking for anything other than running
@@ -287,11 +301,17 @@ const toc = [
     users at risk, or that we are legally required to act on. Where it is
     reasonable to do so, we will tell you why and give you a chance to respond.
   </p>
+  <p>
+    If a host takes bookings or payments from Twiggli guests outside the platform,
+    we may, at our discretion, remove some or all of their listings or close their
+    account, with immediate effect. Bookings already paid through Twiggli are
+    still honoured or refunded.
+  </p>
 
   <h2 id="changes">15. Changes to these terms</h2>
   <p>
     We may update these terms. If a change materially affects you, we will notify
-    you at least <span class="fill-in">[30]</span> days beforehand by email or in
+    you at least 30 days beforehand by email or in
     the app. If you don't accept the change, you can close your account before it
     takes effect. Continuing to use Twiggli after that date means you accept the
     new terms.

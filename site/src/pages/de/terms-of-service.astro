@@ -116,15 +116,22 @@ const toc = [
     den du beim Bezahlvorgang siehst, ist der Preis, den du zahlst.
   </p>
   <p>
-    Zahlungen werden von <span class="fill-in">[Zahlungsdienstleister]</span> abgewickelt. Wir
+    Zahlungen werden von Stripe abgewickelt. Wir
     speichern deine vollständigen Kartendaten nicht. Zusätzlich zu unseren gelten die
     Bedingungen unseres Zahlungsdienstleisters.
   </p>
   <p>
     Einen Workshop anzubieten ist kostenlos. Bei einer abgeschlossenen kostenpflichtigen Buchung
-    ziehen wir eine Servicegebühr von <span class="fill-in">[Gebühr in %]</span> von der
-    Auszahlung des Gastgebers ab. Gastgeber werden <span class="fill-in">[Auszahlungszeitraum,
-    z. B. innerhalb von 7 Tagen nach dem Workshop]</span> ausgezahlt.
+    behalten wir eine Servicegebühr von 15 % des Buchungspreises ein; den Rest erhält der
+    Gastgeber. Die erste bezahlte Buchung eines Gastgebers über Twiggli ist frei von dieser
+    Gebühr. Hat ein Gastgeber mit uns schriftlich eine andere Gebühr vereinbart, gilt diese.
+  </p>
+  <p>
+    Gastgeber mit verbundenem Stripe-Konto erhalten ihren Anteil auf dieses Konto, sobald der
+    Gast bezahlt (bei einer Buchungsanfrage, sobald der Gastgeber sie annimmt); Stripe zahlt ihn
+    dann nach dem Auszahlungsrhythmus ihres Stripe-Kontos auf ihr Bankkonto aus. Gastgeber ohne
+    Stripe erhalten ihren Anteil per Banküberweisung. Der Wert eingelöster Gutscheine wird
+    einmal im Monat ausgezahlt.
   </p>
   <p>
     Kostenlose Workshops sind für niemanden mit Gebühren verbunden. Ein Gastgeber kann
@@ -162,15 +169,20 @@ const toc = [
   <h2 id="cancellation">7. Stornierung und Erstattung</h2>
   <h3>Wenn du stornierst</h3>
   <p>
-    Du kannst eine Buchung in der App stornieren. Was du zurückbekommst, hängt vom Zeitpunkt der
-    Stornierung ab:
+    Jeder Workshop zeigt seine Stornierungsbedingungen vor der Buchung; sie stehen auch beim
+    Bezahlen und in deiner Bestätigung. Der Gastgeber wählt eine dieser Regeln:
   </p>
   <ul>
-    <li>Mehr als <span class="fill-in">[X]</span> Stunden vor Beginn: volle Erstattung.</li>
-    <li>Weniger als <span class="fill-in">[X]</span> Stunden vor Beginn:
-      <span class="fill-in">[teilweise Erstattung / keine Erstattung]</span>.</li>
-    <li>Nichterscheinen: keine Erstattung.</li>
+    <li>Kostenlos stornierbar bis 24 Stunden vor Beginn.</li>
+    <li>Kostenlos stornierbar bis 7 Tage vor Beginn (gilt, wenn nichts anderes angegeben ist).</li>
+    <li>Kostenlos stornierbar bis 14 Tage vor Beginn.</li>
+    <li>Keine Erstattung, aber du kannst auf einen späteren Termin wechseln.</li>
+    <li>Keine Erstattung bei Stornierung.</li>
   </ul>
+  <p>
+    Stornierst du innerhalb der kostenlosen Frist, bekommst du den vollen Betrag zurück. Danach
+    oder wenn du nicht erscheinst, gibt es keine Erstattung, außer der Gastgeber stimmt zu.
+  </p>
   <h3>Wenn der Gastgeber storniert</h3>
   <p>
     Du erhältst automatisch eine volle Erstattung auf dein ursprüngliches Zahlungsmittel.
@@ -235,7 +247,9 @@ const toc = [
     <li>Inhalte posten, die irreführend, hasserfüllt, belästigend, sexuell explizit oder
       gewalttätig sind.</li>
     <li>Buchungen oder Zahlungen außerhalb der Plattform abwickeln, um unsere Gebühren zu
-      umgehen.</li>
+      umgehen. Das gilt auch für Gäste, die du über Twiggli kennengelernt hast und die
+      wiederkommen, und dafür, Gäste zu bitten, dich außerhalb von Twiggli zu kontaktieren oder
+      zu bezahlen.</li>
     <li>Gefälschte Angebote oder Bewertungen posten, oder sich als jemand anderes ausgeben.</li>
     <li>Unsere Systeme scrapen, zurückentwickeln, überlasten oder zu manipulieren versuchen.</li>
     <li>Personenbezogene Daten aus einer Buchung für etwas anderes als die Durchführung dieses
@@ -291,11 +305,17 @@ const toc = [
     Nutzende gefährdet, oder bei dem wir gesetzlich zum Handeln verpflichtet sind. Soweit
     angemessen, teilen wir dir den Grund mit und geben dir Gelegenheit zur Stellungnahme.
   </p>
+  <p>
+    Nimmt ein Gastgeber Buchungen oder Zahlungen von Twiggli-Gästen an der Plattform vorbei an,
+    können wir nach eigenem Ermessen einzelne oder alle seine Angebote entfernen oder sein Konto
+    mit sofortiger Wirkung schließen. Bereits über Twiggli bezahlte Buchungen werden trotzdem
+    durchgeführt oder erstattet.
+  </p>
 
   <h2 id="changes">15. Änderungen dieser Bedingungen</h2>
   <p>
     Wir können diese Bedingungen aktualisieren. Betrifft dich eine Änderung wesentlich,
-    benachrichtigen wir dich mindestens <span class="fill-in">[30]</span> Tage vorher per E-Mail
+    benachrichtigen wir dich mindestens 30 Tage vorher per E-Mail
     oder in der App. Akzeptierst du die Änderung nicht, kannst du dein Konto vorher schließen. Die
     weitere Nutzung von Twiggli nach diesem Datum gilt als Zustimmung zu den neuen Bedingungen.
   </p>
