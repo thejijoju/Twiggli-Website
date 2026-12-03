@@ -3729,6 +3729,10 @@ const fields = [
         back.type = 'button'; back.setAttribute('aria-label', t.back);
         back.addEventListener('click', () => { openId = ''; $('[data-ib-grid]').classList.remove('is-open'); renderMsgs(); });
         head.append(back, el('span', 'ha-av', name.charAt(0).toUpperCase()), el('strong', '', r.fields.Name || t.guest));
+        // Once the booking is confirmed (accepted or paid), the guest's email shows next
+        // to their name, for the host's own reminder and follow-up (Jirel 03.12.26).
+        const mail = (r as Req & { guest?: { email?: string } }).guest?.email;
+        if (mail) { const a = el('a', 'ib-mail', mail) as HTMLAnchorElement; a.href = `mailto:${mail}`; head.append(a); }
         const thread = el('div', 'ib-thread');
         if (r.fields.Message) {
           const b = el('div', 'ib-bubble');
@@ -3931,7 +3935,7 @@ const fields = [
             res.append(foot);
           }
         }
-        const g = (r as Req & { guest?: { requests: number; cameFrom: string; lang: string; email?: string } }).guest;
+        const g = (r as Req & { guest?: { requests: number; cameFrom: string; lang: string } }).guest;
         const about = el('div', 'ib-about');
         about.append(el('h4', '', say(t.ib.about, { name })));
         const ul = el('ul', '');
@@ -3941,15 +3945,6 @@ const fields = [
         const lang = g?.lang || r.fields.Language;
         if (lang) ul.append(el('li', '', say(t.ib.speaks, { lang: lang === 'de' ? (de ? 'Deutsch' : 'German') : lang === 'en' ? (de ? 'Englisch' : 'English') : lang })));
         if (r.fields.Occasion) ul.append(el('li', '', r.fields.Occasion));
-        // Once the booking is confirmed (accepted or paid), the host sees the guest's
-        // email for their own reminder and follow-up (Jirel 03.12.26); before that, no.
-        if (g?.email) {
-          const li = el('li', '', t.ib.contact);
-          const a = el('a', '', g.email) as HTMLAnchorElement;
-          a.href = `mailto:${g.email}`;
-          li.append(a);
-          ul.append(li);
-        } else if (!['declined', 'closed', 'cancelled', 'expired'].includes(String(r.status))) ul.append(el('li', '', t.ib.contactSoon));
         about.append(ul);
         res.append(about);
         };
