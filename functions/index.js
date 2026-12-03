@@ -1045,7 +1045,9 @@ export const formRequest = onRequest(
         p.set('payment_intent_data[capture_method]', 'manual');
         p.set('payment_intent_data[description]', `Twiggli request ${doc.id}: ${text(fields.Workshop, 80)} (${text(fields.Name, 60)})`);
         for (const [k, v] of Object.entries({ kind: vRef ? 'twiggli voucher request' : 'twiggli card hold', request_id: doc.id, host: hostSlug })) { p.set(`metadata[${k}]`, v); p.set(`payment_intent_data[metadata][${k}]`, v); }
-        const r = await stripe(STRIPE_SECRET_KEY.value(), 'checkout/sessions', p);
+        // On Twiggli's app Stripe account (the Connect platform, Jirel 03.12.26),
+        // so on accept the host's 85 % can go straight to their own Stripe.
+        const r = await stripe(STRIPE_CONNECT_KEY.value(), 'checkout/sessions', p);
         const sj = await r.json();
         if (!r.ok) {
           console.error('hold checkout', sj?.error?.message);
@@ -1053,7 +1055,7 @@ export const formRequest = onRequest(
           await doc.update({ status: 'payment_failed' });
           return res.status(502).json({ success: 'false', message: 'payment' });
         }
-        await doc.update({ 'hold.session': sj.id });
+        await doc.update({ 'hold.session': sj.id, 'hold.app': true });
         // Jirel and the guest hear about it once the card is held (holdConfirm).
         return res.status(200).json({ success: 'true', id: doc.id, url: sj.url });
       }
@@ -1309,7 +1311,7 @@ const deliverRequest = async (doc, subject, email, fields) => {
 
 /** Back from Stripe after a voucher request with a rest to pay: once the
  *  card is held, the request goes out like any other (deliverRequest). */
-export const holdConfirm = onRequest({ ...OPTS, secrets: [STRIPE_SECRET_KEY, GMAIL_APP_PASSWORD] }, async (req, res) => {
+export const holdConfirm = onRequest({ ...OPTS, secrets: [STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD] }, async (req, res) => {
   if (!allow(req, res)) return;
   const sid = String(req.body?.session_id ?? '');
   if (!/^cs_(live|test)_\w{10,200}$/.test(sid)) return res.status(400).json({ error: 'bad-request' });
@@ -1319,7 +1321,7 @@ export const holdConfirm = onRequest({ ...OPTS, secrets: [STRIPE_SECRET_KEY, GMA
   const x = snap.docs[0].data();
   const out = (status) => ({ status, workshop: x.fields?.Workshop ?? '', date: x.fields?.Date ?? '', time: x.fields?.Time ?? '', people: x.fields?.People ?? '', voucher: (x.hold?.voucherCents ?? 0) / 100, held: (x.hold?.chargeCents ?? 0) / 100 });
   if (x.status !== 'awaiting_payment') return res.status(200).json(out('held'));
-  const r = await stripe(STRIPE_SECRET_KEY.value(), `checkout/sessions/${sid}?expand[]=payment_intent`);
+  const r = await stripe(holdKey(x.hold), `checkout/sessions/${sid}?expand[]=payment_intent`);
   const s = await r.json();
   if (!r.ok) return res.status(502).json({ error: 'stripe' });
   if (s.status !== 'complete' || s.payment_intent?.status !== 'requires_capture') return res.status(200).json(out('unpaid'));
@@ -1333,15 +1335,20 @@ export const holdConfirm = onRequest({ ...OPTS, secrets: [STRIPE_SECRET_KEY, GMA
   return res.status(200).json(out('held'));
 });
 
+/** The Stripe key a hold lives on: the app (Connect platform) account since
+ *  03.12.26, Twiggli Website's account for older holds. */
+const holdKey = (h) => (h?.app ? STRIPE_CONNECT_KEY : STRIPE_SECRET_KEY).value();
 /** On the host's answer: accepted takes the voucher and charges the held
  *  card; declined releases both. Throws when the card hold has lapsed. */
 const settleHold = async (ref, x, accepted) => {
   const h = x.hold;
   if (!h || h.settled) return;
   const pi = h.paymentIntent;
+  let charge = '';
   if (pi) {
-    const r = await stripe(STRIPE_SECRET_KEY.value(), `payment_intents/${pi}/${accepted ? 'capture' : 'cancel'}`, new URLSearchParams());
+    const r = await stripe(holdKey(h), `payment_intents/${pi}/${accepted ? 'capture' : 'cancel'}`, new URLSearchParams());
     if (!r.ok && accepted) { const e = await r.json().catch(() => ({})); throw new Error(e?.error?.message || 'capture failed'); }
+    if (r.ok && accepted) charge = String((await r.json().catch(() => ({})))?.latest_charge ?? '');
   }
   const vRef = h.voucherHash ? getFirestore().doc(`voucherCodes/${h.voucherHash}`) : null;
   // What the host is owed for a card hold (Twiggli transfers it): the
@@ -1356,6 +1363,22 @@ const settleHold = async (ref, x, accepted) => {
     } catch (err) { console.error('hold commission', ref.id, err?.message); }
     const fee = Math.round(h.chargeCents * pct / 100);
     payout = { 'hold.commissionPct': pct, 'hold.feeCents': fee, 'hold.payoutCents': h.chargeCents - fee, 'hold.payout': 'owed' };
+    // Host with Stripe (Jirel 03.12.26): their share goes straight to their
+    // Stripe account; otherwise it stays "owed" and Jirel pays by bank.
+    if (h.app && charge && h.chargeCents - fee > 0) {
+      try {
+        const m = await getFirestore().collection('hostMembers').where('slugs', 'array-contains', x.hostSlug).limit(5).get();
+        const acct = m.docs.map((d) => d.data()?.stripe).find((st) => st?.chargesEnabled && /^acct_\w+$/.test(String(st.accountId)))?.accountId ?? '';
+        if (acct) {
+          const tp = new URLSearchParams({ amount: String(h.chargeCents - fee), currency: 'eur', destination: acct, source_transaction: charge, description: `Twiggli request ${ref.id}: ${String(x.fields?.Workshop ?? '').slice(0, 80)}` });
+          tp.set('metadata[request_id]', ref.id); tp.set('metadata[host]', x.hostSlug);
+          const tr = await fetch('https://api.stripe.com/v1/transfers', { method: 'POST', headers: { Authorization: `Bearer ${STRIPE_CONNECT_KEY.value()}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Idempotency-Key': `hold-payout-${ref.id}` }, body: tp });
+          const tj = await tr.json().catch(() => ({}));
+          if (tr.ok) Object.assign(payout, { 'hold.payout': 'paid', 'hold.transfer': tj.id, 'hold.account': acct });
+          else payout['hold.payoutError'] = String(tj?.error?.message ?? tr.status).slice(0, 300);
+        }
+      } catch (err) { console.error('hold transfer', ref.id, err?.message); payout['hold.payoutError'] = String(err?.message ?? 'transfer').slice(0, 300); }
+    }
   }
   await getFirestore().runTransaction(async (t) => {
     const vd = vRef ? (await t.get(vRef)).data() : null;
@@ -1706,7 +1729,7 @@ const decideHold = async (ref, accepted, by, auto = false) => {
     await mailJirel({
       subject: `${accepted ? 'Host accepted (card charged)' : auto ? 'No answer in time (card released)' : 'Host declined (card released)'}: ${x.subject}`,
       replyTo: isEmail(x.email) ? x.email : undefined,
-      text: `${by} ${accepted ? 'accepted' : auto ? `did not answer within ${HOLD_ANSWER_HOURS} h` : 'declined'} the request from ${x.fields?.Name || x.email}.\nHeld on the card: ${eurStr(x.hold.chargeCents)}.${accepted ? `\n\nCHARGED. Twiggli owes ${x.hostSlug} ${eurStr(fresh?.hold?.payoutCents ?? 0)} (${eurStr(x.hold.chargeCents)} minus ${fresh?.hold?.commissionPct ?? DEFAULT_COMMISSION} % = ${eurStr(fresh?.hold?.feeCents ?? 0)}): pay it out by bank transfer.` : '\n\nNothing was charged; the guest has been told.'}\n\nGuest: ${x.email || 'no email'}`,
+      text: `${by} ${accepted ? 'accepted' : auto ? `did not answer within ${HOLD_ANSWER_HOURS} h` : 'declined'} the request from ${x.fields?.Name || x.email}.\nHeld on the card: ${eurStr(x.hold.chargeCents)}.${accepted ? `\n\nCHARGED. ${fresh?.hold?.payout === 'paid' ? `${eurStr(fresh?.hold?.payoutCents ?? 0)} went automatically to ${x.hostSlug}'s Stripe (${fresh.hold.transfer}); Twiggli keeps ${eurStr(fresh?.hold?.feeCents ?? 0)} (${fresh?.hold?.commissionPct ?? DEFAULT_COMMISSION} %).` : `Twiggli owes ${x.hostSlug} ${eurStr(fresh?.hold?.payoutCents ?? 0)} (${eurStr(x.hold.chargeCents)} minus ${fresh?.hold?.commissionPct ?? DEFAULT_COMMISSION} % = ${eurStr(fresh?.hold?.feeCents ?? 0)}): pay it out by bank transfer.${fresh?.hold?.payoutError ? ` (Automatic transfer failed: ${fresh.hold.payoutError})` : ''}`}` : '\n\nNothing was charged; the guest has been told.'}\n\nGuest: ${x.email || 'no email'}`,
     });
   } catch (err) { console.error('hold jirel mail', ref.id, err?.message); }
   return outcome;
@@ -1895,7 +1918,7 @@ export const partnerSeed = onCron({ schedule: 'every 60 minutes', timeZone: 'Eur
   }
 });
 
-export const holdCheck = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [STRIPE_SECRET_KEY, GMAIL_APP_PASSWORD], maxInstances: 1 }, async () => {
+export const holdCheck = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD], maxInstances: 1 }, async () => {
   const snap = await getFirestore().collection('formRequests').where('status', '==', 'pending').get();
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
   for (const d of snap.docs) {
@@ -2053,7 +2076,7 @@ const statementLines = async (ym, range = null) => {
   for (const d of (await db.collection('formRequests').where('hold.settled', '==', 'taken').get()).docs) {
     const x = d.data(); const h = x.hold ?? {}; const t = Number(h.settledAt) || 0;
     if (!inMonth(t) || !(h.chargeCents > 0)) continue;
-    add(x.hostSlug, { day: String(x.fields?.Date ?? '').match(/\d{4}-\d\d-\d\d/)?.[0] ?? new Date(t).toISOString().slice(0, 10), what: text(x.fields?.Workshop, 120) || 'Workshop', people: Number(String(x.fields?.People ?? '').match(/\d+/)?.[0]) || 1, paid: h.chargeCents, fee: h.feeCents ?? 0, payout: h.payoutCents ?? h.chargeCents, how: 'twiggli' });
+    add(x.hostSlug, { day: String(x.fields?.Date ?? '').match(/\d{4}-\d\d-\d\d/)?.[0] ?? new Date(t).toISOString().slice(0, 10), what: text(x.fields?.Workshop, 120) || 'Workshop', people: Number(String(x.fields?.People ?? '').match(/\d+/)?.[0]) || 1, paid: h.chargeCents, fee: h.feeCents ?? 0, payout: h.payoutCents ?? h.chargeCents, how: h.payout === 'paid' ? 'stripe' : 'twiggli' });
   }
   for (const k of Object.keys(out)) out[k].sort((a, b) => a.day.localeCompare(b.day));
   return out;
