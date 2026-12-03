@@ -1408,7 +1408,7 @@ const mailGuestFromHost = async (ref, x, entry, pay = null) => {
   const m = maskContact(String(entry.message ?? '').trim(), de ? 'de' : 'en');
   const a = entry.action;
   let lead = '';
-  if (a === 'accept') lead = de ? `gute Nachricht: <b>${esc(host)}</b> hat deine Anfrage für <b>${esc(ws)}</b> bestätigt! 🎉 ${esc(host)} meldet sich eventuell noch per E-Mail bei dir.` : `good news: <b>${esc(host)}</b> confirmed your request for <b>${esc(ws)}</b>! 🎉 ${esc(host)} may also email you about the workshop.`;
+  if (a === 'accept') lead = de ? `gute Nachricht: <b>${esc(host)}</b> hat deine Anfrage für <b>${esc(ws)}</b> bestätigt! 🎉` : `good news: <b>${esc(host)}</b> confirmed your request for <b>${esc(ws)}</b>! 🎉`;
   else if (a === 'decline') lead = de ? `<b>${esc(host)}</b> kann deine Anfrage für <b>${esc(ws)}</b> leider nicht annehmen.` : `unfortunately <b>${esc(host)}</b> can't take your request for <b>${esc(ws)}</b>.`;
   else if (a === 'suggest') lead = de ? `<b>${esc(host)}</b> schlägt dir für <b>${esc(ws)}</b> einen anderen Termin vor${entry.when ? `: <b>${esc(entry.when)}</b>` : ''}.` : `<b>${esc(host)}</b> suggests another time for <b>${esc(ws)}</b>${entry.when ? `: <b>${esc(entry.when)}</b>` : ''}.`;
   else if (a === 'offer') lead = de ? `<b>${esc(host)}</b> hat dir ein Angebot für <b>${esc(ws)}</b> gemacht${entry.total ? `: <b>€${entry.total}</b>${entry.people ? ` für ${entry.people} ${entry.people === 1 ? 'Person' : 'Personen'}` : ''}${entry.date ? ` am ${esc(entry.date)}${entry.time ? ` um ${esc(entry.time)}` : ''}` : ''}` : ''}.` : `<b>${esc(host)}</b> sent you an offer for <b>${esc(ws)}</b>${entry.total ? `: <b>€${entry.total}</b>${entry.people ? ` for ${entry.people} ${entry.people === 1 ? 'person' : 'people'}` : ''}${entry.date ? ` on ${esc(entry.date)}${entry.time ? ` at ${esc(entry.time)}` : ''}` : ''}` : ''}.`;
@@ -2708,10 +2708,12 @@ const mySlugs = async (email) => {
   return [...new Set([...own, ...own.flatMap((s) => LINKED_PAGES[s] ?? [])])];
 };
 
-// The guest's email once a request is booked (Jirel 03.12.26): the host sees
-// it next to the guest's name, for their own reminder and follow-up, as
-// Konfetti and The Makery do. Before that, only through Twiggli; never the phone.
-const BOOKED = ['accepted', 'paid'];
+// The guest's email once a request is PAID (Jirel 03.12.26): the host sees it
+// next to the guest's name, for their own reminder and follow-up, as Konfetti
+// and The Makery do. Paid = paid online (pre-approval) or the held card was
+// charged on accept. A plain accept without payment: only through Twiggli.
+// Never the phone.
+const paidReq = (x) => x.status === 'paid' || (x.status === 'accepted' && x.hold?.settled === 'taken');
 
 export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, cors: false }, async (req, res) => {
   if (!allow(req, res)) return;
@@ -2739,7 +2741,7 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
       // The total the server worked out at the request (as the guest saw it), for every host alike.
       ...(x.quote?.total ? { quote: { total: x.quote.total, n: x.quote.n, unit: x.quote.unit, fee: x.quote.fee ?? 0 } } : {}),
       ...(x.hold ? { hold: { voucher: (x.hold.voucherCents ?? 0) / 100, card: (x.hold.chargeCents ?? 0) / 100, settled: x.hold.settled ?? '' } } : {}),
-      guest: { requests: asked[x.email] ?? 1, cameFrom: String(x.fields?.['Came from'] ?? ''), lang: String(x.fields?.Language ?? ''), ...(BOOKED.includes(x.status) && isEmail(x.email) ? { email: x.email } : {}) },
+      guest: { requests: asked[x.email] ?? 1, cameFrom: String(x.fields?.['Came from'] ?? ''), lang: String(x.fields?.Language ?? ''), ...(paidReq(x) && isEmail(x.email) ? { email: x.email } : {}) },
     };
   }).sort((a, b) => b.createdAt - a.createdAt).slice(0, 200);
   return res.status(200).json({ items });
