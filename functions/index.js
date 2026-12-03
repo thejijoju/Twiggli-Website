@@ -1833,6 +1833,11 @@ const PARTNER_SEED = [
   { slug: 'anne', key: 'partner-creative-photography', title: 'Creative Photography Workshop',
     partner: { on: true, price: 35, min: null, max: 20, duration: '1,5 Std.', needs: 'A closed room with a table and chairs; a projector or screen is ideal for big groups', concept: true,
       about: 'Playful portrait photography with props, poses and colours: in pairs or small groups, the team creates fun and unexpected portraits of each other with their own smartphones. No experience needed.' } },
+  // Angelo's email of 03.12.26 (10:01): offered 40 € as an introductory price for three months (normally 49 €);
+  // Jirel 03.12.26: list at 45 € final price so he does not take a loss (38.25 € for him after 15 %).
+  { slug: 'angelo', key: 'partner-roast-your-own-coffee', title: 'Roast Your Own Coffee',
+    partner: { on: true, price: 45, min: null, max: 20, duration: '1,5 Std.', needs: '', concept: true,
+      about: 'Angelo shows the group how raw green beans turn into coffee: everyone roasts their own beans, tastes the difference and takes a small bag home, light enough for any suitcase. In English or German.' } },
 ];
 /** The site's own key for a title (site/src/data/sessions.ts slugify), so a seeded
  *  listing is the very offer the site and the host's dashboard already show. */
