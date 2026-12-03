@@ -1408,7 +1408,7 @@ const mailGuestFromHost = async (ref, x, entry, pay = null) => {
   const m = maskContact(String(entry.message ?? '').trim(), de ? 'de' : 'en');
   const a = entry.action;
   let lead = '';
-  if (a === 'accept') lead = de ? `gute Nachricht: <b>${esc(host)}</b> hat deine Anfrage für <b>${esc(ws)}</b> bestätigt! 🎉 ${esc(host)} meldet sich vor dem Workshop eventuell noch per E-Mail bei dir.` : `good news: <b>${esc(host)}</b> confirmed your request for <b>${esc(ws)}</b>! 🎉 ${esc(host)} may also email you before the workshop.`;
+  if (a === 'accept') lead = de ? `gute Nachricht: <b>${esc(host)}</b> hat deine Anfrage für <b>${esc(ws)}</b> bestätigt! 🎉 ${esc(host)} meldet sich eventuell noch per E-Mail bei dir.` : `good news: <b>${esc(host)}</b> confirmed your request for <b>${esc(ws)}</b>! 🎉 ${esc(host)} may also email you about the workshop.`;
   else if (a === 'decline') lead = de ? `<b>${esc(host)}</b> kann deine Anfrage für <b>${esc(ws)}</b> leider nicht annehmen.` : `unfortunately <b>${esc(host)}</b> can't take your request for <b>${esc(ws)}</b>.`;
   else if (a === 'suggest') lead = de ? `<b>${esc(host)}</b> schlägt dir für <b>${esc(ws)}</b> einen anderen Termin vor${entry.when ? `: <b>${esc(entry.when)}</b>` : ''}.` : `<b>${esc(host)}</b> suggests another time for <b>${esc(ws)}</b>${entry.when ? `: <b>${esc(entry.when)}</b>` : ''}.`;
   else if (a === 'offer') lead = de ? `<b>${esc(host)}</b> hat dir ein Angebot für <b>${esc(ws)}</b> gemacht${entry.total ? `: <b>€${entry.total}</b>${entry.people ? ` für ${entry.people} ${entry.people === 1 ? 'Person' : 'Personen'}` : ''}${entry.date ? ` am ${esc(entry.date)}${entry.time ? ` um ${esc(entry.time)}` : ''}` : ''}` : ''}.` : `<b>${esc(host)}</b> sent you an offer for <b>${esc(ws)}</b>${entry.total ? `: <b>€${entry.total}</b>${entry.people ? ` for ${entry.people} ${entry.people === 1 ? 'person' : 'people'}` : ''}${entry.date ? ` on ${esc(entry.date)}${entry.time ? ` at ${esc(entry.time)}` : ''}` : ''}` : ''}.`;
@@ -1700,7 +1700,6 @@ const decideHold = async (ref, accepted, by, auto = false) => {
   await settleHold(ref, x, accepted);
   const outcome = accepted ? 'accepted' : auto ? 'expired' : 'declined';
   await ref.update({ status: outcome, thread: FieldValue.arrayUnion({ by, action: accepted ? 'accept' : 'decline', at: Date.now(), ...(auto ? { auto: true } : {}) }) });
-  if (accepted) { try { await mailHostContact(ref); } catch (err) { console.error('mailHostContact hold', ref.id, err?.message); } }
   const where = accepted ? await requestWhere(x) : '';
   try { await mailHoldGuest(x, outcome, where); } catch (err) { console.error('hold guest mail', ref.id, err?.message); }
   const fresh = (await ref.get()).data();
@@ -2709,33 +2708,10 @@ const mySlugs = async (email) => {
   return [...new Set([...own, ...own.flatMap((s) => LINKED_PAGES[s] ?? [])])];
 };
 
-// ── The guest's email once a request is booked (Jirel 03.12.26) ──────────
-// Before, host and guest only talk through Twiggli. Once the host accepted
-// (or the guest paid), the host gets the guest's email for their own
-// reminder and follow-up, as Konfetti and The Makery do. Never the phone.
+// The guest's email once a request is booked (Jirel 03.12.26): the host sees
+// it next to the guest's name, for their own reminder and follow-up, as
+// Konfetti and The Makery do. Before that, only through Twiggli; never the phone.
 const BOOKED = ['accepted', 'paid'];
-const mailHostContact = async (ref) => {
-  const x = (await ref.get()).data();
-  if (!x?.hostSlug || !BOOKED.includes(x.status) || x.contactMailedAt || !isEmail(x.email)) return;
-  const who = await hostContact(x.hostSlug).catch(() => null);
-  const members = await getFirestore().collection('hostMembers').where('slugs', 'array-contains', x.hostSlug).limit(5).get().catch(() => ({ docs: [] }));
-  const to = [...new Set([...(who?.emails ?? []), ...members.docs.map((d) => d.id)].map((e) => String(e).toLowerCase()).filter((e) => isEmail(e) && !ADMINS.includes(e)))];
-  if (!to.length) return;
-  const lang = (await hostPrefs(x.hostSlug)).lang || who?.lang || 'en';
-  const name = String(x.fields?.Name || '').trim() || x.email;
-  const ws = String(x.fields?.Workshop || x.subject || '');
-  const date = String(x.preapproval?.date || x.fields?.Date || '');
-  const T = {
-    de: [`Kontakt für deine Buchung: ${name}`, `Hallo,<br><br>die Buchung von <b>${esc(name)}</b> (${esc(ws)}${date ? `, ${esc(date)}` : ''}) ist bestätigt. Für deine eigene Erinnerung vorher und deine Nachricht danach ist hier die E-Mail-Adresse:<br><br><b>${esc(x.email)}</b><br><br>Bitte nutze sie nur für diesen Workshop. Du findest sie auch in deinem Konto unter Nachrichten.<br><br>Liebe Grüße 💛<br>Jirel, Gründerin @ <b>Twiggli</b>`],
-    fr: [`Contact pour ta réservation : ${name}`, `Coucou,<br><br>la réservation de <b>${esc(name)}</b> (${esc(ws)}${date ? `, ${esc(date)}` : ''}) est confirmée. Pour ton rappel avant l'atelier et ton message après, voici son adresse e-mail :<br><br><b>${esc(x.email)}</b><br><br>Merci de l'utiliser uniquement pour cet atelier. Tu la retrouves aussi dans ton compte, sous Messages.<br><br>Bises 💛<br>Jirel, fondatrice @ <b>Twiggli</b>`],
-    en: [`Contact for your booking: ${name}`, `Hi,<br><br>the booking from <b>${esc(name)}</b> (${esc(ws)}${date ? `, ${esc(date)}` : ''}) is confirmed. For your own reminder before and your message afterwards, here is their email address:<br><br><b>${esc(x.email)}</b><br><br>Please use it for this workshop only. You also find it in your account under Messages.<br><br>Warm regards 💛<br>Jirel, Founder @ <b>Twiggli</b>`],
-  };
-  const [subject, html] = T[lang] ?? T.en;
-  const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
-  await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, replyTo: SENDER, to, bcc: INBOX, subject: `${subject} 📇`,
-    html: `<div style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6;color:#24272e;max-width:560px">${html}</div>` });
-  await ref.update({ contactMailedAt: Date.now() });
-};
 
 export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, cors: false }, async (req, res) => {
   if (!allow(req, res)) return;
@@ -2878,7 +2854,6 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   }
   const status = prepay || offerPay ? 'preapproved' : ACTIONS[action];
   await ref.update({ ...(status ? { status } : {}), thread: FieldValue.arrayUnion(entry) });
-  if (status === 'accepted') { try { await mailHostContact(ref); } catch (err) { console.error('mailHostContact', id, err?.message); } }
   // Jirel sees every answer; the guest is NOT emailed automatically (she
   // decides about that), so she passes it on until then.
   try {
