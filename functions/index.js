@@ -1352,14 +1352,14 @@ const settleHold = async (ref, x, accepted) => {
   }
   const vRef = h.voucherHash ? getFirestore().doc(`voucherCodes/${h.voucherHash}`) : null;
   // What the host is owed for a card hold (Twiggli transfers it): the
-  // charge minus their commission (hostMembers commissionPct, else 15 %).
+  // charge minus their commission (commissionFor: set pct, 0 % first booking, else 15 %).
   let payout = {};
   if (accepted && h.card && h.chargeCents) {
     let pct = DEFAULT_COMMISSION;
     try {
       const m = await getFirestore().collection('hostMembers').where('slugs', 'array-contains', x.hostSlug).limit(5).get();
-      const c = m.docs.map((d) => d.data()?.commissionPct).find((v) => Number.isFinite(v));
-      if (Number.isFinite(c)) pct = Math.max(0, Math.min(30, c));
+      const md = m.docs.map((d) => d.data()).find((d) => Number.isFinite(d?.commissionPct)) ?? m.docs[0]?.data();
+      pct = await commissionFor(md?.slugs?.length ? md.slugs : [x.hostSlug], md, ref.id);
     } catch (err) { console.error('hold commission', ref.id, err?.message); }
     const fee = Math.round(h.chargeCents * pct / 100);
     payout = { 'hold.commissionPct': pct, 'hold.feeCents': fee, 'hold.payoutCents': h.chargeCents - fee, 'hold.payout': 'owed' };
@@ -2946,7 +2946,7 @@ const preapprove = async (ref, x, totalEur, offer = null) => {
   const m = members.docs.find((d) => d.data()?.stripe?.chargesEnabled && /^acct_\w+$/.test(String(d.data().stripe.accountId)));
   if (!m) throw new Error('stripe');
   const md = m.data();
-  const pct = Number.isFinite(md.commissionPct) ? Math.max(0, Math.min(30, md.commissionPct)) : DEFAULT_COMMISSION;
+  const pct = await commissionFor(md.slugs?.length ? md.slugs : [x.hostSlug], md, ref.id);
   const until = Date.now() + PREPAY_HOURS * 3600000;
   const pre = { cents, people: offer?.people || reqPeople(x), account: md.stripe.accountId, hostEmail: m.id, pct, until, at: Date.now(),
     ...(offer?.date ? { date: offer.date } : {}), ...(offer?.time ? { time: offer.time } : {}), ...(offer ? { offer: true } : {}) };
@@ -4538,6 +4538,29 @@ export const publicReviews = onRequest({ region: 'europe-west3', maxInstances: 5
 // so, when guest, host and Jirel get their emails. Commission per host:
 // hostMembers/{email}.commissionPct (0 for a free first booking), else 15.
 const DEFAULT_COMMISSION = 15;
+// First paid booking commission-free (Jirel 03.12.26): 0 % until a host has
+// had one paid booking through Twiggli, then 15 %. A commissionPct set on
+// hostMembers always wins. Hosts whose free first booking happened before
+// this logic existed are listed here so they don't get a second one.
+const FIRST_DONE = new Set(['ceramic-kingdom', 'helka', 'concreare', 'atelier-sinn', 'celina', 'rtmis', 'petitejungle']);
+async function commissionFor(slugs, member, skipRequest = '') {
+  if (Number.isFinite(member?.commissionPct)) return Math.max(0, Math.min(30, member.commissionPct));
+  const list = [...new Set((Array.isArray(slugs) ? slugs : [slugs]).filter(Boolean))].slice(0, 10);
+  if (!list.length || list.some((s) => FIRST_DONE.has(s))) return DEFAULT_COMMISSION;
+  try {
+    const db = getFirestore();
+    for (const slug of list) {
+      const b = await db.collection('bookings').where('slug', '==', slug).limit(300).get();
+      if (b.docs.some((d) => d.data()?.status === 'paid')) return DEFAULT_COMMISSION;
+      const r = await db.collection('formRequests').where('hostSlug', '==', slug).limit(300).get();
+      if (r.docs.some((d) => d.id !== skipRequest && (d.data()?.status === 'paid' || d.data()?.hold?.settled === 'taken'))) return DEFAULT_COMMISSION;
+    }
+    return 0;
+  } catch (err) {
+    console.error('commissionFor', list.join(','), err?.message);
+    return DEFAULT_COMMISSION;
+  }
+}
 const stripeAs = (key, account, path, params) =>
   fetch(`https://api.stripe.com/v1/${path}`, {
     method: params ? 'POST' : 'GET',
@@ -4628,7 +4651,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
       }
     }
   }
-  const pct = Number.isFinite(member.commissionPct) ? Math.max(0, Math.min(30, member.commissionPct)) : DEFAULT_COMMISSION;
+  const pct = await commissionFor(member.slugs?.length ? member.slugs : [ev.slug], member);
   const total = Math.round(ev.price * 100) * people; // whole cents (prices can have cents)
   // A Twiggli voucher (07.11.26): its value comes off the price. The guest
   // pays the rest on the host's Stripe; Twiggli pays the voucher part out to
