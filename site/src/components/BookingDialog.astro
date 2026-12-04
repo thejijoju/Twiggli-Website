@@ -38,8 +38,8 @@ const fmc = lang === 'de'
   ? { qTitle: 'Ton prix', qGroup: 'Prix de groupe', qTravel: 'Déplacement et installation', qTravelFree: 'Déplacement et installation (offert à partir de {n} personnes)', qVat: 'TVA 19 %', qTotal: 'Total', qInclVat: 'TTC', qNet: 'dont {amount} HT', qNoVat: 'Sans TVA (micro-entreprise)', qAsGiven: 'Prix tel qu’indiqué par l’hôte', qNote: 'Tu ne paies rien maintenant. L’hôte confirme la date et le prix.', fmtLegend: 'Quel format ?', fmtFrom: 'à partir de {n} personnes', fmtTo: 'jusqu’à {n} personnes', fmtOther: 'Autre chose / pas encore décidé', fmtNone: 'Aucun format ne convient à {n} personnes ici. Possible à partir de {min} personnes.', fmtTooMany: 'Aucun format ne convient à {n} personnes ici. Possible jusqu’à {max} personnes.', fmtPick: 'Choisis un format, s’il te plaît.', fmtMin: 'Cette offre est réservable à partir de {n} personnes.', fmtMax: 'Cette offre est réservable jusqu’à {n} personnes.' }
   : { qTitle: 'Your price', qGroup: 'Group price', qTravel: 'Travel & set-up', qTravelFree: 'Travel & set-up (included from {n} people)', qVat: 'VAT 19%', qTotal: 'Total', qInclVat: 'incl. VAT', qNet: '{amount} net', qNoVat: 'No VAT (small business)', qAsGiven: 'Price as given by the host', qNote: 'You don’t pay anything yet. The host confirms the date and price.', fmtLegend: 'Which format?', fmtFrom: 'from {n} people', fmtTo: 'up to {n} people', fmtOther: 'Something else / not sure yet', fmtNone: 'No format here fits {n} people. Possible from {min} people.', fmtTooMany: 'No format here fits {n} people. Possible up to {max} people.', fmtPick: 'Please choose a format.', fmtMin: 'This offer can be booked from {n} people.', fmtMax: 'This offer can be booked for up to {n} people.' };
 const vc = lang === 'de'
-  ? { voucherAdd: 'Gutschein hinzufügen', voucherSubtotal: 'Zwischensumme', voucherDiscount: 'Gutschein', voucherTotal: 'Gesamt', voucherRemove: 'Gutschein entfernen', voucherPh: 'Gutscheincode, z. B. TW-AB12-CD34', voucherApply: 'Einlösen', voucherChecking: 'Wird geprüft…', voucherOk: 'Gutschein über {amount} € wird angerechnet', voucherInvalid: 'Diesen Gutscheincode kennen wir leider nicht.', voucherExpired: 'Dieser Gutschein ist abgelaufen.', voucherUsed: 'Dieser Gutschein wurde schon eingelöst.', voucherHost: 'Dieser Gutschein gilt bei einem anderen Gastgeber.', voucherError: 'Das hat gerade nicht geklappt. Schick die Anfrage trotzdem, wir prüfen den Code.', reserveFree: 'Platz reservieren (0 €)', reserveRest: 'Weiter: {amount} reservieren', holdHint: 'Gutschein und Karte werden erst belastet, wenn der Gastgeber bestätigt. Sagt er ab, bleibt alles frei.', holdFailed: 'Die Zahlung konnte gerade nicht starten. Bitte versuch es gleich noch einmal.', cardTitle: 'Bezahlt wird nur, wenn {host} zusagt', cardBody: 'Jetzt werden {amount} nur auf deiner Karte reserviert, nicht abgebucht. {host} bestätigt uns innerhalb von 48 Stunden, ob dein Platz frei ist. Erst dann wird abgebucht und du bist gebucht. Klappt es nicht, wird die Reservierung aufgehoben und du zahlst nichts.', cardTotal: 'Gesamt', cardGo: 'Weiter: {amount} reservieren', cardLede: 'Sag uns, wer kommt. Deine Karte wird nur reserviert, bezahlt wird erst, wenn {host} zusagt.' }
-  : { voucherAdd: 'Add a voucher', voucherSubtotal: 'Subtotal', voucherDiscount: 'Voucher', voucherTotal: 'Total', voucherRemove: 'Remove voucher', voucherPh: 'Voucher code, e.g. TW-AB12-CD34', voucherApply: 'Apply', voucherChecking: 'Checking…', voucherOk: 'Voucher worth €{amount} will be deducted', voucherInvalid: 'We don’t know this voucher code, sorry.', voucherExpired: 'This voucher has expired.', voucherUsed: 'This voucher has already been used.', voucherHost: 'This voucher is for a different host.', voucherError: 'That didn’t work just now. Send the request anyway and we’ll check the code.', reserveFree: 'Reserve your spot (€0)', reserveRest: 'Continue: reserve {amount}', holdHint: 'Your voucher and card are only charged once the host confirms. If they can’t, nothing is taken.', holdFailed: 'The payment could not start just now. Please try again in a moment.', cardTitle: 'You only pay if {host} accepts', cardBody: 'Right now {amount} is only reserved on your card, not charged. {host} confirms to us within 48 hours whether your spot is free. Only then are you charged and booked. If it doesn’t work out, the reservation is released and you pay nothing.', cardTotal: 'Total', cardGo: 'Continue: reserve {amount}', cardLede: 'Tell us who’s coming. Your card is only reserved: you pay once {host} accepts.' };
+  ? { voucherAdd: 'Gutschein hinzufügen', voucherSubtotal: 'Zwischensumme', voucherDiscount: 'Gutschein', voucherTotal: 'Gesamt', voucherRemove: 'Gutschein entfernen', voucherPh: 'Gutscheincode, z. B. TW-AB12-CD34', voucherApply: 'Einlösen', voucherChecking: 'Wird geprüft…', voucherOk: 'Gutschein über {amount} € wird angerechnet', voucherInvalid: 'Diesen Gutscheincode kennen wir leider nicht.', voucherExpired: 'Dieser Gutschein ist abgelaufen.', voucherUsed: 'Dieser Gutschein wurde schon eingelöst.', voucherHost: 'Dieser Gutschein gilt bei einem anderen Gastgeber.', voucherError: 'Das hat gerade nicht geklappt. Schick die Anfrage trotzdem, wir prüfen den Code.', reserveFree: 'Platz reservieren (0 €)', reserveRest: 'Weiter: {amount} reservieren', holdHint: 'Gutschein und Karte werden erst belastet, wenn der Gastgeber bestätigt. Sagt er ab, bleibt alles frei.', holdFailed: 'Die Zahlung konnte gerade nicht starten. Bitte versuch es gleich noch einmal.', cardTitle: 'Bezahlt wird nur, wenn {host} zusagt', cardBody: 'Jetzt werden {amount} nur auf deiner Karte reserviert, nicht abgebucht. {host} bestätigt uns innerhalb von 48 Stunden, ob dein Platz frei ist. Erst dann wird abgebucht und du bist gebucht. Klappt es nicht, wird die Reservierung aufgehoben und du zahlst nichts.', cardTotal: 'Gesamt', cardGo: 'Weiter: {amount} reservieren', cardLede: 'Sag uns, wer kommt. Deine Karte wird nur reserviert, bezahlt wird erst, wenn {host} zusagt.', cardBodyWish: 'Jetzt werden {amount} nur auf deiner Karte reserviert, nicht abgebucht. {host} sagt uns innerhalb von 48 Stunden, ob dein Termin klappt. Schlägt {host} einen anderen Termin vor, entscheidest du: abgebucht wird erst, wenn du ihn annimmst. Klappt es nicht, wird die Reservierung aufgehoben und du zahlst nichts.', payLegend: 'Wie möchtest du zahlen?', payCard: 'Mit Karte (jetzt nur reserviert)', payInvoice: 'Auf Rechnung (Firmen)', invoiceNote: 'Firmenanfragen auf Rechnung prüfen wir kurz persönlich und melden uns dann. Die Rechnung kommt, sobald {host} den Termin bestätigt hat.' }
+  : { voucherAdd: 'Add a voucher', voucherSubtotal: 'Subtotal', voucherDiscount: 'Voucher', voucherTotal: 'Total', voucherRemove: 'Remove voucher', voucherPh: 'Voucher code, e.g. TW-AB12-CD34', voucherApply: 'Apply', voucherChecking: 'Checking…', voucherOk: 'Voucher worth €{amount} will be deducted', voucherInvalid: 'We don’t know this voucher code, sorry.', voucherExpired: 'This voucher has expired.', voucherUsed: 'This voucher has already been used.', voucherHost: 'This voucher is for a different host.', voucherError: 'That didn’t work just now. Send the request anyway and we’ll check the code.', reserveFree: 'Reserve your spot (€0)', reserveRest: 'Continue: reserve {amount}', holdHint: 'Your voucher and card are only charged once the host confirms. If they can’t, nothing is taken.', holdFailed: 'The payment could not start just now. Please try again in a moment.', cardTitle: 'You only pay if {host} accepts', cardBody: 'Right now {amount} is only reserved on your card, not charged. {host} confirms to us within 48 hours whether your spot is free. Only then are you charged and booked. If it doesn’t work out, the reservation is released and you pay nothing.', cardTotal: 'Total', cardGo: 'Continue: reserve {amount}', cardLede: 'Tell us who’s coming. Your card is only reserved: you pay once {host} accepts.', cardBodyWish: 'Right now {amount} is only reserved on your card, not charged. {host} tells us within 48 hours whether your date works. If {host} suggests another date, you decide: you are only charged once you accept it. If it doesn’t work out, the reservation is released and you pay nothing.', payLegend: 'How would you like to pay?', payCard: 'By card (only reserved now)', payInvoice: 'Pay by invoice (companies)', invoiceNote: 'We check company requests paid by invoice personally and then get back to you. The invoice follows once {host} has confirmed the date.' };
 ---
 
 <dialog
@@ -227,6 +227,16 @@ const vc = lang === 'de'
     </div>
     {/* A request to a host without Stripe (Jirel 27.11.26): the card is only
         reserved; charged once the host accepts (functions formRequest, holdDecide). */}
+    {/* A company can ask to pay by invoice instead (Jirel 04.12.26): no card,
+        flagged INVOICE for Jirel to check first (functions formRequest). */}
+    <fieldset class="book-field book-field-wide book-often book-payby" data-book-payby hidden>
+      <legend>{vc.payLegend}</legend>
+      <div class="book-often-chips">
+        <label><input type="radio" name="payBy" value="card" checked /><span>{vc.payCard}</span></label>
+        <label><input type="radio" name="payBy" value="invoice" /><span>{vc.payInvoice}</span></label>
+      </div>
+      <small class="book-hint" data-book-invoice-note hidden></small>
+    </fieldset>
     <div class="book-cardhold" data-book-cardhold hidden>
       <div class="bch-total"><span>{vc.cardTotal}</span><b data-bch-amount></b></div>
       <p class="bch-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span data-bch-title></span></p>
@@ -264,60 +274,6 @@ const vc = lang === 'de'
   function cameFrom() {
     try { return sessionStorage.getItem(SOURCE_KEY) || 'unknown'; } catch { return 'unknown'; }
   }
-
-  // A partner host's own booking page (partners.ts): the link opens as
-  // usual, and our discount code goes to the clipboard on the way, with a
-  // word saying so, so it is ready to paste at their checkout.
-  document.addEventListener('click', (event) => {
-    const link = (event.target as HTMLElement).closest<HTMLElement>('[data-partner-code]');
-    if (!link) return;
-    navigator.clipboard?.writeText(link.dataset.partnerCode ?? '').catch(() => {});
-    const toast = document.createElement('div');
-    toast.className = 'code-toast';
-    toast.setAttribute('role', 'status');
-    toast.textContent = `${link.dataset.partnerCopied ?? ''}: ${link.dataset.partnerCode ?? ''}`;
-    document.body.append(toast);
-    setTimeout(() => toast.remove(), 3500);
-
-    // And a line in our inbox, since the booking itself happens on the
-    // host's site: which session, what it costs and how full it is, from
-    // which page and how the visitor found us — nothing about who they are.
-    // Once per session per page view, however often it is clicked.
-    const d = link.dataset;
-    const key = `${d.partnerHost}|${d.partnerDate}|${d.partnerTime}|${d.partnerTitle}`;
-    if (partnerSent.has(key)) return;
-    partnerSent.add(key);
-    const inbox = document.querySelector<HTMLElement>('[data-book-dialog]')?.dataset.inbox;
-    if (!inbox) return;
-    const host = d.partnerHost ?? '';
-    const name = d.partnerName || host.charAt(0).toUpperCase() + host.slice(1);
-    fetch(formEndpoint, {
-      method: 'POST',
-      keepalive: true,
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        Type: 'Partner booking click',
-        Host: name,
-        Workshop: d.partnerTitle ?? '',
-        Date: d.partnerDate ?? '',
-        Time: d.partnerTime ?? '',
-        'Price per person': d.partnerPrice || 'not listed',
-        'Spots left': d.partnerSpots || 'not listed',
-        Duration: d.partnerDuration ?? '',
-        Area: d.partnerPlace ?? '',
-        Code: d.partnerCode ?? '',
-        'Host booking page': (link as HTMLAnchorElement).href ?? '',
-        'Clicked on': location.href,
-        'Came from': cameFrom(),
-        Device: matchMedia('(pointer: coarse)').matches ? 'phone or tablet' : 'computer',
-        Language: document.documentElement.lang || 'en',
-        _subject: `Booking click: ${name} — ${d.partnerTitle ?? ''}, ${d.partnerDate ?? ''} ${d.partnerTime ?? ''}`.trim(),
-        _template: 'table',
-        _captcha: 'false',
-      }),
-    }).catch(() => {});
-  });
-  const partnerSent = new Set<string>();
 
   const dialog = document.querySelector<HTMLDialogElement>('[data-book-dialog]');
   const form = dialog?.querySelector<HTMLFormElement>('[data-book-form]');
@@ -406,7 +362,7 @@ const vc = lang === 'de'
     const norm = (t: string) => t.toLowerCase().replace(/\s+/g, ' ').trim();
     const fill = (t: string, v: Record<string, string | number>) => Object.entries(v).reduce((a, [k, x]) => a.replaceAll(`{${k}}`, String(x)), String(t ?? ''));
     /** Grey out the formats that don't fit; say why nothing fits; block sending then. */
-    const fmtSync = () => { fmtCheck(); renderQuote(); };
+    const fmtSync = () => { fmtCheck(); renderQuote(); totals(); };
     const fmtCheck = () => {
       if (!people) return;
       const n = Number(people.value) || 0;
@@ -479,26 +435,55 @@ const vc = lang === 'de'
       const m = String(picked.bookPrice ?? '').trim().match(/^(?:€\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*€)(?:\s*(?:·\s*)?(?:p\.\s*P\.|pro Person|per person|pp))?$/i);
       return m ? Number((m[1] ?? m[2]).replace(',', '.')) : NaN;
     };
-    /** The whole price held on the card (cents), on a request for a date at a
-     *  host without Stripe: charged only once the host accepts (Jirel 27.11.26). */
-    const cardPlan = () => {
-      const unit = singlePrice();
+    /** The host's lowest listed price per person, from a range such as "€35–€75 · per person". */
+    const lowPrice = () => {
+      const t = String(picked.bookPrice ?? '');
+      if (/\/\s*(h|std)\b|per hour|pro stunde/i.test(t)) return NaN;
+      const m = t.match(/(\d+(?:[.,]\d{1,2})?)/);
+      return m ? Number(m[1].replace(',', '.')) : NaN;
+    };
+    const invoiceOn = () => picked.book === 'group' && form.querySelector<HTMLInputElement>('input[name="payBy"]:checked')?.value === 'invoice';
+    /** The whole price held on the card (cents), charged only once the host
+     *  accepts (Jirel 27.11.26). Since 04.12.26 also on a date request
+     *  (the guest's own date) and a group request; a group can pick an
+     *  invoice instead (anyCard: the plan as if paying by card). */
+    const cardPlan = (anyCard = false) => {
       const kind = picked.book || 'book';
-      if (voucherOk || picked.bookPay || !picked.bookSlug || !picked.bookDate || picked.bookMinGuests || !['book', 'request'].includes(kind)) return null;
-      if (!dialog.querySelector<HTMLElement>('[data-book-ag]')?.hidden) return null;
+      if (voucherOk || picked.bookPay || !picked.bookSlug || picked.bookMinGuests) return null;
+      if (kind === 'book' || kind === 'request') {
+        const unit = singlePrice();
+        if (!picked.bookDate) return null;
+        if (!dialog.querySelector<HTMLElement>('[data-book-ag]')?.hidden) return null;
+        if (!(Number.isFinite(unit) && unit >= 5)) return null;
+        return { total: Math.round(unit * Math.max(1, Number(people?.value) || 1) * 100) };
+      }
+      if (kind !== 'wish' && kind !== 'group') return null;
+      if (!anyCard && invoiceOn()) return null;
+      const n = Math.max(Number(people?.value) || 0, Number(people?.min) || 1, 1);
+      if (lastQuote && lastQuote.total >= 5) return { total: Math.round(lastQuote.total * 100) };
+      let unit = singlePrice();
+      if (!Number.isFinite(unit)) unit = lowPrice();
       if (!(Number.isFinite(unit) && unit >= 5)) return null;
-      return { total: Math.round(unit * Math.max(1, Number(people?.value) || 1) * 100) };
+      const perGroup = /group|gruppe|groupe/i.test(String(picked.bookPrice ?? '')) && !/per person|pro person|p\.\s*p\.|par personne/i.test(String(picked.bookPrice ?? ''));
+      const atMe = !dialog.querySelector<HTMLElement>('[data-book-ag]')?.hidden && form.querySelector<HTMLInputElement>('input[name="agPlace"]:checked')?.value === 'me';
+      const fee = atMe ? Number(picked.bookAtguest) || 0 : 0;
+      return { total: Math.round(((perGroup ? unit : unit * n) + fee) * 100) };
     };
     const showCard = () => {
+      const payBy = q('[data-book-payby]');
+      if (payBy) payBy.hidden = !(picked.book === 'group' && cardPlan(true));
+      const host = picked.bookHost || (dialog.dataset.lang === 'de' ? 'der Gastgeber' : 'the host');
+      const invNote = q('[data-book-invoice-note]');
+      if (invNote) { invNote.hidden = !(payBy && !payBy.hidden && invoiceOn()); invNote.textContent = copy.invoiceNote.replaceAll('{host}', host); }
       const plan = cardPlan();
       const box = q('[data-book-cardhold]');
       if (box) box.hidden = !plan;
       if (!plan) return null;
       const amt = eur(plan.total / 100);
-      const host = picked.bookHost || (dialog.dataset.lang === 'de' ? 'der Gastgeber' : 'the host');
+      const ownDate = picked.book === 'wish' || picked.book === 'group';
       q('[data-bch-amount]')!.textContent = amt;
       q('[data-bch-title]')!.textContent = copy.cardTitle.replaceAll('{host}', host);
-      q('[data-bch-body]')!.textContent = copy.cardBody.replaceAll('{amount}', amt).replaceAll('{host}', host);
+      q('[data-bch-body]')!.textContent = (ownDate ? copy.cardBodyWish : copy.cardBody).replaceAll('{amount}', amt).replaceAll('{host}', host);
       return plan;
     };
     /** Total and rest (in cents) when a checked voucher pays on a request. */
@@ -554,7 +539,7 @@ const vc = lang === 'de'
     });
     people?.addEventListener('input', totals);
     people?.addEventListener('input', fmtSync);
-    form.addEventListener('change', (ev) => { const t = ev.target as HTMLInputElement; if (t.name === 'format' || t.name === 'place') renderQuote(); });
+    form.addEventListener('change', (ev) => { const t = ev.target as HTMLInputElement; if (t.name === 'format' || t.name === 'place') renderQuote(); if (['format', 'place', 'payBy', 'agPlace'].includes(t.name)) totals(); });
     voucherIn?.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); checkVoucher(); } });
 
     const payCopy = () => (dialog.dataset.lang === 'de'
@@ -700,6 +685,7 @@ const vc = lang === 'de'
       if (voucherIn) voucherIn.value = '';
       voucherOk = null; note('');
       if (applyBtn) applyBtn.disabled = true;
+      form.querySelectorAll<HTMLInputElement>('input[name="payBy"]').forEach((r) => { r.checked = r.value === 'card'; });
       showApplied();
       if (error) error.hidden = true;
       form.hidden = false;
@@ -786,6 +772,7 @@ const vc = lang === 'de'
           'Voucher code': voucherOk?.code ?? (voucherIn?.value.trim().toUpperCase() ?? ''),
           'Voucher value': voucherOk ? `€${voucherOk.balance}` : 'not checked on the page',
         } : {}),
+        ...(invoiceOn() && cardPlan(true) ? { 'Pay by': 'Invoice (company)' } : {}),
         'Host booking page': picked.bookLink ?? '',
         'Sent from': location.href,
         'Came from': cameFrom(),
@@ -844,6 +831,8 @@ const vc = lang === 'de'
             ...(holdPlan() ? { _voucherHold: true, _totalCents: holdPlan()!.total, _back: location.href } : {}),
             // No voucher, host without Stripe: the whole price held on the card.
             ...(!holdPlan() && cardPlan() ? { _cardHold: true, _totalCents: cardPlan()!.total, _back: location.href } : {}),
+            // A company paying by invoice: no card; Jirel checks it first.
+            ...(invoiceOn() && cardPlan(true) ? { _invoice: true } : {}),
           }),
         });
         const out = await res.json().catch(() => ({}));

@@ -6800,7 +6800,7 @@ const fields = [
           if (!d.value) { err.textContent = t.suggestWhen; d.focus(); return; }
           const when = `${new Date(`${d.value}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}${tm.value ? ` ${tm.value}` : ''}`;
           dlg.close();
-          void send(r, 'suggest', { when, message: m.value.trim() }, note, all);
+          void send(r, 'suggest', { when, date: d.value, time: tm.value, message: m.value.trim() }, note, all);
         });
         body.replaceChildren(el('h2', 'ib-offer-h', t.suggest), el('p', 'ib-hint', t.suggestWhen), row, mbox, err, go);
         dlg.showModal();
