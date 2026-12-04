@@ -906,7 +906,11 @@ export const formRequest = onRequest(
     if (!allow(req, res)) return;
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     if (body._honey) return res.status(200).json({ success: 'true' }); // bots fill the hidden field
-    const subject = text(body._subject, 300) || 'Message from twiggli.com';
+    // A company asking to pay by invoice (Jirel 04.12.26): no card held. The
+    // subject says INVOICE so Jirel can vet the company first, and the host
+    // does not get it until she forwards it herself.
+    const invoice = body._invoice === true;
+    const subject = `${invoice ? 'INVOICE · ' : ''}${text(body._subject, 300) || 'Message from twiggli.com'}`;
     const email = text(body.email, 200);
     // The visitor's fields, as sent: FormSubmit's own keys (_subject, …) left out.
     const fields = Object.fromEntries(
@@ -974,13 +978,16 @@ export const formRequest = onRequest(
     }
 
     // Saved first, so a request is never lost even if the email fails.
-    const hostSlug = SLUG.test(String(body._hostSlug ?? '')) ? String(body._hostSlug) : '';
+    const invoiceFor = invoice && SLUG.test(String(body._hostSlug ?? '')) ? String(body._hostSlug) : '';
+    const hostSlug = !invoice && SLUG.test(String(body._hostSlug ?? '')) ? String(body._hostSlug) : '';
+    if (invoice) fields.Payment = `INVOICE (company): no card held. NOT passed to the host${invoiceFor ? ` (${invoiceFor})` : ''} yet: check the company, then forward it by hand.`;
     const doc = await getFirestore().collection('formRequests').add({
       subject, email, fields, origin: req.get('origin') ?? '', createdAt: FieldValue.serverTimestamp(), mailed: false,
       ...(duplicateOf ? { duplicateOf } : {}),
       ...(quote ? { quote } : {}),
       // A request for one host lands in their Messages (hostInbox).
       ...(hostSlug && !duplicateOf ? { hostSlug, status: 'pending', thread: [] } : {}),
+      ...(invoiceFor ? { invoiceFor } : {}),
     });
     if (duplicateOf) return res.status(200).json({ success: 'true', id: doc.id, duplicate: true });
     if (voucherHash) {
@@ -1421,7 +1428,7 @@ const relaySend = async (ref, { to, subject, html, text: body, inReplyTo }) => {
 const quoteBox = (m) => `<p style="margin:0 0 14px;padding:10px 14px;border-left:3px solid #6A3EEC;background:#f6f2ff;white-space:pre-wrap">${esc(m)}</p>`;
 
 /** The host's answer, to the guest (from Twiggli, in the guest's language). */
-const mailGuestFromHost = async (ref, x, entry, pay = null) => {
+const mailGuestFromHost = async (ref, x, entry, pay = null, confirm = null) => {
   if (!isEmail(x.email)) return;
   const de = reqLang(x) === 'de';
   const first_ = String(x.fields?.Name ?? '').split(/\s+/)[0] || (de ? 'du' : 'there');
@@ -1439,7 +1446,12 @@ const mailGuestFromHost = async (ref, x, entry, pay = null) => {
   if (a === 'accept') where = await requestWhere(x);
   const tail = de ? `Antworte einfach auf diese E-Mail, wir geben deine Antwort direkt an ${esc(host)} weiter.` : `Just reply to this email and we'll pass your answer straight on to ${esc(host)}.`;
   // An offer the guest can take straight away: pay on Twiggli (host's Stripe).
-  const payBox = pay ? `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Angebot annehmen &amp; bezahlen' : 'Accept &amp; pay'}</a></p><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${de ? `Bezahlen ist bis ${esc(pay.until)} möglich, sicher über Stripe. Danach ist dein Platz fest gebucht.` : `You can pay until ${esc(pay.until)}, securely with Stripe. Then your place is booked for sure.`}</p>` : '';
+  const payBox = pay ? `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Angebot annehmen &amp; bezahlen' : 'Accept &amp; pay'}</a></p><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${de ? `Bezahlen ist bis ${esc(pay.until)} möglich, sicher über Stripe. Danach ist dein Platz fest gebucht.` : `You can pay until ${esc(pay.until)}, securely with Stripe. Then your place is booked for sure.`}</p>`
+    // A card already held, and the host proposes another date (Jirel 04.12.26):
+    // charged only once the guest says yes to it.
+    : confirm ? `<p style="margin:4px 0 22px"><a href="${confirm.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Ja, dieser Termin passt' : 'Yes, this date works'}</a></p><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${de
+      ? `Erst wenn du bestätigst, werden ${eurStr(x.hold?.chargeCents ?? 0)} von deiner Karte abgebucht (sie sind dort schon reserviert), und dein Platz ist fest gebucht. Passt der Termin nicht, antworte einfach auf diese E-Mail. Ohne deine Bestätigung wird die Reservierung nach ${HOLD_ANSWER_HOURS} Stunden aufgehoben und nichts abgebucht.`
+      : `Only once you confirm is ${eurStr(x.hold?.chargeCents ?? 0)} charged to your card (it is already reserved there), and your place is booked. If the date doesn't work, just reply to this email. Without your confirmation the reservation is released after ${HOLD_ANSWER_HOURS} hours and nothing is charged.`}</p>` : '';
   const cancel = a === 'decline' || x.status === 'paid' ? '' : cancelLine(await cancelLink(ref.id), de);
   const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${payBox}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>${cancel ? `<br><br>${cancel}` : ''}`);
   const subject = de ? `${host}: ${a === 'accept' ? 'Zusage' : a === 'decline' ? 'Absage' : a === 'offer' ? 'Angebot' : 'Nachricht'} zu ${ws}` : `${host}: ${a === 'accept' ? 'confirmed' : a === 'decline' ? 'declined' : a === 'offer' ? 'offer' : 'message'} about ${ws}`;
@@ -1694,6 +1706,9 @@ const mailHoldGuest = async (x, outcome, where) => {
     : outcome === 'declined'
     ? (de ? `leider kann ${esc(host)} ${what} nicht anbieten. <b>Es wurde nichts abgebucht</b>: die Reservierung auf deiner Karte ist aufgehoben (je nach Bank verschwindet sie in ein paar Tagen aus deiner Übersicht).<br><br>Antworte gern auf diese E-Mail, dann suchen wir dir einen anderen Termin oder einen ähnlichen Workshop.`
       : `unfortunately ${esc(host)} can't offer ${what}. <b>Nothing was charged</b>: the reservation on your card is released (depending on your bank, it disappears from your statement within a few days).<br><br>Just reply to this email and we'll help you find another date or a similar workshop.`)
+    : x.hold?.suggested
+    ? (de ? `den neuen Termin von ${esc(host)} für <b>${esc(ws)}</b> hast du nicht innerhalb von ${HOLD_ANSWER_HOURS} Stunden bestätigt. <b>Es wurde nichts abgebucht</b>: die Reservierung auf deiner Karte ist aufgehoben.<br><br>Antworte gern auf diese E-Mail, wenn du doch noch kommen möchtest.`
+      : `you didn't confirm ${esc(host)}'s new date for <b>${esc(ws)}</b> within ${HOLD_ANSWER_HOURS} hours. <b>Nothing was charged</b>: the reservation on your card is released.<br><br>Just reply to this email if you'd still like to come.`)
     : (de ? `${esc(host)} hat deine Anfrage für ${what} leider nicht rechtzeitig bestätigt. <b>Es wurde nichts abgebucht</b>: die Reservierung auf deiner Karte ist aufgehoben.<br><br>Antworte gern auf diese E-Mail, dann fragen wir für dich nach oder finden einen anderen Termin.`
       : `${esc(host)} didn't confirm your request for ${what} in time. <b>Nothing was charged</b>: the reservation on your card is released.<br><br>Just reply to this email and we'll follow up for you or find you another date.`);
   const subject = ok
@@ -1741,12 +1756,44 @@ export const holdDecide = onRequest({ region: 'europe-west3', secrets: [STRIPE_S
   const q = req.method === 'POST' ? { ...req.query, ...(req.body ?? {}) } : req.query;
   const id = String(q.r ?? ''); const act = String(q.a ?? ''); const k = String(q.k ?? '');
   const page = (msg, form = '') => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><div style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:12vh auto;padding:0 20px;font-size:16px;line-height:1.6;color:#24272e"><p style="font-size:22px;font-weight:bold;color:#6a3eec">Twiggli</p>${msg}${form}</div>`);
-  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !['accept', 'decline'].includes(act) || !/^[0-9a-f]{64}$/.test(k)) return page('<p>This link is not valid.</p>');
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !['accept', 'decline', 'guest'].includes(act) || !/^[0-9a-f]{64}$/.test(k)) return page('<p>This link is not valid.</p>');
   const a = Buffer.from(sign(await approveKey(), `decide-${act}`, id)); const b = Buffer.from(k);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return page('<p>This link is not valid.</p>');
   const ref = getFirestore().doc(`formRequests/${id}`);
   const x = (await ref.get()).data();
   if (!x?.hold?.card) return page('<p>This request no longer exists.</p>');
+  // The guest's yes to the host's other date (a=guest, Jirel 04.12.26):
+  // only then is the held card charged.
+  if (act === 'guest') {
+    const de = reqLang(x) === 'de';
+    const G = (d, e) => (de ? d : e);
+    const sg = x.hold.suggested;
+    const ws = esc(String(x.fields?.Workshop ?? ''));
+    const whenTxt = esc(sg?.when || [sg?.date, sg?.time].filter(Boolean).join(' '));
+    if (x.hold.settled) return page(`<p>${x.hold.settled === 'taken' ? G('Du bist schon gebucht. Bis bald!', 'You are already booked. See you soon!') : G('Diese Anfrage ist schon abgeschlossen. Es wurde nichts abgebucht.', 'This request is already closed. Nothing was charged.')}</p>`);
+    if (!sg) return page(`<p>${G('Hier gibt es keinen neuen Termin zu bestätigen. Schreib uns gern an hello@twiggli.com.', 'There is no new date to confirm here. Feel free to write to hello@twiggli.com.')}</p>`);
+    if (req.method !== 'POST') {
+      return page(`<p>${G(`<b>${ws}</b>${whenTxt ? ` am <b>${whenTxt}</b>` : ''} bestätigen? Dann werden ${eurStr(x.hold.chargeCents)} von deiner Karte abgebucht und dein Platz ist fest gebucht.`, `Confirm <b>${ws}</b>${whenTxt ? ` on <b>${whenTxt}</b>` : ''}? Then ${eurStr(x.hold.chargeCents)} is charged to your card and your place is booked.`)}</p>`,
+        `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="guest"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:#6a3eec;color:#fff;border:0;padding:12px 22px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${G('Ja, buchen', 'Yes, book it')}</button></form>`);
+    }
+    try {
+      if (sg.date || sg.time || sg.when) {
+        await ref.update({
+          ...(sg.date ? { 'fields.Date': `${sg.date} (agreed with the host)` } : sg.when ? { 'fields.Date': `${sg.when} (agreed with the host)` } : {}),
+          ...(sg.time ? { 'fields.Time': sg.time } : {}),
+          'hold.suggested.ok': Date.now(),
+        });
+      }
+      const out = await decideHold(ref, true, 'guest (confirmed the host\'s date)');
+      try {
+        await mailHostFromGuest(ref, x, `${whenTxt ? `${sg.when || [sg.date, sg.time].filter(Boolean).join(' ')}: ` : ''}Ja, der Termin passt. / Yes, this date works.\n\n(Twiggli: Die Karte ist jetzt belastet, die Buchung steht. / The card is now charged, the booking is confirmed.)`);
+      } catch (err) { console.error('holdDecide guest host mail', id, err?.message); }
+      return page(`<p>${out === 'accepted' ? G('Danke! Du bist gebucht, die Bestätigung kommt gleich per E-Mail. 🎉', 'Thank you! You are booked, the confirmation is on its way by email. 🎉') : G('Diese Anfrage ist schon abgeschlossen. Es wurde nichts abgebucht.', 'This request is already closed. Nothing was charged.')}</p>`);
+    } catch (err) {
+      console.error('holdDecide guest', id, err?.message);
+      return page(`<p>${G('Das hat leider nicht geklappt (die Reservierung auf der Karte ist evtl. abgelaufen). Bitte schreib kurz an hello@twiggli.com.', 'Sorry, that didn’t work (the card reservation may have lapsed). Please write to hello@twiggli.com.')}</p>`);
+    }
+  }
   const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || HOST_LANG[x.hostSlug] || 'de';
   const L = (de, en, fr) => (lang === 'de' ? de : lang === 'fr' ? fr : en);
   const guest = esc(String(x.fields?.Name ?? '').split(/\s+/)[0] || 'the guest');
@@ -1754,6 +1801,9 @@ export const holdDecide = onRequest({ region: 'europe-west3', secrets: [STRIPE_S
   const iso = reqIso(x);
   if (x.hold.settled) {
     return page(`<p>${x.hold.settled === 'taken' ? L('Diese Anfrage hast du schon angenommen. Danke!', 'You already accepted this request. Thank you!', 'Tu as déjà accepté cette demande. Merci !') : L('Diese Anfrage ist schon abgeschlossen (abgelehnt oder abgelaufen). Es wurde nichts abgebucht.', 'This request is already closed (declined or lapsed). Nothing was charged.', 'Cette demande est déjà close (refusée ou expirée). Rien n’a été débité.')}</p>`);
+  }
+  if (act === 'accept' && x.hold.suggested) {
+    return page(`<p>${L('Du hast einen anderen Termin vorgeschlagen. Sobald der Gast ihn bestätigt, wird die Karte belastet und du bekommst Bescheid.', 'You suggested another date. As soon as the guest confirms it, the card is charged and you hear from us.', 'Tu as proposé une autre date. Dès que la personne la confirme, la carte est débitée et tu es prévenu·e.')}</p>`);
   }
   if (req.method !== 'POST') {
     const btn = act === 'accept' ? L('Ja, annehmen', 'Yes, accept', 'Oui, accepter') : L('Ablehnen', 'Decline', 'Refuser');
@@ -1919,12 +1969,21 @@ export const partnerSeed = onCron({ schedule: 'every 60 minutes', timeZone: 'Eur
 });
 
 export const holdCheck = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD], maxInstances: 1 }, async () => {
-  const snap = await getFirestore().collection('formRequests').where('status', '==', 'pending').get();
+  const snap = await getFirestore().collection('formRequests').where('status', 'in', ['pending', 'suggested', 'offered']).get();
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
   for (const d of snap.docs) {
     const x = d.data();
     const h = x.hold;
     if (!h?.card || h.settled || !h.paymentIntent) continue;
+    // Another date offered on a held card: the guest has HOLD_ANSWER_HOURS to say yes.
+    if (h.suggested) {
+      const sIso = h.suggested.date || reqIso(x);
+      if (Date.now() - (h.suggested.at ?? 0) > HOLD_ANSWER_HOURS * 3600000 || (sIso && sIso < today)) {
+        try { await decideHold(d.ref, false, 'Twiggli (guest did not confirm the new date in time)', true); } catch (err) { console.error('holdCheck release (suggested)', d.id, err?.message); }
+      }
+      continue;
+    }
+    if (x.status !== 'pending') continue;
     const age = Date.now() - (h.at ?? 0);
     const iso = reqIso(x);
     if (age > HOLD_ANSWER_HOURS * 3600000 || (iso && iso < today)) {
@@ -2829,6 +2888,11 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
     await ref.update({ status: 'closed', thread: FieldValue.arrayUnion({ by: email, action: 'close', at: Date.now(), ...(message ? { message } : {}) }) });
     return res.status(200).json({ status: 'closed' });
   }
+  // The host proposed another date on a held card: only the guest's yes
+  // charges it (holdDecide a=guest). Jirel can still accept for them.
+  if (x.hold?.card && !x.hold.settled && action === 'accept' && x.hold.suggested && !ADMINS.includes(email)) {
+    return res.status(409).json({ error: 'guest', message: 'Waiting for the guest to confirm the new date. Their card is charged as soon as they do.' });
+  }
   // A card hold (host without Stripe): the same as the email link: charged
   // on accept, released on decline, the guest is told either way.
   if (x.hold?.card && (action === 'accept' || action === 'decline')) {
@@ -2855,6 +2919,11 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   }
   const entry = { by: email, action, message, when, at: Date.now(), ...(prepay ? { prepay: true, total: prepay.cents / 100 } : {}),
     ...(action === 'offer' && price > 0 && price < 10000 ? { price } : {}), ...(action === 'decline' && reason ? { reason } : {}),
+    // Another date, as the dashboard picks it (for a held card: what the guest confirms).
+    ...(action === 'suggest' ? {
+      date: /^\d{4}-\d\d-\d\d$/.test(String(req.body?.date ?? '')) ? String(req.body.date) : '',
+      time: /^\d\d:\d\d$/.test(String(req.body?.time ?? '')) ? String(req.body.time) : '',
+    } : {}),
     // The offer in full: which workshop, when, for how many, at what total.
     ...(action === 'offer' ? {
       workshop: text(req.body?.workshop, 160),
@@ -2876,6 +2945,16 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
       entry.payable = true;
     } catch (err) { entry.payable = false; entry.why = String(err?.message ?? 'offer'); }
   }
+  // A held card and another date or an offer (Jirel 04.12.26): the guest
+  // gets a "Yes, this date works" button; their yes charges the card. An
+  // offer for a different total than the one held is left to Jirel.
+  let holdAsk = null;
+  if (x.hold?.card && !x.hold.settled && (action === 'suggest' || action === 'offer')) {
+    if (!entry.total || Math.round(entry.total * 100) === x.hold.chargeCents) {
+      await ref.update({ 'hold.suggested': { at: Date.now(), when: entry.when || '', date: entry.date || '', time: entry.time || '' } });
+      holdAsk = { link: `${FUNCTIONS_URL}/holdDecide?r=${ref.id}&a=guest&k=${sign(await approveKey(), 'decide-guest', ref.id)}` };
+    } else entry.why = `the offered total differs from the ${eurStr(x.hold.chargeCents)} held on the card: sort the payment out by hand`;
+  }
   const status = prepay || offerPay ? 'preapproved' : ACTIONS[action];
   await ref.update({ ...(status ? { status } : {}), thread: FieldValue.arrayUnion(entry) });
   // Jirel sees every answer; the guest is NOT emailed automatically (she
@@ -2894,7 +2973,7 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
     await mailJirel({
       subject: `Host ${prepay ? 'pre-approved (payment link sent to the guest)' : ACTIONS[action] || 'wrote'}: ${x.subject}`,
       replyTo: isEmail(x.email) ? x.email : undefined,
-      text: `${email} ${ACTIONS[action] || 'sent a message about'} the request from ${guest}.${when ? `\nSuggested time: ${when}` : ''}${entry.workshop ? `\nWorkshop: ${entry.workshop}` : ''}${entry.people ? `\nPeople: ${entry.people}` : ''}${entry.extras?.length ? `\nExtras: ${entry.extras.map((x) => `${x.name || 'extra'} €${x.amt}`).join(', ')}` : ''}${entry.total ? `\nOffered total: €${entry.total}` : ''}${entry.price ? ` (€${entry.price} per person)` : ''}${entry.reason ? `\nReason (not for the guest): ${entry.reason}` : ''}${message ? `\nMessage: ${message}` : ''}\n\nGuest: ${x.email || 'no email'}${where ? `\n\nFor the guest (full address, only now they are booked):\n${where}` : ''}`,
+      text: `${email} ${ACTIONS[action] || 'sent a message about'} the request from ${guest}.${when ? `\nSuggested time: ${when}` : ''}${entry.workshop ? `\nWorkshop: ${entry.workshop}` : ''}${entry.people ? `\nPeople: ${entry.people}` : ''}${entry.extras?.length ? `\nExtras: ${entry.extras.map((x) => `${x.name || 'extra'} €${x.amt}`).join(', ')}` : ''}${entry.total ? `\nOffered total: €${entry.total}` : ''}${entry.price ? ` (€${entry.price} per person)` : ''}${entry.reason ? `\nReason (not for the guest): ${entry.reason}` : ''}${message ? `\nMessage: ${message}` : ''}${holdAsk ? `\n\nCARD HELD (${eurStr(x.hold.chargeCents)}): the guest got a "Yes, this date works" button. Their yes charges the card; no yes within ${HOLD_ANSWER_HOURS} h releases it.` : x.hold?.card && entry.why ? `\n\nCARD HELD: ${entry.why}.` : ''}\n\nGuest: ${x.email || 'no email'}${where ? `\n\nFor the guest (full address, only now they are booked):\n${where}` : ''}`,
     });
   } catch (err) { console.error('hostReply note failed', err?.message); }
   // The guest hears it straight away, through Twiggli (Jirel 27.11.26).
@@ -2918,8 +2997,9 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
       await ref.update({ declineMailedAt: Date.now() }).catch(() => {});
     }
   }
-  if (!prepay && !x.hold?.card && !skipGuest) {
-    try { await mailGuestFromHost(ref, x, entry, offerPay); } catch (err) { console.error('mailGuestFromHost', id, err?.message); }
+  // A held card's accept and decline returned above (decideHold mails the guest).
+  if (!prepay && !skipGuest) {
+    try { await mailGuestFromHost(ref, x, entry, offerPay, holdAsk); } catch (err) { console.error('mailGuestFromHost', id, err?.message); }
   }
   return res.status(200).json({ status, ...(action === 'offer' ? { payable: !!offerPay, why: entry.why ?? '' } : {}) });
 });

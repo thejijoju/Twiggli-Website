@@ -27,7 +27,6 @@ const placesLeft = (w: { slug: string; date: string; time?: string; spots?: numb
 };
 import { hostDates } from './hostDates.ts';
 import { preview } from './hosts/preview.ts';
-import { partnerCodes, type PartnerCode } from './partners.ts';
 
 
 export type Session = {
@@ -94,10 +93,6 @@ export type Session = {
   /** How many are confirmed for it (availability.ts); the card shows a row
    *  of faces and the number from GOING_MIN upward. */
   going?: number;
-  /** A host we have a discount code with, on a date bookable on their own
-   *  site (partners.ts): the card links there and shows the code instead
-   *  of opening the request form. */
-  partner?: PartnerCode;
   /** The one thing that sells this workshop, in two or three words — see
    *  workshopUsps in content.ts. Absent for most. */
   usp?: string;
@@ -582,7 +577,6 @@ function liveSessions(hosts: Host[], lang: Lang): Session[] {
       ...(w.waitingList || (!w.soldOut && placesLeft(w) === 0) ? { waitingList: true } : {}),
       ...(!w.soldOut && placesLeft(w) !== 0 && availabilityNotes[`${w.slug}|${w.date}|${w.time}`]?.almostFull ? { almostFull: true } : {}),
       ...((availabilityNotes[`${w.slug}|${w.date}|${w.time}`]?.going ?? availabilityNotes[`${w.slug}|${w.date}|${w.time}`]?.booked) ? { going: availabilityNotes[`${w.slug}|${w.date}|${w.time}`].going ?? availabilityNotes[`${w.slug}|${w.date}|${w.time}`].booked } : {}),
-      ...(partnerCodes[w.slug] && !offSite.has(w) && !w.request ? { partner: partnerCodes[w.slug] } : {}),
       source: source.get(w) ?? 'feed',
       // Where: a dashboard date says so itself; weekly classes (and dates taken over from them) are at her studio.
       ...(w.atGuest ? { where: AT_GUEST[lang] }
@@ -676,7 +670,6 @@ function withListingEdit(s: Session, today: number, lang: Lang): Session {
   // dates decided this already, with their own choice first).
   if (e.booking === 'request' && s.source !== 'account') {
     out.request = true;
-    delete out.partner;
   }
   return out;
 }

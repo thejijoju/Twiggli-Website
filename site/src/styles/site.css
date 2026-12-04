@@ -4821,6 +4821,7 @@ html.map-locked { overflow: hidden; }
 /* Card held for a host without Stripe: calm, says plainly nothing is charged now. */
 .book-cardhold { margin: 4px 0 14px; padding: 12px 14px; border-radius: 12px; background: #f6f2ff; }
 .book-cardhold[hidden] { display: none; }
+.book-payby { margin: 4px 0 12px; }
 .bch-total { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; color: #454a50; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #e6defc; }
 .bch-total b { font-size: 16px; color: #24272e; }
 .bch-title { display: flex; gap: 6px; align-items: center; margin: 0 0 4px; font-size: 14px; font-weight: 600; color: #6A3EEC; }
