@@ -392,6 +392,20 @@ const fields = [
                 <button type="button" class="hd-item" data-vc-save>{L('Gutschein anlegen', 'Add voucher', 'Ajouter le bon')}</button>
                 <p class="ha-adm-note" data-vc-msg role="status"></p>
               </div>
+              {/* Jirel only: a review that came by email goes straight onto the host's page (functions reviewAdd), the host is told by email and in Twiggli Support. First name only. */}
+              <div class="tp-adm vc-adm" data-rv-adm hidden>
+                <b class="tp-adm-l">{L('Bewertung eintragen', 'Add a review', 'Ajouter un avis')}</b>
+                <label class="vc-f"><span>Host</span><select data-rv-host></select></label>
+                <div class="vc-row">
+                  <label class="vc-f"><span>{L('Sterne', 'Stars', 'Étoiles')}</span><select data-rv-stars><option value="5">5 ★</option><option value="4">4 ★</option><option value="3">3 ★</option><option value="2">2 ★</option><option value="1">1 ★</option></select></label>
+                  <label class="vc-f"><span>{L('Monat', 'Month', 'Mois')}</span><input data-rv-month type="month" /></label>
+                </div>
+                <label class="vc-f"><span>{L('Vorname des Gasts', 'Guest first name', 'Prénom')}</span><input data-rv-name maxlength="60" /></label>
+                <label class="vc-f"><span>{L('Workshop (optional)', 'Workshop (optional)', 'Atelier (facultatif)')}</span><input data-rv-ws maxlength="160" /></label>
+                <label class="vc-f"><span>{L('Text', 'Text', 'Texte')}</span><textarea data-rv-text rows="4" maxlength="1200"></textarea></label>
+                <button type="button" class="hd-item" data-rv-save>{L('Bewertung veröffentlichen', 'Publish review', 'Publier l’avis')}</button>
+                <p class="ha-adm-note" data-rv-msg role="status"></p>
+              </div>
               <hr class="hd-menu-sep" />
               <button type="button" class="hd-item hd-out" data-ha-signout><span>{t.signOut}</span><svg class="hd-door" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4h3a2 2 0 0 1 2 2v14"/><path d="M2 20h3"/><path d="M13 20h9"/><path d="M10 12v.01"/><path d="M13 4.56v16.16a1 1 0 0 1-1.24.97L5 20V5.56a2 2 0 0 1 1.52-1.94l4-1A2 2 0 0 1 13 4.56z"/></svg></button>
             </div>
@@ -3192,6 +3206,7 @@ const fields = [
       const paintAdminNotes = () => {
         $('[data-tp-adm]').hidden = !isAdmin;
         $('[data-vc-adm]').hidden = !isAdmin;
+        $('[data-rv-adm]').hidden = !isAdmin;
         if (!isAdmin) return;
         $('[data-tp-note-list]').replaceChildren(...tipNotes.map((n) => {
           const li = el('li', '', n.text);
@@ -5748,6 +5763,33 @@ const fields = [
             $<HTMLInputElement>('[data-vc-code]').value = '';
           } catch (err) {
             msg.textContent = String(err).includes('409') ? TL('Diesen Code gibt es schon.', 'This code already exists.', 'Ce code existe déjà.') : TL('Hat nicht geklappt, bitte nochmal.', 'Didn’t work, please try again.', 'Ça n’a pas marché, réessaie.');
+          }
+        });
+      }
+      // ── Admin: a review that came by email (Jirel 05.12.26) ──────────────
+      {
+        const rvHost = $<HTMLSelectElement>('[data-rv-host]');
+        rvHost.replaceChildren(new Option('—', ''),
+          ...Object.keys(hosts).sort((a, b) => hosts[a].name.localeCompare(hosts[b].name)).map((s) => new Option(hostLabel(s), s)));
+        const rvMonth = $<HTMLInputElement>('[data-rv-month]');
+        rvMonth.value = new Date().toISOString().slice(0, 7);
+        $('[data-rv-save]').addEventListener('click', async () => {
+          const msg = $('[data-rv-msg]');
+          const host = rvHost.value;
+          const text = $<HTMLTextAreaElement>('[data-rv-text]').value.trim();
+          const name = $<HTMLInputElement>('[data-rv-name]').value.trim().split(/\s+/)[0] || '';
+          if (!host || text.length < 3) { msg.textContent = TL('Bitte Host und Text ausfüllen.', 'Please pick a host and add the text.', 'Merci de choisir l’hôte et d’ajouter le texte.'); return; }
+          msg.textContent = '…';
+          try {
+            const r = await api('reviewAdd', { host, hostName: hosts[host]?.name || '', stars: Number($<HTMLSelectElement>('[data-rv-stars]').value), text, name, workshop: $<HTMLInputElement>('[data-rv-ws]').value.trim(), month: rvMonth.value });
+            msg.textContent = r?.hostTold === false
+              ? TL('✓ Veröffentlicht, aber die Mail an den Host hat nicht geklappt.', '✓ Published, but the email to the host failed.', '✓ Publié, mais le mail à l’hôte a échoué.')
+              : TL('✓ Veröffentlicht. Der Host hat eine Mail und eine Nachricht im Konto. Zum Entfernen: Link in deiner Mail.', '✓ Published. The host got an email and a note in their account. To remove it: link in your email.', '✓ Publié. L’hôte a reçu un mail et un message. Pour retirer : lien dans ton mail.');
+            $<HTMLTextAreaElement>('[data-rv-text]').value = '';
+            $<HTMLInputElement>('[data-rv-name]').value = '';
+            $<HTMLInputElement>('[data-rv-ws]').value = '';
+          } catch {
+            msg.textContent = TL('Hat nicht geklappt, bitte nochmal.', 'Didn’t work, please try again.', 'Ça n’a pas marché, réessaie.');
           }
         });
       }
@@ -8762,7 +8804,7 @@ const fields = [
   .ha-adm-invite { display: grid; gap: 4px; }
   .vc-adm { display: grid; gap: 6px; }
   .vc-f { display: grid; gap: 2px; font-size: 0.78rem; color: #555; }
-  .vc-f input, .vc-f select { font: inherit; font-size: 0.84rem; padding: 6px 8px; border: 1px solid rgba(0, 0, 0, 0.16); border-radius: 8px; width: 100%; box-sizing: border-box; }
+  .vc-f input, .vc-f select, .vc-f textarea { font: inherit; font-size: 0.84rem; padding: 6px 8px; border: 1px solid rgba(0, 0, 0, 0.16); border-radius: 8px; width: 100%; box-sizing: border-box; }
   .vc-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .ha-adm-note { margin: 0 12px 6px; font-size: 0.78rem; color: var(--color-text-muted); display: grid; gap: 4px; }
   .ha-adm-note:empty { display: none; }

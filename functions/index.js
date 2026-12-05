@@ -4501,6 +4501,63 @@ export const reviewSubmit = onRequest({ region: 'europe-west3', secrets: [GMAIL_
   return res.status(200).json({ success: 'true', id: doc.id, edit: review.editKey });
 });
 
+/** Guests are only ever shown by first name, on the site and to the host (Jirel 05.12.26). */
+const firstName = (n) => String(n ?? '').trim().split(/\s+/)[0] || '';
+
+/** Jirel (admin): a review that came by email reply goes straight onto the
+ *  host's page (Jirel 05.12.26: "yes publish and inform in the dashboard and
+ *  by email the host"). Published at once, the host is told (email + Twiggli
+ *  Support thread), and Jirel gets an email with a Remove link. */
+export const reviewAdd = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 2, cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email || !ADMINS.includes(email)) return res.status(403).json({ error: 'Admins only' });
+  const b = req.body && typeof req.body === 'object' ? req.body : {};
+  const stars = Math.round(Number(b.stars));
+  const reviewText = String(b.text ?? '').trim().slice(0, 1200);
+  const host = SLUG.test(String(b.host ?? '')) ? String(b.host) : '';
+  if (!(stars >= 1 && stars <= 5) || reviewText.length < 3 || !host) return res.status(400).json({ error: 'Stars, text and host are needed' });
+  const month = /^\d{4}-\d\d$/.test(String(b.month ?? '')) ? String(b.month) : new Date().toISOString().slice(0, 7);
+  const review = {
+    host,
+    hostName: text(b.hostName, 120),
+    workshop: text(b.workshop, 160),
+    name: firstName(text(b.name, 60)),
+    showName: true,
+    stars,
+    text: reviewText,
+    lang: text(b.lang, 5) || 'en',
+    month,
+    status: 'published',
+    source: 'email',
+    test: false,
+    editKey: randomBytes(16).toString('hex'),
+    createdBy: email,
+    createdAt: FieldValue.serverTimestamp(),
+    decidedAt: FieldValue.serverTimestamp(),
+  };
+  const doc = await getFirestore().collection('guestReviews').add(review);
+  let hostTold = true;
+  try { await tellHostReview(review); } catch (err) { hostTold = false; console.error('review host mail', doc.id, err?.message); }
+  try {
+    const del = await reviewLink(doc.id, 'delete');
+    const starLine = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+    const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+    await mail.sendMail({
+      from: { name: 'Twiggli Reviews', address: INBOX }, to: INBOX,
+      subject: `Published: review ${starLine} for ${review.hostName || host} from ${review.name || 'a guest'}`,
+      text: `${starLine}\n"${reviewText}"\n${review.name} · ${review.workshop} · ${review.hostName || host}\n\nIt's on the host's page now, and the host was told.\nRemove it: ${del}`,
+      html: `<div style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.6;color:#24272e;max-width:560px">
+<p style="margin:0 0 4px;color:#8a8a8a">Published on <b>${esc(review.hostName || host)}</b>'s page${review.workshop ? ` · ${esc(review.workshop)}` : ''}</p>
+<p style="margin:0 0 8px;font-size:24px;color:#ffb72b;letter-spacing:2px">${starLine}</p>
+<p style="margin:0 0 8px;font-size:16px">“${esc(reviewText)}”</p>
+<p style="margin:0 0 14px;color:#555">${esc(review.name || 'No name')} · the host got an email and a note in Twiggli Support.</p>
+<p style="margin:0;font-size:12px;color:#8a8a8a">Take it down (also deletes it): <a href="${del}" style="color:#8a8a8a">remove this review</a></p></div>`,
+    });
+  } catch (err) { console.error('review add mail', doc.id, err?.message); }
+  return res.status(200).json({ ok: true, id: doc.id, hostTold });
+});
+
 /** The review in Jirel's inbox with Publish / Reject (also stars alone, said so). */
 const mailReview = async (id, review, starsOnly) => {
   const doc = { id };
@@ -4534,6 +4591,18 @@ ${btn(pub, 'Publish on the host’s page', '#6a3eec', '#ffffff')}${btn(rej, 'Rej
 const tellHostReview = async (r) => {
   if (r.test || !SLUG.test(String(r.host ?? ''))) return;
   const prefs = await hostPrefs(r.host);
+  // In the dashboard too (Jirel 05.12.26): a note in the host's Twiggli Support
+  // thread, with the dot, whatever their email setting.
+  try {
+    const db = getFirestore();
+    const stars5 = '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars);
+    const who = r.showName && firstName(r.name) ? firstName(r.name) : '';
+    const de = (prefs.lang || HOST_LANG[r.host]) === 'de';
+    const head = de ? `⭐ Neue Bewertung ${stars5}${who ? ` von ${who}` : ''}${r.workshop ? ` zu „${r.workshop}“` : ''}` : `⭐ New review ${stars5}${who ? ` from ${who}` : ''}${r.workshop ? ` for “${r.workshop}”` : ''}`;
+    const tail = de ? 'Sie ist jetzt auf deiner Seite zu sehen. Herzlichen Glückwunsch! 💛' : "It's on your page now. Congratulations! 💛";
+    await db.collection(`hostSupport/${r.host}/msgs`).add({ from: 'twiggli', by: 'review', kind: 'tip', text: `${head}\n\n“${r.text}”\n\n${tail}`, at: FieldValue.serverTimestamp() });
+    await db.doc(`hostSupport/${r.host}`).set({ last: Date.now(), hostUnread: true }, { merge: true });
+  } catch (err) { console.error('review support note', r.host, err?.message); }
   if (prefs.notifyReviews === 'off') return;
   const who = await hostContact(r.host).catch(() => null);
   if (!who?.emails?.length) return;
@@ -4543,7 +4612,7 @@ const tellHostReview = async (r) => {
   const x = (d, e, f) => (de ? d : fr ? f : e);
   const stars = '★'.repeat(r.stars) + '☆'.repeat(5 - r.stars);
   const page = `${SITE}${x('/de', '', '/fr')}/host/account/`;
-  const name = r.showName && r.name ? esc(r.name) : x('Ein Gast', 'A guest', 'Un·e participant·e');
+  const name = r.showName && firstName(r.name) ? esc(firstName(r.name)) : x('Ein Gast', 'A guest', 'Un·e participant·e');
   const fn = who.firstName ? ` ${esc(who.firstName)}` : '';
   const hi = x(`Hallo${fn},`, `Hi${fn},`, `Coucou${fn},`);
   const w = r.workshop ? esc(r.workshop) : '';
@@ -4604,7 +4673,7 @@ export const publicReviews = onRequest({ region: 'europe-west3', maxInstances: 5
   const snap = await getFirestore().collection('guestReviews').where('host', '==', host).where('status', '==', 'published').get();
   const items = snap.docs.map((d) => {
     const r = d.data();
-    return { stars: r.stars, text: r.text, name: r.showName ? r.name : '', workshop: r.workshop, month: r.month, lang: r.lang };
+    return { stars: r.stars, text: r.text, name: r.showName ? firstName(r.name) : '', workshop: r.workshop, month: r.month, lang: r.lang };
   });
   res.set('Cache-Control', 'public, max-age=60').status(200).json({ items });
 });
