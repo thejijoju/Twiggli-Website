@@ -6,6 +6,5 @@ export const archivedSlugs = new Set<string>([
   'sabine', // Sabine Alex, Mobile Dunkelkammer: left 30.10.26, stays on Konfetti
   'celia', // Cèlia Hoste, La HoCo (knitting): asked to be removed, 09.11.26
   'mampe', // MAMPE Manufaktur (Florian Löhlein): archived 21.11.26 (Jirel)
-  'qian', // Clay Garden (Qian Wang): archived 02.12.26 (Jirel) until she takes over her account and connects Stripe; the TWIGGLI5/Acuity special rule ended
   'dirt', // Empire of Dirt (Julia & Kerstin): paused 14.11.26, starting again Jan/Feb 2027 and will get in touch; copy, pictures and reel kept
 ]);
