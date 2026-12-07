@@ -2387,23 +2387,24 @@ const invoiceBlock = (lang, lines, bill, no, periodTxt) => {
   const I = INV[lang] ?? INV.de; const T = STMT[lang] ?? STMT.de;
   const eur = (c) => (c / 100).toLocaleString(T.loc, { style: 'currency', currency: 'EUR' });
   const sum = (k) => lines.reduce((n, l) => n + (l[k] || 0), 0);
-  const cell = 'padding:7px 0;border-bottom:1px solid #eeeaf4;font-size:13px';
+  const cell = 'padding:8px 0;border-bottom:1px solid #eeeaf4;font-size:12.5px';
   // Issued on the 2nd of the next month (when the statement goes out), or today while the month runs.
   const ym = String(no).match(/TW-(\d{4})(\d\d)-/);
   const due = ym ? new Date(Date.UTC(Number(ym[1]), Number(ym[2]), 2, 9)) : new Date();
   const issued = due > new Date() ? new Date() : due;
-  return `<div style="border:1px solid #eeeaf4;border-radius:14px;padding:16px 18px;margin:18px 0;background:#fff;font-size:13px;line-height:1.5;color:#24272e">
-<div style="font-size:18px;font-weight:700;margin-bottom:10px">${I.title} ${esc(no)}</div>
-<table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:10px"><tr>
-<td valign="top" style="width:50%;padding-right:10px;font-size:12.5px"><div style="color:#8a8496">${I.from}</div><b>${esc(TWIGGLI_LEGAL.name)}</b><br>${esc(TWIGGLI_LEGAL.addr)}<br>${I.taxNo} ${esc(TWIGGLI_LEGAL.tax)}</td>
-<td valign="top" style="width:50%;font-size:12.5px"><div style="color:#8a8496">${I.to}</div><b>${esc(bill?.name || '')}</b>${bill?.addr ? `<br>${esc(bill.addr)}` : ''}${bill?.taxNo ? `<br>${I.taxNo} ${esc(bill.taxNo)}` : ''}</td></tr></table>
+  const lab = 'font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8496;margin-bottom:3px';
+  return `<div style="margin:30px 0 10px;padding-top:16px;border-top:1px solid #24272e;font-size:12.5px;line-height:1.55;color:#24272e">
+<table width="100%" cellpadding="0" cellspacing="0"><tr><td style="font-size:17px;font-weight:400;letter-spacing:.06em;text-transform:uppercase">${I.title}</td><td align="right" style="font-size:12px;color:#6b6478">${esc(no)}</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 16px"><tr>
+<td valign="top" style="width:50%;padding-right:12px"><div style="${lab}">${I.from}</div>${esc(TWIGGLI_LEGAL.name)}<br>${esc(TWIGGLI_LEGAL.addr)}<br>${I.taxNo} ${esc(TWIGGLI_LEGAL.tax)}</td>
+<td valign="top" style="width:50%"><div style="${lab}">${I.to}</div>${esc(bill?.name || '')}${bill?.addr ? `<br>${esc(bill.addr)}` : ''}${bill?.taxNo ? `<br>${I.taxNo} ${esc(bill.taxNo)}` : ''}</td></tr></table>
 <table width="100%" cellpadding="0" cellspacing="0">
-<tr><td style="${cell};color:#8a8496">${I.date}</td><td align="right" style="${cell}">${esc(issued.toLocaleDateString(T.loc, { timeZone: 'Europe/Berlin' }))}</td></tr>
-<tr><td style="${cell};color:#8a8496">${I.period}</td><td align="right" style="${cell}">${esc(periodTxt)}</td></tr>
+<tr><td style="${cell};color:#6b6478">${I.date}</td><td align="right" style="${cell}">${esc(issued.toLocaleDateString(T.loc, { timeZone: 'Europe/Berlin' }))}</td></tr>
+<tr><td style="${cell};color:#6b6478">${I.period}</td><td align="right" style="${cell}">${esc(periodTxt)}</td></tr>
 <tr><td style="${cell}">${esc(I.item(lines.length, eur(sum('paid'))))}</td><td align="right" style="${cell}">${eur(sum('fee'))}</td></tr>
-<tr><td style="padding:8px 0;font-weight:700">${I.total}</td><td align="right" style="padding:8px 0;font-weight:700">${eur(sum('fee'))}</td></tr></table>
-<div style="font-size:12px;color:#4a4558">${T.vat}<br>${I.paid}</div>
-${bill?.own ? '' : `<div style="font-size:11.5px;color:#a29bb0;margin-top:6px">${I.edit}</div>`}</div>`;
+<tr><td style="padding:9px 0;border-bottom:1px solid #24272e">${I.total}</td><td align="right" style="padding:9px 0;border-bottom:1px solid #24272e;font-weight:600">${eur(sum('fee'))}</td></tr></table>
+<div style="font-size:11.5px;color:#4a4558;margin-top:10px">${T.vat}<br>${I.paid}</div>
+${bill?.own ? '' : `<div style="font-size:11px;color:#a29bb0;margin-top:6px">${I.edit}</div>`}</div>`;
 };
 const monthRange = (ym) => { const [y, m] = ym.split('-').map(Number); return [Date.UTC(y, m - 1, 1) - 3600000, Date.UTC(y, m, 1) - 3600000]; };
 const lastMonth = () => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
@@ -2455,17 +2456,19 @@ const reportBody = (lines, T, R, period, opts = {}) => {
   const guests = lines.reduce((n, l) => n + (l.people || 0), 0);
   const owed = lines.filter((l) => l.how === 'twiggli' || l.how === 'voucher-bank').reduce((n, l) => n + l.payout, 0);
   const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(T.loc, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  const hero = `<div style="background:#fff;border:1px solid #eeeaf4;border-radius:18px;padding:22px 22px 18px;margin:16px 0 18px;box-shadow:0 2px 10px rgba(31,26,46,.04)">
-<div style="font-size:13px;color:#6b6478">${R.earned(esc(period))}</div>
-<div style="font-size:38px;font-weight:700;color:#1f9d55;line-height:1.15;margin:4px 0">${eur(sum('payout'))}</div>
-<div style="font-size:13px;color:#6b6478">${R.from(lines.length, guests)}</div>
-${lines.length ? `<div style="font-size:13px;color:#4a4558;margin-top:12px;line-height:1.55">${R.how(eur(sum('paid')), eur(sum('fee')))}</div>` : ''}
-${owed ? `<div style="font-size:13px;color:#4b2bb0;background:#f6f2ff;border-radius:12px;padding:8px 12px;margin-top:10px">💸 ${T.owed(eur(owed))}</div>` : ''}</div>`;
+  // Quiet and official (Jirel 07.12.26: "thinner, purer, more elegant"): dark
+  // text, light weights, hairlines; purple only as a small accent.
+  const hero = `<div style="border-top:1px solid #24272e;border-bottom:1px solid #e6e3ec;padding:16px 0 14px;margin:14px 0 18px">
+<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a8496">${R.earned(esc(period))}</div>
+<div style="font-size:30px;font-weight:300;color:#24272e;line-height:1.2;margin:6px 0 2px;letter-spacing:-.01em">${eur(sum('payout'))}</div>
+<div style="font-size:12.5px;color:#6b6478">${R.from(lines.length, guests)}</div>
+${lines.length ? `<div style="font-size:12.5px;color:#4a4558;margin-top:10px;line-height:1.6">${R.how(eur(sum('paid')), eur(sum('fee')))}</div>` : ''}
+${owed ? `<div style="font-size:12.5px;color:#4a4558;margin-top:6px">${T.owed(eur(owed))}</div>` : ''}</div>`;
   if (!lines.length) return `${hero}<p style="color:#8a8496;font-size:14px">${R.none}</p>`;
-  const card = (l) => `<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid #eeeaf4;border-radius:14px;margin:0 0 8px;background:#fff">
-<div style="min-width:52px;text-align:center;background:#f6f2ff;border-radius:10px;padding:6px 4px;font-size:12px;font-weight:600;color:#6a3eec">${esc(day(l.day))}</div>
-<div style="flex:1;min-width:0"><div style="font-size:14px;font-weight:600">${esc(l.what)}</div><div style="font-size:12px;color:#8a8496">${l.people ? `${R.guests(l.people)} · ` : ''}${esc(T.how[l.how] ?? '')}</div></div>
-<div style="text-align:right;white-space:nowrap"><div style="font-size:15px;font-weight:700;color:#1f9d55">+${eur(l.payout)}</div><div style="font-size:11px;color:#a29bb0">${eur(l.paid)} − ${eur(l.fee)}</div></div></div>`;
+  const card = (l) => `<div style="display:flex;align-items:baseline;gap:14px;padding:10px 0;border-bottom:1px solid #eeeaf4">
+<div style="min-width:52px;font-size:12px;color:#6b6478">${esc(day(l.day))}</div>
+<div style="flex:1;min-width:0"><div style="font-size:13.5px;color:#24272e">${esc(l.what)}</div><div style="font-size:11.5px;color:#8a8496">${l.people ? `${R.guests(l.people)} · ` : ''}${esc(T.how[l.how] ?? '')}</div></div>
+<div style="text-align:right;white-space:nowrap"><div style="font-size:13.5px;color:#24272e">${eur(l.payout)}</div><div style="font-size:11px;color:#a29bb0">${eur(l.paid)} − ${eur(l.fee)}</div></div></div>`;
   let extra = '';
   if (opts.byMonth) {
     const max = Math.max(1, ...opts.byMonth.map(([, ls]) => sum('payout', ls)));
@@ -2475,7 +2478,7 @@ ${owed ? `<div style="font-size:13px;color:#4b2bb0;background:#f6f2ff;border-rad
     extra += `<h2 style="font-size:17px;margin:22px 0 10px">${R.top}</h2>` + top.map(([w, ls]) => `<div style="display:flex;justify-content:space-between;padding:10px 14px;border:1px solid #eeeaf4;border-radius:14px;margin:0 0 8px;font-size:14px"><span><b>${esc(w)}</b> <span style="color:#8a8496;font-size:12px">· ${ls.length}×</span></span><b style="color:#1f9d55">${eur(sum('payout', ls))}</b></div>`).join('');
     return hero + extra;
   }
-  return `${hero}<h2 style="font-size:17px;margin:20px 0 10px">${R.list}</h2>${lines.map(card).join('')}`;
+  return `${hero}<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a8496;margin:20px 0 4px">${R.list}</div><div style="border-top:1px solid #e6e3ec">${lines.map(card).join('')}</div>`;
 };
 const legalLines = (T, no) => `<p style="font-size:10.5px;color:#a29bb0;line-height:1.55;margin-top:26px;border-top:1px solid #eeeaf4;padding-top:10px">${T.no}: ${esc(no)} · ${new Date().toLocaleDateString(T.loc)}<br>${esc(TWIGGLI_LEGAL.name)} · ${esc(TWIGGLI_LEGAL.addr)} · ${T.tax} ${TWIGGLI_LEGAL.tax}<br>${esc(TWIGGLI_LEGAL.reg)} · ${(INV[T.loc.slice(0, 2)] ?? INV.de).ceo}: ${esc(TWIGGLI_LEGAL.ceo)}<br>${T.vat}</p>`;
 const statementMail = (slug, ym, lines, who, lang, bill = null) => {
@@ -2494,8 +2497,8 @@ const reportDoc = (slug, title, sub, lines, who, lang, byMonth, period = '', bil
   const T = STMT[lang] ?? STMT.de; const R = RPT[lang] ?? RPT.de;
   const no = `TW-${period || title.replace(/\D/g, '')}-${slug.toUpperCase().slice(0, 12)}`;
   const when = byMonth ? title : ({ de: 'im ', en: 'in ', fr: 'en ' }[lang] ?? '') + title;
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli ${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet"><style>@page{margin:16mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Poppins,Tahoma,Arial,sans-serif;color:#24272e;max-width:640px;margin:28px auto;padding:0 18px;background:#fff}h1{font-size:28px;margin:22px 0 0}@media print{.noprint{display:none}}</style></head><body>
-<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><img src="${SITE}/img/logo.png" width="36" height="36" style="border-radius:9px" alt=""><b style="font-size:20px">Twiggli</b></div><button class="noprint" onclick="print()" style="background:#6a3eec;color:#fff;border:0;border-radius:999px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer">PDF ⬇</button></div>
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli ${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet"><style>@page{margin:16mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Poppins,Tahoma,Arial,sans-serif;color:#24272e;max-width:640px;margin:28px auto;padding:0 18px;background:#fff}h1{font-size:24px;font-weight:400;margin:26px 0 0;letter-spacing:-.01em}@media print{.noprint{display:none}}</style></head><body>
+<div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><img src="${SITE}/img/logo.png" width="36" height="36" style="border-radius:9px" alt=""><span style="font-size:18px;font-weight:500">Twiggli</span></div><button class="noprint" onclick="print()" style="background:#fff;color:#6a3eec;border:1px solid #6a3eec;border-radius:999px;padding:8px 18px;font:inherit;font-size:13px;cursor:pointer">PDF ⬇</button></div>
 <h1>${esc(title)}</h1><div style="color:#6b6478;font-size:14px">${esc(sub)} · ${esc(who?.name || who?.firstName || slug)}</div>
 ${reportBody(lines, T, R, when, byMonth ? { byMonth } : {})}
 ${byMonth || !lines.length ? '' : invoiceBlock(lang, lines, bill, no, title)}
@@ -3459,6 +3462,7 @@ const requestPaid = async (bk, id) => {
  *  a payment that went through without the guest coming back to our page,
  *  and pre-approvals that lapsed (the host and Jirel hear; the date is free). */
 export const preapprovalCheck = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD], maxInstances: 1 }, async () => {
+  await firstFeeRefund('petitejungle').catch((err) => console.error('firstFeeRefund', err?.message));
   const db = getFirestore();
   const snap = await db.collection('formRequests').where('status', '==', 'preapproved').get();
   for (const d of snap.docs) {
@@ -5010,7 +5014,50 @@ const DEFAULT_COMMISSION = 15;
 // had one paid booking through Twiggli, then 15 %. A commissionPct set on
 // hostMembers always wins. Hosts whose free first booking happened before
 // this logic existed are listed here so they don't get a second one.
-const FIRST_DONE = new Set(['ceramic-kingdom', 'helka', 'concreare', 'atelier-sinn', 'celina', 'rtmis', 'petitejungle']);
+// Petite Jungle was listed here by mistake (Jirel 07.12.26: her first paid
+// booking is commission-free); firstFeeRefund gives that commission back.
+const FIRST_DONE = new Set(['ceramic-kingdom', 'helka', 'concreare', 'atelier-sinn', 'celina', 'rtmis']);
+/** Once per host: refunds the commission taken on their first paid booking
+ *  (the Stripe application fee back to the host) and marks it 0 %, so the
+ *  statement and invoice show it commission-free. Jirel hears the result. */
+const firstFeeRefund = async (slug) => {
+  const db = getFirestore();
+  const flag = db.doc('_config/fixes');
+  const key = `firstFee_${slug.replace(/\W/g, '_')}`;
+  const claimed = await db.runTransaction(async (t) => {
+    const cur = (await t.get(flag)).data() ?? {};
+    if (cur[key]) return false;
+    t.set(flag, { [key]: 'running' }, { merge: true });
+    return true;
+  });
+  if (!claimed) return;
+  let out = '';
+  try {
+    const snap = await db.collection('bookings').where('slug', '==', slug).get();
+    const paid = snap.docs.filter((d) => d.data().status === 'paid' && d.data().account).sort((a, b) => ms(a.data().paidAt) - ms(b.data().paidAt));
+    const first = paid[0];
+    if (!first) out = 'no paid booking found';
+    else if (!(first.data().fee > 0)) out = `first booking ${first.id} already has no commission`;
+    else {
+      const bk = first.data();
+      let pi = String(bk.paymentIntent ?? '');
+      if (!pi) pi = String((await (await stripeAs(STRIPE_CONNECT_KEY.value(), bk.account, `checkout/sessions/${first.id}`)).json())?.payment_intent ?? '');
+      const pj = await (await stripeAs(STRIPE_CONNECT_KEY.value(), bk.account, `payment_intents/${pi}?expand[]=latest_charge`)).json();
+      const fee = String(pj?.latest_charge?.application_fee ?? '');
+      if (!/^fee_\w+$/.test(fee)) throw new Error(`no application fee on ${pi}`);
+      const r = await fetch(`https://api.stripe.com/v1/application_fees/${fee}/refunds`, { method: 'POST', headers: { Authorization: `Bearer ${STRIPE_CONNECT_KEY.value()}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Idempotency-Key': `first-fee-${first.id}` }, body: new URLSearchParams({ 'metadata[reason]': 'first booking commission-free' }) });
+      const rj = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(`Stripe: ${rj?.error?.message ?? r.status}`);
+      await first.ref.update({ fee: 0, commissionPct: 0, feeRefund: { fee, refund: rj.id ?? '', cents: bk.fee, at: Date.now() } });
+      out = `refunded ${eurStr(bk.fee)} commission on ${bk.title}, ${bk.date} (${bk.name}, booking ${first.id}): now 0 %`;
+    }
+    await flag.set({ [key]: out }, { merge: true });
+  } catch (err) {
+    out = `FAILED: ${err?.message}`;
+    await flag.set({ [key]: out }, { merge: true }).catch(() => {}); // once: Jirel refunds by hand in Stripe
+  }
+  try { await mailJirel({ subject: `First booking commission-free: ${slug}${out.startsWith('FAILED') ? ' (NOT refunded)' : ''}`, text: `${slug}: ${out}${out.startsWith('FAILED') ? '\n\nPlease refund the commission by hand: Stripe → Connect → Collected fees → that payment → Refund.' : ''}` }); } catch {}
+};
 async function commissionFor(slugs, member, skipRequest = '') {
   if (Number.isFinite(member?.commissionPct)) return Math.max(0, Math.min(30, member.commissionPct));
   const list = [...new Set((Array.isArray(slugs) ? slugs : [slugs]).filter(Boolean))].slice(0, 10);
