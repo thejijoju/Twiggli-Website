@@ -3632,7 +3632,8 @@ const fields = [
       const upcomingReqs = (items: Req[]) => {
         const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
         // Closed by Twiggli (settled with the guest directly): with the past ones, never open.
-        const past = (r: Req) => { if (r.status === 'closed' || r.status === 'cancelled') return true; const d = /\d{4}-\d\d-\d\d/.exec(r.fields?.Date || '')?.[0]; return !!d && d < today; };
+        // Declined or lapsed ones too (Aurélie 30.11.26: a declined group request stayed open).
+        const past = (r: Req) => { if (['closed', 'cancelled', 'declined', 'expired'].includes(String(r.status))) return true; const d = /\d{4}-\d\d-\d\d/.exec(r.fields?.Date || '')?.[0]; return !!d && d < today; };
         pastReqs = items.filter(past);
         return items.filter((r) => !past(r));
       };
@@ -6524,7 +6525,9 @@ const fields = [
             const best = mine.filter((w) => score(w) >= 2).sort((a, b) => score(b) - score(a))[0];
             const into = document.createElement('select'); into.className = 'imp-into';
             into.setAttribute('aria-label', TL('Wohin übernehmen', 'Where to put it', 'Où l’ajouter'));
-            into.append(new Option(TL('Als neues Angebot', 'As a new offer', 'Comme nouvelle offre'), ''),
+            // A new one goes where the host says (Aurélie 30.11.26: no way to pick the category).
+            into.append(new Option(TL('Neu: Workshop mit festen Terminen', 'New: workshop with set dates', 'Nouveau : atelier à dates fixes'), 'new:cal'),
+              new Option(TL('Neu: für Gruppen & Firmen', 'New: for groups & companies', 'Nouveau : pour groupes & entreprises'), 'new:group'),
               ...mine.map((w) => new Option(`${TL('In', 'Into', 'Dans')} „${w.title}“`, w.key, false, w === best)));
             use.addEventListener('click', async () => {
               use.disabled = true; use.textContent = TL('Einen Moment …', 'One moment …', 'Un instant …');
@@ -6539,7 +6542,7 @@ const fields = [
                 for (const m of med) if (!wsMedia.some((x) => x.url === m.url)) wsMedia = [...wsMedia, m];
                 wsDrawMedia();
               } else {
-                openCreate({ title: it.title, description: it.description.trim(), price: it.price ?? undefined, media: med.length ? med : undefined } as unknown as Ev);
+                openCreate({ title: it.title, description: it.description.trim(), price: it.price ?? undefined, media: med.length ? med : undefined } as unknown as Ev, into.value === 'new:group' ? 'group' : 'cal');
                 if (it.duration) { fld('end').value = hm(mins(fld('start').value) + it.duration); renderWhen(); }
               }
               use.disabled = false; use.textContent = TL('Übernehmen', 'Use this', 'Utiliser');
@@ -6712,7 +6715,7 @@ const fields = [
         if (hold) {
           const loc = locale;
           const eur2 = (n: number) => `€ ${n.toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-          out.push(moneyBox(hold.voucher + hold.card, 15, [el('p', 'msg-mnote', hold.settled === 'taken' ? say(t.ib.holdTaken, { v: eur2(hold.voucher + hold.card) })
+          out.push(moneyBox(hold.voucher + hold.card, hold.card ? feePct : 15, [el('p', 'msg-mnote', hold.settled === 'taken' ? say(t.ib.holdTaken, { v: eur2(hold.voucher + hold.card) })
             : say(hold.card ? t.ib.holdCard : t.ib.holdVoucher, { v: eur2(hold.voucher), c: eur2(hold.card) }))]));
         } else if (r.status === 'offered' && lastOf(r, 'offer')?.total) out.push(moneyBox(lastOf(r, 'offer')!.total!, feePct)); // what the offer would bring
         else if (r.pre?.total) out.push(moneyBox(r.pre.total, feePct)); // the total the host pre-approved

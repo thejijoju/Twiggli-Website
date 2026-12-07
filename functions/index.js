@@ -849,7 +849,12 @@ const groupFormatsData = async () => {
   return groupFmtCache.data;
 };
 const fmtNorm = (t) => String(t ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
-const titleMatches = (ws, titles) => titles.some((t) => { const x = fmtNorm(t); return x && (ws === x || ws.startsWith(x)); });
+// The whole title, or the title followed by a separator: "Size M" must not
+// match "Size M&S" (Aurélie 30.11.26 got the M price for an M&S request).
+const titleLen = (ws, titles) => Math.max(0, ...titles.map((t) => { const x = fmtNorm(t); return x && (ws === x || (ws.startsWith(x) && /^[\s:(,–-]/.test(ws.slice(x.length)))) ? x.length : 0; }));
+const titleMatches = (ws, titles) => titleLen(ws, titles) > 0;
+/** Of the entries whose titles match, the one with the longest (most specific) title. */
+const bestTitled = (list, ws) => list.filter((f) => titleMatches(ws, f.titles ?? [])).sort((a, b) => titleLen(ws, b.titles ?? []) - titleLen(ws, a.titles ?? []))[0];
 /** null when the size fits (or nothing is known); else { min?, max?, pick? } for the form. */
 export const groupSizeProblem = async (slug, fields) => {
   if (!slug) return null;
@@ -861,8 +866,8 @@ export const groupSizeProblem = async (slug, fields) => {
   const type = String(fields.Type ?? '');
   const off = (l) => (l.min && n < l.min ? { min: l.min } : l.max && n > l.max ? { max: l.max } : null);
   // One format or offer named: its own limits.
-  const named = (d.formats?.[slug]?.formats ?? []).find((f) => titleMatches(ws, f.titles))
-    ?? (d.limits ?? []).find((l) => l.slug === slug && titleMatches(ws, l.titles));
+  const named = bestTitled(d.formats?.[slug]?.formats ?? [], ws)
+    ?? bestTitled((d.limits ?? []).filter((l) => l.slug === slug), ws);
   if (named) return off(named);
   // A host with written conditions: a group must name one of the formats.
   const h = d.formats?.[slug];
@@ -894,8 +899,8 @@ export const groupQuote = async (slug, fields) => {
   const d = await groupFormatsData();
   if (!d || !n) return null;
   const ws = fmtNorm(fields.Workshop);
-  const f = (d.formats?.[slug]?.formats ?? []).find((x) => titleMatches(ws, x.titles))
-    ?? (d.limits ?? []).find((l) => l.slug === slug && titleMatches(ws, l.titles));
+  const f = bestTitled(d.formats?.[slug]?.formats ?? [], ws)
+    ?? bestTitled((d.limits ?? []).filter((l) => l.slug === slug), ws);
   return f ? quoteFor(f, n, fields.Where === 'At their own venue') : null;
 };
 const quoteText = (q) => `€${q.total.toFixed(2)}${q.vat === 'gross' ? ' incl. VAT' : q.vat === 'none' ? ' (no VAT)' : ' (as the host gives the price)'}: ${q.n} × €${q.unit}${q.fee ? ` + €${q.fee} travel & set-up` : ''}`;
