@@ -3131,7 +3131,7 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
     return {
       id: d.id, subject: x.subject, fields: ADMINS.includes(email) ? x.fields : Object.fromEntries(Object.entries(x.fields ?? {}).filter(([k]) => !/^(Email|Phone|email)$/i.test(k)).map(([k, v]) => [k, /^(Message|Special notes)$/.test(k) ? maskContact(v) : k === 'Name' && x.fields?.Type !== 'Partner request' ? shortName(v) : v])), status: x.status,
       thread: ADMINS.includes(email) ? x.thread ?? [] : (x.thread ?? []).map((t) => (t.from === 'guest' ? { ...t, message: maskContact(t.message) } : t)), createdAt: x.createdAt?.toMillis?.() ?? 0,
-      ...(x.preapproval ? { pre: { total: (x.preapproval.cents ?? 0) / 100, until: x.preapproval.until ?? 0 } } : {}),
+      ...(x.preapproval ? { pre: { total: (x.preapproval.cents ?? 0) / 100, until: x.preapproval.until ?? 0, ...(x.preapproval.booking ? { booking: String(x.preapproval.booking) } : {}) } } : {}),
       // The total the server worked out at the request (as the guest saw it), for every host alike.
       ...(x.quote?.total ? { quote: { total: x.quote.total, n: x.quote.n, unit: x.quote.unit, fee: x.quote.fee ?? 0 } } : {}),
       ...(x.hold ? { hold: { voucher: (x.hold.voucherCents ?? 0) / 100, card: (x.hold.chargeCents ?? 0) / 100, settled: x.hold.settled ?? '' } } : {}),
@@ -4209,7 +4209,9 @@ export const hostEvents = onRequest({ region: 'europe-west3', maxInstances: 10, 
     // Twiggli's fee as bookingCheckout charged it (the host's rate then), and a voucher's part.
     fee: (x.fee ?? 0) / 100, pct: Number.isFinite(x.commissionPct) ? x.commissionPct : null, voucher: (x.voucherCents ?? 0) / 100,
     // The price option the guest picked (Jirel 07.12.26).
-    ...(x.option ? { option: x.option } : {}) }; });
+    ...(x.option ? { option: x.option } : {}),
+    // The request it was paid from (requestPay), so Messages shows one conversation (Jirel 07.12.26).
+    ...(x.requestId ? { requestId: String(x.requestId) } : {}) }; });
   return res.status(200).json({ items, bookings, replaced });
 });
 
