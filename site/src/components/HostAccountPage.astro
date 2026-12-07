@@ -920,6 +920,8 @@ const fields = [
                   per group, and price options with their own group size (jar sizes, a lower price from 8 people). */}
               <div class="cal-f-row">
                 <label class="cal-f"><span>{L('Der Preis gilt', 'The price is', 'Le prix est')}</span><select name="priceUnit"><option value="person">{L('pro Person', 'per person', 'par personne')}</option><option value="group">{L('für die ganze Gruppe', 'for the whole group', 'pour tout le groupe')}</option></select></label>
+                {/* Where the offer is listed under Angebote; the host's choice wins over the guess (Jirel 07.12.26). */}
+                <label class="cal-f"><span>{L('Bereich', 'Section', 'Rubrique')}</span><select name="section"><option value="cal">{L('Feste Termine', 'Open dates', 'Dates fixes')}</option><option value="group">{L('Gruppen & Firmen', 'Groups & companies', 'Groupes & entreprises')}</option></select></label>
               </div>
               <fieldset class="cal-f ws-opts">
                 <legend>{L('Preisstufen', 'Price options', 'Options de prix')} <em>({L('optional', 'optional', 'facultatif')})</em></legend>
@@ -3581,10 +3583,10 @@ const fields = [
           : r.status === 'suggested' || r.status === 'offered' ? TL('Vorschlag gesendet', 'Suggestion sent', 'Proposition envoyée') : stOf(r);
         if (when === 'upcoming') {
           for (const r of reqs) if (!['declined', 'paid', 'expired'].includes(r.status)) items.push({ date: dateOf(r), time: r.fields.Time || '', title: r.fields.Workshop || r.subject, sub: [r.fields.Name || t.guest, reqLabel(r)].filter(Boolean).join(' · '), people: peopleOf(r), key: `r:${r.id}`, past: false, req: r });
-          for (const b of calBookings) if (b.date && b.date >= today) items.push({ date: b.date, time: b.start ?? '', title: b.title ?? '', sub: [b.name || t.guest, TL('Bezahlt', 'Paid', 'Payé')].join(' · '), people: b.people || 1, key: b.id ? `b:${b.id}` : '', past: false });
+          for (const b of calBookings) if (b.date && b.date >= today) items.push({ date: b.date, time: b.start ?? '', title: b.title ?? '', sub: [b.name || t.guest, b.option, TL('Bezahlt', 'Paid', 'Payé')].filter(Boolean).join(' · '), people: b.people || 1, key: b.id ? `b:${b.id}` : '', past: false });
         } else {
           for (const r of pastReqs) items.push({ date: dateOf(r), time: r.fields.Time || '', title: r.fields.Workshop || r.subject, sub: [r.fields.Name || t.guest, TL('Vergangene Anfrage', 'Past request', 'Demande passée')].join(' · '), people: peopleOf(r), key: `r:${r.id}`, past: true });
-          for (const b of calBookings) if (b.date && b.date < today) items.push({ date: b.date, time: b.start ?? '', title: b.title ?? '', sub: [b.name || t.guest, TL('Bezahlt', 'Paid', 'Payé')].join(' · '), people: b.people || 1, key: b.id ? `b:${b.id}` : '', past: true });
+          for (const b of calBookings) if (b.date && b.date < today) items.push({ date: b.date, time: b.start ?? '', title: b.title ?? '', sub: [b.name || t.guest, b.option, TL('Bezahlt', 'Paid', 'Payé')].filter(Boolean).join(' · '), people: b.people || 1, key: b.id ? `b:${b.id}` : '', past: true });
         }
         items.sort((a, b) => (when === 'past' ? -1 : 1) * `${a.date || '9999'} ${a.time}`.localeCompare(`${b.date || '9999'} ${b.time}`));
         const next = when === 'upcoming' ? items.find((x) => x.date) : undefined;
@@ -4896,6 +4898,8 @@ const fields = [
       type Bk = { id?: string; eventId?: string; date: string; start?: string; title?: string; people: number; name?: string; amount?: number;
         /** Twiggli's fee on it (€) and its rate, as bookingCheckout charged it; a voucher's part (€). */
         fee?: number; pct?: number; voucher?: number;
+        /** The price option the guest picked (Preisstufe, Jirel 07.12.26). */
+        option?: string;
         /** What the guest wrote with the booking, and the replies (hostEvents). */
         message?: string; thread?: { from: string; message: string; at: number }[]; paidAt?: number };
       type Ws = { title: string; key: string; image: string; color: string; price?: string; alias?: string[]; booking?: string };
@@ -5226,7 +5230,9 @@ const fields = [
       const calPick = (day: string) => {
         if (calMultiBusy) return;
         // Group offers take no dates (Jirel 26.11.26): groups send their own wish date.
-        if (ownEvents.some((e) => e.section === 'group' && (e.wkey ? e.wkey === calSel : calKey(e.title) === calSel))) {
+        // Unless the host moved the offer to "Feste Termine" in its form (Bereich, Jirel 07.12.26).
+        const secSet = ((calListings.slug === slug ? calListings.items : []).find((x) => x.key === calSel)?.edit as { section?: string } | null | undefined)?.section;
+        if (secSet !== 'cal' && ownEvents.some((e) => e.section === 'group' && (e.wkey ? e.wkey === calSel : calKey(e.title) === calSel))) {
           calNote(TL('Gruppenangebote haben keine festen Termine: Gruppen schicken dir ihr Wunschdatum mit der Anfrage.', 'Group offers have no fixed dates: groups send you their preferred date with their request.', 'Les offres de groupe n’ont pas de dates fixes : les groupes t’envoient leur date souhaitée avec la demande.'), false);
           return;
         }
@@ -5432,7 +5438,7 @@ const fields = [
           }
         }
         if (s.accepted.length || s.bookings.length) {
-          const names = [...s.bookings.map((b) => `${b.name || t.guest} (${b.people || 1})`), ...s.accepted.map((r) => `${firstName(r)} (${peopleOf(r)})`)];
+          const names = [...s.bookings.map((b) => `${b.name || t.guest} (${b.people || 1}${b.option ? `, ${b.option}` : ''})`), ...s.accepted.map((r) => `${firstName(r)} (${peopleOf(r)})`)];
           side.append(el('p', 'cal-guests', names.join(' · ')));
           // What guests wrote with their booking, under it, with a way to answer.
           for (const b of s.bookings.filter((x) => x.message || x.thread?.length)) {
@@ -5843,21 +5849,33 @@ const fields = [
           }
         });
       }
+      /** A workshop's own dates in the dashboard, and their paid (or reserved) bookings still to come. */
+      const lstDatesOf = (w: Ws) => ownEvents.filter((x) => x.id && (x.wkey === w.key || calKey(x.title) === w.key || w.alias?.includes(calKey(x.title))));
+      const lstBookedOf = (w: Ws) => {
+        const ids = new Set(lstDatesOf(w).map((x) => x.id));
+        return calBookings.filter((b) => b.eventId && ids.has(b.eventId) && b.date >= calToday());
+      };
       const lstSet = async (w: Ws, status: 'live' | 'paused' | 'deleted') => {
         const lnote = $('[data-lst-note]');
+        let undeleted = 0;
         try {
           if (!calDemo) await api('hostListing', { slug, key: w.key, title: w.title, price: w.price || '', image: w.image || '', status });
           // Deleted: its own dates in the dashboard go with it (taken-over site dates stay
           // replaced, functions hostEventDelete), so nothing brings the workshop back.
+          // One date that fails stays and is named in the note: the workshop itself is
+          // deleted by then, so "didn't work" would be wrong (Jirel 07.12.26).
           if (status === 'deleted') {
-            const mine = ownEvents.filter((x) => x.id && (x.wkey === w.key || calKey(x.title) === w.key || w.alias?.includes(calKey(x.title))));
-            for (const x of mine) if (!calDemo) await api('hostEventDelete', { id: x.id });
-            ownEvents = ownEvents.filter((x) => !mine.includes(x));
+            const mine = lstDatesOf(w);
+            const gone: typeof mine = [];
+            for (const x of mine) {
+              try { if (!calDemo) await api('hostEventDelete', { id: x.id }); gone.push(x); } catch { undeleted++; }
+            }
+            ownEvents = ownEvents.filter((x) => !gone.includes(x));
           }
           const items = calListings.slug === slug ? calListings.items.filter((x) => x.key !== w.key) : [];
           items.push({ key: w.key, title: w.title, price: w.price || '', image: w.image || '', status } as (typeof calListings.items)[number]);
           calListings = { slug, items };
-          if (lnote) lnote.textContent = status === 'live' ? t.ib.lsDoneLive : status === 'paused' ? t.ib.lsDonePaused : t.ib.lsDoneDeleted;
+          if (lnote) lnote.textContent = status === 'live' ? t.ib.lsDoneLive : status === 'paused' ? t.ib.lsDonePaused : undeleted ? TL(`Gelöscht, aber ${undeleted} Termin(e) konnten nicht entfernt werden. Bitte lösch sie im Kalender.`, `Deleted, but ${undeleted} date(s) could not be removed. Please delete them in your calendar.`, `Supprimé, mais ${undeleted} date(s) n’ont pas pu être retirées. Supprime-les dans ton calendrier.`) : t.ib.lsDoneDeleted;
         } catch { if (lnote) lnote.textContent = t.ib.lsFail; }
         renderCal();
         await renderLst();
@@ -5865,6 +5883,26 @@ const fields = [
       const lstAskDelete = (w: Ws, paused: boolean) => {
         const dlg = $<HTMLDialogElement>('[data-hl-confirm]');
         const dbody = dlg.querySelector<HTMLElement>('[data-hl-confirm-body]')!;
+        // Dates with paid bookings are never deleted along with the workshop: the host
+        // cancels them one by one first (the guests hear and get their money back).
+        // Pausing stays possible (Jirel 07.12.26).
+        const booked = lstBookedOf(w);
+        if (booked.length) {
+          const n = booked.length;
+          const close = el('button', 'ib-act', TL('Schließen', 'Close', 'Fermer')) as HTMLButtonElement; close.type = 'button';
+          close.addEventListener('click', () => dlg.close());
+          const pause = el('button', 'ib-act ib-act-main', TL('Stattdessen pausieren', 'Pause instead', 'Mettre en pause')) as HTMLButtonElement; pause.type = 'button';
+          pause.addEventListener('click', () => { dlg.close(); void lstSet(w, 'paused'); });
+          const acts = el('div', 'ib-confirm-acts'); acts.append(...(paused ? [] : [pause]), close);
+          dbody.classList.add('is-confirm');
+          dlg.addEventListener('close', () => dbody.classList.remove('is-confirm'), { once: true });
+          dbody.replaceChildren(el('h2', 'ib-offer-h', TL(`„${w.title}“ kann noch nicht gelöscht werden`, `“${w.title}” can’t be deleted yet`, `« ${w.title} » ne peut pas encore être supprimé`)),
+            el('p', 'ib-hint', TL(`Diese Termine haben bezahlte Buchungen (${n}): bitte zuerst einzeln im Kalender absagen, dann kannst du den Workshop löschen. Pausieren geht jederzeit.`,
+              `Its dates have paid bookings (${n}): please cancel them one by one in your calendar first, then you can delete the workshop. You can pause it at any time.`,
+              `Ses dates ont des réservations payées (${n}) : annule-les d’abord une par une dans ton calendrier, puis tu pourras supprimer l’atelier. Tu peux le mettre en pause à tout moment.`)), acts);
+          dlg.showModal();
+          return;
+        }
         const yes = el('button', 'ib-act ib-act-main hl-del-yes', t.ib.lsDeleteYes) as HTMLButtonElement; yes.type = 'button';
         // A tick first, then the button comes alive (Jirel 20.11.26).
         yes.disabled = true;
@@ -5998,7 +6036,11 @@ const fields = [
           body.append(meta);
           const desc = (e.description || b?.text || '').trim();
           if (desc) body.append(el('p', 'lst-desc', desc.length > 180 ? `${desc.slice(0, 180)}…` : desc));
-          if (!hasVid) body.append(el('p', 'lst-hint', TL('Noch kein Video. Workshops mit Video werden öfter gebucht.', 'No video yet. Workshops with a video get booked more often.', 'Pas encore de vidéo. Les ateliers avec vidéo sont plus réservés.')));
+          // A video uploaded in this visit that Bunny is still encoding (the `encoding` set;
+          // the stored media has no state of its own) is not "no video" (Jirel 07.12.26).
+          const vidBusy = [...(e.media ?? []), ...ownEvents.filter((x) => x.wkey === w.key || calKey(x.title) === w.key || w.alias?.includes(calKey(x.title))).flatMap((x) => x.media ?? [])]
+            .some((m) => m.type === 'video' && encoding.has(m.url));
+          if (!hasVid) body.append(el('p', 'lst-hint', vidBusy ? TL('Video wird verarbeitet', 'Video processing', 'Vidéo en cours de traitement') : TL('Noch kein Video. Workshops mit Video werden öfter gebucht.', 'No video yet. Workshops with a video get booked more often.', 'Pas encore de vidéo. Les ateliers avec vidéo sont plus réservés.')));
           const act = el('div', 'lst-act');
           const edit = el('button', 'lst-btn', TL('Bearbeiten', 'Edit', 'Modifier')) as HTMLButtonElement;
           edit.type = 'button';
@@ -6017,7 +6059,8 @@ const fields = [
           del.type = 'button';
           del.addEventListener('click', () => lstAskDelete(w, paused));
           const dup = el('button', 'lst-btn2', TL('Duplizieren', 'Duplicate', 'Dupliquer')) as HTMLButtonElement; dup.type = 'button';
-          const secNow = ownEvents.find((x) => x.section && (x.wkey ? x.wkey === w.key : calKey(x.title) === w.key))?.section ?? (booking === 'request' && n === 0 ? 'group' : 'cal');
+          // The section set in the offer's own form ("Bereich", listing edit.section) wins (Jirel 07.12.26).
+          const secNow = (e as { section?: 'cal' | 'group' }).section ?? ownEvents.find((x) => x.section && (x.wkey ? x.wkey === w.key : calKey(x.title) === w.key))?.section ?? (booking === 'request' && n === 0 ? 'group' : 'cal');
           dupMenu(dup, secNow, () => ({ title: e.title || w.title, description: e.description || b?.text || '', price: e.price ?? (Number(String(w.price || b?.price || '').replace(/[^\d]/g, '')) || null),
             seats: e.seats ?? null, duration: e.duration || b?.duration || '', media: e.media?.length ? e.media : (w.image ? [{ type: 'photo', url: w.image }] : []) }), pn?.on ? '' : w.key);
           act.append(dup, pz, del);
@@ -6030,8 +6073,8 @@ const fields = [
           // dates take requests (no Stripe yet; Jirel 26.11.26, Olivia's alcohol ink).
           // The section the host chose (where they clicked "+ Add", Jirel 26.11.26) wins;
           // older workshops without one: dates → Open dates, request-only → Groups.
-          const chosen = ownEvents.find((e) => e.section && (e.wkey ? e.wkey === w.key : calKey(e.title) === w.key))?.section;
-          card.dataset.sec = chosen ?? (booking === 'request' && n === 0 ? 'group' : 'cal');
+          // Since 07.12.26 the offer's own "Bereich" (edit form) wins over both (secNow).
+          card.dataset.sec = secNow;
           return card;
         });
         // Grouped under titles (Jirel 20.11.26): every listing shows, each under where it appears.
@@ -6606,6 +6649,9 @@ const fields = [
         // A group offer (no dates) is on request by definition: the box is only for workshops with dates.
         const grpOnly = !evs.some((x) => calOcc(x, calToday(), '9999-12-31').length) && (booking === 'request' || evs.some((x) => x.groupOffer || x.section === 'group'));
         wsF('groups').checked = grpOnly || (grp ? !!grp.on : false);
+        // Its section under Angebote, as the card shows it: the host's choice, else where it was created, else the guess.
+        wsF<HTMLSelectElement>('section').value = (e as { section?: string }).section
+          ?? evs.find((x) => x.section)?.section ?? (grpOnly ? 'group' : 'cal');
         wsF('groups').closest('label')!.hidden = grpOnly;
         // The minimum we already know (written to us, teamOffers) until the host sets one.
         const knownMin = ((hosts[slug] as unknown as { workshops?: { key: string; title: string; min?: number }[] }).workshops ?? []).find((b) => b.key === w.key || calKey(b.title) === w.key || w.alias?.includes(calKey(b.title)))?.min;
@@ -6655,7 +6701,7 @@ const fields = [
         };
         const ag = body.where !== 'guest' && wsF('atGuest').checked;
         Object.assign(body, { atGuest: ag, atGuestFee: ag ? Math.max(0, Math.round(Number(wsF('atGuestFee').value) || 0)) || null : null,
-          atGuestFeeFreeFrom: Number(wsF('atGuestFeeFreeFrom').value) || null, priceUnit: wsF<HTMLSelectElement>('priceUnit').value, options: wsOpts() });
+          atGuestFeeFreeFrom: Number(wsF('atGuestFeeFreeFrom').value) || null, priceUnit: wsF<HTMLSelectElement>('priceUnit').value, options: wsOpts(), section: wsF<HTMLSelectElement>('section').value });
         const btn = $<HTMLButtonElement>('[data-cal-ws-save]');
         wsBusy = true; btn.disabled = true;
         wsNote(t.saving);
@@ -6674,7 +6720,7 @@ const fields = [
           // Shown at once here; the public page follows with the next hourly build.
           const items = calListings.slug === slug ? calListings.items : [];
           const had = items.find((x) => x.key === wsCur!.key);
-          const edit = { title, price: body.price, note: body.note, description: body.description, duration, seats: body.seats, media: wsMedia, booking, hidden: [...wsGone], groups: body.groups, partner: (had?.edit as { partner?: unknown } | null | undefined)?.partner, where: body.where, place: body.place, atGuest: (body as { atGuest?: boolean }).atGuest, atGuestFee: (body as { atGuestFee?: number | null }).atGuestFee, atGuestFeeFreeFrom: (body as { atGuestFeeFreeFrom?: number | null }).atGuestFeeFreeFrom, priceUnit: (body as { priceUnit?: string }).priceUnit, options: (body as { options?: unknown[] }).options };
+          const edit = { title, price: body.price, note: body.note, description: body.description, duration, seats: body.seats, media: wsMedia, booking, hidden: [...wsGone], groups: body.groups, partner: (had?.edit as { partner?: unknown } | null | undefined)?.partner, where: body.where, place: body.place, atGuest: (body as { atGuest?: boolean }).atGuest, atGuestFee: (body as { atGuestFee?: number | null }).atGuestFee, atGuestFeeFreeFrom: (body as { atGuestFeeFreeFrom?: number | null }).atGuestFeeFreeFrom, priceUnit: (body as { priceUnit?: string }).priceUnit, options: (body as { options?: unknown[] }).options, section: (body as { section?: string }).section };
           if (had) had.edit = edit;
           else items.push({ key: wsCur.key, title: wsCur.title, status: 'live', image: wsCur.image, price: wsCur.price ?? '', edit });
           calListings = { slug, items };

@@ -84,6 +84,12 @@ const vc = lang === 'de'
         <input name="people" type="number" min="1" max="2000" value="1" inputmode="numeric" required />
         <small class="book-hint" data-book-min-hint hidden></small>
       </label>
+      {/* The workshop's price options on a date paid straight away (Preisstufen,
+          data-book-price-options): the price follows the pick (Jirel 07.12.26). */}
+      <label class="book-field book-field-wide" data-book-popt hidden>
+        <span>{lang === 'de' ? 'Variante' : lang === 'fr' ? 'Option' : 'Option'}</span>
+        <select name="priceOption" data-book-popt-select></select>
+      </label>
       {/* The host's formats, each with its own size (groupFormats.ts): only
           those that fit the number of people can be picked. */}
       <fieldset class="book-field book-field-wide book-fmt" data-book-fmt hidden>
@@ -551,6 +557,20 @@ const vc = lang === 'de'
       return Number.isNaN(d.valueOf()) ? iso : d.toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     };
 
+    const poptBox = q('[data-book-popt]');
+    const poptSelect = q<HTMLSelectElement>('[data-book-popt-select]');
+    let priceOpts: { label: string; price: number }[] = [];
+    /** The picked price option becomes the price shown and charged (bookingCheckout checks it). */
+    const pickPriceOption = () => {
+      const o = priceOpts[Number(poptSelect?.value) || 0];
+      if (o) picked.bookPrice = `€${o.price}`;
+      if (when) {
+        when.textContent = [dateText(picked.bookDate), picked.bookTime, picked.bookPrice].filter(Boolean).join(' · ');
+        when.hidden = !when.textContent;
+      }
+    };
+    poptSelect?.addEventListener('change', () => { pickPriceOption(); totals(); });
+
     const open = (el: HTMLElement) => {
       picked = { ...el.dataset };
       const kind = picked.book || 'book';
@@ -674,10 +694,17 @@ const vc = lang === 'de'
       }
       fmtSync();
       if (workshop) workshop.textContent = [picked.bookTitle, picked.bookHost].filter(Boolean).join(' · ');
-      if (when) {
-        when.textContent = [dateText(picked.bookDate), picked.bookTime, picked.bookPrice].filter(Boolean).join(' · ');
-        when.hidden = !when.textContent;
+      // Price options on a date paid now: the first is picked, its price is the price (Jirel 07.12.26).
+      priceOpts = [];
+      try { priceOpts = picked.bookPay && picked.bookPriceOptions ? (JSON.parse(picked.bookPriceOptions) as { label: string; price: number }[]).filter((o) => o?.label && Number(o.price) > 0) : []; } catch { priceOpts = []; }
+      if (poptBox && poptSelect) {
+        poptBox.hidden = !priceOpts.length;
+        poptSelect.required = priceOpts.length > 0;
+        poptSelect.replaceChildren(...priceOpts.map((o, i) => {
+          const op = document.createElement('option'); op.value = String(i); op.textContent = `${o.label} · ${eur(o.price)}`; return op;
+        }));
       }
+      pickPriceOption();
       // The voucher field, at hosts that take Twiggli vouchers.
       // Also on dates paid straight away: the voucher comes off the price (bookingCheckout).
       if (voucherBox) voucherBox.hidden = !(picked.bookSlug && voucherHostList.includes(picked.bookSlug) && ['book', 'request', 'wish'].includes(kind) && !(kind === 'wish' && picked.bookMin));
@@ -794,6 +821,7 @@ const vc = lang === 'de'
               name: String(data.get('name') ?? ''), email: String(data.get('email') ?? ''), phone: String(data.get('phone') ?? ''),
               message: String(data.get('message') ?? ''), host: picked.bookHost ?? '', lang: dialog.dataset.lang === 'de' ? 'de' : 'en', back: location.href,
               ...(voucherOk ? { voucher: voucherOk.code } : {}),
+              ...(priceOpts.length ? { option: priceOpts[Number(poptSelect?.value) || 0]?.label ?? '' } : {}),
             }),
           });
           const out = await res.json().catch(() => ({}));
@@ -804,6 +832,7 @@ const vc = lang === 'de'
           }
           if (error) {
             error.textContent = out.error === 'full' ? pc.full(out.left ?? 0)
+              : out.error === 'option' ? (dialog.dataset.lang === 'de' ? 'Diese Variante gibt es nicht mehr. Bitte lade die Seite neu.' : dialog.dataset.lang === 'fr' ? 'Cette option n’existe plus. Recharge la page, s’il te plaît.' : 'This option is no longer available. Please reload the page.')
               : out.error === 'min-closed' ? (dialog.dataset.lang === 'de' ? 'Für diesen Termin kamen nicht genug Anmeldungen zusammen, er findet leider nicht statt.' : 'Not enough people signed up for this date, so it won’t take place.')
               : out.error === 'voucher' ? (({ expired: copy.voucherExpired, used: copy.voucherUsed, host: copy.voucherHost } as Record<string, string>)[out.reason] ?? copy.voucherInvalid)
               : pc.failed;
