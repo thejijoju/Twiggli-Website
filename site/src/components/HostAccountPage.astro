@@ -969,19 +969,36 @@ const fields = [
             </form>
           </dialog>
         </section>
-        {/* Messages (Jirel 19.11.26): what guests wrote with a paid booking or a request, and the host's replies. */}
+        {/* Messages, as Airbnb's host inbox (Jirel 07.12.26): conversations on the left
+            (one per guest and booking: a request and the booking paid from it are one),
+            the chat on the right with its details and actions; on a phone the list,
+            then the chat alone with a back arrow. Twiggli Support stays pinned on top. */}
         <section class="msg" data-ha-panel="messages" hidden>
-          <h2 class="cal-h">{t.tabMessages}</h2>
-          <p class="ha-sub msg-lede">{t.cal.msgLede}</p>
-          {/* Twiggli Support, pinned (Jirel 20.11.26): problems, missing things, questions (functions hostSupport). */}
-          <div class="sp" data-sp>
-            <button type="button" class="sp-head" data-sp-toggle aria-expanded="false">
-              <span class="sp-av" aria-hidden="true">✦</span>
-              <span class="sp-t"><small>📌 {L('Angeheftet', 'Pinned', 'Épinglé')}</small><b>Twiggli Support</b><span>{L('Problem melden oder Frage stellen', 'Report a problem or ask a question', 'Signaler un problème ou poser une question')}</span></span>
-              <i class="sp-dot" data-sp-dot hidden></i>
-            </button>
-            <div class="sp-body" data-sp-body hidden>
-              <p class="sp-sub">{L('Jirel antwortet meist am selben Tag', 'Jirel usually replies the same day', 'Jirel répond en général le jour même')}</p>
+          <div class="mx" data-mx>
+            <aside class="mx-side" aria-label={t.tabMessages}>
+              <div class="mx-side-h">
+                <h2 class="cal-h">{t.tabMessages}</h2>
+                <div class="mx-tabs" role="tablist">
+                  <button type="button" role="tab" aria-selected="true" data-mx-when="now">{L('Aktuell', 'Current', 'En cours')}</button>
+                  <button type="button" role="tab" aria-selected="false" data-mx-when="past">{L('Vergangene', 'Past', 'Passées')} <i data-mx-past-n></i></button>
+                </div>
+              </div>
+              {/* Twiggli Support, pinned (Jirel 20.11.26): problems, missing things, questions (functions hostSupport). */}
+              <button type="button" class="mx-item mx-sp" data-sp-toggle aria-expanded="false">
+                <span class="mx-av sp-av" aria-hidden="true">✦</span>
+                <span class="mx-it"><span class="mx-row1"><b>Twiggli Support</b><small>📌 {L('Angeheftet', 'Pinned', 'Épinglé')}</small></span><span class="mx-prev">{L('Problem melden oder Frage stellen', 'Report a problem or ask a question', 'Signaler un problème ou poser une question')}</span></span>
+                <i class="mx-dot" data-sp-dot hidden></i>
+              </button>
+              <div class="mx-list" data-msg-list></div>
+            </aside>
+            <div class="mx-main" data-mx-main>
+              <div class="sp mx-conv" data-sp hidden>
+                <header class="mx-ch">
+                  <button type="button" class="mx-back" data-mx-back aria-label={t.back}>‹</button>
+                  <span class="mx-av sp-av" aria-hidden="true">✦</span>
+                  <span class="mx-ch-t"><b>Twiggli Support</b><small>{L('Jirel antwortet meist am selben Tag', 'Jirel usually replies the same day', 'Jirel répond en général le jour même')}</small></span>
+                </header>
+                <div class="sp-body" data-sp-body hidden>
               <div class="sp-msgs" data-sp-msgs>
                 <div class="sp-b sp-them">{L('Hier kannst du uns jederzeit schreiben, wenn etwas nicht funktioniert oder fehlt. Ein Screenshot hilft uns sehr. 💛', 'Write to us here any time something doesn’t work or is missing. A screenshot helps a lot. 💛', 'Écris-nous ici dès que quelque chose ne marche pas ou manque. Une capture d’écran aide beaucoup. 💛')}</div>
               </div>
@@ -996,9 +1013,12 @@ const fields = [
                 <button type="submit" class="sp-send">{L('Senden', 'Send', 'Envoyer')}</button>
               </form>
               <p class="sp-note" data-sp-note role="status"></p>
+                </div>
+              </div>
+              <div class="mx-conv" data-mx-conv hidden></div>
+              <p class="mx-pick" data-mx-pick>{L('Wähle links ein Gespräch.', 'Pick a conversation on the left.', 'Choisis une conversation à gauche.')}</p>
             </div>
           </div>
-          <div class="msg-list" data-msg-list></div>
         </section>
         {/* Einnahmen, as Airbnb's Earnings (Jirel 29.11.26): overview with a chart, upcoming, paid out, reports. */}
         <section class="er" data-ha-panel="earnings" hidden>
@@ -2917,12 +2937,12 @@ const fields = [
         try { const r = await api('hostSupport', { slug, action: 'list' }); spRender((r.msgs ?? []) as SpMsg[]); } catch { /* the welcome stays */ }
         $('[data-sp-dot]').hidden = true; spUnread = false; paintDot();
       };
+      // The support chat is a conversation in Messages, pinned on top (Jirel 07.12.26).
       const spOpen = (open = true) => {
-        $('[data-sp-body]').hidden = !open;
-        $('[data-sp-toggle]').setAttribute('aria-expanded', String(open));
+        mxSelect(open ? 'sp' : '');
         if (open) { void spLoad(); $<HTMLTextAreaElement>('[data-sp-form] textarea').focus({ preventScroll: true }); }
       };
-      $('[data-sp-toggle]').addEventListener('click', () => spOpen($('[data-sp-body]').hidden));
+      $('[data-sp-toggle]').addEventListener('click', () => spOpen(true));
       root.querySelectorAll<HTMLButtonElement>('[data-sp-kind]').forEach((b) => b.addEventListener('click', () => {
         spKind = spKind === b.dataset.spKind ? '' : (b.dataset.spKind || '');
         root.querySelectorAll<HTMLButtonElement>('[data-sp-kind]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.spKind === spKind)));
@@ -2968,7 +2988,6 @@ const fields = [
         spWhere = 'overview';
         root.querySelector<HTMLButtonElement>('[data-ha-tab="messages"]')?.click();
         spOpen(true);
-        $('[data-sp]').scrollIntoView({ block: 'start', behavior: 'smooth' });
       });
       const TT = {
         fixPhotos: TL('Fotos hochladen', 'Upload photos', 'Ajouter des photos'),
@@ -3244,7 +3263,7 @@ const fields = [
       });
 
       // ── Messages and Today: the requests for this host (functions hostInbox) ──
-      type Req = { id: string; subject: string; fields: Record<string, string>; status: string; thread: { action: string; when?: string; message?: string; at: number; prepay?: boolean; total?: number }[]; createdAt: number; pre?: { total: number; until: number }; quote?: { total: number; n?: number; unit?: number; fee?: number } };
+      type Req = { id: string; subject: string; fields: Record<string, string>; status: string; thread: { action: string; when?: string; message?: string; at: number; prepay?: boolean; total?: number }[]; createdAt: number; pre?: { total: number; until: number; booking?: string }; quote?: { total: number; n?: number; unit?: number; fee?: number } };
       /** The thread to open in Messages (from the Calendar, the Overview or after an answer). */
       let msgFocus = '';
       let reqs: Req[] = [];
@@ -3571,7 +3590,10 @@ const fields = [
         // Bookings and earnings: only what was paid through Twiggli this month (Stripe), as the rest is not booked yet.
         const paidMonth = calBookings.filter((b) => (b.date || '').startsWith(month));
         void thisMonth;
-        set('bookings', String(paidMonth.length), t.stBookingsNote.replace('{n}', String(paidMonth.reduce((a, b) => a + (b.people || 1), 0))));
+        // Bookings: the paid (or reserved) ones still ahead, with their guests (Jirel 07.12.26:
+        // "0 · 0 Gäste diesen Monat" while Norman's paid booking for January was waiting).
+        const upcomingBk = calBookings.filter((b) => !b.date || b.date >= today);
+        set('bookings', String(upcomingBk.length), t.stBookingsNote.replace('{n}', String(upcomingBk.reduce((a, b) => a + (b.people || 1), 0))));
         set('earnings', euro(paidMonth.reduce((a, b) => a + keep(b.amount ?? 0), 0)));
         // Not the host's dates (they live in the Calendar) but what guests asked for
         // and booked (Jirel 24.11.26, as Airbnb's "Today / Upcoming"): upcoming
@@ -3644,6 +3666,7 @@ const fields = [
         renderOwnDates();
         try { reqs = upcomingReqs((await api('hostInbox', { slug })).items ?? []); } catch { reqs = []; }
         renderMsgs();
+        renderMsgPanel(); // Messages may already be open (a link to /messages/): fill it now
         renderCal();
         openFromMail();
       };
@@ -3667,6 +3690,7 @@ const fields = [
       };
       /** A request with its accept or decline popup open (from the email buttons, or the Overview's cards). */
       const openReq = (r: Req, act: string | null) => {
+        msgFocus = `r:${r.id}`;
         showTab('messages');
         openDetail(r);
         // The "Respond" button openDetail puts on the request card opens the popup.
@@ -4901,7 +4925,9 @@ const fields = [
         /** The price option the guest picked (Preisstufe, Jirel 07.12.26). */
         option?: string;
         /** What the guest wrote with the booking, and the replies (hostEvents). */
-        message?: string; thread?: { from: string; message: string; at: number }[]; paidAt?: number };
+        message?: string; thread?: { from: string; message: string; at: number }[]; paidAt?: number;
+        /** The request it was paid from (requestPay), and a reservation still waiting for its minimum (hostEvents). */
+        requestId?: string; reserved?: boolean };
       type Ws = { title: string; key: string; image: string; color: string; price?: string; alias?: string[]; booking?: string };
       type CalSlot = {
         key: string; date: string; start: string; end?: string; title: string; ev?: Ev; seats: number | null; booked: number;
@@ -6820,7 +6846,7 @@ const fields = [
         }
         // Twiggli only (an admin looking at a host's account): close a request
         // settled with the guest directly. Nobody is emailed (functions hostReply).
-        if (isAdmin && ['pending', 'suggested', 'offered'].includes(r.status) && !(hold && !hold.settled)) {
+        if (isAdmin && ['pending', 'suggested', 'offered', 'preapproved'].includes(r.status) && !(hold && !hold.settled)) {
           const close = mk(TL('Schließen (nur Twiggli)', 'Close (Twiggli only)', 'Clore (Twiggli seulement)'));
           close.addEventListener('click', () => {
             if (!confirm(TL('Diese Anfrage schließen? Niemand bekommt eine E-Mail.', 'Close this request? Nobody is emailed.', 'Clore cette demande ? Personne ne reçoit d’e-mail.'))) return;
@@ -6936,104 +6962,277 @@ const fields = [
         body.replaceChildren(el('h2', 'ib-offer-h', say(t.ib.declineHead, { name: firstName(r) })), el('h3', 'ib-offer-sec', t.ib.declineTitle), el('p', 'ib-hint', t.ib.declineNote), list, mbox, go);
         dlg.showModal();
       };
+      // ── Messages as Airbnb's host inbox (Jirel 07.12.26) ──
+      // One conversation per guest and booking: a request and the booking paid from it
+      // (requestPay: booking.requestId, request.pre.booking) are one, else matched by the
+      // same guest, workshop and date. The list on the left, sorted by last activity,
+      // with "Past" (closed, cancelled, declined, lapsed or the date has passed); the
+      // chat on the right with its events, the details (money, actions) and the composer.
       let msgPastOpen = false;
+      type ChatEv = { at: number; who: 'guest' | 'host' | 'sys'; text: string; line?: string; off?: boolean };
+      type Conv = { key: string; keys: string[]; kind: 'booking' | 'request'; id: string; name: string; title: string; date: string; time: string; people: number;
+        req?: Req; bk?: Bk; past: boolean; at: number; events: ChatEv[] };
+      const mxReadKey = () => `twiggli-mx-read-${slug}`;
+      const mxRead = (): Record<string, number> => { try { const v = JSON.parse(localStorage.getItem(mxReadKey()) ?? '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; } };
+      const mxMarkRead = (key: string, at: number) => {
+        const m = mxRead();
+        if ((m[key] ?? 0) >= at) return;
+        m[key] = at;
+        try { localStorage.setItem(mxReadKey(), JSON.stringify(Object.fromEntries(Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 300)))); } catch { /* storage off */ }
+      };
+      const mxPhone = () => window.matchMedia('(max-width: 759px)').matches;
+      const mxDay = (d: string) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }) : '');
+      const mxPpl = (n: number) => TL(`${n} Pers.`, `${n} ${n === 1 ? 'guest' : 'guests'}`, `${n} pers.`);
+      /** "14:05" today, "Gestern", a weekday this week, else "3. Dez." */
+      const mxAgo = (at: number) => {
+        if (!at) return '';
+        const d = new Date(at); const now = new Date();
+        const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 864e5);
+        if (days <= 0) return d.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+        if (days === 1) return TL('Gestern', 'Yesterday', 'Hier');
+        if (days < 7) return d.toLocaleDateString(locale, { weekday: 'short' });
+        return d.toLocaleDateString(locale, { day: 'numeric', month: 'short', ...(d.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}) });
+      };
+      /** The request a paid booking came from: by its id, else the same guest, workshop and date. */
+      const reqOfBooking = (b: Bk, all: Req[], taken: Set<string>): Req | undefined => {
+        const free = all.filter((r) => !taken.has(r.id));
+        const byId = free.find((r) => (b.requestId && r.id === b.requestId) || (b.id && r.pre?.booking === b.id));
+        if (byId || b.requestId) return byId;
+        const nm = (b.name || '').trim().toLowerCase();
+        return free.find((r) => ['paid', 'preapproved'].includes(r.status) && !!nm && firstName(r).toLowerCase() === nm
+          && calKey(r.fields.Workshop || r.subject || '') === calKey(b.title || '') && reqDay(r) === b.date && (!b.start || !reqTime(r) || reqTime(r) === b.start));
+      };
+      const mxLine = (x: Req['thread'][number]) => {
+        const o = x as { total?: number; price?: number; when?: string };
+        switch (x.action) {
+          case 'suggest': return say(t.ib.suggested, { when: x.when ?? '' });
+          case 'accept': return x.prepay ? TL(`Vorab zugesagt · Zahlungslink über € ${x.total ?? ''} gesendet`, `Pre-approved · payment link for €${x.total ?? ''} sent`, `Pré-acceptée · lien de paiement de ${x.total ?? ''} € envoyé`) : t.ib.accepted;
+          case 'decline': return t.ib.declined;
+          case 'offer': return say(t.ib.offered, { what: [o.total ? eurC(o.total) : o.price ? `${eurC(o.price)} ${t.ib.perPerson}` : '', o.when].filter(Boolean).join(', ') });
+          case 'close': return statusText.closed;
+          case 'cancel': return statusText.cancelled;
+          case 'guestYes': return TL('Gast hat den Vorschlag angenommen', 'The guest accepted the suggestion', 'La personne a accepté la proposition');
+          case 'guestNo': return TL('Der Vorschlag passt dem Gast nicht', 'The suggestion doesn’t suit the guest', 'La proposition ne convient pas à la personne');
+          default: return '';
+        }
+      };
+      const mxReqEvents = (r: Req): ChatEv[] => {
+        const ev: ChatEv[] = [{ at: r.createdAt, who: 'sys', text: [TL('Anfrage', 'Request', 'Demande'), [mxDay(reqDay(r)), reqTime(r)].filter(Boolean).join(' '), calPeople(peopleOf(r))].filter(Boolean).join(' · ') }];
+        if (r.fields.Message) ev.push({ at: r.createdAt + 1, who: 'guest', text: r.fields.Message });
+        for (const x of r.thread ?? []) {
+          const from = (x as { from?: string }).from;
+          const line = mxLine(x);
+          if (line) ev.push({ at: x.at, who: 'sys', text: line, off: ['decline', 'close', 'cancel', 'guestNo'].includes(x.action) });
+          if (x.message) ev.push({ at: x.at + 1, who: from === 'guest' ? 'guest' : 'host', text: x.message, ...(from === 'twiggli' ? { line: 'Twiggli' } : {}) });
+        }
+        if (r.status === 'expired') ev.push({ at: r.pre?.until || Math.max(0, ...ev.map((e) => e.at)) + 1, who: 'sys', text: stOf(r), off: true });
+        return ev;
+      };
+      const mxBkEvents = (b: Bk, merged: boolean, after: number): ChatEv[] => {
+        const ev: ChatEv[] = [];
+        const at = b.paidAt || after + 2;
+        ev.push({ at, who: 'sys', text: b.reserved ? `${TL('Reserviert', 'Reserved', 'Réservé')} · ${eurC(b.amount ?? 0)}` : `${TL('Bezahlt', 'Paid', 'Payé')} · ${eurC(b.amount ?? 0)}${merged ? '' : ` · ${calPeople(b.people || 1)}`}` });
+        if (b.message && !merged) ev.push({ at: at + 1, who: 'guest', text: b.message });
+        for (const x of b.thread ?? []) ev.push({ at: x.at, who: x.from === 'guest' ? 'guest' : 'host', text: x.message, ...(x.from === 'twiggli' ? { line: 'Twiggli' } : {}) });
+        return ev;
+      };
+      const mxConvs = (): Conv[] => {
+        const todayIso = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+        const all = [...reqs, ...pastReqs];
+        const isPastReq = new Set(pastReqs.map((r) => r.id));
+        const taken = new Set<string>();
+        const out: Conv[] = [];
+        for (const b of calBookings) {
+          if (!b.id) continue;
+          const r = reqOfBooking(b, all, taken);
+          if (r) taken.add(r.id);
+          // A booking without a request shows when the guest wrote something (as before).
+          if (!r && !b.message && !b.thread?.length) continue;
+          const events = [...(r ? mxReqEvents(r) : []), ...mxBkEvents(b, !!r, r ? Math.max(...mxReqEvents(r).map((e) => e.at)) : 0)].sort((a, c) => a.at - c.at);
+          out.push({ key: `b:${b.id}`, keys: [`b:${b.id}`, ...(r ? [`r:${r.id}`] : [])], kind: 'booking', id: b.id, name: b.name || (r ? firstName(r) : t.guest), title: b.title || (r?.fields.Workshop ?? ''),
+            date: b.date, time: b.start ?? '', people: b.people || 1, req: r, bk: b, past: !!b.date && b.date < todayIso, at: Math.max(0, ...events.map((e) => e.at)), events });
+        }
+        for (const r of all) {
+          if (taken.has(r.id)) continue;
+          const events = mxReqEvents(r).sort((a, c) => a.at - c.at);
+          out.push({ key: `r:${r.id}`, keys: [`r:${r.id}`], kind: 'request', id: r.id, name: firstName(r), title: r.fields.Workshop || r.subject, date: reqDay(r), time: reqTime(r), people: peopleOf(r),
+            req: r, past: isPastReq.has(r.id), at: Math.max(0, ...events.map((e) => e.at)), events });
+        }
+        return out.sort((a, c) => c.at - a.at);
+      };
+      /** The chip in the list and the chat's header: where it stands. */
+      const mxChip = (c: Conv): [string, string] => {
+        const r = c.req; const hold = r ? holdOf(r) : undefined;
+        if (c.bk) return c.bk.reserved ? [TL('Reserviert', 'Reserved', 'Réservé'), 'is-paid'] : [t.cal.msgPaid, 'is-paid'];
+        if (!r) return ['', ''];
+        if (r.status === 'pending' && hold && !hold.settled) return [t.cal.msgHold, 'is-hold'];
+        if (r.status === 'pending') return c.past ? [TL('Abgelaufen', 'Expired', 'Expirée'), 'is-off'] : [t.cal.msgReq, ''];
+        if (r.status === 'preapproved') return [TL('Vorab zugesagt', 'Pre-approved', 'Pré-acceptée'), 'is-hold'];
+        if (r.status === 'offered' || r.status === 'suggested') return [TL('Vorschlag gesendet', 'Suggestion sent', 'Proposition envoyée'), 'is-hold'];
+        if (r.status === 'accepted') return [TL('Zugesagt', 'Confirmed', 'Confirmée'), 'is-paid'];
+        if (r.status === 'paid') return [TL('Bezahlt', 'Paid', 'Payé'), 'is-paid'];
+        if (r.status === 'declined') return [TL('Abgelehnt', 'Declined', 'Refusée'), 'is-off'];
+        if (r.status === 'expired') return [TL('Verfallen', 'Lapsed', 'Expirée'), 'is-off'];
+        return [statusText[r.status] ?? r.status, 'is-off'];
+      };
+      /** Whether the guest's side moved since the host last opened it. */
+      const mxUnread = (c: Conv, read: Record<string, number>) => {
+        if (c.past) return false;
+        if (c.req && c.req.status === 'pending' && !seen.has(c.req.id)) return true;
+        const last = c.events[c.events.length - 1];
+        return !!last && last.who !== 'host' && last.at > Math.max(0, ...c.keys.map((k) => read[k] ?? 0));
+      };
+      const mxSelect = (key: string) => {
+        msgFocus = key;
+        try { history.replaceState(history.state, '', `${location.pathname}${location.search}${key ? `#m=${encodeURIComponent(key)}` : ''}`); } catch { /* fine */ }
+        renderMsgPanel();
+        if (key && mxPhone()) window.scrollTo({ top: 0 });
+      };
+      root.querySelectorAll<HTMLButtonElement>('[data-mx-when]').forEach((b) => b.addEventListener('click', () => { msgPastOpen = b.dataset.mxWhen === 'past'; mxSelect(''); }));
+      root.querySelector<HTMLButtonElement>('[data-mx-back]')?.addEventListener('click', () => mxSelect(''));
       const renderMsgPanel = () => {
         const list = root.querySelector<HTMLElement>('[data-msg-list]');
         if (!list) return;
-        type Th = { key: string; kind: 'booking' | 'request'; id: string; name: string; title: string; date: string; time: string; people: number; message: string;
-          replies: { host: boolean; message: string; at: number; line?: string }[]; at: number; open: boolean; req?: Req; bk?: Bk };
-        const lineOf = (x: Req['thread'][number]) => x.action === 'suggest' ? say(t.ib.suggested, { when: x.when ?? '' }) : x.action === 'accept' && x.prepay ? TL(`Vorab zugesagt · Zahlungslink über € ${x.total ?? ''} gesendet`, `Pre-approved · payment link for €${x.total ?? ''} sent`, `Pré-acceptée · lien de paiement de ${x.total ?? ''} € envoyé`) : x.action === 'accept' ? t.ib.accepted : x.action === 'decline' ? t.ib.declined
-          : x.action === 'offer' ? (() => { const o = x as { total?: number; price?: number; when?: string }; return say(t.ib.offered, { what: [o.total ? eurC(o.total) : o.price ? `${eurC(o.price)} ${t.ib.perPerson}` : '', o.when].filter(Boolean).join(', ') }); })() : '';
-        const todayIso = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
-        const thOf = (rs: Req[], bks: Bk[]): Th[] => [
-          // Every request (with a hold or not), then paid bookings with a message.
-          ...rs.map((r) => ({ key: `r:${r.id}`, kind: 'request' as const, id: r.id, name: firstName(r), title: r.fields.Workshop || r.subject, date: reqDay(r), time: reqTime(r), people: peopleOf(r),
-            message: r.fields.Message ?? '', replies: (r.thread ?? []).filter((x) => x.message || lineOf(x)).map((x) => ({ host: (x as { from?: string }).from !== 'guest', message: x.message ?? '', line: lineOf(x), at: x.at })),
-            at: Math.max(r.createdAt, ...(r.thread ?? []).map((x) => x.at)), open: r.status === 'pending', req: r })),
-          ...bks.filter((b) => b.id && (b.message || b.thread?.length)).map((b) => ({ key: `b:${b.id}`, kind: 'booking' as const, id: b.id!, name: b.name || t.guest, title: b.title ?? '', date: b.date, time: b.start ?? '', people: b.people,
-            message: b.message ?? '', replies: (b.thread ?? []).map((r) => ({ host: r.from === 'host', message: r.message, at: r.at })), at: Math.max(b.paidAt ?? 0, ...(b.thread ?? []).map((r) => r.at)), open: false, bk: b })),
-        ].sort((a, b) => Number(b.open) - Number(a.open) || b.at - a.at);
-        // Only what is still ahead up top; everything for a date that has passed is archived
-        // under "Past requests", light grey and read-only: whether it took place was settled
-        // by email, so we don't call it booked or expired (Jirel 24.11.26, as Airbnb).
-        const items = thOf(reqs, calBookings.filter((b) => !b.date || b.date >= todayIso));
-        const pastItems = thOf(pastReqs, calBookings.filter((b) => b.date && b.date < todayIso)).map((x) => ({ ...x, open: false }));
-        const pastBox = (): HTMLElement[] => {
-          if (!pastItems.length) return [];
-          const btn = calBtn(`msg-past-btn${msgPastOpen ? ' is-open' : ''}`, '', () => { msgPastOpen = !msgPastOpen; renderMsgPanel(); });
-          btn.append(el('span', '', `${TL('Vergangene Anfragen', 'Past requests', 'Demandes passées')} (${pastItems.length})`), el('b', '', '›'));
-          btn.setAttribute('aria-expanded', String(msgPastOpen));
-          const wrap = el('div', 'msg-past');
-          wrap.hidden = !msgPastOpen;
-          wrap.append(...pastItems.map((it) => cardOf(it, true)));
-          return [btn, wrap];
-        };
-        if (!items.length) { list.replaceChildren(el('p', 'cal-empty', t.cal.msgEmpty), ...pastBox()); return; }
-        const cardOf = (it: Th, past = false) => {
-          const card = el('article', `msg-card${msgFocus === it.key ? ' is-focus' : ''}${it.open ? ' is-open' : ''}${past ? ' is-past' : ''}`);
-          const head = el('header', 'msg-head');
-          const who = el('div', 'msg-who');
-          const when = it.date ? new Date(`${it.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
-          const hold = it.req ? holdOf(it.req) : undefined;
-          const kindLabel = past ? TL('Vergangen', 'Past', 'Passé') : it.kind === 'booking' ? t.cal.msgPaid : hold && !hold.settled ? t.cal.msgHold : t.cal.msgReq;
-          who.append(el('b', '', it.name), el('span', `msg-kind${it.kind === 'booking' ? ' is-paid' : hold && !hold.settled ? ' is-hold' : ''}`, kindLabel),
-            el('small', '', [it.title, [when, it.time].filter(Boolean).join(' '), calPeople(it.people)].filter(Boolean).join(' · ')));
-          head.append(el('span', 'msg-av', it.name.charAt(0).toUpperCase()), who);
-          card.append(head);
-          // What they wrote comes first.
-          if (it.message) card.append(el('p', 'msg-b msg-first', it.message));
-          // The money and the buttons (not on past ones: archived, read-only).
-          if (it.req && !past) card.append(...reqParts(it.req));
-          if (it.bk) {
-            const b = it.bk;
-            const total = b.amount ?? 0;
-            const pct = typeof b.pct === 'number' ? b.pct : feePct;
-            card.append(moneyBox(total, pct, [el('p', 'msg-mnote', `✓ ${t.cal.mPaid}. ${t.cal.mStripe}`)]));
-          }
-          for (const r of it.replies) {
-            const bub = el('div', `msg-b${r.host ? ' is-host' : ''}`);
-            if (r.line) bub.append(el('small', 'msg-line', r.line));
-            if (r.message) bub.append(el('span', '', r.message));
-            card.append(bub);
-          }
-          if (past) return card;
+        const shell = $('[data-mx]');
+        // Deep links: #m=r:<id> / #m=b:<id>, or ?r=<id> (and ?req=, handled by openFromMail).
+        if (!msgFocus) {
+          const h = /^#m=(.+)$/.exec(location.hash)?.[1];
+          const q = new URLSearchParams(location.search).get('r');
+          if (h) msgFocus = decodeURIComponent(h); else if (q) msgFocus = `r:${q}`;
+        }
+        const convs = mxConvs();
+        const focus = msgFocus === 'sp' ? undefined : convs.find((c) => c.keys.includes(msgFocus));
+        if (focus) { msgFocus = focus.key; if (focus.past) msgPastOpen = true; }
+        const shown = convs.filter((c) => c.past === msgPastOpen);
+        const pastN = convs.filter((c) => c.past).length;
+        root.querySelectorAll<HTMLButtonElement>('[data-mx-when]').forEach((b) => b.setAttribute('aria-selected', String((b.dataset.mxWhen === 'past') === msgPastOpen)));
+        $('[data-mx-past-n]').textContent = pastN ? `(${pastN})` : '';
+        // On a computer one conversation is always open (the newest); on a phone, the list first.
+        if (!msgFocus && !mxPhone()) msgFocus = shown[0]?.key ?? 'sp';
+        const read = mxRead();
+        const cur = msgFocus === 'sp' ? undefined : convs.find((c) => c.key === msgFocus);
+        if (cur) {
+          mxMarkRead(cur.key, cur.at);
+          read[cur.key] = cur.at;
+          if (cur.req) markSeen(cur.req.id);
+        }
+        // The list.
+        const items = shown.map((c) => {
+          const [chip, chipCls] = mxChip(c);
+          const b = el('button', `mx-item${c.key === msgFocus ? ' is-on' : ''}${c.past ? ' is-past' : ''}`) as HTMLButtonElement;
+          b.type = 'button';
+          const unread = mxUnread(c, read);
+          if (unread) b.classList.add('is-unread');
+          const last = [...c.events].reverse().find((e) => e.who !== 'sys') ?? c.events[c.events.length - 1];
+          const txt = el('span', 'mx-it');
+          const r1 = el('span', 'mx-row1'); r1.append(el('b', '', `${c.name} · ${mxPpl(c.people)}`), el('small', '', mxAgo(c.at)));
+          const r2 = el('span', 'mx-sub', [c.title, [mxDay(c.date), c.time].filter(Boolean).join(' ')].filter(Boolean).join(' · '));
+          const r3 = el('span', 'mx-prev', last ? `${last.who === 'host' ? `${t.cal.msgYou}: ` : ''}${last.text}` : '');
+          txt.append(r1, r2, r3);
+          if (chip) txt.append(el('span', `msg-kind mx-chip ${chipCls}`, chip));
+          b.append(el('span', 'mx-av', c.name.charAt(0).toUpperCase()), txt);
+          if (unread) b.append(el('i', 'mx-dot'));
+          b.addEventListener('click', () => mxSelect(c.key));
+          return b;
+        });
+        list.replaceChildren(...(items.length ? items : [el('p', 'mx-empty', msgPastOpen ? TL('Noch keine vergangenen Gespräche.', 'No past conversations yet.', 'Pas encore de conversations passées.') : t.cal.msgEmpty)]));
+        // Twiggli Support, pinned on top.
+        const spBtn = $('[data-sp-toggle]');
+        spBtn.classList.toggle('is-on', msgFocus === 'sp');
+        spBtn.setAttribute('aria-expanded', String(msgFocus === 'sp'));
+        const sp = $('[data-sp]');
+        sp.hidden = msgFocus !== 'sp';
+        $('[data-sp-body]').hidden = msgFocus !== 'sp';
+        // The open conversation.
+        const box = $('[data-mx-conv]');
+        box.hidden = !cur;
+        $('[data-mx-pick]').hidden = !!cur || msgFocus === 'sp';
+        shell.classList.toggle('is-open', !!cur || msgFocus === 'sp');
+        if (!cur) { box.replaceChildren(); return; }
+        const c = cur;
+        const [chip, chipCls] = mxChip(c);
+        const head = el('header', 'mx-ch');
+        const back = el('button', 'mx-back', '‹') as HTMLButtonElement; back.type = 'button'; back.setAttribute('aria-label', t.back);
+        back.addEventListener('click', () => mxSelect(''));
+        const ht = el('span', 'mx-ch-t');
+        ht.append(el('b', '', `${c.name} · ${mxPpl(c.people)}`), el('small', '', [c.title, [mxDay(c.date), c.time].filter(Boolean).join(' ')].filter(Boolean).join(' · ')));
+        head.append(back, el('span', 'mx-av', c.name.charAt(0).toUpperCase()), ht);
+        if (chip) head.append(el('span', `msg-kind ${chipCls}`, chip));
+        // The chat: guest left, host right, what happened as small cards in the middle.
+        const thread = el('div', 'mx-thread');
+        const msgs = el('div', 'mx-msgs');
+        let lastDay = '';
+        for (const e of c.events) {
+          const day = e.at ? new Date(e.at).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'long' }) : '';
+          if (day && day !== lastDay) { lastDay = day; msgs.append(el('p', 'mx-daysep', day)); }
+          const tm = e.at ? new Date(e.at).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }) : '';
+          if (e.who === 'sys') { msgs.append(el('p', `mx-ev${e.off ? ' is-off' : ''}`, `${e.text}${tm ? ` · ${tm}` : ''}`)); continue; }
+          const bub = el('div', `msg-b mx-b${e.who === 'host' ? ' is-host' : ''}`);
+          if (e.line) bub.append(el('small', 'msg-line', e.line));
+          bub.append(el('span', '', e.text), el('small', 'mx-tm', tm));
+          msgs.append(bub);
+        }
+        thread.append(msgs);
+        // The details: workshop, date, people, the money once, and every action.
+        const det = el('aside', 'mx-det');
+        det.append(el('h3', 'mx-det-h', c.bk ? TL('Buchung', 'Booking', 'Réservation') : TL('Anfrage', 'Request', 'Demande')));
+        const dl = el('dl', 'mx-dl');
+        const dd = (k: string, v: string) => { if (!v) return; dl.append(el('dt', '', k), el('dd', '', v)); };
+        dd(TL('Workshop', 'Workshop', 'Atelier'), c.title);
+        if (c.bk?.option) dd(TL('Option', 'Option', 'Option'), c.bk.option);
+        dd(TL('Datum', 'Date', 'Date'), c.date ? new Date(`${c.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '');
+        dd(TL('Uhrzeit', 'Time', 'Heure'), c.time);
+        dd(TL('Personen', 'People', 'Personnes'), calPeople(c.people));
+        det.append(dl);
+        if (c.bk) {
+          const b = c.bk;
+          det.append(moneyBox(b.amount ?? 0, typeof b.pct === 'number' ? b.pct : feePct, [el('p', 'msg-mnote', b.reserved ? TL('Reserviert: wird abgebucht, sobald die Mindestzahl erreicht ist.', 'Reserved: charged once the minimum is reached.', 'Réservé : débité dès que le minimum est atteint.') : `✓ ${t.cal.mPaid}. ${t.cal.mStripe}`)]));
+        } else if (c.req) {
+          // Past: read-only for the host; Twiggli keeps its buttons (close, guest cancelled).
+          const parts = reqParts(c.req);
+          det.append(...(c.past && !isAdmin ? parts.filter((x) => !x.matches('.msg-acts, .msg-note')) : parts));
+        }
+        // The composer: replies to a paid booking go to the guest by email (hostBookingReply),
+        // to a request through Twiggli (hostReply). Past conversations are read-only.
+        if (!c.past) {
+          const target: { kind: 'booking' | 'request'; id: string } = c.bk ? { kind: 'booking', id: c.bk.id! } : { kind: 'request', id: c.id };
           const form = document.createElement('form');
-          form.className = 'msg-reply';
+          form.className = 'msg-reply mx-comp';
           const ta = document.createElement('textarea');
-          ta.rows = 2; ta.maxLength = 2000; ta.placeholder = say(t.cal.msgWrite, { name: it.name });
-          ta.setAttribute('aria-label', say(t.cal.msgWrite, { name: it.name }));
+          ta.rows = 2; ta.maxLength = 2000; ta.placeholder = say(t.cal.msgWrite, { name: c.name });
+          ta.setAttribute('aria-label', say(t.cal.msgWrite, { name: c.name }));
           const sendB = el('button', 'cal-btn', t.cal.msgSend) as HTMLButtonElement; sendB.type = 'submit';
-          const note = el('small', 'msg-note', it.kind === 'booking' ? say(t.cal.msgByEmail, { name: it.name }) : say(t.cal.msgViaUs, { name: it.name }));
-          sendB.disabled = msgSending.has(it.key);
+          const note = el('small', 'msg-note', target.kind === 'booking' ? say(t.cal.msgByEmail, { name: c.name }) : say(t.cal.msgViaUs, { name: c.name }));
+          sendB.disabled = msgSending.has(c.key);
           form.append(ta, sendB, note);
+          ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); form.requestSubmit(); } });
           form.addEventListener('submit', async (e) => {
             e.preventDefault();
             const text = ta.value.trim();
-            if (!text || msgSending.has(it.key)) return;
-            msgSending.add(it.key); sendB.disabled = true;
+            if (!text || msgSending.has(c.key)) return;
+            msgSending.add(c.key); sendB.disabled = true;
             try {
               if (DEMO) { await new Promise((r) => setTimeout(r, 300)); if (new URLSearchParams(location.search).has('fail')) throw new Error('demo fail'); }
-              else if (it.kind === 'booking') await api('hostBookingReply', { id: it.id, message: text });
-              else await api('hostReply', { id: it.id, action: 'message', message: text });
+              else if (target.kind === 'booking') await api('hostBookingReply', { id: target.id, message: text });
+              else await api('hostReply', { id: target.id, action: 'message', message: text });
               const at = Date.now();
-              if (it.kind === 'booking') { const b = calBookings.find((x) => x.id === it.id); if (b) b.thread = [...(b.thread ?? []), { from: 'host', message: text, at }]; }
-              else { const r = reqs.find((x) => x.id === it.id); if (r) r.thread = [...(r.thread ?? []), { action: 'message', message: text, at }]; }
-              msgSending.delete(it.key);
-              msgFocus = it.key;
+              if (target.kind === 'booking') { const b = calBookings.find((x) => x.id === target.id); if (b) b.thread = [...(b.thread ?? []), { from: 'host', message: text, at }]; }
+              else { const r = reqs.find((x) => x.id === target.id); if (r) r.thread = [...(r.thread ?? []), { action: 'message', message: text, at }]; }
+              msgSending.delete(c.key);
+              msgFocus = c.key;
               renderMsgPanel();
             } catch {
-              msgSending.delete(it.key); sendB.disabled = false;
+              msgSending.delete(c.key); sendB.disabled = false;
               note.textContent = t.cal.fail; note.classList.add('is-bad');
             }
           });
-          card.append(form);
-          return card;
-        };
-        list.replaceChildren(...items.map((it) => cardOf(it)), ...pastBox());
-        if (msgFocus) {
-          const card = list.querySelector<HTMLElement>('.msg-card.is-focus');
-          card?.scrollIntoView({ block: 'center' });
+          thread.append(form);
         }
+        const body = el('div', 'mx-body');
+        body.append(thread, det);
+        box.replaceChildren(head, body);
+        msgs.scrollTop = msgs.scrollHeight;
+        requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
       };
       const calLoadListings = async () => {
         if (calDemo || !slug || calListings.slug === slug) return;
@@ -7562,7 +7761,20 @@ const fields = [
           calBookings = calBookings.filter((b) => ['Julia', 'Ben'].includes(b.name ?? ''));
           pastReqs = [{ ...rq('demoKim', 'Kim', VULVA, '2026-11-20', '18:30', 2, 'accepted'), createdAt: Date.now() - 9 * 864e5 } as unknown as Req];
         }
+        // A request pre-approved, then paid (requestPay): one conversation with its booking (Jirel 07.12.26).
+        if (variant !== 'empty') {
+          const h = 3600000;
+          reqs.push({ ...rq('demoNorman', 'Norman', VULVA, '2027-01-20', '18:15', 3, 'paid'), createdAt: Date.now() - 50 * h,
+            fields: { Name: 'Norman', Workshop: VULVA, Date: '2027-01-20', Time: '18:15', People: '3', Price: '85', Message: 'Hallo! Wir sind zu dritt und würden gern am 20. Januar kommen. Geht das?' },
+            pre: { total: 255, until: Date.now() - 2 * h, booking: 'demoBkNorman' },
+            thread: [{ action: 'accept', prepay: true, total: 255, at: Date.now() - 49 * h, message: 'Sehr gern, ich freue mich auf euch!' } as Req['thread'][number]] });
+          calBookings.push({ id: 'demoBkNorman', requestId: 'demoNorman', eventId: '', date: '2027-01-20', start: '18:15', title: VULVA, people: 3, name: 'Norman', amount: 255, fee: 38.25, pct: 15, paidAt: Date.now() - 30 * h,
+            message: 'Hallo! Wir sind zu dritt und würden gern am 20. Januar kommen. Geht das?', thread: [{ from: 'guest', message: 'Danke, bezahlt! Bis bald.', at: Date.now() - 29 * h }] });
+          pastReqs.push({ ...rq('demoCristina', 'Cristina', VULVA, '2026-12-15', '16:00', 7, 'declined'), createdAt: Date.now() - 6 * 864e5,
+            thread: [{ action: 'decline', at: Date.now() - 5 * 864e5, message: 'Leider sind wir an dem Tag schon voll.' } as Req['thread'][number]] } as unknown as Req);
+        }
         calSel = calKey(VULVA);
+        renderMsgs(); // the Overview's cards and numbers, from the demo's requests and bookings
         showTab('calendar');
         openFromMail();
       };
@@ -8656,6 +8868,7 @@ const fields = [
   /* ── Calendar: one calendar per workshop (Jirel 18.11.26) ── */
   /* The calendar needs room: the account is wider while it is open. */
   .ha.is-in:has([data-cal-panel]:not([hidden])) { max-width: 1240px; }
+  .ha.is-in:has(.msg[data-ha-panel="messages"]:not([hidden])) { max-width: 1240px; }
   .cal, .pw-dlg { --cal-line: #e6dff2; --cal-grad: linear-gradient(90deg, #fd6f31, #f4c424, #7f14a0); }
   .cal button { font-family: inherit; color: inherit; cursor: pointer; }
   .cal-h { margin: 8px 0 2px; font-size: clamp(1.7rem, 4vw, 2.1rem); letter-spacing: -0.02em; }
@@ -8856,6 +9069,95 @@ const fields = [
   .msg-reply textarea:focus { outline: 2px solid rgba(106, 62, 236, 0.35); border-color: #6a3eec; }
   .msg-note { grid-column: 1 / -1; font-size: 0.75rem; color: var(--color-text-muted); }
   .msg-note.is-bad { color: #b3261e; }
+  /* Messages as Airbnb's host inbox (Jirel 07.12.26): list | chat | details; a phone shows one at a time. */
+  .mx { display: grid; grid-template-columns: 340px minmax(0, 1fr); background: #fff; border: 1px solid #ece6f8; border-radius: 20px; overflow: hidden; height: min(80vh, 860px); min-height: 540px; box-shadow: 0 2px 14px rgba(80, 40, 140, .05); }
+  .mx-side { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #eee8f7; }
+  .mx-side-h { padding: 18px 16px 10px; }
+  .mx-side-h .cal-h { margin: 0 0 12px; }
+  .mx-tabs { display: inline-flex; gap: 2px; padding: 3px; background: #f4f1fa; border-radius: 999px; }
+  .mx-tabs button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font-size: .84rem; color: #666; }
+  .mx-tabs button[aria-selected="true"] { background: #fff; color: #24272e; font-weight: 600; box-shadow: 0 1px 4px rgba(36, 39, 46, .12); }
+  .mx-tabs i { font-style: normal; font-weight: 400; color: #999; }
+  .mx-list { flex: 1; overflow-y: auto; padding: 2px 8px 12px; }
+  .mx-item { position: relative; display: flex; gap: 12px; align-items: flex-start; width: 100%; padding: 12px 10px; border: 0; border-radius: 14px; background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .mx-item:hover { background: #faf8ff; }
+  .mx-item.is-on { background: #f3eeff; }
+  .mx-item.is-past { opacity: .78; }
+  .mx-sp { margin: 0 8px 4px; width: calc(100% - 16px); }
+  .mx-sp::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: -3px; border-bottom: 1px solid #eee8f7; }
+  .mx-av { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #f3eeff; color: #6a3eec; font-weight: 700; font-size: 1.05rem; }
+  .mx-sp .mx-av, .mx-ch .sp-av { background: #6a3eec; color: #fff; }
+  .mx-it { flex: 1; min-width: 0; display: grid; gap: 1px; }
+  .mx-row1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .mx-row1 b { font-size: .94rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mx-row1 small { flex: none; font-size: .74rem; color: #888; }
+  .mx-sub, .mx-prev { font-size: .8rem; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mx-prev { color: #8a8a90; }
+  .mx-item.is-unread .mx-row1 b, .mx-item.is-unread .mx-prev { color: #24272e; font-weight: 700; }
+  .mx-chip { justify-self: start; margin-top: 5px; }
+  .msg-kind.is-off { background: #efeff1; color: #7a7a80; }
+  .mx-dot { position: absolute; right: 12px; bottom: 18px; width: 9px; height: 9px; border-radius: 50%; background: #e2457a; }
+  .mx-dot[hidden] { display: none; }
+  .mx-empty { margin: 12px 10px; font-size: .88rem; color: #888; }
+  .mx-main { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .mx-conv { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .mx-conv[hidden] { display: none; }
+  .mx-pick { margin: auto; color: #999; font-size: .92rem; }
+  .mx-pick[hidden] { display: none; }
+  .mx-ch { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid #eee8f7; background: #fff; }
+  .mx-ch-t { flex: 1; min-width: 0; display: grid; }
+  .mx-ch-t b { font-size: 1rem; }
+  .mx-ch-t small { font-size: .8rem; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mx-back { display: none; flex: none; width: 36px; height: 36px; margin-left: -6px; border: 0; border-radius: 50%; background: none; font-size: 1.9rem; line-height: 1; color: #24272e; place-items: center; }
+  .mx-back:hover { background: #f4f1fa; }
+  .mx-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+  .mx-thread { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #eee8f7; }
+  .mx-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; background: #fdfcff; }
+  .msg .mx-b { width: auto; max-width: 75%; margin: 0; align-self: flex-start; }
+  .msg .mx-b.is-host { align-self: flex-end; margin: 0; }
+  .mx-tm { display: block; margin-top: 3px; font-size: .68rem; opacity: .65; text-align: right; }
+  .mx-daysep { align-self: center; margin: 8px 0 0; font-size: .72rem; color: #999; }
+  .mx-ev { align-self: center; max-width: 85%; margin: 2px 0; padding: 6px 12px; border: 1px solid #ece6f8; border-radius: 12px; background: #f6f2ff; color: #5a3bc4; font-size: .78rem; font-weight: 600; text-align: center; }
+  .mx-ev.is-off { background: #f4f4f6; border-color: #ececee; color: #777; }
+  .msg .mx-comp { margin: 0; padding: 12px 16px; border-top: 1px solid #eee8f7; background: #fff; }
+  .mx-det { overflow-y: auto; display: grid; align-content: start; gap: 10px; padding: 18px; }
+  .mx-det-h { margin: 0; font-size: 1rem; }
+  .mx-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: 0 0 4px; font-size: .86rem; }
+  .mx-dl dt { color: var(--color-text-muted); }
+  .mx-dl dd { margin: 0; font-weight: 600; }
+  .mx-det .msg-money { width: 100%; }
+  /* Twiggli Support as the pinned conversation. */
+  .mx .sp { max-width: none; margin: 0; border: 0; border-radius: 0; box-shadow: none; overflow: visible; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .mx .sp[hidden] { display: none; }
+  .mx .sp-body { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 16px 14px; }
+  .mx .sp-body[hidden] { display: none; }
+  .mx .sp-msgs { flex: 1; max-height: none; }
+  @media (max-width: 1099px) {
+    .mx-body { display: flex; flex-direction: column; overflow-y: auto; }
+    .mx-det { order: -1; overflow: visible; border-bottom: 1px solid #eee8f7; }
+    .mx-thread { border-right: 0; flex: 1 0 auto; }
+    .mx-msgs { flex: 1 0 auto; overflow: visible; }
+    .msg .mx-comp { position: sticky; bottom: 0; }
+  }
+  @media (max-width: 759px) {
+    .mx { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+    .mx-side { border-right: 0; }
+    .mx-side-h { padding: 4px 0 10px; }
+    .mx-list { padding: 0; overflow: visible; }
+    .mx-sp { margin: 0 0 4px; width: 100%; }
+    .mx.is-open .mx-side { display: none; }
+    .mx:not(.is-open) .mx-main { display: none; }
+    .mx-main { background: #fff; border: 1px solid #ece6f8; border-radius: 18px; overflow: clip; }
+    .mx-back { display: grid; }
+    .mx-ch { position: sticky; top: 0; z-index: 2; padding: 10px 12px; }
+    .mx-ch > .msg-kind { display: none; }
+    .mx-body { overflow: visible; }
+    .mx-msgs { padding: 14px 12px; }
+    .msg .mx-b { max-width: 85%; }
+    .mx-det { padding: 14px; }
+    .mx .sp-msgs { max-height: 60vh; }
+    .msg .mx-comp { position: static; }
+  }
   /* Where it is, and what guests see before booking (Jirel 18.11.26). */
   .hs-two select, .ha .wh-in { font: inherit; }
   .hs-two select { font-size: 0.95rem; padding: 10px 12px; border: 1px solid rgba(36, 39, 46, 0.12); border-radius: 16px; background: #fff; color: inherit; }
