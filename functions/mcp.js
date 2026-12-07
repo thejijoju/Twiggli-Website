@@ -205,14 +205,17 @@ export const buildAdmin = (db) => {
   s.registerTool('payouts', {
     title: 'What Twiggli owes hosts',
     annotations: { ...RO, title: 'What Twiggli owes hosts' },
-    description: 'Voucher payouts (paid automatically to Stripe, or to transfer by bank) and card holds charged for hosts without Stripe that still need a bank transfer.',
+    description: 'Voucher payouts (paid automatically to Stripe, or to transfer by bank), and card holds and paid requests charged for hosts without Stripe that still need a bank transfer.',
     inputSchema: {},
   }, async () => {
     const v = await db.collection('voucherPayouts').get();
     const vouchers = v.docs.map((d) => ({ ref: d.id, ...d.data() })).map((p) => ({ host: p.hostSlug, net: (p.netCents ?? 0) / 100, gross: (p.voucherCents ?? 0) / 100, status: p.status, ...(p.reason ? { reason: p.reason } : {}), what: p.what ?? '', at: day(p.at) }));
     const h = await db.collection('formRequests').where('hold.payout', '==', 'owed').get();
     const cards = h.docs.map((d) => ({ id: d.id, ...d.data() })).map((x) => ({ request: x.id, host: x.hostSlug, net: (x.hold?.payoutCents ?? 0) / 100, gross: (x.hold?.chargeCents ?? 0) / 100, guest: x.fields?.Name ?? '', workshop: x.fields?.Workshop ?? '', settled: day(x.hold?.settledAt) }));
-    return out({ voucherPayouts: vouchers, cardHoldsToTransfer: cards });
+    // Requests paid to Twiggli for a host without Stripe (Jirel 07.12.26).
+    const b = await db.collection('bookings').where('payout', '==', 'owed').get();
+    const bookings = b.docs.map((d) => ({ id: d.id, ...d.data() })).filter((x) => x.status === 'paid').map((x) => ({ booking: x.id, request: x.requestId ?? '', host: x.slug, net: (x.payoutCents ?? 0) / 100, gross: (x.amount ?? 0) / 100, guest: x.name ?? '', workshop: x.title ?? '', date: x.date ?? '', paid: day(x.paidAt) }));
+    return out({ voucherPayouts: vouchers, cardHoldsToTransfer: cards, bookingsToTransfer: bookings });
   });
   s.registerTool('connector_stats', {
     title: 'Public connector usage',
