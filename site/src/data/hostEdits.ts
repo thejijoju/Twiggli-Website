@@ -4,6 +4,8 @@
  *  deploy by scripts/fetch-host-edits.mjs; the copy in git stays empty, so a
  *  local build shows the site as written. */
 import edits from './host-edits.json';
+import liveRaw from './live-workshops.json';
+import { hostDates } from './hostDates.ts';
 
 type ProfileRow = {
   slug: string; lang: 'en' | 'de' | 'media';
@@ -73,7 +75,31 @@ const slots = ((edits as { slots?: SlotRow[] }).slots ?? []).filter((s) => s.act
  *  dates now come from the host's dashboard (accountDates), so the site's
  *  entry is left out: one source per date, never shown twice. */
 const replaced = new Set<string>((edits as { replaced?: string[] }).replaced ?? []);
-export const isReplaced = (key: string): boolean => replaced.has(key);
+/** The times of a host's imported dates per day (the feed read from their site, and
+ *  hostDates.ts), and the times of dates taken over per day. */
+const importedTimes = new Map<string, Set<string>>();
+for (const d of [...((liveRaw as { workshops?: { slug: string; date: string; time?: string }[] }).workshops ?? []), ...hostDates]) {
+  const k = `${d.slug}|${d.date}`;
+  if (!importedTimes.has(k)) importedTimes.set(k, new Set());
+  importedTimes.get(k)!.add(d.time ?? '');
+}
+const replacedTimes = new Map<string, string[]>();
+for (const k of replaced) {
+  const [kind, slug, day, time = ''] = k.split('|');
+  if (kind === 'date') replacedTimes.set(`${slug}|${day}`, [...(replacedTimes.get(`${slug}|${day}`) ?? []), time]);
+}
+/** Taken over, also when the host's own site corrected the time since (the key holds
+ *  the time, Jirel 07.12.26): if that day has exactly one imported date of this host and
+ *  the time it was taken over at is no longer among them, it is the same date, so it
+ *  is not shown twice. Two dates that day: only the exact key counts, as before. */
+export const isReplaced = (key: string): boolean => {
+  if (replaced.has(key)) return true;
+  const [kind, slug, day, time = ''] = key.split('|');
+  if (kind !== 'date') return false;
+  const times = importedTimes.get(`${slug}|${day}`);
+  const was = replacedTimes.get(`${slug}|${day}`);
+  return !!times && !!was && times.size === 1 && times.has(time) && was.some((t) => !times.has(t));
+};
 /** The page video a host replaced or removed in the Profile tab (functions
  *  hostListing pageVideo): undefined = untouched, null = removed. */
 const pageVideos = new Map(((edits as { pageVideos?: { slug: string; video: string; poster: string }[] }).pageVideos ?? []).map((v) => [v.slug, v]));

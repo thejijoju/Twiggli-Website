@@ -4977,6 +4977,18 @@ const fields = [
         if (!m || !Number.isFinite(mins(start))) return '';
         return hm(mins(start) + Math.round(Number(m[1].replace(',', '.')) * (m[2] === 'h' ? 60 : 1)));
       };
+      /** A site date the host took over (calAdopt), also after the host's own site moved
+       *  its time (the key holds the time): when that day now has exactly one imported date
+       *  of this host and the taken-over time is gone, it is the same date. As
+       *  hostEdits.ts isReplaced does for the site (Jirel 07.12.26). */
+      const calTakenOver = (key: string) => {
+        if (calReplaced.has(key)) return true;
+        const [kind, s, day, time = ''] = key.split('|');
+        if (kind !== 'date') return false;
+        const pre = `date|${s}|${day}|`;
+        const times = new Set(calVirtual.filter((x) => x.virtual?.key.startsWith(pre)).map((x) => x.virtual!.key.slice(pre.length)));
+        return times.size === 1 && times.has(time) && [...calReplaced].some((k) => k.startsWith(pre) && !times.has(k.slice(pre.length)));
+      };
       /** The site's own dates for this host (frontmatter siteFor), made once per host: weekly
        *  classes as one weekly series per weekday, hostDates.ts dates as single dates, and
        *  dates read from the host's booking page, marked synced. */
@@ -5004,7 +5016,7 @@ const fields = [
               synced: { url: r.url ?? '', ...(typeof r.spots === 'number' ? { left: r.spots } : {}), ...(r.soldOut ? { soldOut: true } : {}) } }) as Ev),
           ];
         }
-        return calVirtual.filter((e) => !e.virtual || !calReplaced.has(e.virtual.key));
+        return calVirtual.filter((e) => !e.virtual || !calTakenOver(e.virtual.key));
       };
       /** A date series' dates between from and to (yyyy-mm-dd), cancelled single dates left out. */
       const calOcc = (ev: Ev, from: string, to: string): string[] => {
@@ -6714,7 +6726,7 @@ const fields = [
           // become dashboard dates (taken over), the only ones a guest can pay for.
           if (booking === 'instant') {
             for (const v of calSiteEvents().filter((x) => x.virtual && (x.wkey === wsCur!.key || calKey(x.title) === wsCur!.key || wsCur!.alias?.includes(calKey(x.title))))) {
-              if (!calReplaced.has(v.virtual!.key)) await calAdopt(v);
+              if (!calTakenOver(v.virtual!.key)) await calAdopt(v);
             }
           }
           // Shown at once here; the public page follows with the next hourly build.
