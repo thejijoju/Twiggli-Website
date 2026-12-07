@@ -1183,7 +1183,7 @@ const notifyHostRequest = async (doc, email, f) => {
       intro: soon
         ? `${gName ? esc(gName) : 'Ein Gast'} möchte ${soon === 'today' ? '<b>heute</b>' : '<b>morgen</b>'} zu dir kommen. Bitte antworte so schnell wie möglich, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`
         : studio ? `${gName ? esc(gName) : 'Jemand'} möchte über <b>Twiggli</b> deinen Raum mieten. Bitte melde dich direkt mit Verfügbarkeit und Preis: Wenn du auf diese E-Mail antwortest, geht deine Antwort direkt an ${gName ? esc(gName) : 'den Gast'}${gMail ? ` (${esc(gMail)})` : ''}.`
-        : `${gName ? esc(gName) : 'Ein Gast'} hat über <b>Twiggli</b> bei dir angefragt. Bitte nimm an, mach ein Gegenangebot oder sag ab, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`,
+        : `${gName ? esc(gName) : 'Ein Gast'} hat über <b>Twiggli</b> bei dir angefragt. Bitte nimm an, schlag einen anderen Termin vor oder sag ab, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`,
       date: type === 'Date request' ? `Der Gast hat keinen passenden Termin gefunden. Magst du einen öffnen oder einen anderen vorschlagen?` : '',
       rows: studio ? [['Raum', what], ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People], ['Vorname', gFirst], ['E-Mail', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Wo', f.Where]] : []), ['Datum', when], ['Uhrzeit', f.Time], ['Personen', f.People], ['Preis pro Person', f.Price], ...(quote ? [['Gesamt für den Gast', `${eur(quote.total)}${quote.vat === 'gross' ? ' inkl. MwSt.' : ''}${quote.fee ? `, davon ${eur(quote.fee)} Anfahrt` : ''}`]] : [])],
@@ -1199,7 +1199,7 @@ const notifyHostRequest = async (doc, email, f) => {
       intro: soon
         ? `${gName ? esc(gName) : 'A guest'} would like to come <b>${soon}</b>. Please answer as soon as you can, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`
         : studio ? `${gName ? esc(gName) : 'Someone'} would like to rent your space through <b>Twiggli</b>. Please get in touch directly with availability and price: replying to this email goes straight to ${gName ? esc(gName) : 'the guest'}${gMail ? ` (${esc(gMail)})` : ''}.`
-        : `${gName ? esc(gName) : 'A guest'} sent you a request on <b>Twiggli</b>. Please accept, make a counter-offer or decline, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`,
+        : `${gName ? esc(gName) : 'A guest'} sent you a request on <b>Twiggli</b>. Please accept, suggest another time or decline, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`,
       date: type === 'Date request' ? `The guest didn't find a date that works. Could you open one, or suggest another?` : '',
       rows: studio ? [['Space', what], ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People], ['First name', gFirst], ['Email', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Where', f.Where]] : []), ['Date', when], ['Time', f.Time], ['People', f.People], ['Price per person', f.Price], ...(quote ? [['Total for the guest', `${eur(quote.total)}${quote.vat === 'gross' ? ' incl. VAT' : ''}${quote.fee ? `, incl. ${eur(quote.fee)} travel` : ''}`]] : [])],
@@ -1215,7 +1215,7 @@ const notifyHostRequest = async (doc, email, f) => {
       intro: soon
         ? `${gName ? esc(gName) : 'Une personne'} aimerait venir <b>${soon === 'today' ? 'aujourd’hui' : 'demain'}</b>. Réponds dès que possible, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`
         : studio ? `${gName ? esc(gName) : 'Quelqu’un'} aimerait louer ton espace via <b>Twiggli</b>. Contacte la personne directement avec tes disponibilités et ton prix : en répondant à ce mail, ta réponse va directement à ${gName ? esc(gName) : 'la personne'}${gMail ? ` (${esc(gMail)})` : ''}.`
-        : `${gName ? esc(gName) : 'Une personne'} t’a envoyé une demande sur <b>Twiggli</b>. Accepte, fais une contre-offre ou refuse, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`,
+        : `${gName ? esc(gName) : 'Une personne'} t’a envoyé une demande sur <b>Twiggli</b>. Accepte, propose un autre horaire ou refuse, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`,
       date: type === 'Date request' ? `La personne n’a pas trouvé de date qui convient. Tu peux en ouvrir une ou en proposer une autre ?` : '',
       rows: studio ? [['Espace', what], ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People], ['Prénom', gFirst], ['E-mail', gMail]]
         : [['Atelier', what], ...(f.Where ? [['Où', f.Where]] : []), ['Date', when], ['Heure', f.Time], ['Personnes', f.People], ['Prix par personne', f.Price], ...(quote ? [['Total pour le client', `${eur(quote.total)}${quote.vat === 'gross' ? ' TTC' : ''}${quote.fee ? `, dont ${eur(quote.fee)} de déplacement` : ''}`]] : [])],
@@ -1238,7 +1238,7 @@ const notifyHostRequest = async (doc, email, f) => {
   const answerUrl = (act) => holdLinks ? holdLinks[act] : `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/messages/?req=${encodeURIComponent(doc.id)}&act=${act}`;
   const actRow = buttons ? `<tr><td style="padding:18px 30px 0"><table cellpadding="0" cellspacing="0"><tr>
 <td style="border-radius:10px;background:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#fff;text-decoration:none;border-radius:10px">${T.yes}</a></td>
-${ch ? '' : `<td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Gegenangebot', fr: 'Contre-offre' }[lang] ?? 'Counter-offer'}</a></td>`}
+${ch ? '' : `<td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Anderen Termin vorschlagen', fr: 'Proposer un autre horaire' }[lang] ?? 'Suggest another time'}</a></td>`}
 <td style="width:10px"></td>
 <td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('decline')}" style="display:inline-block;padding:11px 24px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${T.no}</a></td>
 </tr></table><p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#6b7076">${ch ? ({ de: 'Ein Klick genügt, ohne Anmeldung. Die Antwort geht an Twiggli, wir sagen dem Gast Bescheid.', fr: 'Un clic suffit, sans connexion. La réponse arrive chez Twiggli, on prévient la personne.' }[lang] ?? 'One click is enough, no login needed. Your answer goes to Twiggli, and we let the guest know.') : T.act}</p></td></tr>` : '';
@@ -1439,22 +1439,41 @@ const mailGuestFromHost = async (ref, x, entry, pay = null, confirm = null) => {
   let lead = '';
   if (a === 'accept') lead = de ? `gute Nachricht: <b>${esc(host)}</b> hat deine Anfrage für <b>${esc(ws)}</b> bestätigt! 🎉` : `good news: <b>${esc(host)}</b> confirmed your request for <b>${esc(ws)}</b>! 🎉`;
   else if (a === 'decline') lead = de ? `<b>${esc(host)}</b> kann deine Anfrage für <b>${esc(ws)}</b> leider nicht annehmen.` : `unfortunately <b>${esc(host)}</b> can't take your request for <b>${esc(ws)}</b>.`;
-  else if (a === 'suggest') lead = de ? `<b>${esc(host)}</b> schlägt dir für <b>${esc(ws)}</b> einen anderen Termin vor${entry.when ? `: <b>${esc(entry.when)}</b>` : ''}.` : `<b>${esc(host)}</b> suggests another time for <b>${esc(ws)}</b>${entry.when ? `: <b>${esc(entry.when)}</b>` : ''}.`;
-  else if (a === 'offer') lead = de ? `<b>${esc(host)}</b> hat dir ein Angebot für <b>${esc(ws)}</b> gemacht${entry.total ? `: <b>€${entry.total}</b>${entry.people ? ` für ${entry.people} ${entry.people === 1 ? 'Person' : 'Personen'}` : ''}${entry.date ? ` am ${esc(entry.date)}${entry.time ? ` um ${esc(entry.time)}` : ''}` : ''}` : ''}.` : `<b>${esc(host)}</b> sent you an offer for <b>${esc(ws)}</b>${entry.total ? `: <b>€${entry.total}</b>${entry.people ? ` for ${entry.people} ${entry.people === 1 ? 'person' : 'people'}` : ''}${entry.date ? ` on ${esc(entry.date)}${entry.time ? ` at ${esc(entry.time)}` : ''}` : ''}` : ''}.`;
+  else if (a === 'suggest' || a === 'offer') {
+    // Another time (Jirel 07.12.26, as Airbnb's special offer): what changes, in one line.
+    const iso = entry.date || '';
+    const day = iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString(de ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
+    const bits = [day ? `${esc(day)}${entry.time ? `, ${esc(entry.time)}` : ''}` : (entry.when ? esc(entry.when) : ''),
+      entry.people ? `${entry.people} ${de ? (entry.people === 1 ? 'Person' : 'Personen') : (entry.people === 1 ? 'person' : 'people')}` : '',
+      entry.total ? `${eurStr(Math.round(entry.total * 100))} ${de ? 'gesamt' : 'in total'}` : ''].filter(Boolean);
+    lead = de ? `<b>${esc(host)}</b> schlägt dir für <b>${esc(entry.workshop || ws)}</b> einen anderen Termin vor${bits.length ? `:<br><br><b>${bits.join(' · ')}</b>` : '.'}`
+      : `<b>${esc(host)}</b> suggests another time for <b>${esc(entry.workshop || ws)}</b>${bits.length ? `:<br><br><b>${bits.join(' · ')}</b>` : '.'}`;
+  }
   else lead = de ? `<b>${esc(host)}</b> hat dir zu deiner Anfrage für <b>${esc(ws)}</b> geschrieben:` : `<b>${esc(host)}</b> wrote to you about your request for <b>${esc(ws)}</b>:`;
   let where = '';
   if (a === 'accept') where = await requestWhere(x);
   const tail = de ? `Antworte einfach auf diese E-Mail, wir geben deine Antwort direkt an ${esc(host)} weiter.` : `Just reply to this email and we'll pass your answer straight on to ${esc(host)}.`;
-  // An offer the guest can take straight away: pay on Twiggli (host's Stripe).
-  const payBox = pay ? `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Angebot annehmen &amp; bezahlen' : 'Accept &amp; pay'}</a></p><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${de ? `Bezahlen ist bis ${esc(pay.until)} möglich, sicher über Stripe. Danach ist dein Platz fest gebucht.` : `You can pay until ${esc(pay.until)}, securely with Stripe. Then your place is booked for sure.`}</p>`
-    // A card already held, and the host proposes another date (Jirel 04.12.26):
-    // charged only once the guest says yes to it.
-    : confirm ? `<p style="margin:4px 0 22px"><a href="${confirm.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Ja, dieser Termin passt' : 'Yes, this date works'}</a></p><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${de
-      ? `Erst wenn du bestätigst, werden ${eurStr(x.hold?.chargeCents ?? 0)} von deiner Karte abgebucht (sie sind dort schon reserviert), und dein Platz ist fest gebucht. Passt der Termin nicht, antworte einfach auf diese E-Mail. Ohne deine Bestätigung wird die Reservierung nach ${HOLD_ANSWER_HOURS} Stunden aufgehoben und nichts abgebucht.`
-      : `Only once you confirm is ${eurStr(x.hold?.chargeCents ?? 0)} charged to your card (it is already reserved there), and your place is booked. If the date doesn't work, just reply to this email. Without your confirmation the reservation is released after ${HOLD_ANSWER_HOURS} hours and nothing is charged.`}</p>` : '';
+  // Every suggestion gets a yes and a no (Jirel 07.12.26: "if it's only an
+  // email, it's just talking, no call to action"). Yes: pay on the host's
+  // Stripe (pay), confirm the held card (confirm), or else a plain yes the
+  // host hears of (offerDecide). No: the host hears it and can suggest again.
+  let payBox = '';
+  if (a === 'suggest' || a === 'offer') {
+    const yesLink = pay?.link || confirm?.link || await offerLink(ref.id, 'yes');
+    const noLink = await offerLink(ref.id, 'no');
+    const yesTxt = pay ? (de ? 'Annehmen &amp; bezahlen' : 'Accept &amp; pay') : confirm ? (de ? 'Ja, dieser Termin passt' : 'Yes, this date works') : (de ? 'Ja, passt' : 'Yes, that works');
+    const small = pay ? (de ? `Bezahlen ist bis ${esc(pay.until)} möglich, sicher über Stripe. Danach ist dein Platz fest gebucht.` : `You can pay until ${esc(pay.until)}, securely with Stripe. Then your place is booked for sure.`)
+      : confirm ? (de
+        ? `Erst wenn du bestätigst, werden ${eurStr(x.hold?.chargeCents ?? 0)} von deiner Karte abgebucht (sie sind dort schon reserviert), und dein Platz ist fest gebucht. Ohne deine Bestätigung wird die Reservierung nach ${HOLD_ANSWER_HOURS} Stunden aufgehoben und nichts abgebucht.`
+        : `Only once you confirm is ${eurStr(x.hold?.chargeCents ?? 0)} charged to your card (it is already reserved there), and your place is booked. Without your confirmation the reservation is released after ${HOLD_ANSWER_HOURS} hours and nothing is charged.`)
+      : (de ? `Ein Klick genügt, ${esc(host)} bekommt sofort Bescheid.` : `One click is enough, ${esc(host)} hears straight away.`);
+    payBox = `<table cellpadding="0" cellspacing="0" style="margin:4px 0 10px"><tr><td style="border-radius:999px;background:#6a3eec"><a href="${yesLink}" style="display:inline-block;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${yesTxt}</a></td><td style="width:10px"></td><td style="border-radius:999px;border:1px solid #6a3eec"><a href="${noLink}" style="display:inline-block;color:#6a3eec;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Passt nicht' : 'Doesn’t work'}</a></td></tr></table><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${small}</p>`;
+  } else if (pay) {
+    payBox = `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'}</a></p>`;
+  }
   const cancel = a === 'decline' || x.status === 'paid' ? '' : cancelLine(await cancelLink(ref.id), de);
   const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${payBox}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>${cancel ? `<br><br>${cancel}` : ''}`);
-  const subject = de ? `${host}: ${a === 'accept' ? 'Zusage' : a === 'decline' ? 'Absage' : a === 'offer' ? 'Angebot' : 'Nachricht'} zu ${ws}` : `${host}: ${a === 'accept' ? 'confirmed' : a === 'decline' ? 'declined' : a === 'offer' ? 'offer' : 'message'} about ${ws}`;
+  const subject = de ? `${host}: ${a === 'accept' ? 'Zusage' : a === 'decline' ? 'Absage' : a === 'offer' || a === 'suggest' ? 'anderer Termin' : 'Nachricht'} zu ${ws}` : `${host}: ${a === 'accept' ? 'confirmed' : a === 'decline' ? 'declined' : a === 'offer' || a === 'suggest' ? 'another time' : 'message'} about ${ws}`;
   await relaySend(ref, { to: x.email, subject, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
 };
 
@@ -1465,9 +1484,9 @@ const mailHostFromGuest = async (ref, x, message) => {
   const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || who.lang || HOST_LANG[x.hostSlug] || 'de';
   const g = shortName(x.fields?.Name) || ({ de: 'Der Gast', fr: 'La personne', en: 'Your guest' }[lang] ?? 'Your guest'); // "Cristina R." (Jirel 29.11.26)
   const ws = text(x.fields?.Workshop || (x.fields?.Studio ? `${lang === 'de' ? 'Raum' : lang === 'fr' ? 'espace' : 'space'} ${x.fields.Studio}` : ''), 120) || 'Workshop';
-  const L = { de: [`${g} hat geantwortet`, `${esc(g)} hat dir zu <b>${esc(ws)}</b> geantwortet:`, 'Antworte einfach auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto unter Nachrichten. Deine Antwort geht über <b>Twiggli</b> an den Gast. Nimm an, mach ein Gegenangebot oder sag ab, alles unter Nachrichten', 'Liebe Grüße', 'Gründerin'],
-    fr: [`${g} a répondu`, `${esc(g)} t’a répondu au sujet de <b>${esc(ws)}</b> :`, 'Réponds simplement à ce mail ou dans ton espace <b>Twiggli</b>, rubrique Messages. Ta réponse arrive chez la personne via <b>Twiggli</b>. Accepte, fais une contre-offre ou refuse, tout est dans Messages', 'Bises', 'fondatrice'],
-    en: [`${g} replied`, `${esc(g)} replied about <b>${esc(ws)}</b>:`, 'Just reply to this email or in your <b>Twiggli</b> account under Messages. Your answer reaches your guest through <b>Twiggli</b>. Accept, make a counter-offer or decline, all under Messages', 'Warm regards', 'Founder'] }[lang] ?? null;
+  const L = { de: [`${g} hat geantwortet`, `${esc(g)} hat dir zu <b>${esc(ws)}</b> geantwortet:`, 'Antworte einfach auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto unter Nachrichten. Deine Antwort geht über <b>Twiggli</b> an den Gast. Nimm an, schlag einen anderen Termin vor oder sag ab, alles unter Nachrichten', 'Liebe Grüße', 'Gründerin'],
+    fr: [`${g} a répondu`, `${esc(g)} t’a répondu au sujet de <b>${esc(ws)}</b> :`, 'Réponds simplement à ce mail ou dans ton espace <b>Twiggli</b>, rubrique Messages. Ta réponse arrive chez la personne via <b>Twiggli</b>. Accepte, propose un autre horaire ou refuse, tout est dans Messages', 'Bises', 'fondatrice'],
+    en: [`${g} replied`, `${esc(g)} replied about <b>${esc(ws)}</b>:`, 'Just reply to this email or in your <b>Twiggli</b> account under Messages. Your answer reaches your guest through <b>Twiggli</b>. Accept, suggest another time or decline, all under Messages', 'Warm regards', 'Founder'] }[lang] ?? null;
   const T = L ?? [`${g} replied`, `${esc(g)} replied:`, 'Just reply to this email. Your answer reaches', 'Warm regards', 'Founder'];
   const html = mailText(`${lang === 'de' ? 'Hallo' : lang === 'fr' ? 'Coucou' : 'Hi'} ${esc(who.firstName || '')},<br><br>${T[1]}<br><br>${quoteBox(maskContact(message, lang))}${T[2]}.<br><br>${T[3]} 💛<br>Jirel, ${T[4]} @ <b>Twiggli</b>`);
   await relaySend(ref, { to: who.emails, subject: `${T[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
@@ -1553,6 +1572,7 @@ export const inboxRelay = onCron({ schedule: 'every 2 minutes', timeZone: 'Europ
         const entry = { action: 'message', by: from, message: body, at: Date.now(), via: 'email' };
         await ref.update({ thread: FieldValue.arrayUnion(entry) });
         await mailGuestFromHost(ref, x, entry);
+        if (isOpenRequest(x) && looksLikeNewTime(body)) await mailHostMakeBookable(ref, x).catch((err) => console.error('make bookable', ref.id, err?.message));
       } else {
         await mailJirel({ subject: `Reply from an unknown sender (${from}) on #${code}: ${x.subject}`, text: `Not passed on, please check:\n\n${body}` });
       }
@@ -1684,6 +1704,119 @@ export const guestCancel = onRequest({ region: 'europe-west3', secrets: [STRIPE_
   } catch (err) {
     console.error('guestCancel', id, err?.message);
     return page(`<p>${de ? 'Das hat leider nicht geklappt. Schreib uns bitte kurz an hello@twiggli.com.' : 'Sorry, that didn’t work. Please write to hello@twiggli.com.'}</p>`);
+  }
+});
+
+// ── Another time written as plain text (Jirel 07.12.26, Rebeca/ACKER) ───
+// A host who answers in words ("Donnerstag zwischen 10 und 15:30 Uhr") gets
+// one click to make it bookable; the guest otherwise has nothing to press.
+const NEW_TIME_RE = /\b\d{1,2}[:.]\d{2}\b|\b\d{1,2}\s*(uhr|h|am|pm)\b|\b(montags?|dienstags?|mittwochs?|donnerstags?|freitags?|samstags?|sonntags?|monday|tuesday|wednesday|thursday|friday|saturday|sunday|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\b|\b\d{1,2}\.\s?\d{1,2}\.|\b(anderen?|alternative[nr]?|neuen?)\s+(termin|zeit|tag|uhrzeit|zeitfenster)\b|\b(another|other|different)\s+(date|time|day|slot)\b|\bzeitfenster\b|\btime ?slot\b|\bautre (date|horaire|jour|créneau)\b|\bcréneau\b/i;
+const looksLikeNewTime = (msg) => NEW_TIME_RE.test(String(msg ?? ''));
+const isOpenRequest = (x) => ['pending', 'suggested', 'offered', 'preapproved'].includes(String(x?.status ?? 'pending')) && !x?.hold?.settled;
+
+/** The host wrote another time in words: one button to send it as a suggestion. */
+const mailHostMakeBookable = async (ref, x) => {
+  const who = await hostContact(x.hostSlug).catch(() => null);
+  const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || who?.lang || HOST_LANG[x.hostSlug] || 'de';
+  const g = shortName(x.fields?.Name) || ({ de: 'Der Gast', fr: 'La personne', en: 'Your guest' }[lang] ?? 'Your guest');
+  const ws = text(x.fields?.Workshop || '', 120) || 'Workshop';
+  const url = hostAnswersUrl(x.hostSlug, ref.id, lang, 'offer');
+  let member = false;
+  try { member = !(await getFirestore().collection('hostMembers').where('slugs', 'array-contains', x.hostSlug).limit(1).get()).empty; } catch { /* unknown: no button */ }
+  const T = {
+    de: [`Mach deinen Vorschlag buchbar: ${ws}`, `wir haben deine Nachricht an ${esc(g)} weitergegeben. Klingt, als hättest du einen anderen Termin vorgeschlagen?<br><br>Schick ihn mit einem Klick als Vorschlag, dann kann ${esc(g)} ihn direkt <b>annehmen und bezahlen</b> (oder sagen, dass er nicht passt). Datum, Uhrzeit, Personen und Preis sind schon ausgefüllt, du änderst nur, was anders ist.`, 'Anderen Termin vorschlagen', 'Hallo', 'Liebe Grüße', 'Gründerin'],
+    fr: [`Rends ta proposition réservable : ${ws}`, `on a transmis ton message à ${esc(g)}. On dirait que tu as proposé un autre horaire ?<br><br>Envoie-le en un clic comme proposition : ${esc(g)} pourra alors <b>l’accepter et payer</b> directement (ou dire que ça ne convient pas). Date, heure, nombre de personnes et prix sont déjà remplis, tu changes seulement ce qui est différent.`, 'Proposer un autre horaire', 'Coucou', 'Bises', 'fondatrice'],
+    en: [`Make your suggestion bookable: ${ws}`, `we passed your message on to ${esc(g)}. Sounds like you suggested another time?<br><br>Send it as a suggestion with one click, so ${esc(g)} can <b>accept and pay</b> right away (or say it doesn’t work). Date, time, people and price are already filled in, you only change what’s different.`, 'Suggest another time', 'Hi', 'Warm regards', 'Founder'] };
+  const t = T[lang] ?? T.en;
+  if (member && who?.emails?.length) {
+    const html = mailText(`${t[3]},<br><br>${t[1]}<br><br><p style="margin:4px 0 22px"><a href="${url}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${t[2]}</a></p>${t[4]} 💛<br>Jirel, ${t[5]} @ <b>Twiggli</b>`);
+    try { await relaySend(ref, { to: who.emails, subject: t[0], html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') }); } catch (err) { console.error('make bookable mail', ref.id, err?.message); }
+  }
+  try { await mailJirel({ subject: `Host suggested another time in words${member ? '' : ' (no account: NOT bookable)'}: ${x.subject}`, text: `${x.hostSlug} wrote what looks like another date or time. ${member ? 'They got an email with a button to send it as a bookable suggestion.' : 'They have no Twiggli account, so no button: send the guest a payment link by hand if they agree.'}\n\nSend it for them (as admin): ${url}` }); } catch {}
+};
+
+// ── The guest's answer to another time (Jirel 07.12.26) ─────────────────
+// "Ja, passt" / "Passt nicht" under a host's suggestion. A yes with a
+// payment or a held card goes to those links instead; this plain yes is for
+// hosts without Stripe. A no keeps the request open: the host hears it and
+// can suggest another time or decline.
+const offerLink = async (id, a) => `${FUNCTIONS_URL}/offerDecide?r=${id}&a=${a}&k=${sign(await approveKey(), `offer-${a}`, id)}`;
+const hostAnswersUrl = (slug, id, lang, act = '') => `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/messages/?req=${encodeURIComponent(id)}${act ? `&act=${act}` : ''}`;
+const lastSuggestion = (x) => [...(x.thread ?? [])].reverse().find((e) => e.action === 'offer' || e.action === 'suggest') ?? null;
+
+/** Tells the host what the guest said to their suggestion (yes or no). */
+const mailHostOfferAnswer = async (ref, x, yes) => {
+  const who = await hostContact(x.hostSlug).catch(() => null);
+  const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || who?.lang || HOST_LANG[x.hostSlug] || 'de';
+  const g = shortName(x.fields?.Name) || ({ de: 'Der Gast', fr: 'La personne', en: 'Your guest' }[lang] ?? 'Your guest');
+  const ws = text(x.fields?.Workshop || '', 120) || 'Workshop';
+  const sug = lastSuggestion(x);
+  const when = esc(sug?.when || [sug?.date, sug?.time].filter(Boolean).join(' ') || '');
+  const url = hostAnswersUrl(x.hostSlug, ref.id, lang, yes ? '' : 'offer');
+  const btn = (label) => `<p style="margin:4px 0 22px"><a href="${url}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${label}</a></p>`;
+  const T = yes ? {
+    de: [`${g} hat deinen Vorschlag angenommen 🎉`, `${esc(g)} hat deinen Vorschlag für <b>${esc(ws)}</b>${when ? ` (<b>${when}</b>)` : ''} angenommen. Schreib ${esc(g)} bitte kurz alle Details (Adresse, was mitbringen), einfach in deinen Nachrichten.`, 'Zur Anfrage', 'Liebe Grüße', 'Gründerin'],
+    fr: [`${g} a accepté ta proposition 🎉`, `${esc(g)} a accepté ta proposition pour <b>${esc(ws)}</b>${when ? ` (<b>${when}</b>)` : ''}. Envoie-lui vite tous les détails (adresse, quoi apporter), simplement dans tes messages.`, 'Voir la demande', 'Bises', 'fondatrice'],
+    en: [`${g} accepted your suggestion 🎉`, `${esc(g)} accepted your suggestion for <b>${esc(ws)}</b>${when ? ` (<b>${when}</b>)` : ''}. Please send ${esc(g)} the details (address, what to bring), simply in your messages.`, 'Open the request', 'Warm regards', 'Founder'] }
+    : {
+    de: [`${g}: der vorgeschlagene Termin passt leider nicht`, `${esc(g)} passt dein Vorschlag für <b>${esc(ws)}</b>${when ? ` (${when})` : ''} leider nicht. Die Anfrage ist noch offen: Du kannst einen anderen Termin vorschlagen oder absagen.`, 'Anderen Termin vorschlagen', 'Liebe Grüße', 'Gründerin'],
+    fr: [`${g} : l’horaire proposé ne convient pas`, `Ta proposition pour <b>${esc(ws)}</b>${when ? ` (${when})` : ''} ne convient malheureusement pas à ${esc(g)}. La demande reste ouverte : tu peux proposer un autre horaire ou refuser.`, 'Proposer un autre horaire', 'Bises', 'fondatrice'],
+    en: [`${g}: the suggested time doesn’t work`, `Unfortunately your suggestion for <b>${esc(ws)}</b>${when ? ` (${when})` : ''} doesn’t work for ${esc(g)}. The request is still open: you can suggest another time or decline.`, 'Suggest another time', 'Warm regards', 'Founder'] };
+  const t = T[lang] ?? T.en;
+  if (who?.emails?.length) {
+    const html = mailText(`${t[1]}<br><br>${btn(t[2])}${t[3]} 💛<br>Jirel, ${t[4]} @ <b>Twiggli</b>`);
+    try { await relaySend(ref, { to: who.emails, subject: `${t[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') }); } catch (err) { console.error('offer answer host mail', ref.id, err?.message); }
+  }
+  try { await mailJirel({ subject: `Guest ${yes ? 'ACCEPTED' : 'said no to'} the suggested time: ${x.subject}`, text: `${x.fields?.Name || x.email} ${yes ? 'accepted' : 'said no to'} ${x.hostSlug}'s suggestion${when ? ` (${sug?.when || ''})` : ''}.${who?.emails?.length ? ' The host was told.' : ' The host has NO email on file: tell them yourself.'}${yes ? '\nNo payment link (host without Stripe): payment as agreed with the host.' : '\nThe request stays open for another suggestion.'}\n\nGuest: ${x.email || 'no email'}` }); } catch {}
+};
+
+/** The guest's yes / no link: GET asks (mail scanners open links), POST does it. */
+export const offerDecide = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 5 }, async (req, res) => {
+  const q = req.method === 'POST' ? { ...req.query, ...(req.body ?? {}) } : req.query;
+  const id = String(q.r ?? ''); const act = String(q.a ?? ''); const k = String(q.k ?? '');
+  const page = (msg, form = '') => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><div style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:12vh auto;padding:0 20px;font-size:16px;line-height:1.6;color:#24272e"><p style="font-weight:bold;font-size:20px">Twiggli</p>${msg}${form}</div>`);
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !['yes', 'no'].includes(act) || !/^[0-9a-f]{64}$/.test(k)) return page('<p>This link is not valid.</p>');
+  const a = Buffer.from(sign(await approveKey(), `offer-${act}`, id)); const b = Buffer.from(k);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return page('<p>This link is not valid.</p>');
+  const ref = getFirestore().doc(`formRequests/${id}`);
+  const x = (await ref.get()).data();
+  if (!x) return page('<p>This request no longer exists.</p>');
+  const de = reqLang(x) === 'de';
+  const G = (d, e) => (de ? d : e);
+  const host = esc(text(x.fields?.Host, 80) || G('Dein Gastgeber', 'Your host'));
+  const sug = lastSuggestion(x);
+  const when = esc(sug?.when || '');
+  if (x.status === 'paid' || x.hold?.settled === 'taken') return page(`<p>${G('Diese Buchung ist schon bestätigt. Bis bald! 💛', 'This booking is already confirmed. See you soon! 💛')}</p>`);
+  if (['cancelled', 'declined', 'closed', 'expired'].includes(x.status)) return page(`<p>${G('Diese Anfrage ist schon abgeschlossen. Antworte einfach auf unsere E-Mail, wenn du etwas brauchst.', 'This request is already closed. Just reply to our email if you need anything.')}</p>`);
+  // A yes that has its own way: pay, or confirm the held card.
+  if (act === 'yes' && x.status === 'preapproved' && x.preapproval) return res.redirect(303, await payLink(id));
+  if (act === 'yes' && x.hold?.card && !x.hold.settled) {
+    if (x.hold.suggested) return res.redirect(303, `${FUNCTIONS_URL}/holdDecide?r=${id}&a=guest&k=${sign(await approveKey(), 'decide-guest', id)}`);
+    return page(`<p>${G('Danke! Wir klären die Zahlung kurz mit dir und melden uns per E-Mail.', 'Thank you! We’ll sort out the payment with you and get back to you by email.')}</p>`);
+  }
+  if (!['offered', 'suggested', 'preapproved'].includes(x.status) || !sug) return page(`<p>${G('Für diese Anfrage gibt es gerade keinen offenen Vorschlag. Antworte einfach auf unsere E-Mail.', 'There is no open suggestion for this request right now. Just reply to our email.')}</p>`);
+  if (req.method !== 'POST') {
+    const qtxt = act === 'yes'
+      ? G(`Den Vorschlag von <b>${host}</b>${when ? ` (<b>${when}</b>)` : ''} annehmen?`, `Accept <b>${host}</b>’s suggestion${when ? ` (<b>${when}</b>)` : ''}?`)
+      : G(`Passt dir der Vorschlag von <b>${host}</b>${when ? ` (${when})` : ''} nicht? ${host} bekommt Bescheid und kann dir einen anderen Termin vorschlagen.`, `Doesn’t <b>${host}</b>’s suggestion${when ? ` (${when})` : ''} work for you? ${host} is told and can suggest another time.`);
+    const btn = act === 'yes' ? G('Ja, annehmen', 'Yes, accept') : G('Passt nicht', 'Doesn’t work');
+    return page(`<p>${qtxt}</p>`, `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="${act}"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:#6a3eec;color:#fff;border:0;padding:12px 24px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${btn}</button></form>`);
+  }
+  try {
+    if (act === 'yes') {
+      await ref.update({ status: 'accepted', thread: FieldValue.arrayUnion({ by: 'guest', from: 'guest', action: 'guestYes', at: Date.now() }) });
+      await mailHostOfferAnswer(ref, x, true);
+      return page(`<p>${G(`Super, angenommen! 🎉 ${host} weiß Bescheid und schickt dir alle Details per E-Mail.`, `Great, accepted! 🎉 ${host} knows and will send you all the details by email.`)}</p>`);
+    }
+    // No: the request opens again for the host; a pre-approval or a suggested
+    // date on a held card is withdrawn (the card stays reserved as before).
+    await ref.update({ status: 'pending', thread: FieldValue.arrayUnion({ by: 'guest', from: 'guest', action: 'guestNo', at: Date.now() }),
+      ...(x.preapproval ? { 'preapproval.until': 0 } : {}), ...(x.hold?.suggested ? { 'hold.suggested': FieldValue.delete() } : {}) });
+    await mailHostOfferAnswer(ref, x, false);
+    return page(`<p>${G(`Danke für deine Rückmeldung! ${host} weiß Bescheid und schlägt dir vielleicht einen anderen Termin vor. Du musst nichts weiter tun.`, `Thanks for letting us know! ${host} has been told and may suggest another time. Nothing else to do for you.`)}</p>${cancelLine(await cancelLink(id), de)}`);
+  } catch (err) {
+    console.error('offerDecide', id, err?.message);
+    return page(`<p>${G('Das hat leider nicht geklappt. Schreib uns bitte kurz an hello@twiggli.com.', 'Sorry, that didn’t work. Please write to hello@twiggli.com.')}</p>`);
   }
 });
 
@@ -3001,7 +3134,7 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   if (!prepay && !skipGuest) {
     try { await mailGuestFromHost(ref, x, entry, offerPay, holdAsk); } catch (err) { console.error('mailGuestFromHost', id, err?.message); }
   }
-  return res.status(200).json({ status, ...(action === 'offer' ? { payable: !!offerPay, why: entry.why ?? '' } : {}) });
+  return res.status(200).json({ status, ...(action === 'offer' ? { payable: !!offerPay, why: entry.why ?? '' } : {}), ...(action === 'message' && isOpenRequest(x) && looksLikeNewTime(message) ? { newTime: true } : {}) });
 });
 
 // ── Pre-approval: the guest pays a request on the host's Stripe ──────────
