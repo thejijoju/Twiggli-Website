@@ -1150,11 +1150,11 @@ const notifyHostRequest = async (doc, email, f) => {
   // Accept / Decline buttons (Jirel 22.11.26), only for hosts with an account
   // and Stripe connected: each opens this request in their dashboard
   // (Messages), where the same confirm popup as there takes the answer.
-  let buttons = false;
-  if (type === 'Partner request') buttons = true;
-  else if (type === 'Booking request' || type === 'Group booking request') {
-    try { buttons = await hostStripeReady(slug); } catch (err) { console.error('stripe check failed', slug, err?.message); }
-  }
+  // Since 07.12.26 every host gets them on a booking, group or date request,
+  // and they work without signing in (hostAnswer; without Stripe the guest
+  // pays Twiggli). A partner request still opens the dashboard.
+  const direct = !studio && ['Booking request', 'Group booking request', 'Date request'].includes(type) && !!slug;
+  const buttons = type === 'Partner request' || direct;
   // Paid through Twiggli with a voucher (Jirel 25.11.26): the guest pays
   // nothing on the day, and it's only taken once the host accepts, if the
   // spot is free.
@@ -1163,7 +1163,7 @@ const notifyHostRequest = async (doc, email, f) => {
   // host answers us with one click; only Accept charges the card.
   const ch = data.hold?.card && data.hold.chargeCents ? data.hold : null;
   const holdLinks = ch ? { accept: await decideLink(doc.id, 'accept'), decline: await decideLink(doc.id, 'decline') } : null;
-  if (ch) buttons = true;
+  const directLinks = direct ? { accept: await answerLink(doc.id, 'accept'), offer: await answerLink(doc.id, 'offer'), decline: await answerLink(doc.id, 'decline') } : null;
   const amtC = ch ? eurStr(ch.chargeCents) : '';
   const cNote = !ch ? null : {
     de: `<b>Schon über Twiggli bezahlt:</b> Der Gast hat ${amtC} per Karte bei <b>Twiggli</b> reserviert, vor Ort zahlt er also nichts. <b>Bitte bestätige uns mit einem Klick unten, ob der Platz frei ist</b> (und schick den Gast bitte nicht zur Buchung auf eine andere Seite). Erst wenn du annimmst, wird die Karte belastet, der Gast bekommt die Bestätigung mit deiner Adresse, und <b>Twiggli</b> überweist dir deine Einnahmen. Lehnst du ab oder antwortest nicht innerhalb von ${HOLD_ANSWER_HOURS} Stunden, wird nichts abgebucht.`,
@@ -1235,13 +1235,13 @@ const notifyHostRequest = async (doc, email, f) => {
   // No email or phone for the host (Jirel 27.11.26): everything goes through
   // Twiggli (relayMail), so bookings stay on the platform.
   const contact = ''; // no name either (Jirel 29.11.26)
-  const answerUrl = (act) => holdLinks ? holdLinks[act] : `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/messages/?req=${encodeURIComponent(doc.id)}&act=${act}`;
+  const answerUrl = (act) => holdLinks?.[act] ?? directLinks?.[act] ?? `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/messages/?req=${encodeURIComponent(doc.id)}&act=${act}`;
   const actRow = buttons ? `<tr><td style="padding:18px 30px 0"><table cellpadding="0" cellspacing="0"><tr>
 <td style="border-radius:10px;background:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#fff;text-decoration:none;border-radius:10px">${T.yes}</a></td>
-${ch ? '' : `<td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Anderen Termin vorschlagen', fr: 'Proposer un autre horaire' }[lang] ?? 'Suggest another time'}</a></td>`}
+<td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Anderen Termin vorschlagen', fr: 'Proposer un autre horaire' }[lang] ?? 'Suggest another time'}</a></td>
 <td style="width:10px"></td>
 <td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('decline')}" style="display:inline-block;padding:11px 24px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${T.no}</a></td>
-</tr></table><p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#6b7076">${ch ? ({ de: 'Ein Klick genügt, ohne Anmeldung. Die Antwort geht an Twiggli, wir sagen dem Gast Bescheid.', fr: 'Un clic suffit, sans connexion. La réponse arrive chez Twiggli, on prévient la personne.' }[lang] ?? 'One click is enough, no login needed. Your answer goes to Twiggli, and we let the guest know.') : T.act}</p></td></tr>` : '';
+</tr></table><p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#6b7076">${direct || ch ? ({ de: 'Ein Klick genügt, ohne Anmeldung. Die Antwort geht an Twiggli, wir sagen dem Gast Bescheid.', fr: 'Un clic suffit, sans connexion. La réponse arrive chez Twiggli, on prévient la personne.' }[lang] ?? 'One click is enough, no login needed. Your answer goes to Twiggli, and we let the guest know.') : T.act}</p></td></tr>` : '';
   const html = `<div style="padding:24px 0;font-family:Tahoma,Arial,sans-serif;color:#24272e">
 <table width="600" align="center" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;border-radius:14px;overflow:hidden">
 <tr><td style="padding:22px 30px 4px"><table cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle"><img src="${SITE}/img/logo.png" width="34" height="34" alt="" style="display:block"></td><td style="padding-left:10px;vertical-align:middle;font-weight:bold;font-size:20px">Twiggli</td></tr></table></td></tr>
@@ -1956,6 +1956,127 @@ export const holdDecide = onRequest({ region: 'europe-west3', secrets: [STRIPE_S
   }
 });
 
+// ── Answering a request from the email, without signing in (Jirel 07.12.26) ──
+// Every host's request email has three buttons: Annehmen, Anderen Termin
+// vorschlagen, Ablehnen. Each opens a signed page here (GET shows what will
+// happen, POST does it, since mail scanners open links); it runs the same
+// answerRequest as the dashboard. A held card's accept and decline keep
+// holdDecide's one-click pages.
+const answerLink = async (id, a) => `${FUNCTIONS_URL}/hostAnswer?r=${id}&a=${a}&k=${sign(await approveKey(), `answer-${a}`, id)}`;
+/** The guest's total as the request shows it: the quote, else price × people. */
+const reqTotal = (x) => {
+  if (x.hold?.card && x.hold.chargeCents) return x.hold.chargeCents / 100;
+  if (x.quote?.total > 0) return Math.round(x.quote.total * 100) / 100;
+  const prices = String(x.fields?.Price ?? '').replace(/\./g, '').match(/\d+(?:,\d+)?/g)?.map((v) => Number(v.replace(',', '.'))) ?? [];
+  return prices.length === 1 && prices[0] > 0 ? Math.round(prices[0] * reqPeople(x) * 100) / 100 : 0;
+};
+export const hostAnswer = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 5 }, async (req, res) => {
+  const q = req.method === 'POST' ? { ...req.query, ...(req.body ?? {}) } : req.query;
+  const id = String(q.r ?? ''); const act = String(q.a ?? ''); const k = String(q.k ?? '');
+  let pageLang = 'de';
+  const page = (body) => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><html lang="${pageLang}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><style>label{display:block;margin:12px 0 4px;font-size:14px;color:#454a50}input,textarea{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #d9d3ea;border-radius:10px;font:15px Tahoma,Arial,sans-serif}.row{display:flex;gap:10px}.row>div{flex:1}button{margin-top:16px;background:#6a3eec;color:#fff;border:0;padding:12px 22px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer}button.out{background:#fff;color:#6a3eec;border:1px solid #6a3eec}.box{margin:12px 0;padding:12px 14px;border-radius:10px;background:#f3eefe;font-size:14px}</style><div style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:8vh auto;padding:0 20px;font-size:16px;line-height:1.6;color:#24272e"><p style="font-size:22px;font-weight:bold;color:#6a3eec">Twiggli</p>${body}</div>`);
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !['accept', 'offer', 'decline'].includes(act) || !/^[0-9a-f]{64}$/.test(k)) return page('<p>This link is not valid.</p>');
+  const a = Buffer.from(sign(await approveKey(), `answer-${act}`, id)); const b = Buffer.from(k);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return page('<p>This link is not valid.</p>');
+  const ref = getFirestore().doc(`formRequests/${id}`);
+  const x = (await ref.get()).data();
+  if (!x?.hostSlug) return page('<p>This request no longer exists.</p>');
+  const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || HOST_LANG[x.hostSlug] || 'de';
+  pageLang = /^(de|en|fr)$/.test(lang) ? lang : 'de';
+  const L = (de, en, fr) => (lang === 'de' ? de : lang === 'fr' ? fr : en);
+  const guest = esc(String(x.fields?.Name ?? '').split(/\s+/)[0] || L('der Gast', 'the guest', 'la personne'));
+  const ws = esc(String(x.fields?.Workshop ?? 'Workshop'));
+  const iso = reqIso(x);
+  const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  const dayTxt = (d) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString(lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : '');
+  const time0 = /^\d\d:\d\d/.test(String(x.fields?.Time ?? '')) ? String(x.fields.Time).slice(0, 5) : '';
+  const people0 = reqPeople(x);
+  const what = `<b>${ws}</b>${iso ? ` ${L('am', 'on', 'le')} ${esc(dayTxt(iso))}` : ''}${time0 ? `, ${time0}` : ''} (${people0} ${L(people0 === 1 ? 'Person' : 'Personen', people0 === 1 ? 'person' : 'people', people0 === 1 ? 'personne' : 'personnes')})`;
+  const st = String(x.status ?? 'pending');
+  const hidden = `<input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="${act}"><input type="hidden" name="k" value="${k}">`;
+  const account = `<p style="font-size:13px;color:#6b7076">${L('Alles weitere findest du auch in deinem <b>Twiggli</b>-Konto unter Nachrichten.', 'You can also find everything in your <b>Twiggli</b> account, under Messages.', 'Tu retrouves tout aussi dans ton espace <b>Twiggli</b>, rubrique Messages.')}</p>`;
+  // Already answered, paid, called off or lapsed: nothing to do here.
+  if (st === 'cancelled') return page(`<p>${L(`${guest} hat die Anfrage zurückgezogen. Du musst nichts mehr tun.`, `${guest} called the request off. Nothing more to do.`, `${guest} a annulé la demande. Plus rien à faire.`)}</p>`);
+  if (st === 'paid' || x.hold?.settled === 'taken') return page(`<p>${L(`${guest} ist schon gebucht und hat bezahlt. Danke!`, `${guest} is already booked and has paid. Thank you!`, `${guest} est déjà inscrit·e et a payé. Merci !`)}</p>`);
+  if (!isOpenRequest(x) || st === 'accepted' || st === 'declined') {
+    return page(`<p>${L('Diese Anfrage ist schon beantwortet oder abgeschlossen.', 'This request has already been answered or closed.', 'Cette demande a déjà reçu une réponse ou est close.')}</p>${account}`);
+  }
+  if (act === 'accept' && (st === 'preapproved' || x.hold?.suggested)) {
+    return page(`<p>${L(`Du hast schon geantwortet. Sobald ${guest} bestätigt und bezahlt, bekommst du Bescheid.`, `You already answered. As soon as ${guest} confirms and pays, you hear from us.`, `Tu as déjà répondu. Dès que ${guest} confirme et paie, on te prévient.`)}</p>${account}`);
+  }
+  // No date asked for (a date request): accepting means naming one.
+  if (act === 'accept' && (!iso || iso < today) && !x.hold) return res.redirect(303, await answerLink(id, 'offer'));
+  const by = `${x.hostSlug} (email link)`;
+  const fail = (out) => {
+    const e = String(out?.error ?? '');
+    return page(`<p>${e === 'date' ? L('Das Datum liegt in der Vergangenheit. Bitte wähle ein anderes.', 'That date is in the past. Please pick another one.', 'Cette date est passée. Choisis-en une autre.')
+      : e === 'price' ? L('Bitte gib einen Gesamtpreis ab 5 € an.', 'Please enter a total of at least €5.', 'Indique un total d’au moins 5 €.')
+      : e === 'email' ? L('Zu dieser Anfrage fehlt die E-Mail des Gastes. Schreib bitte kurz an hello@twiggli.com, wir kümmern uns.', 'This request has no guest email. Please write to hello@twiggli.com and we’ll sort it.', 'Il manque l’e-mail de la personne. Écris à hello@twiggli.com, on s’en occupe.')
+      : esc(out?.message || L('Das hat leider nicht geklappt. Bitte schreib kurz an hello@twiggli.com.', 'Sorry, that didn’t work. Please write to hello@twiggli.com.', 'Désolée, ça n’a pas marché. Écris à hello@twiggli.com.'))}</p><p><a href="javascript:history.back()" style="color:#6a3eec">${L('Zurück', 'Back', 'Retour')}</a></p>`);
+  };
+  const total0 = reqTotal(x);
+  const msgField = (ph) => `<label>${L('Nachricht an', 'Message to', 'Message à')} ${guest} (${L('optional', 'optional', 'facultatif')})</label><textarea name="message" rows="3" maxlength="2000" placeholder="${esc(ph)}"></textarea>`;
+
+  if (act === 'offer') {
+    if (req.method !== 'POST') {
+      const fixed = !!(x.hold?.card && x.hold.chargeCents);
+      return page(`<h2 style="margin:0 0 6px;font-size:20px">${L(`Schlag ${guest} einen anderen Termin vor`, `Suggest another time to ${guest}`, `Proposer un autre horaire à ${guest}`)}</h2>
+<p style="font-size:14px;color:#454a50">${L('Angefragt', 'Requested', 'Demandé')}: ${what}</p>
+<form method="post">${hidden}
+<div class="row"><div><label>${L('Datum', 'Date', 'Date')}</label><input type="date" name="date" required min="${today}" value="${iso && iso >= today ? iso : ''}"></div><div><label>${L('Uhrzeit', 'Time', 'Heure')}</label><input type="time" name="time" required value="${time0}"></div></div>
+<div class="row"><div><label>${L('Personen', 'People', 'Personnes')}</label><input type="number" name="people" min="1" max="500" value="${people0}" ${fixed ? 'readonly' : ''}></div><div><label>${L('Gesamtpreis (€, brutto)', 'Total (€, gross)', 'Total (€, TTC)')}</label><input type="number" name="total" min="5" step="0.01" required value="${total0 || ''}" ${fixed ? 'readonly' : ''}></div></div>
+${fixed ? `<p class="box">${L(`${guest} hat ${eurStr(x.hold.chargeCents)} schon per Karte bei <b>Twiggli</b> reserviert. Sagt ${guest} zu deinem Termin ja, wird die Karte belastet und die Buchung steht.`, `${guest} has already reserved ${eurStr(x.hold.chargeCents)} by card with <b>Twiggli</b>. If ${guest} says yes to your time, the card is charged and the booking is confirmed.`, `${guest} a déjà réservé ${eurStr(x.hold.chargeCents)} par carte chez <b>Twiggli</b>. Si ${guest} accepte ton horaire, la carte est débitée et la réservation est confirmée.`)}</p>`
+    : `<p class="box">${L(`${guest} bekommt deinen Vorschlag per E-Mail und kann ihn mit einem Klick annehmen und direkt bezahlen. Erst dann ist es gebucht.`, `${guest} gets your suggestion by email and can accept it and pay with one click. Only then is it booked.`, `${guest} reçoit ta proposition par e-mail et peut l’accepter et payer en un clic. Ce n’est qu’alors que c’est réservé.`)}</p>`}
+${msgField(L('z. B. Am Samstag hätte ich um 15 Uhr noch Platz.', 'e.g. I still have room on Saturday at 3 pm.', 'ex. J’ai encore de la place samedi à 15 h.'))}
+<button>${L('Vorschlag senden', 'Send suggestion', 'Envoyer la proposition')}</button></form>`);
+    }
+    const date = /^\d{4}-\d\d-\d\d$/.test(String(q.date ?? '')) ? String(q.date) : '';
+    const time = /^\d\d:\d\d$/.test(String(q.time ?? '')) ? String(q.time) : '';
+    if (!date || date < today) return fail({ error: 'date' });
+    const body = { date, time, people: Number(q.people) || people0, total: Number(q.total) || 0, workshop: String(x.fields?.Workshop ?? '') };
+    if (!(body.total >= 5)) return fail({ error: 'price' });
+    const [code, out] = await answerRequest({ ref, x, id, email: by, action: 'offer', message: text(q.message, 2000), body });
+    if (code !== 200) return fail(out);
+    return page(`<p>${L(`Danke! Dein Vorschlag (<b>${esc(dayTxt(date))}${time ? `, ${time}` : ''}</b>) ist bei ${guest}.`, `Thank you! Your suggestion (<b>${esc(dayTxt(date))}${time ? `, ${time}` : ''}</b>) is on its way to ${guest}.`, `Merci ! Ta proposition (<b>${esc(dayTxt(date))}${time ? `, ${time}` : ''}</b>) est envoyée à ${guest}.`)} ${out.payable || x.hold?.card
+      ? L('Sagt der Gast ja und bezahlt, bekommst du die Buchung per E-Mail.', 'If the guest says yes and pays, you get the booking by email.', 'Si la personne accepte et paie, tu reçois la réservation par e-mail.')
+      : L('Der Gast kann mit einem Klick zu- oder absagen, du bekommst Bescheid.', 'The guest can say yes or no with one click, and you hear from us.', 'La personne peut accepter ou refuser en un clic, on te prévient.')}</p>${account}`);
+  }
+
+  if (act === 'accept') {
+    if (req.method !== 'POST') {
+      const voucher = !!x.hold; // voucher (and card) held: accepting redeems it
+      return page(`<h2 style="margin:0 0 6px;font-size:20px">${L(`Anfrage von ${guest} annehmen`, `Accept ${guest}'s request`, `Accepter la demande de ${guest}`)}</h2>
+<p>${what}</p>
+<form method="post">${hidden}
+${voucher ? `<p class="box">${L('Schon über <b>Twiggli</b> bezahlt (Gutschein). Nimmst du an, wird er eingelöst und <b>Twiggli</b> überweist dir deine Einnahmen.', 'Already paid through <b>Twiggli</b> (voucher). If you accept, it is redeemed and <b>Twiggli</b> transfers your earnings to you.', 'Déjà payé via <b>Twiggli</b> (bon cadeau). Si tu acceptes, il est encaissé et <b>Twiggli</b> te verse tes revenus.')}</p>`
+    : `<label>${L('Gesamtpreis für den Gast (€, brutto)', 'Total for the guest (€, gross)', 'Total pour la personne (€, TTC)')}</label><input type="number" name="total" min="5" step="0.01" required value="${total0 || ''}">
+<p class="box">${L(`${guest} bekommt sofort einen Zahlungslink und hat 48 Stunden Zeit zu bezahlen. Sobald bezahlt ist, steht die Buchung und du bekommst eine E-Mail.`, `${guest} gets a payment link straight away and has 48 hours to pay. Once paid, the booking is confirmed and you get an email.`, `${guest} reçoit tout de suite un lien de paiement et a 48 heures pour payer. Une fois payé, la réservation est confirmée et tu reçois un e-mail.`)}</p>`}
+<button>${L('Ja, annehmen', 'Yes, accept', 'Oui, accepter')}</button></form>
+<p style="font-size:14px"><a href="${await answerLink(id, 'offer')}" style="color:#6a3eec">${L('Passt nicht ganz? Anderen Termin vorschlagen', 'Not quite? Suggest another time', 'Pas tout à fait ? Proposer un autre horaire')}</a></p>`);
+    }
+    const body = x.hold ? {} : { prepay: true, total: Number(q.total) || 0 };
+    if (!x.hold && !(body.total >= 5)) return fail({ error: 'price' });
+    const [code, out] = await answerRequest({ ref, x, id, email: by, action: 'accept', body });
+    if (code !== 200) return fail(out);
+    return page(`<p>${x.hold
+      ? L(`Danke! ${guest} ist gebucht und bekommt die Bestätigung. <b>Twiggli</b> überweist dir deine Einnahmen.`, `Thank you! ${guest} is booked and gets the confirmation. <b>Twiggli</b> transfers your earnings to you.`, `Merci ! ${guest} est inscrit·e et reçoit la confirmation. <b>Twiggli</b> te verse tes revenus.`)
+      : L(`Danke! ${guest} hat jetzt den Zahlungslink. Sobald bezahlt ist, bekommst du die Buchung per E-Mail.`, `Thank you! ${guest} now has the payment link. Once paid, you get the booking by email.`, `Merci ! ${guest} a maintenant le lien de paiement. Une fois payé, tu reçois la réservation par e-mail.`)}</p>${account}`);
+  }
+
+  // Decline
+  if (req.method !== 'POST') {
+    return page(`<h2 style="margin:0 0 6px;font-size:20px">${L(`Anfrage von ${guest} ablehnen`, `Decline ${guest}'s request`, `Refuser la demande de ${guest}`)}</h2>
+<p>${what}</p>
+<form method="post">${hidden}
+${msgField(L('z. B. Leider bin ich an dem Tag ausgebucht.', 'e.g. Sorry, I’m fully booked that day.', 'ex. Désolée, je suis complète ce jour-là.'))}
+<button class="out">${L('Ablehnen', 'Decline', 'Refuser')}</button></form>
+<p style="font-size:14px"><a href="${await answerLink(id, 'offer')}" style="color:#6a3eec">${L('Lieber einen anderen Termin vorschlagen?', 'Rather suggest another time?', 'Plutôt proposer un autre horaire ?')}</a></p>`);
+  }
+  const [code, out] = await answerRequest({ ref, x, id, email: by, action: 'decline', message: text(q.message, 2000) });
+  if (code !== 200) return fail(out);
+  return page(`<p>${L(`Erledigt. ${guest} bekommt Bescheid${x.hold ? ', und es wurde nichts abgebucht' : ''}.`, `Done. ${guest} is told${x.hold ? ', and nothing was charged' : ''}.`, `C’est fait. ${guest} est prévenu·e${x.hold ? ', et rien n’a été débité' : ''}.`)}</p>${account}`);
+});
+
 /** Every hour: card holds the host hasn't answered. A reminder to the host
  *  after a day; released (nothing charged, guest told) after
  *  HOLD_ANSWER_HOURS, or once the workshop date has passed. */
@@ -2258,7 +2379,7 @@ const statementLines = async (ym, range = null) => {
     if (!inMonth(t) || !(b.amount > 0)) continue;
     const paid = b.amount - (b.voucherCents ?? 0);
     if (paid <= 0) continue; // fully paid by voucher: listed under vouchers below
-    add(b.slug, { day: b.date || new Date(t).toISOString().slice(0, 10), what: b.title || 'Workshop', people: b.people || 1, paid, fee: b.fee ?? 0, payout: paid - (b.fee ?? 0), how: 'stripe' });
+    add(b.slug, { day: b.date || new Date(t).toISOString().slice(0, 10), what: b.title || 'Workshop', people: b.people || 1, paid, fee: b.fee ?? 0, payout: paid - (b.fee ?? 0), how: b.platform ? 'twiggli' : 'stripe' });
   }
   for (const d of (await db.collection('voucherPayouts').get()).docs) {
     const v = d.data(); const t = ms(v.at);
@@ -2991,54 +3112,29 @@ const twiggliAnswered = async (x) => {
   finally { await client.logout().catch(() => {}); }
 };
 
-export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 10, cors: false }, async (req, res) => {
-  if (!allow(req, res)) return;
-  const email = await caller(req);
-  if (!email) return res.status(401).json({ error: 'Not signed in' });
-  const id = String(req.body?.id ?? '');
-  const action = String(req.body?.action ?? '');
-  const message = text(req.body?.message, 2000);
-  const when = text(req.body?.when, 120);
-  const price = Math.round(Number(req.body?.price) * 100) / 100;
-  const reason = text(req.body?.reason, 80);
-  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !(action in ACTIONS)) return res.status(400).json({ error: 'Bad request' });
-  if (action === 'message' && !message) return res.status(400).json({ error: 'Empty message' });
-  const ref = getFirestore().doc(`formRequests/${id}`);
-  const snap = await ref.get();
-  const x = snap.data();
-  if (!x?.hostSlug || !(ADMINS.includes(email) || (await mySlugs(email)).includes(x.hostSlug))) return res.status(403).json({ error: 'Not your request' });
-  // The guest called it off by email (Jirel 02.12.26, Marie/ACKER): Twiggli marks it, as the guest's own link does.
-  if (action === 'cancel') {
-    if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Twiggli only' });
-    try { return res.status(200).json({ status: await cancelByGuest(ref, email) }); } catch (err) {
-      console.error('cancelByGuest', id, err?.message);
-      return res.status(409).json({ error: 'cancel', message: String(err?.message ?? 'Could not cancel') });
-    }
-  }
-  if (action === 'close') {
-    if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Twiggli only' });
-    if (x.hold && !x.hold.settled) return res.status(409).json({ error: 'hold', message: 'A card or voucher is still held: decline instead.' });
-    await ref.update({ status: 'closed', thread: FieldValue.arrayUnion({ by: email, action: 'close', at: Date.now(), ...(message ? { message } : {}) }) });
-    return res.status(200).json({ status: 'closed' });
-  }
+/** A host's answer to a request (dashboard, or the no-login page from the
+ *  request email): accept, decline, suggest, offer or message. Returns
+ *  [httpStatus, json] as hostReply sends it. `body` holds the offer fields. */
+const answerRequest = async ({ ref, x, id, email, action, message = '', when = '', price = 0, reason = '', body = {} }) => {
+  const req = { body };
   // The host proposed another date on a held card: only the guest's yes
   // charges it (holdDecide a=guest). Jirel can still accept for them.
   if (x.hold?.card && !x.hold.settled && action === 'accept' && x.hold.suggested && !ADMINS.includes(email)) {
-    return res.status(409).json({ error: 'guest', message: 'Waiting for the guest to confirm the new date. Their card is charged as soon as they do.' });
+    return [409, { error: 'guest', message: 'Waiting for the guest to confirm the new date. Their card is charged as soon as they do.' }];
   }
   // A card hold (host without Stripe): the same as the email link: charged
   // on accept, released on decline, the guest is told either way.
   if (x.hold?.card && (action === 'accept' || action === 'decline')) {
-    try { return res.status(200).json({ status: await decideHold(ref, action === 'accept', email) }); } catch (err) {
+    try { return [200, { status: await decideHold(ref, action === 'accept', email) }]; } catch (err) {
       console.error('decideHold', id, err?.message);
-      return res.status(409).json({ error: 'payment', message: 'The card hold has lapsed. Write to Jirel.' });
+      return [409, { error: 'payment', message: 'The card hold has lapsed. Write to Jirel.' }];
     }
   }
   // A voucher request: accepting takes the voucher and charges the held card.
   if (x.hold && (action === 'accept' || action === 'decline')) {
     try { await settleHold(ref, x, action === 'accept'); } catch (err) {
       console.error('settleHold', id, err?.message);
-      return res.status(409).json({ error: 'payment', message: 'The card hold has lapsed (7 days). Ask the guest to pay at the studio, or write to Jirel.' });
+      return [409, { error: 'payment', message: 'The card hold has lapsed (7 days). Ask the guest to pay at the studio, or write to Jirel.' }];
     }
   }
   // "Vorab zusagen" (Jirel 24.11.26, as Airbnb's pre-approval): a request
@@ -3047,7 +3143,7 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   let prepay = null;
   if (action === 'accept' && !x.hold && req.body?.prepay === true) {
     try { prepay = await preapprove(ref, x, Number(req.body?.total)); } catch (err) {
-      return res.status(409).json({ error: String(err?.message ?? 'prepay') });
+      return [409, { error: String(err?.message ?? 'prepay') }];
     }
   }
   const entry = { by: email, action, message, when, at: Date.now(), ...(prepay ? { prepay: true, total: prepay.cents / 100 } : {}),
@@ -3134,7 +3230,41 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
   if (!prepay && !skipGuest) {
     try { await mailGuestFromHost(ref, x, entry, offerPay, holdAsk); } catch (err) { console.error('mailGuestFromHost', id, err?.message); }
   }
-  return res.status(200).json({ status, ...(action === 'offer' ? { payable: !!offerPay, why: entry.why ?? '' } : {}), ...(action === 'message' && isOpenRequest(x) && looksLikeNewTime(message) ? { newTime: true } : {}) });
+  return [200, { status, ...(action === 'offer' ? { payable: !!offerPay, why: entry.why ?? '' } : {}), ...(action === 'message' && isOpenRequest(x) && looksLikeNewTime(message) ? { newTime: true } : {}) }];
+};
+
+export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 10, cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email) return res.status(401).json({ error: 'Not signed in' });
+  const id = String(req.body?.id ?? '');
+  const action = String(req.body?.action ?? '');
+  const message = text(req.body?.message, 2000);
+  const when = text(req.body?.when, 120);
+  const price = Math.round(Number(req.body?.price) * 100) / 100;
+  const reason = text(req.body?.reason, 80);
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !(action in ACTIONS)) return res.status(400).json({ error: 'Bad request' });
+  if (action === 'message' && !message) return res.status(400).json({ error: 'Empty message' });
+  const ref = getFirestore().doc(`formRequests/${id}`);
+  const snap = await ref.get();
+  const x = snap.data();
+  if (!x?.hostSlug || !(ADMINS.includes(email) || (await mySlugs(email)).includes(x.hostSlug))) return res.status(403).json({ error: 'Not your request' });
+  // The guest called it off by email (Jirel 02.12.26, Marie/ACKER): Twiggli marks it, as the guest's own link does.
+  if (action === 'cancel') {
+    if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Twiggli only' });
+    try { return res.status(200).json({ status: await cancelByGuest(ref, email) }); } catch (err) {
+      console.error('cancelByGuest', id, err?.message);
+      return res.status(409).json({ error: 'cancel', message: String(err?.message ?? 'Could not cancel') });
+    }
+  }
+  if (action === 'close') {
+    if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Twiggli only' });
+    if (x.hold && !x.hold.settled) return res.status(409).json({ error: 'hold', message: 'A card or voucher is still held: decline instead.' });
+    await ref.update({ status: 'closed', thread: FieldValue.arrayUnion({ by: email, action: 'close', at: Date.now(), ...(message ? { message } : {}) }) });
+    return res.status(200).json({ status: 'closed' });
+  }
+  const [code, out] = await answerRequest({ ref, x, id, email, action, message, when, price, reason, body: req.body ?? {} });
+  return res.status(code).json(out);
 });
 
 // ── Pre-approval: the guest pays a request on the host's Stripe ──────────
@@ -3146,8 +3276,8 @@ const reqLang = (x) => (String(x.fields?.Language ?? '').startsWith('de') ? 'de'
 const payLink = async (id) => `${FUNCTIONS_URL}/requestPay?r=${id}&k=${sign(await approveKey(), 'pay', id)}`;
 
 /** Checks the request can be paid, keeps the amount and the host's Stripe
- *  account on it, and emails the guest the payment link. Throws a short
- *  reason (stripe, price, date, email) the dashboard explains. */
+ *  account on it (none: Twiggli's own), and emails the guest the payment
+ *  link. Throws a short reason (price, date, email) the dashboard explains. */
 const preapprove = async (ref, x, totalEur, offer = null) => {
   const cents = Math.round(totalEur * 100);
   if (!(cents >= 500 && cents <= 10000000)) throw new Error('price');
@@ -3157,11 +3287,15 @@ const preapprove = async (ref, x, totalEur, offer = null) => {
   if (!isEmail(x.email)) throw new Error('email');
   const members = await getFirestore().collection('hostMembers').where('slugs', 'array-contains', x.hostSlug).limit(5).get();
   const m = members.docs.find((d) => d.data()?.stripe?.chargesEnabled && /^acct_\w+$/.test(String(d.data().stripe.accountId)));
-  if (!m) throw new Error('stripe');
-  const md = m.data();
-  const pct = await commissionFor(md.slugs?.length ? md.slugs : [x.hostSlug], md, ref.id);
+  // No Stripe on the host's side (Jirel 07.12.26): the guest pays Twiggli
+  // (the platform account), and Twiggli transfers the host's share by bank.
+  const anyM = m ?? members.docs[0] ?? null;
+  const md = anyM?.data() ?? null;
+  let hostEmail = anyM?.id ?? '';
+  if (!hostEmail) { try { hostEmail = (await hostContact(x.hostSlug))?.emails?.[0] ?? ''; } catch { /* sheet not readable */ } }
+  const pct = await commissionFor(md?.slugs?.length ? md.slugs : [x.hostSlug], md, ref.id);
   const until = Date.now() + PREPAY_HOURS * 3600000;
-  const pre = { cents, people: offer?.people || reqPeople(x), account: md.stripe.accountId, hostEmail: m.id, pct, until, at: Date.now(),
+  const pre = { cents, people: offer?.people || reqPeople(x), account: m ? md.stripe.accountId : '', ...(m ? {} : { platform: true }), hostEmail, pct, until, at: Date.now(),
     ...(offer?.date ? { date: offer.date } : {}), ...(offer?.time ? { time: offer.time } : {}), ...(offer ? { offer: true } : {}) };
   await ref.update({ preapproval: pre });
   if (offer) return pre; // the offer email carries the payment link
@@ -3244,7 +3378,7 @@ export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_C
   p.set('line_items[0][price_data][unit_amount]', String(pre.cents));
   p.set('line_items[0][price_data][product_data][name]', `${people}× ${ws} · ${day}${time ? `, ${time}` : ''}`);
   p.set('line_items[0][price_data][product_data][description]', (CANCEL_TEXT[cancel])[de ? 0 : 1]);
-  if (fee > 0) p.set('payment_intent_data[application_fee_amount]', String(fee));
+  if (fee > 0 && pre.account) p.set('payment_intent_data[application_fee_amount]', String(fee));
   p.set('payment_intent_data[description]', `Twiggli request ${id}: ${ws}, ${iso} ${time}, ${people}× (${text(x.fields?.Name, 60)})`);
   const meta = { kind: 'twiggli booking', request_id: id, date: iso, start: time, people: String(people), name: text(x.fields?.Name, 100), slug: x.hostSlug, commission_pct: String(pre.pct) };
   for (const [mk, v] of Object.entries(meta)) { p.set(`metadata[${mk}]`, v); p.set(`payment_intent_data[metadata][${mk}]`, v); }
@@ -3257,7 +3391,9 @@ export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_C
   await getFirestore().doc(`bookings/${s.id}`).set({
     eventId: '', requestId: id, date: iso, start: time, slug: x.hostSlug, title: ws, location: '', cancel, listingKey: listing ? slugify(ws) : '',
     people, name: text(x.fields?.Name, 120) || x.email, email: x.email, phone: text(x.fields?.Phone, 60), message: String(x.fields?.Message ?? '').slice(0, 1000), lang: de ? 'de' : 'en',
-    hostName: '', hostEmail: pre.hostEmail, account: pre.account, amount: pre.cents, fee, commissionPct: pre.pct, status: 'pending', createdAt: FieldValue.serverTimestamp(),
+    hostName: '', hostEmail: pre.hostEmail, account: pre.account || '', amount: pre.cents, fee, commissionPct: pre.pct, status: 'pending', createdAt: FieldValue.serverTimestamp(),
+    // Paid to Twiggli (host without Stripe): the host's share is owed by bank transfer.
+    ...(pre.account ? {} : { platform: true, payout: 'owed', payoutCents: pre.cents - fee }),
   });
   await ref.update({ 'preapproval.session': s.id, 'preapproval.url': s.url, 'preapproval.sessionAt': Date.now() });
   return res.redirect(303, s.url);
@@ -4846,7 +4982,7 @@ async function commissionFor(slugs, member, skipRequest = '') {
 const stripeAs = (key, account, path, params) =>
   fetch(`https://api.stripe.com/v1/${path}`, {
     method: params ? 'POST' : 'GET',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded', 'Stripe-Account': account },
+    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/x-www-form-urlencoded', ...(account ? { 'Stripe-Account': account } : {}) },
     body: params,
   });
 
@@ -5237,12 +5373,15 @@ const sendBookingMails = async (id, bk) => {
   const HM = {
     de: { subj: `Neue Buchung über Twiggli: ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'Platz' : 'Plätze'}) 🎉`, hi: 'Hallo,<br><br>gerade wurde über Twiggli gebucht und bezahlt:', ws: 'Workshop', when: 'Wann', where: 'Wo', spots: 'Plätze', voucher: 'Gutschein', paid: 'Bezahlt', guest: 'Gast', payout: 'Auszahlung',
       stripe: (net, gross) => `<b>${net}</b> über Stripe (${gross} minus ${bk.commissionPct} % Twiggli${bk.commissionPct ? '' : ', erste Buchung provisionsfrei'}, abzüglich Stripe-Gebühren)`, vc: (net, gross) => `<b>${net}</b> für den Gutschein (${gross} minus 15 %), zahlt Twiggli bis zum 10. des Folgemonats aus`,
+      bank: (net, gross) => `<b>${net}</b> (${gross} minus ${bk.commissionPct} % Twiggli${bk.commissionPct ? '' : ', erste Buchung provisionsfrei'}). Der Gast hat bei <b>Twiggli</b> bezahlt, wir überweisen dir den Betrag per Banküberweisung.`,
       msg: `Nachricht von ${first_}:`, there: 'Das Geld liegt schon auf deinem Stripe-Konto. ', reply: `Antworte auf diese E-Mail, um ${esc(first_)} direkt zu schreiben, oder in deinem Twiggli-Konto unter Nachrichten.`, bye: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
     en: { subj: `New booking through Twiggli: ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'spot' : 'spots'}) 🎉`, hi: 'Hi,<br><br>someone just booked and paid through Twiggli:', ws: 'Workshop', when: 'When', where: 'Where', spots: 'Spots', voucher: 'Voucher', paid: 'Paid', guest: 'Guest', payout: 'Payout',
       stripe: (net, gross) => `<b>${net}</b> via Stripe (${gross} minus ${bk.commissionPct}% Twiggli${bk.commissionPct ? '' : ', first booking commission-free'}, less Stripe fees)`, vc: (net, gross) => `<b>${net}</b> for the voucher (${gross} minus 15%), paid out by Twiggli by the 10th of next month`,
+      bank: (net, gross) => `<b>${net}</b> (${gross} minus ${bk.commissionPct}% Twiggli${bk.commissionPct ? '' : ', first booking commission-free'}). The guest paid <b>Twiggli</b>, and we transfer the amount to you by bank.`,
       msg: `Message from ${first_}:`, there: 'The money is already in your Stripe account. ', reply: `Reply to this email to write to ${esc(first_)} directly, or in your Twiggli account under Messages.`, bye: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
     fr: { subj: `Nouvelle réservation via Twiggli : ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'place' : 'places'}) 🎉`, hi: 'Bonjour,<br><br>quelqu’un vient de réserver et de payer via Twiggli :', ws: 'Atelier', when: 'Quand', where: 'Où', spots: 'Places', voucher: 'Bon cadeau', paid: 'Payé', guest: 'Participant·e', payout: 'Versement',
       stripe: (net, gross) => `<b>${net}</b> via Stripe (${gross} moins ${bk.commissionPct} % Twiggli${bk.commissionPct ? '' : ', première réservation sans commission'}, moins les frais Stripe)`, vc: (net, gross) => `<b>${net}</b> pour le bon cadeau (${gross} moins 15 %), versé par Twiggli avant le 10 du mois suivant`,
+      bank: (net, gross) => `<b>${net}</b> (${gross} moins ${bk.commissionPct} % Twiggli${bk.commissionPct ? '' : ', première réservation sans commission'}). La personne a payé <b>Twiggli</b>, on te verse le montant par virement.`,
       msg: `Message de ${first_} :`, there: 'L’argent est déjà sur ton compte Stripe. ', reply: `Réponds à cet e-mail pour écrire directement à ${esc(first_)}, ou dans ton compte Twiggli, rubrique Messages.`, bye: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
   };
   const h = HM[hl] ?? HM.de;
@@ -5253,9 +5392,18 @@ const sendBookingMails = async (id, bk) => {
     await mail.sendMail({
       from: { name: 'Twiggli', address: SENDER }, replyTo: bk.email, to: bk.hostEmail, cc: INBOX,
       subject: h.subj,
-      html: `<div style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6;color:#24272e;max-width:560px">${h.hi}${msgBox(h.msg)}<table style="margin:16px 0;font-size:14px">${hTable}<tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${h.guest}</td><td style="padding:5px 0"><b>${esc(bk.name)}</b>, ${esc(bk.email)}${bk.phone ? `, ${esc(bk.phone)}` : ''}</td></tr><tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${h.payout}</td><td style="padding:5px 0">${charged ? h.stripe(eur(charged - bk.fee), eur(charged)) : ''}${charged && vc ? '<br>' : ''}${vc ? h.vc(eur(Math.round(vc * 0.85)), eur(vc)) : ''}</td></tr></table>${charged ? h.there : ''}${h.reply}<br><br>${h.bye}</div>`,
+      html: `<div style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6;color:#24272e;max-width:560px">${h.hi}${msgBox(h.msg)}<table style="margin:16px 0;font-size:14px">${hTable}<tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${h.guest}</td><td style="padding:5px 0"><b>${esc(bk.name)}</b>, ${esc(bk.email)}${bk.phone ? `, ${esc(bk.phone)}` : ''}</td></tr><tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${h.payout}</td><td style="padding:5px 0">${charged ? (bk.platform ? h.bank : h.stripe)(eur(charged - bk.fee), eur(charged)) : ''}${charged && vc ? '<br>' : ''}${vc ? h.vc(eur(Math.round(vc * 0.85)), eur(vc)) : ''}</td></tr></table>${charged && !bk.platform ? h.there : ''}${h.reply}<br><br>${h.bye}</div>`,
     });
   } catch (err) { console.error('booking host mail failed', id, err?.message); }
+  // Paid to Twiggli for a host without Stripe: Jirel transfers their share.
+  if (bk.platform && charged > 0) {
+    try {
+      await mailJirel({
+        subject: `Paid to Twiggli, pay the host by bank: ${eur(charged - (bk.fee ?? 0))} to ${bk.slug}`,
+        text: `${bk.name} paid ${eur(charged)} on Twiggli's Stripe for ${bk.title}, ${bk.date} ${bk.start} (${bk.people}×, request ${bk.requestId || '-'}).\nThe host (${bk.slug}, ${bk.hostEmail || 'no email'}) has no Stripe: commission ${bk.commissionPct} % = ${eur(bk.fee ?? 0)}, transfer them ${eur(charged - (bk.fee ?? 0))} by bank.\nIt is listed under "payouts" (Twiggli Admin) until marked paid.`,
+      });
+    } catch (err) { console.error('platform payout mail', id, err?.message); }
+  }
 };
 
 // ── Paid vouchers still waiting for their code and PDF ──
