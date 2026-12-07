@@ -764,12 +764,20 @@ const fields = [
             </div>
           </div>
           {/* Monthly statements and the yearly report, as Airbnb's earnings reports (Jirel 29.11.26). */}
-          <p class="pc-lab">{L('Abrechnungen', 'Statements', 'Relevés')}</p>
+          <p class="pc-lab">{L('Abrechnungen & Rechnungen', 'Statements & invoices', 'Relevés & factures')}</p>
           <div class="pc-card st" data-st>
-            <div class="st-top"><span>{L('Alle Buchungen über Twiggli, mit Provision und Auszahlung. Als PDF für deine Steuer.', 'Every booking through Twiggli, with commission and payout. As a PDF for your taxes.', 'Toutes les réservations via Twiggli, avec commission et versement. En PDF pour tes impôts.')}</span><select data-st-year aria-label="Jahr"></select></div>
+            <div class="st-top"><span>{L('Alle Buchungen über Twiggli, mit Provision und Auszahlung. Jeder Monat ist zugleich deine Rechnung über die Twiggli-Provision. Als PDF für deine Buchhaltung.', 'Every booking through Twiggli, with commission and payout. Each month is also your invoice for the Twiggli commission. As a PDF for your bookkeeping.', 'Toutes les réservations via Twiggli, avec commission et versement. Chaque mois est aussi ta facture pour la commission Twiggli. En PDF pour ta comptabilité.')}</span><select data-st-year aria-label="Jahr"></select></div>
             <div class="st-list" data-st-list><p class="st-empty">{L('Wird geladen …', 'Loading …', 'Chargement …')}</p></div>
             <button type="button" class="pc-btn st-year" data-st-yearpdf>{L('Jahresbericht als PDF', 'Yearly report as PDF', 'Rapport annuel en PDF')}</button>
             <button type="button" class="pc-btn st-year" data-ha-go="earnings">{L('Alle Einnahmen ansehen', 'See all earnings', 'Voir tous les revenus')}</button>
+            {/* Billing details on the invoices (Jirel 07.12.26). */}
+            <details class="st-bill" data-st-bill>
+              <summary>{L('Rechnungsdaten', 'Billing details', 'Coordonnées de facturation')} <span data-st-bill-sum></span></summary>
+              <label>{L('Name oder Firma', 'Name or business', 'Nom ou entreprise')}<input data-st-bill-name maxlength="120" autocomplete="organization"></label>
+              <label>{L('Adresse', 'Address', 'Adresse')}<input data-st-bill-addr maxlength="240" autocomplete="street-address" placeholder={L('Straße Nr., PLZ Ort', 'Street no., postcode city', 'Rue n°, code postal ville')}></label>
+              <label>{L('Steuernummer oder USt-IdNr. (optional)', 'Tax or VAT number (optional)', 'Numéro fiscal ou de TVA (facultatif)')}<input data-st-bill-tax maxlength="40"></label>
+              <button type="button" class="pc-btn" data-st-bill-save>{L('Speichern', 'Save', 'Enregistrer')}</button> <span class="st-bill-note" data-st-bill-note></span>
+            </details>
           </div>
           {/* Twiggli vouchers (Jirel 23.11.26): the host says yes or no here, and can change it any time. */}
           <p class="pc-lab">{L('Gutscheine', 'Vouchers', 'Bons cadeaux')}</p>
@@ -4317,6 +4325,29 @@ const fields = [
           if (w) { w.document.open(); w.document.write(r.html); w.document.close(); setTimeout(() => { try { w.print(); } catch { /* the PDF button is on the page */ } }, 600); }
         } catch (err) { if (w) w.close(); console.warn('statement', err); }
       };
+      // Billing details for the invoices (hostStatement billing / billingSave).
+      const billBox = $<HTMLDetailsElement>('[data-st-bill]');
+      const billIn = { name: $<HTMLInputElement>('[data-st-bill-name]'), addr: $<HTMLInputElement>('[data-st-bill-addr]'), taxNo: $<HTMLInputElement>('[data-st-bill-tax]') };
+      const billNote = $('[data-st-bill-note]');
+      const loadBilling = async () => {
+        if (DEMO || !slug) return;
+        try {
+          const b = await api('hostStatement', { slug, action: 'billing' }) as { name?: string; addr?: string; taxNo?: string; own?: boolean };
+          billIn.name.value = b.name ?? ''; billIn.addr.value = b.addr ?? ''; billIn.taxNo.value = b.taxNo ?? '';
+          $('[data-st-bill-sum]').textContent = b.own ? `· ${b.name}` : TL('· bitte prüfen', '· please check', '· à vérifier');
+          if (!b.own) billBox.open = true;
+        } catch (err) { console.warn('billing', err); }
+      };
+      $('[data-st-bill-save]').addEventListener('click', async () => {
+        if (!billIn.name.value.trim() || !billIn.addr.value.trim()) { billNote.textContent = TL('Bitte Name und Adresse ausfüllen.', 'Please fill in name and address.', 'Merci de remplir le nom et l’adresse.'); return; }
+        billNote.textContent = '…';
+        try {
+          await api('hostStatement', { slug, action: 'billingSave', name: billIn.name.value.trim(), addr: billIn.addr.value.trim(), taxNo: billIn.taxNo.value.trim() });
+          billNote.textContent = TL('Gespeichert ✓', 'Saved ✓', 'Enregistré ✓');
+          $('[data-st-bill-sum]').textContent = `· ${billIn.name.value.trim()}`;
+        } catch (err) { billNote.textContent = String((err as Error).message); }
+      });
+      void loadBilling();
       const loadStatements = async () => {
         const list = $('[data-st-list]');
         if (DEMO || !slug) { list.innerHTML = ''; const p = document.createElement('p'); p.className = 'st-empty'; p.textContent = TL('Noch keine Buchungen über Twiggli in diesem Jahr.', 'No bookings through Twiggli this year yet.', 'Pas encore de réservations via Twiggli cette année.'); list.append(p); return; }
@@ -9056,6 +9087,11 @@ const fields = [
   .st-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid #f0eef4; }
   .st-m { display: flex; flex-direction: column; } .st-m b { font-size: .92rem; } .st-m span { font-size: .78rem; color: #8a8496; }
   .st-v { font-weight: 600; color: #1f9d55; } .st-empty { color: #8a8496; font-size: .86rem; margin: 6px 0; } .st-year { margin-top: 10px; }
+  .st-bill { margin-top: 14px; border-top: 1px solid #f0eef4; padding-top: 10px; font-size: .9rem; }
+  .st-bill summary { cursor: pointer; font-weight: 600; } .st-bill summary span { font-weight: 400; color: #8a8496; }
+  .st-bill label { display: block; margin: 10px 0 0; color: #4a4558; font-size: .84rem; }
+  .st-bill input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 11px; border: 1px solid #ddd6ea; border-radius: 10px; font: inherit; }
+  .st-bill .pc-btn { margin-top: 12px; } .st-bill-note { font-size: .84rem; color: #6b6478; }
   .er { max-width: 820px; margin: 0 auto; }
   .er-nav { display: flex; align-items: flex-end; gap: 4px; border-bottom: 1px solid rgba(31, 26, 46, .08); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; }
   .er-h { font-size: 2.2rem; margin: 6px 0 14px; width: 100%; flex-basis: 100%; }

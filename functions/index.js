@@ -2363,7 +2363,48 @@ const grant = (email, slug) =>
 // the host received. It is the host's receipt for their tax return (the
 // "2 Belege" Aurélie asked for). Twiggli is a Kleinunternehmer: no VAT on
 // the commission (§ 19 UStG). Jirel can preview it first (statementPreview).
-const TWIGGLI_LEGAL = { name: 'Twiggli UG (haftungsbeschränkt)', addr: 'Rodenkirchener Str. 147, 50997 Köln', tax: '5219/5837/3439' };
+const TWIGGLI_LEGAL = { name: 'Twiggli UG (haftungsbeschränkt)', addr: 'Rodenkirchener Str. 147, 50997 Köln', tax: '219/5837/3439', reg: 'Amtsgericht Köln, HRB 119837', ceo: 'Tamara Marie Jirel Kuenen' };
+// The commission invoice in every monthly statement (Jirel 07.12.26, as Luma's
+// fee invoices): Twiggli UG is a Kleinunternehmerin (§ 19 UStG, no VAT). The
+// host's billing details are theirs to set (Einstellungen → Zahlungen); until
+// then, the page name and the studio address.
+const INV = {
+  de: { title: 'Rechnung', to: 'Rechnung an', from: 'Von', date: 'Rechnungsdatum', period: 'Leistungszeitraum', item: (n, paid) => `Vermittlungsprovision Twiggli für ${n} ${n === 1 ? 'Buchung' : 'Buchungen'} (Umsatz ${paid})`, total: 'Rechnungsbetrag', paid: 'Der Betrag wurde bereits bei der Zahlung einbehalten bzw. mit deiner Auszahlung verrechnet. Es ist nichts mehr zu zahlen.', payout: 'Auszahlungen an dich (siehe Aufstellung)', taxNo: 'Steuernummer', edit: 'Rechnungsadresse ändern: in deinem Konto unter Einstellungen → Zahlungen.', ceo: 'Geschäftsführerin' },
+  en: { title: 'Invoice', to: 'Billed to', from: 'From', date: 'Invoice date', period: 'Service period', item: (n, paid) => `Twiggli booking commission for ${n} ${n === 1 ? 'booking' : 'bookings'} (sales ${paid})`, total: 'Invoice total', paid: 'This amount was already deducted at payment or from your payout. Nothing is left to pay.', payout: 'Payouts to you (see list)', taxNo: 'Tax number', edit: 'Change your billing address in your account, under Settings → Payment.', ceo: 'Managing director' },
+  fr: { title: 'Facture', to: 'Facturé à', from: 'De', date: 'Date de facture', period: 'Période de prestation', item: (n, paid) => `Commission d’intermédiation Twiggli pour ${n} réservation${n === 1 ? '' : 's'} (chiffre d’affaires ${paid})`, total: 'Montant de la facture', paid: 'Ce montant a déjà été retenu lors du paiement ou déduit de ton versement. Il n’y a plus rien à payer.', payout: 'Versements pour toi (voir le détail)', taxNo: 'Numéro fiscal', edit: 'Modifier ton adresse de facturation : dans ton compte, sous Réglages → Paiement.', ceo: 'Gérante' },
+};
+/** The host's billing details: what they set, else the page name and the studio address. */
+const hostBilling = async (slug, who = null) => {
+  const own = (await getFirestore().doc(`hostBilling/${slug}`).get().catch(() => null))?.data() ?? null;
+  if (own?.name && own?.addr) return { ...own, own: true };
+  let addr = '';
+  try { const st = await studioOf(slug); if (st?.street) addr = [st.street, [st.zip, 'Berlin'].filter(Boolean).join(' ')].filter(Boolean).join(', '); } catch { /* none */ }
+  return { name: own?.name || st_name(who, slug), addr: own?.addr || addr, taxNo: own?.taxNo || '', own: false };
+};
+const st_name = (who, slug) => who?.name || slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+/** The invoice block (inline styles: email and PDF alike). */
+const invoiceBlock = (lang, lines, bill, no, periodTxt) => {
+  const I = INV[lang] ?? INV.de; const T = STMT[lang] ?? STMT.de;
+  const eur = (c) => (c / 100).toLocaleString(T.loc, { style: 'currency', currency: 'EUR' });
+  const sum = (k) => lines.reduce((n, l) => n + (l[k] || 0), 0);
+  const cell = 'padding:7px 0;border-bottom:1px solid #eeeaf4;font-size:13px';
+  // Issued on the 2nd of the next month (when the statement goes out), or today while the month runs.
+  const ym = String(no).match(/TW-(\d{4})(\d\d)-/);
+  const due = ym ? new Date(Date.UTC(Number(ym[1]), Number(ym[2]), 2, 9)) : new Date();
+  const issued = due > new Date() ? new Date() : due;
+  return `<div style="border:1px solid #eeeaf4;border-radius:14px;padding:16px 18px;margin:18px 0;background:#fff;font-size:13px;line-height:1.5;color:#24272e">
+<div style="font-size:18px;font-weight:700;margin-bottom:10px">${I.title} ${esc(no)}</div>
+<table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:10px"><tr>
+<td valign="top" style="width:50%;padding-right:10px;font-size:12.5px"><div style="color:#8a8496">${I.from}</div><b>${esc(TWIGGLI_LEGAL.name)}</b><br>${esc(TWIGGLI_LEGAL.addr)}<br>${I.taxNo} ${esc(TWIGGLI_LEGAL.tax)}</td>
+<td valign="top" style="width:50%;font-size:12.5px"><div style="color:#8a8496">${I.to}</div><b>${esc(bill?.name || '')}</b>${bill?.addr ? `<br>${esc(bill.addr)}` : ''}${bill?.taxNo ? `<br>${I.taxNo} ${esc(bill.taxNo)}` : ''}</td></tr></table>
+<table width="100%" cellpadding="0" cellspacing="0">
+<tr><td style="${cell};color:#8a8496">${I.date}</td><td align="right" style="${cell}">${esc(issued.toLocaleDateString(T.loc, { timeZone: 'Europe/Berlin' }))}</td></tr>
+<tr><td style="${cell};color:#8a8496">${I.period}</td><td align="right" style="${cell}">${esc(periodTxt)}</td></tr>
+<tr><td style="${cell}">${esc(I.item(lines.length, eur(sum('paid'))))}</td><td align="right" style="${cell}">${eur(sum('fee'))}</td></tr>
+<tr><td style="padding:8px 0;font-weight:700">${I.total}</td><td align="right" style="padding:8px 0;font-weight:700">${eur(sum('fee'))}</td></tr></table>
+<div style="font-size:12px;color:#4a4558">${T.vat}<br>${I.paid}</div>
+${bill?.own ? '' : `<div style="font-size:11.5px;color:#a29bb0;margin-top:6px">${I.edit}</div>`}</div>`;
+};
 const monthRange = (ym) => { const [y, m] = ym.split('-').map(Number); return [Date.UTC(y, m - 1, 1) - 3600000, Date.UTC(y, m, 1) - 3600000]; };
 const lastMonth = () => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
 const ms = (t) => (typeof t?.toMillis === 'function' ? t.toMillis() : Number(t) || 0);
@@ -2396,8 +2437,8 @@ const statementLines = async (ym, range = null) => {
 };
 const STMT = {
   de: { subj: (m) => `Deine Twiggli-Abrechnung ${m}`, hi: 'Hallo', intro: (m) => `hier ist deine Abrechnung für <b>${m}</b>: alle Buchungen, die über <b>Twiggli</b> bezahlt wurden, mit Provision und Auszahlung. Du kannst sie als Beleg für deine Steuer verwenden.`, cols: ['Datum', 'Workshop', 'Gäste zahlten', 'Provision', 'Für dich'], tot: 'Summe', how: { stripe: 'über Stripe, direkt an dich', voucher: 'Gutschein, an dein Stripe überwiesen', 'voucher-bank': 'Gutschein, Überweisung durch Twiggli', twiggli: 'über Twiggli kassiert, Überweisung durch Twiggli' }, owed: (e) => `Davon überweist dir <b>Twiggli</b> noch <b>${e}</b> auf dein Bankkonto.`, no: 'Rechnungsnummer', vat: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.', tax: 'Steuernummer', q: 'Fragen? Antworte einfach auf diese E-Mail.', bye: 'Liebe Grüße', sig: 'Jirel, Gründerin @ <b>Twiggli</b>', loc: 'de-DE' },
-  en: { subj: (m) => `Your Twiggli statement ${m}`, hi: 'Hi', intro: (m) => `here is your statement for <b>${m}</b>: every booking paid through <b>Twiggli</b>, with the commission and your payout. You can use it as a receipt for your taxes.`, cols: ['Date', 'Workshop', 'Guests paid', 'Commission', 'For you'], tot: 'Total', how: { stripe: 'via Stripe, straight to you', voucher: 'voucher, sent to your Stripe', 'voucher-bank': 'voucher, bank transfer by Twiggli', twiggli: 'collected by Twiggli, bank transfer by Twiggli' }, owed: (e) => `Of this, <b>Twiggli</b> will still transfer <b>${e}</b> to your bank account.`, no: 'Statement no.', vat: 'No VAT is charged under § 19 UStG (small business).', tax: 'Tax number', q: 'Questions? Just reply to this email.', bye: 'Warm regards', sig: 'Jirel, Founder @ <b>Twiggli</b>', loc: 'en-GB' },
-  fr: { subj: (m) => `Ton relevé Twiggli ${m}`, hi: 'Coucou', intro: (m) => `voici ton relevé pour <b>${m}</b> : toutes les réservations payées via <b>Twiggli</b>, avec la commission et ton versement. Tu peux l’utiliser comme justificatif pour tes impôts.`, cols: ['Date', 'Atelier', 'Payé par les participants', 'Commission', 'Pour toi'], tot: 'Total', how: { stripe: 'via Stripe, directement chez toi', voucher: 'bon cadeau, versé sur ton Stripe', 'voucher-bank': 'bon cadeau, virement par Twiggli', twiggli: 'encaissé par Twiggli, virement par Twiggli' }, owed: (e) => `Twiggli doit encore te virer <b>${e}</b> sur ton compte bancaire.`, no: 'N° de relevé', vat: 'TVA non applicable, art. 19 UStG (petite entreprise allemande).', tax: 'Numéro fiscal', q: 'Des questions ? Réponds simplement à cet e-mail.', bye: 'Belle journée', sig: 'Jirel, fondatrice @ <b>Twiggli</b>', loc: 'fr-FR' },
+  en: { subj: (m) => `Your Twiggli statement ${m}`, hi: 'Hi', intro: (m) => `here is your statement for <b>${m}</b>: every booking paid through <b>Twiggli</b>, with the commission and your payout. You can use it as a receipt for your taxes.`, cols: ['Date', 'Workshop', 'Guests paid', 'Commission', 'For you'], tot: 'Total', how: { stripe: 'via Stripe, straight to you', voucher: 'voucher, sent to your Stripe', 'voucher-bank': 'voucher, bank transfer by Twiggli', twiggli: 'collected by Twiggli, bank transfer by Twiggli' }, owed: (e) => `Of this, <b>Twiggli</b> will still transfer <b>${e}</b> to your bank account.`, no: 'Invoice no.', vat: 'No VAT is charged under § 19 UStG (small business).', tax: 'Tax number', q: 'Questions? Just reply to this email.', bye: 'Warm regards', sig: 'Jirel, Founder @ <b>Twiggli</b>', loc: 'en-GB' },
+  fr: { subj: (m) => `Ton relevé Twiggli ${m}`, hi: 'Coucou', intro: (m) => `voici ton relevé pour <b>${m}</b> : toutes les réservations payées via <b>Twiggli</b>, avec la commission et ton versement. Tu peux l’utiliser comme justificatif pour tes impôts.`, cols: ['Date', 'Atelier', 'Payé par les participants', 'Commission', 'Pour toi'], tot: 'Total', how: { stripe: 'via Stripe, directement chez toi', voucher: 'bon cadeau, versé sur ton Stripe', 'voucher-bank': 'bon cadeau, virement par Twiggli', twiggli: 'encaissé par Twiggli, virement par Twiggli' }, owed: (e) => `Twiggli doit encore te virer <b>${e}</b> sur ton compte bancaire.`, no: 'N° de facture', vat: 'TVA non applicable, art. 19 UStG (petite entreprise allemande).', tax: 'Numéro fiscal', q: 'Des questions ? Réponds simplement à cet e-mail.', bye: 'Belle journée', sig: 'Jirel, fondatrice @ <b>Twiggli</b>', loc: 'fr-FR' },
 };
 // Friendly layout (Jirel 29.11.26: "this table gives me whiplash… help hosts
 // focus on their craft"): one big number, the bookings as calm cards, the
@@ -2436,20 +2477,20 @@ ${owed ? `<div style="font-size:13px;color:#4b2bb0;background:#f6f2ff;border-rad
   }
   return `${hero}<h2 style="font-size:17px;margin:20px 0 10px">${R.list}</h2>${lines.map(card).join('')}`;
 };
-const legalLines = (T, no) => `<p style="font-size:10.5px;color:#a29bb0;line-height:1.55;margin-top:26px;border-top:1px solid #eeeaf4;padding-top:10px">${T.no}: ${esc(no)} · ${new Date().toLocaleDateString(T.loc)}<br>${esc(TWIGGLI_LEGAL.name)} · ${esc(TWIGGLI_LEGAL.addr)} · ${T.tax} ${TWIGGLI_LEGAL.tax}<br>${T.vat}</p>`;
-const statementMail = (slug, ym, lines, who, lang) => {
+const legalLines = (T, no) => `<p style="font-size:10.5px;color:#a29bb0;line-height:1.55;margin-top:26px;border-top:1px solid #eeeaf4;padding-top:10px">${T.no}: ${esc(no)} · ${new Date().toLocaleDateString(T.loc)}<br>${esc(TWIGGLI_LEGAL.name)} · ${esc(TWIGGLI_LEGAL.addr)} · ${T.tax} ${TWIGGLI_LEGAL.tax}<br>${esc(TWIGGLI_LEGAL.reg)} · ${(INV[T.loc.slice(0, 2)] ?? INV.de).ceo}: ${esc(TWIGGLI_LEGAL.ceo)}<br>${T.vat}</p>`;
+const statementMail = (slug, ym, lines, who, lang, bill = null) => {
   const T = STMT[lang] ?? STMT.de; const R = RPT[lang] ?? RPT.de;
   const month = new Date(`${ym}-15T12:00:00Z`).toLocaleDateString(T.loc, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const sum = (k) => lines.reduce((n, l) => n + (l[k] || 0), 0);
   const no = `TW-${ym.replace('-', '')}-${slug.toUpperCase().slice(0, 12)}`;
   const intro = { de: `deine Abrechnung für ${esc(month)} ist da. Du findest sie jederzeit auch in deinem Konto unter <i>Einstellungen → Zahlungen</i>, als PDF für deine Steuer.`, en: `your statement for ${esc(month)} is here. You'll also find it any time in your account under <i>Settings → Payment</i>, as a PDF for your taxes.`, fr: `ton relevé de ${esc(month)} est là. Tu le retrouves à tout moment dans ton compte, sous <i>Réglages → Paiement</i>, en PDF pour tes impôts.` }[lang] ?? '';
-  const html = `<div style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.6;color:#24272e;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="40" height="40" style="border-radius:10px"><p>${T.hi} ${esc(who?.firstName || '')},</p><p>${intro}</p>${reportBody(lines, T, R, { de: 'im ', en: 'in ', fr: 'en ' }[lang] + month)}<p>${T.q}</p><p>${T.bye} 💛<br>${T.sig}</p>${legalLines(T, no)}</div>`;
+  const html = `<div style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.6;color:#24272e;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="40" height="40" style="border-radius:10px"><p>${T.hi} ${esc(who?.firstName || '')},</p><p>${intro}</p>${reportBody(lines, T, R, { de: 'im ', en: 'in ', fr: 'en ' }[lang] + month)}${invoiceBlock(lang, lines, bill, no, month)}<p>${T.q}</p><p>${T.bye} 💛<br>${T.sig}</p>${legalLines(T, no)}</div>`;
   return { subject: T.subj(month), html, no, total: sum('paid'), fee: sum('fee') };
 };
 // The host's own reports in the dashboard (Jirel 29.11.26, as Airbnb's
 // earnings reports): one row per month with a PDF, and a yearly report.
 // The page prints the HTML as a PDF ("Als PDF speichern").
-const reportDoc = (slug, title, sub, lines, who, lang, byMonth, period = '') => {
+const reportDoc = (slug, title, sub, lines, who, lang, byMonth, period = '', bill = null) => {
   const T = STMT[lang] ?? STMT.de; const R = RPT[lang] ?? RPT.de;
   const no = `TW-${period || title.replace(/\D/g, '')}-${slug.toUpperCase().slice(0, 12)}`;
   const when = byMonth ? title : ({ de: 'im ', en: 'in ', fr: 'en ' }[lang] ?? '') + title;
@@ -2457,6 +2498,7 @@ const reportDoc = (slug, title, sub, lines, who, lang, byMonth, period = '') => 
 <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><img src="${SITE}/img/logo.png" width="36" height="36" style="border-radius:9px" alt=""><b style="font-size:20px">Twiggli</b></div><button class="noprint" onclick="print()" style="background:#6a3eec;color:#fff;border:0;border-radius:999px;padding:10px 20px;font:inherit;font-weight:600;cursor:pointer">PDF ⬇</button></div>
 <h1>${esc(title)}</h1><div style="color:#6b6478;font-size:14px">${esc(sub)} · ${esc(who?.name || who?.firstName || slug)}</div>
 ${reportBody(lines, T, R, when, byMonth ? { byMonth } : {})}
+${byMonth || !lines.length ? '' : invoiceBlock(lang, lines, bill, no, title)}
 ${legalLines(T, no)}
 </body></html>`;
 };
@@ -2480,6 +2522,14 @@ export const hostStatement = onRequest({ region: 'europe-west3', maxInstances: 5
   });
   const sum = (k, ls) => ls.reduce((n, l) => n + (l[k] || 0), 0);
   const action = String(req.body?.action ?? 'list');
+  // Billing details for the invoices (Jirel 07.12.26).
+  if (action === 'billing') return res.status(200).json(await hostBilling(slug, who));
+  if (action === 'billingSave') {
+    const b = { name: text(req.body?.name, 120), addr: text(req.body?.addr, 240), taxNo: text(req.body?.taxNo, 40), at: Date.now(), by: email };
+    if (!b.name || !b.addr) return res.status(400).json({ error: 'name and address' });
+    await getFirestore().doc(`hostBilling/${slug}`).set(b);
+    return res.status(200).json({ ...b, own: true });
+  }
   if (action === 'list') {
     const today = new Date().toISOString().slice(0, 10);
     return res.status(200).json({ year, months: months.map((x) => ({ m: x.m, name: x.name, bookings: x.lines.length, paid: sum('paid', x.lines), fee: sum('fee', x.lines), payout: sum('payout', x.lines), lines: x.lines.map((l) => ({ ...l, upcoming: l.day > today })) })), total: { paid: sum('paid', all), fee: sum('fee', all), payout: sum('payout', all) } });
@@ -2487,7 +2537,7 @@ export const hostStatement = onRequest({ region: 'europe-west3', maxInstances: 5
   const m = Number(req.body?.month ?? 0);
   if (m >= 1 && m <= 12) {
     const x = months[m - 1];
-    return res.status(200).json({ html: reportDoc(slug, `${x.name}`, `${(STMT[lang] ?? STMT.de).subj('').trim()}`, x.lines, who, lang, null, `${year}${String(m).padStart(2, '0')}`) });
+    return res.status(200).json({ html: reportDoc(slug, `${x.name}`, `${(STMT[lang] ?? STMT.de).subj('').trim()}`, x.lines, who, lang, null, `${year}${String(m).padStart(2, '0')}`, await hostBilling(slug, who)) });
   }
   return res.status(200).json({ html: reportDoc(slug, String(year), lang === 'de' ? 'Jahresbericht' : lang === 'fr' ? 'Rapport annuel' : 'Earnings report', all, who, lang, months.map((x) => [x.name, x.lines])) });
 });
@@ -2505,7 +2555,7 @@ export const monthlyStatements = onCron({ schedule: '40 8 2 * *', timeZone: 'Eur
     let who = null; try { who = await hostContact(slug); } catch { /* sheet */ }
     if (!who?.emails?.length) { done.push(`${slug}: NOT sent (no email)`); continue; }
     const lang = (await hostPrefs(slug).catch(() => ({}))).lang || who.lang || HOST_LANG[slug] || 'de';
-    const m = statementMail(slug, ym, lines, who, lang);
+    const m = statementMail(slug, ym, lines, who, lang, await hostBilling(slug, who));
     try {
       await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, replyTo: SENDER, to: who.emails, bcc: INBOX, subject: m.subject, html: m.html, text: m.html.replace(/<br>/g, '\n').replace(/<\/(p|tr)>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ') });
       await ref.set({ slug, month: ym, no: m.no, totalCents: m.total, feeCents: m.fee, sentTo: who.emails, at: Date.now() });
@@ -2530,7 +2580,7 @@ export const statementPreview = onRequest({ region: 'europe-west3', maxInstances
     if (only && slug !== only) continue;
     let who = null; try { who = await hostContact(slug); } catch { /* sheet */ }
     const lang = (await hostPrefs(slug).catch(() => ({}))).lang || who?.lang || 'de';
-    const m = statementMail(slug, ym, lines, who, lang);
+    const m = statementMail(slug, ym, lines, who, lang, await hostBilling(slug, who));
     items.push({ slug, to: who?.emails ?? [], subject: m.subject, html: m.html, totalCents: m.total, feeCents: m.fee });
   }
   return res.status(200).json({ month: ym, items });
