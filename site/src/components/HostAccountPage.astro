@@ -3255,7 +3255,7 @@ const fields = [
         }
         return res.json();
       };
-      const statusText: Record<string, string> = { pending: t.stPending, accepted: t.stAccepted, declined: t.stDeclined, suggested: t.stSuggested, offered: t.ib.offer, closed: TL('Von Twiggli geklärt', 'Settled by Twiggli', 'Réglée par Twiggli'), cancelled: TL('Gast hat abgesagt', 'Guest cancelled', 'Annulée par la personne') };
+      const statusText: Record<string, string> = { pending: t.stPending, accepted: t.stAccepted, declined: t.stDeclined, suggested: t.stSuggested, offered: t.stSuggested, closed: TL('Von Twiggli geklärt', 'Settled by Twiggli', 'Réglée par Twiggli'), cancelled: TL('Gast hat abgesagt', 'Guest cancelled', 'Annulée par la personne') };
       // A confirmed request is not paid unless a card or voucher hold was taken with it (Diana 24.11.26).
       // Pre-approved (Jirel 24.11.26): the guest has a payment link for 48 hours; paid, or lapsed.
       const stOf = (r: Req) => {
@@ -3671,6 +3671,7 @@ const fields = [
       const keepReplies = (v: string[]) => { try { localStorage.setItem(SAVED, JSON.stringify(v.slice(0, 20))); } catch { /* storage off */ } };
       const say = (s: string, map: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => map[k] ?? '');
       let offerNote = '';
+      let newTimeFor = '';
       const send = async (r: Req, action: string, extra: Record<string, unknown>, note: HTMLElement, btns: HTMLButtonElement[]) => {
         btns.forEach((b) => { b.disabled = true; });
         try {
@@ -3685,14 +3686,16 @@ const fields = [
             const hold = (r as Req & { hold?: { settled?: string } }).hold;
             if (hold && (action === 'accept' || action === 'decline')) hold.settled = action === 'accept' ? 'taken' : 'released';
           } else {
-            const res = await api('hostReply', { id: r.id, action, ...extra }) as { payable?: boolean; why?: string };
+            const res = await api('hostReply', { id: r.id, action, ...extra }) as { payable?: boolean; why?: string; newTime?: boolean };
+            // Another time written in words (Jirel 07.12.26): offer the bookable version.
+            if (action === 'message' && res.newTime) newTimeFor = r.id;
             reqs = upcomingReqs((await api('hostInbox', { slug })).items ?? reqs);
             // An offer with a price: did the guest get a payment link? (Jirel 29.11.26)
             if (action === 'offer' && extra.total) {
               offerNote = res.payable
-                ? TL('Angebot gesendet. Der Gast hat einen Link bekommen, um direkt zu bezahlen.', 'Offer sent. The guest got a link to pay right away.', 'Offre envoyée. Le participant a reçu un lien pour payer directement.')
+                ? TL('Vorschlag gesendet. Der Gast kann ihn mit einem Klick annehmen und direkt bezahlen.', 'Suggestion sent. The guest can accept it and pay with one click.', 'Proposition envoyée. Le participant peut l’accepter et payer en un clic.')
                 : res.why === 'stripe'
-                  ? TL('Angebot gesendet, aber ohne Bezahllink: Richte deine Auszahlungen unter Einstellungen → Zahlungen ein, dann können Gäste Angebote direkt bezahlen.', 'Offer sent, but without a payment link: set up payouts in Settings → Payment so guests can pay offers right away.', 'Offre envoyée, mais sans lien de paiement : configure tes paiements dans Réglages → Paiement pour que les participants paient directement.')
+                  ? TL('Vorschlag gesendet. Der Gast kann mit einem Klick annehmen, aber noch nicht direkt bezahlen: Richte deine Auszahlungen unter Einstellungen → Zahlungen ein, dann geht auch das.', 'Suggestion sent. The guest can accept with one click, but can’t pay online yet: set up payouts in Settings → Payment and they can.', 'Proposition envoyée. Le participant peut accepter en un clic, mais pas encore payer en ligne : configure tes paiements dans Réglages → Paiement.')
                   : '';
             }
           }
@@ -3706,6 +3709,18 @@ const fields = [
           renderCal();
           const again = reqs.find((x) => x.id === r.id);
           if (again && openId === r.id) openDetail(again);
+          if (newTimeFor === r.id && again) {
+            const box = root.querySelector<HTMLElement>('[data-ib-conv]');
+            if (box) {
+              const p = el('div', 'ib-offer-note');
+              p.append(el('p', '', TL(`Klingt nach einem anderen Termin? Schick ihn als Vorschlag, dann kann ${firstName(again)} mit einem Klick annehmen und bezahlen.`, `Sounds like another time? Send it as a suggestion, so ${firstName(again)} can accept and pay with one click.`, `On dirait un autre horaire ? Envoie-le comme proposition : ${firstName(again)} pourra accepter et payer en un clic.`)));
+              const b = el('button', 'ib-act ib-act-main', t.ib.offer) as HTMLButtonElement; b.type = 'button';
+              b.addEventListener('click', () => { p.remove(); openOffer(again, note, []); });
+              p.append(b);
+              box.prepend(p);
+            }
+          }
+          newTimeFor = '';
           if (offerNote) {
             const box = root.querySelector<HTMLElement>('[data-ib-conv]');
             if (box) { const p = document.createElement('p'); p.className = 'ib-offer-note'; p.textContent = offerNote; box.prepend(p); }
@@ -3777,14 +3792,17 @@ const fields = [
         thread.append(card);
         for (const h of r.thread) {
           const line = h.action === 'accept' && h.prepay ? TL(`Vorab zugesagt. ${name} hat einen Zahlungslink über € ${(h.total ?? 0).toLocaleString(loc)} bekommen (48 Stunden gültig).`, `Pre-approved. ${name} got a payment link for €${(h.total ?? 0).toLocaleString(loc)} (valid for 48 hours).`, `Pré-acceptée. ${name} a reçu un lien de paiement de ${(h.total ?? 0).toLocaleString(loc)} € (valable 48 heures).`)
+            : h.action === 'guestYes' ? TL(`${name} hat deinen Vorschlag angenommen. 🎉`, `${name} accepted your suggestion. 🎉`, `${name} a accepté ta proposition. 🎉`)
+            : h.action === 'guestNo' ? TL(`${name} passt der Vorschlag nicht. Du kannst einen anderen Termin vorschlagen oder absagen.`, `The suggestion doesn’t work for ${name}. You can suggest another time or decline.`, `La proposition ne convient pas à ${name}. Tu peux proposer un autre horaire ou refuser.`)
             : h.action === 'accept' ? t.ib.accepted : h.action === 'decline' ? t.ib.declined : h.action === 'suggest' ? say(t.ib.suggested, { when: h.when ?? '' })
             : h.action === 'offer' ? (() => {
               const o = h as { price?: number; total?: number; people?: number; workshop?: string };
               return say(t.ib.offered, { what: [o.workshop, h.when, o.people ? (o.people === 1 ? t.ib.guest1 : say(t.ib.guests, { n: String(o.people) })) : '',
                 o.total ? `€ ${o.total.toLocaleString(loc)} ${t.ib.total}` : o.price ? `€ ${o.price} ${t.ib.perPerson}` : ''].filter(Boolean).join(', ') });
             })() : '';
-          const b = el('div', 'ib-bubble ib-mine');
-          b.append(el('span', 'ib-who', `${t.ib.you} · ${new Date(h.at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`));
+          const fromGuest = (h as { from?: string }).from === 'guest';
+          const b = el('div', fromGuest ? 'ib-bubble' : 'ib-bubble ib-mine');
+          b.append(el('span', 'ib-who', `${fromGuest ? name : t.ib.you} · ${new Date(h.at).toLocaleString(loc, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`));
           if (line) b.append(el('p', 'ib-sys', line));
           if (h.message) b.append(el('p', '', h.message));
           thread.append(b);
@@ -6686,19 +6704,21 @@ const fields = [
         const mk = (label: string, cls = 'cal-btn2') => { const b = el('button', cls, label) as HTMLButtonElement; b.type = 'button'; return b; };
         const acts = el('div', 'msg-acts');
         if (r.status === 'pending' && hold && !hold.settled) {
-          const yes = mk(t.cal.mApprove, 'cal-btn'); const no = mk(t.cal.mRelease);
-          const all = [yes, no];
+          const yes = mk(t.cal.mApprove, 'cal-btn'); const no = mk(t.cal.mRelease); const offerB = mk(t.ib.offer);
+          const all = [yes, no, offerB];
           yes.addEventListener('click', () => askAccept(r, note, all, true));
           no.addEventListener('click', () => askDecline(r, note, all));
-          acts.append(yes, no);
+          offerB.addEventListener('click', () => openOffer(r, note, all));
+          acts.append(yes, offerB, no);
         } else if (r.status === 'pending') {
-          const yes = mk(TL('Vorab zusagen', 'Pre-approve', 'Pré-accepter'), 'cal-btn'); const no = mk(t.ib.decline); const other = mk(t.suggest); const offerB = mk(t.ib.offer);
-          const all = [yes, no, other, offerB];
+          const yes = mk(TL('Vorab zusagen', 'Pre-approve', 'Pré-accepter'), 'cal-btn'); const no = mk(t.ib.decline); const offerB = mk(t.ib.offer);
+          // One way to propose another time (Jirel 07.12.26): the offer form,
+          // filled in as asked, so the guest can accept and pay with one click.
+          const all = [yes, no, offerB];
           yes.addEventListener('click', () => askPrepay(r, note, all));
           no.addEventListener('click', () => askDecline(r, note, all));
-          other.addEventListener('click', () => askSuggest(r, note, all));
           offerB.addEventListener('click', () => openOffer(r, note, all));
-          acts.append(yes, other, offerB, no);
+          acts.append(yes, offerB, no);
         } else if (r.status === 'offered' || r.status === 'suggested') {
           const offerB = mk(t.cal.mNewOffer); const no = mk(t.ib.decline);
           const all = [offerB, no];
@@ -6823,30 +6843,6 @@ const fields = [
         go.addEventListener('click', () => { const reason = list.querySelector<HTMLInputElement>('input:checked')?.value ?? 'other'; dlg.close(); void send(r, 'decline', { reason, message: m.value.trim() }, note, all); });
         body.replaceChildren(el('h2', 'ib-offer-h', say(t.ib.declineHead, { name: firstName(r) })), el('h3', 'ib-offer-sec', t.ib.declineTitle), el('p', 'ib-hint', t.ib.declineNote), list, mbox, go);
         dlg.showModal();
-      };
-      /** Suggest another date and time, with a note. */
-      const askSuggest = (r: Req, note: HTMLElement, all: HTMLButtonElement[]) => {
-        const dlg = $<HTMLDialogElement>('[data-ib-decline]');
-        const body = dlg.querySelector<HTMLElement>('[data-ib-decline-body]')!;
-        const d = document.createElement('input'); d.type = 'date'; d.value = dateOf(r) || '';
-        const tm = document.createElement('input'); tm.type = 'time'; tm.step = '900'; tm.value = (r.fields.Time || '').slice(0, 5);
-        const m = document.createElement('textarea'); m.rows = 3; m.placeholder = say(t.cal.mSuggestPh, { name: firstName(r) });
-        const row = el('div', 'msg-sugrow');
-        const bd = el('label', 'ib-box'); bd.append(el('small', '', t.ib.oDate), d);
-        const bt = el('label', 'ib-box'); bt.append(el('small', '', t.ib.oTime), tm);
-        row.append(bd, bt);
-        const mbox = el('label', 'ib-box'); mbox.append(el('small', '', t.replyMsg), m);
-        const err = el('p', 'ha-note');
-        const go = el('button', 'ib-act ib-act-main ib-offer-send', t.ib.send) as HTMLButtonElement; go.type = 'button';
-        go.addEventListener('click', () => {
-          if (!d.value) { err.textContent = t.suggestWhen; d.focus(); return; }
-          const when = `${new Date(`${d.value}T12:00:00`).toLocaleDateString(locale, { weekday: 'short', day: 'numeric', month: 'short' })}${tm.value ? ` ${tm.value}` : ''}`;
-          dlg.close();
-          void send(r, 'suggest', { when, date: d.value, time: tm.value, message: m.value.trim() }, note, all);
-        });
-        body.replaceChildren(el('h2', 'ib-offer-h', t.suggest), el('p', 'ib-hint', t.suggestWhen), row, mbox, err, go);
-        dlg.showModal();
-        d.focus();
       };
       let msgPastOpen = false;
       const renderMsgPanel = () => {
