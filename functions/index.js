@@ -3468,7 +3468,7 @@ const requestPaid = async (bk, id) => {
  *  a payment that went through without the guest coming back to our page,
  *  and pre-approvals that lapsed (the host and Jirel hear; the date is free). */
 export const preapprovalCheck = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD], maxInstances: 1 }, async () => {
-  await firstFeeRefund('petitejungle').catch((err) => console.error('firstFeeRefund', err?.message));
+  // No first-fee refund for Petite Jungle: she had a booking before Norman's, so 15 % is right (Jirel 07.12.26).
   const db = getFirestore();
   const snap = await db.collection('formRequests').where('status', '==', 'preapproved').get();
   for (const d of snap.docs) {
@@ -5028,7 +5028,7 @@ const DEFAULT_COMMISSION = 15;
 // this logic existed are listed here so they don't get a second one.
 // Petite Jungle was listed here by mistake (Jirel 07.12.26: her first paid
 // booking is commission-free); firstFeeRefund gives that commission back.
-const FIRST_DONE = new Set(['ceramic-kingdom', 'helka', 'concreare', 'atelier-sinn', 'celina', 'rtmis']);
+const FIRST_DONE = new Set(['ceramic-kingdom', 'helka', 'concreare', 'atelier-sinn', 'celina', 'rtmis', 'petitejungle']);
 /** Once per host: refunds the commission taken on their first paid booking
  *  (the Stripe application fee back to the host) and marks it 0 %, so the
  *  statement and invoice show it commission-free. Jirel hears the result. */
