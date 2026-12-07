@@ -11,6 +11,7 @@ import { almostFullLabel, spotsText } from '../data/availability.ts';
 import type { Lang } from '../lib/url.ts';
 import { lqipStyle } from '../lib/lqip.ts';
 import Voucher from './Voucher.astro';
+import { listingEdit } from '../data/hostEdits.ts';
 
 interface Props {
   sessions: Session[];
@@ -47,6 +48,10 @@ const bookAttrs = (s: Session) => ({
     'data-book-price': showPrice(s.price),
     'data-book-link': s.bookUrl,
     ...(s.payEventId ? { 'data-book-pay': s.payEventId } : {}),
+    // The workshop's price options (Preisstufen): the guest picks one and pays its price
+    // (BookingDialog, functions bookingCheckout checks it) (Jirel 07.12.26).
+    ...(s.payEventId && listingEdit(s.host.slug, s.workshopKey)?.options?.length
+      ? { 'data-book-price-options': JSON.stringify(listingEdit(s.host.slug, s.workshopKey)!.options!.map((o) => ({ label: o.label, price: o.price }))) } : {}),
   });
 ---
 

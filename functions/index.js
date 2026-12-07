@@ -39,6 +39,7 @@ import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
 import { serveMcp, buildPublic, buildAdmin } from './mcp.js';
 import { newVoucherCode, voucherMail, voucherPdf } from './voucher.js';
+import { optionPrice } from './bookingOption.js';
 
 const STRIPE_SECRET_KEY = defineSecret('STRIPE_SECRET_KEY');
 // An app password of the Gmail account the requests go to (Google account →
@@ -4206,7 +4207,9 @@ export const hostEvents = onRequest({ region: 'europe-west3', maxInstances: 10, 
   // The guest's first name and message, and the replies (no email or phone: the dashboard never needs them).
   const bookings = paid.docs.map((d) => { const x = d.data(); return { id: d.id, ...(x.status !== 'paid' ? { reserved: true } : {}), eventId: x.eventId ?? '', date: x.date, start: x.start, title: x.title, people: x.people ?? 1, name: String(x.name ?? '').split(' ')[0], amount: (x.amount ?? 0) / 100, message: x.message ?? '', thread: (x.thread ?? []).map((t) => ({ from: t.from, message: t.message, at: t.at })), paidAt: x.paidAt?.toMillis?.() ?? 0,
     // Twiggli's fee as bookingCheckout charged it (the host's rate then), and a voucher's part.
-    fee: (x.fee ?? 0) / 100, pct: Number.isFinite(x.commissionPct) ? x.commissionPct : null, voucher: (x.voucherCents ?? 0) / 100 }; });
+    fee: (x.fee ?? 0) / 100, pct: Number.isFinite(x.commissionPct) ? x.commissionPct : null, voucher: (x.voucherCents ?? 0) / 100,
+    // The price option the guest picked (Jirel 07.12.26).
+    ...(x.option ? { option: x.option } : {}) }; });
   return res.status(200).json({ items, bookings, replaced });
 });
 
@@ -4465,6 +4468,10 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
     const prev = (await ref.get()).data();
     // The partner-workshop terms are set in their own section (action 'partner'): kept here.
     if (prev?.edit?.partner) edit.partner = prev.edit.partner;
+    // Where it is listed under Angebote ("Feste Termine" or "Gruppen & Firmen"), as the host
+    // chose in the offer's form; kept when an older form doesn't send it (Jirel 07.12.26).
+    const section = b.section === 'cal' || b.section === 'group' ? b.section : prev?.edit?.section;
+    if (section) edit.section = section;
     await ref.set({ slug, key, title, status: prev?.status ?? 'live', edit, by: email, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     // "Book and pay straight away": dates taken over from an on-request weekly
     // class lose that flag, so they are real dates (Pia 23.11.26).
@@ -5171,8 +5178,15 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
       }
     }
   }
+  // The workshop's price options (Preisstufen): the guest's pick sets the price,
+  // checked here against the listing, never taken from the page (Jirel 07.12.26).
+  const listingKey = ev.wkey || slugify(ev.title);
+  const listingEditDoc = listingKey ? (await db.doc(`hostListings/${ev.slug}__${listingKey}`).get().catch(() => null))?.data()?.edit : null;
+  const opt = optionPrice(listingEditDoc?.options, b.option, ev.price);
+  if (!opt || !(opt.price > 0)) return res.status(409).json({ error: 'option' });
+  const unit = opt.price;
   const pct = await commissionFor(member.slugs?.length ? member.slugs : [ev.slug], member);
-  const total = Math.round(ev.price * 100) * people; // whole cents (prices can have cents)
+  const total = Math.round(unit * 100) * people; // whole cents (prices can have cents)
   // A Twiggli voucher (07.11.26): its value comes off the price. The guest
   // pays the rest on the host's Stripe; Twiggli pays the voucher part out to
   // the host with the monthly voucher payout (minus 15%, as agreed). The
@@ -5197,6 +5211,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
     hostName: text(b.host, 80).split(' ')[0],
     hostEmail: ev.by, account, amount: total, fee, commissionPct: pct, status: 'pending', createdAt: FieldValue.serverTimestamp(),
     ...(voucherCents ? { voucherHash, voucherCents } : {}),
+    ...(opt.label ? { option: opt.label } : {}),
   };
   if (reserve) {
     // The card is kept on the host's Stripe account (a customer there), so the
@@ -5257,8 +5272,8 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
   const voucherLine = voucherCents ? (de ? `Gutschein −€${(voucherCents / 100).toFixed(2).replace(/\.00$/, '')} angerechnet` : `Voucher −€${(voucherCents / 100).toFixed(2).replace(/\.00$/, '')} applied`) : '';
   p.set('line_items[0][quantity]', voucherCents ? '1' : String(people));
   p.set('line_items[0][price_data][currency]', 'eur');
-  p.set('line_items[0][price_data][unit_amount]', String(voucherCents ? charge : Math.round(ev.price * 100)));
-  p.set('line_items[0][price_data][product_data][name]', `${voucherCents ? `${people}× ` : ''}${ev.title} · ${when}`);
+  p.set('line_items[0][price_data][unit_amount]', String(voucherCents ? charge : Math.round(unit * 100)));
+  p.set('line_items[0][price_data][product_data][name]', `${voucherCents ? `${people}× ` : ''}${ev.title}${opt.label ? ` (${opt.label})` : ''} · ${when}`);
   p.set('line_items[0][price_data][product_data][description]', [voucherLine, (CANCEL_TEXT[ev.cancel] ?? CANCEL_TEXT['7d'])[de ? 0 : 1], ev.location].filter(Boolean).join(' · '));
   if (fee > 0) p.set('payment_intent_data[application_fee_amount]', String(fee));
   p.set('payment_intent_data[description]', `Twiggli: ${ev.title}, ${date} ${ev.start}, ${people}× (${name})`);
@@ -5455,7 +5470,8 @@ const sendBookingMails = async (id, bk) => {
   const first_ = bk.name.split(/\s+/)[0];
   const vc = bk.voucherCents ?? 0;
   const charged = bk.amount - vc;
-  const rows = [[de ? 'Workshop' : 'Workshop', bk.title], [de ? 'Wann' : 'When', `${day}, ${bk.start}`], [de ? 'Wo' : 'Where', bk.location], [de ? 'Plätze' : 'Spots', String(bk.people)],
+  // The price option the guest picked (bookingCheckout, Jirel 07.12.26); empty rows drop out.
+  const rows = [[de ? 'Workshop' : 'Workshop', bk.title], [de ? 'Variante' : 'Option', bk.option ?? ''], [de ? 'Wann' : 'When', `${day}, ${bk.start}`], [de ? 'Wo' : 'Where', bk.location], [de ? 'Plätze' : 'Spots', String(bk.people)],
     ...(vc ? [[de ? 'Gutschein' : 'Voucher', `−${eur(vc)}`]] : []),
     [de ? 'Bezahlt' : 'Paid', eur(charged)], [de ? 'Stornierung' : 'Cancellation', cancel]].filter(([, v]) => v);
   const table = rows.map(([k, v]) => `<tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${esc(k)}</td><td style="padding:5px 0"><b>${esc(v)}</b></td></tr>`).join('');
@@ -5473,22 +5489,22 @@ const sendBookingMails = async (id, bk) => {
   // To the host, in the language she chose (Einstellungen → Präferenzen), else the one we write to her in.
   const hl = (await hostPrefs(bk.slug)).lang || HOST_LANG[bk.slug] || 'de';
   const HM = {
-    de: { subj: `Neue Buchung über Twiggli: ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'Platz' : 'Plätze'}) 🎉`, hi: 'Hallo,<br><br>gerade wurde über Twiggli gebucht und bezahlt:', ws: 'Workshop', when: 'Wann', where: 'Wo', spots: 'Plätze', voucher: 'Gutschein', paid: 'Bezahlt', guest: 'Gast', payout: 'Auszahlung',
+    de: { subj: `Neue Buchung über Twiggli: ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'Platz' : 'Plätze'}) 🎉`, hi: 'Hallo,<br><br>gerade wurde über Twiggli gebucht und bezahlt:', ws: 'Workshop', opt: 'Variante', when: 'Wann', where: 'Wo', spots: 'Plätze', voucher: 'Gutschein', paid: 'Bezahlt', guest: 'Gast', payout: 'Auszahlung',
       stripe: (net, gross) => `<b>${net}</b> über Stripe (${gross} minus ${bk.commissionPct} % Twiggli${bk.commissionPct ? '' : ', erste Buchung provisionsfrei'}, abzüglich Stripe-Gebühren)`, vc: (net, gross) => `<b>${net}</b> für den Gutschein (${gross} minus 15 %), zahlt Twiggli bis zum 10. des Folgemonats aus`,
       bank: (net, gross) => `<b>${net}</b> (${gross} minus ${bk.commissionPct} % Twiggli${bk.commissionPct ? '' : ', erste Buchung provisionsfrei'}). Der Gast hat bei <b>Twiggli</b> bezahlt, wir überweisen dir den Betrag per Banküberweisung.`,
       msg: `Nachricht von ${first_}:`, there: 'Das Geld liegt schon auf deinem Stripe-Konto. ', reply: `Antworte auf diese E-Mail, um ${esc(first_)} direkt zu schreiben, oder in deinem Twiggli-Konto unter Nachrichten.`, bye: 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' },
-    en: { subj: `New booking through Twiggli: ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'spot' : 'spots'}) 🎉`, hi: 'Hi,<br><br>someone just booked and paid through Twiggli:', ws: 'Workshop', when: 'When', where: 'Where', spots: 'Spots', voucher: 'Voucher', paid: 'Paid', guest: 'Guest', payout: 'Payout',
+    en: { subj: `New booking through Twiggli: ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'spot' : 'spots'}) 🎉`, hi: 'Hi,<br><br>someone just booked and paid through Twiggli:', ws: 'Workshop', opt: 'Option', when: 'When', where: 'Where', spots: 'Spots', voucher: 'Voucher', paid: 'Paid', guest: 'Guest', payout: 'Payout',
       stripe: (net, gross) => `<b>${net}</b> via Stripe (${gross} minus ${bk.commissionPct}% Twiggli${bk.commissionPct ? '' : ', first booking commission-free'}, less Stripe fees)`, vc: (net, gross) => `<b>${net}</b> for the voucher (${gross} minus 15%), paid out by Twiggli by the 10th of next month`,
       bank: (net, gross) => `<b>${net}</b> (${gross} minus ${bk.commissionPct}% Twiggli${bk.commissionPct ? '' : ', first booking commission-free'}). The guest paid <b>Twiggli</b>, and we transfer the amount to you by bank.`,
       msg: `Message from ${first_}:`, there: 'The money is already in your Stripe account. ', reply: `Reply to this email to write to ${esc(first_)} directly, or in your Twiggli account under Messages.`, bye: 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>' },
-    fr: { subj: `Nouvelle réservation via Twiggli : ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'place' : 'places'}) 🎉`, hi: 'Bonjour,<br><br>quelqu’un vient de réserver et de payer via Twiggli :', ws: 'Atelier', when: 'Quand', where: 'Où', spots: 'Places', voucher: 'Bon cadeau', paid: 'Payé', guest: 'Participant·e', payout: 'Versement',
+    fr: { subj: `Nouvelle réservation via Twiggli : ${bk.title}, ${bk.date} ${bk.start} (${bk.people} ${bk.people === 1 ? 'place' : 'places'}) 🎉`, hi: 'Bonjour,<br><br>quelqu’un vient de réserver et de payer via Twiggli :', ws: 'Atelier', opt: 'Option', when: 'Quand', where: 'Où', spots: 'Places', voucher: 'Bon cadeau', paid: 'Payé', guest: 'Participant·e', payout: 'Versement',
       stripe: (net, gross) => `<b>${net}</b> via Stripe (${gross} moins ${bk.commissionPct} % Twiggli${bk.commissionPct ? '' : ', première réservation sans commission'}, moins les frais Stripe)`, vc: (net, gross) => `<b>${net}</b> pour le bon cadeau (${gross} moins 15 %), versé par Twiggli avant le 10 du mois suivant`,
       bank: (net, gross) => `<b>${net}</b> (${gross} moins ${bk.commissionPct} % Twiggli${bk.commissionPct ? '' : ', première réservation sans commission'}). La personne a payé <b>Twiggli</b>, on te verse le montant par virement.`,
       msg: `Message de ${first_} :`, there: 'L’argent est déjà sur ton compte Stripe. ', reply: `Réponds à cet e-mail pour écrire directement à ${esc(first_)}, ou dans ton compte Twiggli, rubrique Messages.`, bye: 'Belle journée<br>Jirel, fondatrice @ <b>Twiggli</b>' },
   };
   const h = HM[hl] ?? HM.de;
   const hDay = new Date(`${bk.date}T12:00:00Z`).toLocaleDateString(hl === 'de' ? 'de-DE' : hl === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const hRows = [[h.ws, bk.title], [h.when, `${hDay}, ${bk.start}`], [h.where, bk.location], [h.spots, String(bk.people)], ...(vc ? [[h.voucher, `−${eur(vc)}`]] : []), [h.paid, eur(charged)]].filter(([, v]) => v);
+  const hRows = [[h.ws, bk.title], [h.opt, bk.option ?? ''], [h.when, `${hDay}, ${bk.start}`], [h.where, bk.location], [h.spots, String(bk.people)], ...(vc ? [[h.voucher, `−${eur(vc)}`]] : []), [h.paid, eur(charged)]].filter(([, v]) => v);
   const hTable = hRows.map(([k, v]) => `<tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${esc(k)}</td><td style="padding:5px 0"><b>${esc(v)}</b></td></tr>`).join('');
   try {
     await mail.sendMail({
