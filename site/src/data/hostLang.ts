@@ -78,6 +78,7 @@ export const hostLang: Record<string, 'de' | 'en' | 'fr'> = {
   'runningpapaya': 'de',
   'thebequem': 'en',
   'byutyful': 'de',
+  'zoenoteka': 'en',
   'luc-demissy': 'de',
   'strassenbraeu': 'de',
   'chelti': 'de',

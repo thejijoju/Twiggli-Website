@@ -110,15 +110,13 @@ const en: HostCopy[] = [
   { slug: 'waldsamkeit', name: 'Waldsamkeit', specialty: 'Wild herb walks', studio: 'Waldsamkeit',
     blurb: 'Waldsamkeit runs nature walks with a scientific background: biologist Manuel Larbig and his team of young naturalists check old plant lore against the studies rather than repeating it. On the classic three-hour wild herb walk you get to know at least twenty wild plants in a Berlin park or forest: which are edible, which have a healing effect, which poisonous look-alikes to avoid, and where their names come from. Groups stay small, twelve at most. The longer walk ends with a picnic and wild-herb butter, and for companies they design team days in nature around your group.',
     group: 'Up to 12 on public walks · teams on request', duration: '3–6 h', place: 'Parks and forests across Berlin', languages: 'DE · EN' },
-  // Máté, 23.10.26, and our call on 26.10.26. Formats, prices and dates
-  // from their Konfetti store (23.10.26); the metal workshop runs at
-  // Weichselplatz 3–4. New name, website and Instagram coming; he sends
-  // costs, December dates, photos and videos at the end of next week.
-  // Groups: printing 10–12, up to 20 in the space; one person only for a
-  // ticket from €100. Mostly 4 h.
-  { slug: 'zoenoteka', name: 'ZÖNOTÉKA', specialty: 'Welding, tufting, sugar art & more', studio: 'ZÖNOTÉKA',
-    blurb: 'A non-profit project space in Neukölln, founded in 2014, that is part workshop, part gallery: a well-equipped workshop for wood and foam, a self-built CNC machine, and a changing cast of artists and instructors. That makes for workshops you will not find elsewhere: weld your own metal lampshade with MIG/MAG, make a silver ring, tuft a small rug over a weekend, shape lollipops in the Japanese sugar art of amezaiku, screen print, cyanotype, zines, or build and play your own MIDI instrument. About ten members run it together, and they work a lot with schools and institutions, at their space or on site. Their idea for each workshop: you learn about a theme, often from Berlin history, and make a small piece together that you take home as your own souvenir. No experience needed.',
-    group: 'Up to 20 · printing 10–12', duration: 'Mostly 4 h', place: 'Hobrechtstraße 54, Neukölln', languages: 'DE · EN' },
+  // Máté, call 26.10.26; written yes to the terms 08.12.26. His new
+  // workshop project Schlamm Berlin (IG schlamm.berlin) runs at the
+  // ZÖNOTÉKA project space. Text, first date and photos from his email of
+  // 08.12.26; more workshops to follow. Replaces the old Konfetti formats.
+  { slug: 'zoenoteka', name: 'Schlamm Berlin', specialty: 'Bookbinding & experimental making', studio: 'ZÖNOTÉKA Projectspace',
+    blurb: 'Schlamm is a new workshop project in Neukölln, somewhere between art and experimental making. It brings different creative practices together in one shared working space: exploring materials, visual design, storytelling and making things together. It runs at ZÖNOTÉKA, a project space on Hobrechtstraße. The first workshop is a bookbinding evening: you learn a few simple binding techniques and make your own small notebook or sketchbook from scratch, and if you like, you decorate the cover with metal pins, acrylic paint or stickers. Materials are included and no experience is needed. More workshops are coming soon.',
+    group: 'Up to 20', duration: 'Up to 4 h (the binding takes about 1 h)', place: 'Hobrechtstraße 54, Neukölln', languages: 'DE · EN' },
   // Micha, 23.10.26 ("Klingt erstmal gut"). Courses from hobbytischlerei.de;
   // dates and prices from their Konfetti listings (23.10.26).
   { slug: 'hobbytischlerei', name: 'Hobbytischlerei', specialty: 'Woodworking courses', studio: 'Hobbytischlerei',
@@ -260,9 +258,9 @@ const de: HostCopy[] = [
   { slug: 'waldsamkeit', name: 'Waldsamkeit', specialty: 'Wildkräuterwanderungen', studio: 'Waldsamkeit',
     blurb: 'Waldsamkeit macht Naturführungen mit naturwissenschaftlichem Hintergrund: Biologe Manuel Larbig und sein Team junger Naturexpert:innen prüfen altes Pflanzenwissen, statt es einfach zu übernehmen. Auf der klassischen dreistündigen Wildkräuterwanderung lernt ihr in einem Berliner Park oder Wald mindestens zwanzig Wildpflanzen kennen: was essbar ist, was heilend wirkt, welche giftigen Doppelgänger ihr meiden solltet und woher die Namen kommen. Die Gruppen bleiben klein, höchstens zwölf. Die lange Tour endet mit Picknick und Wildkräuterbutter, und für Firmen gestalten sie Teamtage in der Natur rund um eure Gruppe.',
     group: 'Bis 12 bei offenen Touren · Teams auf Anfrage', duration: '3–6 Std.', place: 'Parks und Wälder in ganz Berlin', languages: 'DE · EN' },
-  { slug: 'zoenoteka', name: 'ZÖNOTÉKA', specialty: 'Schweißen, Tufting, Zuckerkunst & mehr', studio: 'ZÖNOTÉKA',
-    blurb: 'Ein gemeinnütziger Projektraum in Neukölln, 2014 gegründet, halb Werkstatt, halb Galerie: eine gut ausgestattete Werkstatt für Holz und Styropor, eine selbstgebaute CNC-Fräse und wechselnde Künstler:innen und Kursleiter:innen. Daraus entstehen Workshops, die es sonst kaum gibt: einen Metall-Lampenschirm per MIG/MAG selbst schweißen, einen Silberring fertigen, am Wochenende einen kleinen Teppich tuften, Lollis in der japanischen Zuckerkunst Amezaiku formen, Siebdruck, Cyanotypie, Zines oder ein eigenes MIDI-Instrument bauen und spielen. Rund zehn Mitglieder machen das gemeinsam, und sie arbeiten viel mit Schulen und Institutionen, bei sich oder vor Ort. Ihre Idee für jeden Workshop: Man lernt etwas über ein Thema, oft aus der Berliner Geschichte, und macht zusammen ein kleines Stück, das man als eigenes Souvenir mit nach Hause nimmt. Keine Vorkenntnisse nötig.',
-    group: 'Bis 20 · Druck 10–12', duration: 'Meist 4 Std.', place: 'Hobrechtstraße 54, Neukölln', languages: 'DE · EN' },
+  { slug: 'zoenoteka', name: 'Schlamm Berlin', specialty: 'Buchbinden & experimentelles Gestalten', studio: 'ZÖNOTÉKA Projectspace',
+    blurb: 'Schlamm ist ein neues Workshop-Projekt in Neukölln, irgendwo zwischen Kunst und experimentellem Gestalten. Hier kommen verschiedene kreative Praktiken in einem gemeinsamen Arbeitsraum zusammen: Materialien ausprobieren, visuelles Gestalten, Geschichten erzählen und gemeinsam etwas herstellen. Zuhause ist es im ZÖNOTÉKA, einem Projektraum in der Hobrechtstraße. Der erste Workshop ist ein Buchbinde-Abend: Ihr lernt ein paar einfache Bindetechniken und macht euer eigenes kleines Notiz- oder Skizzenbuch von Grund auf, und wer mag, verziert den Umschlag mit Metallnieten, Acrylfarbe oder Stickern. Material ist inklusive, Vorkenntnisse braucht ihr keine. Weitere Workshops folgen bald.',
+    group: 'Bis 20', duration: 'Bis 4 Std. (das Binden dauert etwa 1 Std.)', place: 'Hobrechtstraße 54, Neukölln', languages: 'DE · EN' },
   { slug: 'hobbytischlerei', name: 'Hobbytischlerei', specialty: 'Holzkurse', studio: 'Hobbytischlerei',
     blurb: 'Eine echte Tischlerwerkstatt in Kaulsdorf, in der du Holzbearbeitung in Theorie und Praxis lernst, vom Handwerkzeug bis zur Profimaschine. Am beliebtesten ist das Hirnholz-Schneidebrett: Aus edlen Hölzern wie Oliven- oder Zebranoholz verleimst, sägst, schleifst und ölst du ein Brett nach deinem eigenen Entwurf, mit Grifffalz, Saftrille oder Softkante. Weitere Kurse: Zinkungen von Hand, elektrische Handwerkzeuge, Profimaschinen, Oberflächenveredelung oder der Bau eines rustikalen Hockers. Kleine Gruppen bis vier Personen, Material inklusive; für eigene Projekte kannst du die Werkstatt auch mieten.',
     group: '1–4 pro Kurs', duration: '5–8 Std.', place: 'Alt-Kaulsdorf 52, Kaulsdorf', languages: 'DE' },
@@ -346,7 +344,7 @@ const facets: Record<string, Facets> = {
   'schoppe-braeu':       { activity: 'food',        groupRange: [1, 12],   hourRange: [1.5, 1.5] },
   // PLACEHOLDER team maximum — public walks take 12.
   waldsamkeit:           { activity: 'food', alsoIn: ['wellbeing'], groupRange: [1, 12], hourRange: [3, 6] },
-  zoenoteka:             { activity: 'craft',       groupRange: [1, 20],   hourRange: [2.5, 8] },
+  zoenoteka:             { activity: 'craft',       groupRange: [1, 20],   hourRange: [1, 4] },
   hobbytischlerei:       { activity: 'craft',       groupRange: [1, 4],    hourRange: [5, 8] },
   // Team formats on Konfetti: chocolate €75 (10–15 people), macarons €85
   // (6–10); public classes €75–85.
@@ -433,12 +431,6 @@ const onRequest: Record<string, PreviewOffer[]> = {
   waldsamkeit: [
     { title: 'Teamevent: Kräuterwanderung für eure Firma', titleEn: 'Team event: herb walk for your company', duration: '3 h', url: 'https://waldsamkeit.de/' },
     { title: 'Kräuterwanderung mit Picknick und Wildkräuterbutter', titleEn: 'Herb walk with a picnic and wild-herb butter', duration: '6 h', url: 'https://waldsamkeit.de/' },
-  ],
-  zoenoteka: [
-    { title: 'Wochenend-Tufting-Kurs: 32×32 cm Teppich', titleEn: 'Weekend tufting course: a 32×32 cm rug', duration: '2 × 4 h', price: '€120', url: 'https://zoenoteka.gokonfetti.com/de-de/p/zonoteka-w298kx/' },
-    { title: 'Silber-Workshop: dein eigener Ring', titleEn: 'Silver workshop: your own ring', duration: '3 h', price: '€140', url: 'https://zoenoteka.gokonfetti.com/de-de/p/zonoteka-w298kx/' },
-    { title: 'Siebdruck-Workshop', titleEn: 'Screen-printing workshop', price: '€80', url: 'https://zoenoteka.gokonfetti.com/de-de/p/zonoteka-w298kx/' },
-    { title: 'MIDI-Instrumente bauen und spielen', titleEn: 'Build and play your own MIDI instrument', price: '€160', url: 'https://zoenoteka.gokonfetti.com/de-de/p/zonoteka-w298kx/' },
   ],
   hobbytischlerei: [
     { title: 'Bau eines rustikalen Hockers', titleEn: 'Build a rustic stool', duration: '8 h', price: '€259', url: 'https://www.hobbytischlerei.de/kurse' },

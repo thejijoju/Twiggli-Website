@@ -118,8 +118,10 @@ export const hostDates: HostDate[] = [
   { slug: 'waldsamkeit', title: 'Wildkräuter-Spaziergang (Park Jungfernheide)', titleEn: 'Wild herb walk (Park Jungfernheide)', date: '2026-10-24', duration: '3 h', price: '€49', district: 'Charlottenburg-Nord', url: 'https://waldsamkeit.de/produkt/wildkraeuterwanderung-berlin/', onHostSite: true },
   { slug: 'waldsamkeit', title: 'Wildkräuter-Spaziergang (Treptower Park)', titleEn: 'Wild herb walk (Treptower Park)', date: '2026-11-07', duration: '3 h', price: '€49', district: 'Treptow', url: 'https://waldsamkeit.de/produkt/wildkraeuterwanderung-berlin/', onHostSite: true },
 
-  // ZÖNOTÉKA (preview): their Konfetti calendar, read 23.10.26.
-  { slug: 'zoenoteka', title: 'Amezaiku: Lollis aus japanischer Zuckerkunst', titleEn: 'Amezaiku: Japanese sugar-art lollipops', date: '2026-11-07', time: '09:00', duration: '3.5 h', price: '€60', district: 'Neukölln', url: 'https://zoenoteka.gokonfetti.com/de-de/p/zonoteka-w298kx/' },
+  // Schlamm Berlin (Máté, ZÖNOTÉKA): first date, his email of 08.12.26.
+  // Doors 17:00, start 17:30, people may join later; the space is theirs until 21:30.
+  { slug: 'zoenoteka', title: 'Binding and Bonding: dein eigenes Notiz- oder Skizzenbuch binden', titleEn: 'Binding and Bonding: bind your own notebook or sketchbook',
+    date: '2026-12-17', time: '17:30', duration: '4 h', price: '€40', spots: 20, district: 'Neukölln', url: '', request: true },
   // Pigi (call 03.11.26): Saturdays 15:00, also sold on Konfetti, so we
   // offer only 5 places to avoid overbooking. Away 18–23 Nov and
   // 20 Dec – 20 Jan, so no dates then.
@@ -140,7 +142,6 @@ export const hostDates: HostDate[] = [
   // 12.11. and 12.12. (call 04.11.26): 10 places (a lamp needs about 40 cm each), runs from 5.
   { slug: 'fave-studio', title: 'Paper Light Night: eure eigene Papierlampe', titleEn: 'Paper Light Night: decorate your own paper lamp', date: '2026-11-12', time: '18:30', duration: '3 h', price: '€50', spots: 10, minGuests: 5, district: 'Neukölln', url: 'https://fagniveronese.com/workshops/' },
   { slug: 'fave-studio', title: 'Paper Light Night: eure eigene Papierlampe', titleEn: 'Paper Light Night: decorate your own paper lamp', date: '2026-12-12', time: '18:30', duration: '3 h', price: '€50', spots: 10, minGuests: 5, district: 'Neukölln', url: 'https://fagniveronese.com/workshops/' },
-  { slug: 'zoenoteka', title: 'MIG/MAG-Schweißen: Metall-Lampenschirm bauen', titleEn: 'MIG/MAG welding: build a metal lampshade', date: '2026-11-21', time: '10:00', duration: '5 h', price: '€150', district: 'Neukölln', url: 'https://zoenoteka.gokonfetti.com/de-de/p/zonoteka-w298kx/' },
 
   // Hobbytischlerei (preview): their Konfetti calendar, read 23.10.26.
   { slug: 'hobbytischlerei', title: 'Hirnholz-Schneidebrett aus edlen Hölzern', titleEn: 'End-grain cutting board from fine woods', date: '2026-10-31', time: '09:00', duration: '5 h', price: '€199', district: 'Kaulsdorf', url: 'https://www.hobbytischlerei.de/kurse' },
