@@ -412,6 +412,16 @@ const fields = [
           </div>
         </div>
       </header>
+      {/* Jirel 09.12.26: while the page is a hidden draft, say so on every tab, so a host
+          never sets everything up thinking it is public. Not dismissable. Filled by paintDraftBar(). */}
+      <div class="db" data-db hidden role="status">
+        <span class="db-ic" aria-hidden="true">✎</span>
+        <p class="db-txt"><b data-db-h></b> <span data-db-p></span></p>
+        <div class="db-act">
+          <button type="button" class="db-btn" data-db-pub>{L('Meine Seite veröffentlichen', 'Publish my page', 'Publier ma page')}</button>
+          <a class="db-link" data-db-view target="_blank" rel="noopener">{L('Seite ansehen', 'View page', 'Voir la page')}</a>
+        </div>
+      </div>
       <p class="ha-card ha-note" data-ha-nohost hidden></p>
 
       <!-- Signed in, but not a host (yet). -->
@@ -3169,7 +3179,8 @@ const fields = [
         // For now only Stripe is shown (Jirel 20.11.26: "the only notification
         // for now should be stripe, everything else second"), plus the draft
         // (it carries the Publish button) and Jirel's own notes.
-        return out.filter((x) => x.note || x.id === 'stripe' || x.id === 'draft');
+        // The draft has its own bar on every tab (paintDraftBar), not a tip.
+        return out.filter((x) => x.note || x.id === 'stripe');
       };
       const tipIcon = (x: Tip) => (x.note ? '✉' : x.id === 'draft' ? '✎' : x.soft ? '✦' : 'i');
       const dismissTip = (x: Tip) => {
@@ -3179,7 +3190,23 @@ const fields = [
         renderTips();
       };
       let forgetting = '';
+      const paintDraftBar = () => {
+        const h = slug ? hosts[slug] : undefined;
+        const bar = $('[data-db]');
+        bar.hidden = !h?.draft || draftStatus === 'approved';
+        if (bar.hidden || !h) return;
+        const pending = draftStatus === 'pending';
+        $('[data-db-h]').textContent = pending
+          ? TL('Deine Seite wartet auf Freigabe.', 'Your page is waiting for approval.', 'Ta page attend sa validation.')
+          : TL('Deine Seite ist noch nicht öffentlich.', 'Your page is not public yet.', 'Ta page n’est pas encore publique.');
+        $('[data-db-p]').textContent = pending ? PUB.pending
+          : TL('Nur wer den Link hat, sieht sie, sie steht noch nicht in den Listen oder bei Google. Wenn alles passt, veröffentliche sie.', 'Only people with the link can see it, it is not in the listings or on Google yet. When everything looks right, publish it.', 'Seules les personnes qui ont le lien la voient, elle n’est pas encore dans les listes ni sur Google. Quand tout est bon, publie-la.');
+        $('[data-db-pub]').hidden = pending;
+        $<HTMLAnchorElement>('[data-db-view]').href = h.page;
+      };
+      $('[data-db-pub]').addEventListener('click', () => { void publishPage(); });
       const renderTips = () => {
+        paintDraftBar();
         if (!slug || tipsFor !== slug) return;
         const all = checks();
         // Fixed since they were dismissed: forget them, so they can come back.
@@ -9375,6 +9402,14 @@ const fields = [
   }
   /* Beta (Jirel 20.11.26) */
   .hd-beta { align-self: center; font-size: .66rem; font-weight: 700; letter-spacing: .06em; color: #6a3eec; background: #f1eaff; border: 1px solid #d9c9ff; border-radius: 999px; padding: 2px 9px; margin-right: 6px; }
+  .db { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; background: #fff7e0; border: 1.5px solid #f0c94a; }
+  .db[hidden] { display: none; }
+  .db-ic { font-size: 1.1rem; }
+  .db-txt { flex: 1 1 260px; margin: 0; font-size: .9rem; line-height: 1.4; }
+  .db-act { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .db-btn { font: inherit; font-size: .84rem; font-weight: 600; color: #fff; background: #6a3eec; border: 0; border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+  .db-btn[hidden] { display: none; }
+  .db-link { font-size: .84rem; color: #6a3eec; }
   .bt { position: relative; display: flex; gap: 14px; align-items: flex-start; margin: 0 0 18px; padding: 16px 44px 16px 18px; border-radius: 16px; background: #fff; border: 1.5px solid #d9c9ff; box-shadow: 0 2px 14px rgba(80, 40, 140, .07); }
   .bt[hidden] { display: none; }
   .bt-ic { flex: none; width: 38px; height: 38px; border-radius: 50%; background: #f1eaff; color: #6a3eec; display: grid; place-items: center; font-size: 18px; }
