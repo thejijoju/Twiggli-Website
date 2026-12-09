@@ -1590,6 +1590,8 @@ const firstNames: Record<string, string> = {
  *  only where the host has asked for it. */
 const instagrams: Record<string, string> = {
   qian: 'claygarden.berlin',
+  // Máté, email 08.12.26 (for the Schlamm Berlin profile).
+  zoenoteka: 'schlamm.berlin',
 };
 
 const areas: Record<string, { area: string; onSite?: boolean }> = {
