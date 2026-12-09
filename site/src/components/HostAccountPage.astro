@@ -412,16 +412,6 @@ const fields = [
           </div>
         </div>
       </header>
-      {/* Jirel 09.12.26: while the page is a hidden draft, say so on every tab, so a host
-          never sets everything up thinking it is public. Not dismissable. Filled by paintDraftBar(). */}
-      <div class="db" data-db hidden role="status">
-        <span class="db-ic" aria-hidden="true">✎</span>
-        <p class="db-txt"><b data-db-h></b> <span data-db-p></span></p>
-        <div class="db-act">
-          <button type="button" class="db-btn" data-db-pub>{L('Meine Seite veröffentlichen', 'Publish my page', 'Publier ma page')}</button>
-          <a class="db-link" data-db-view target="_blank" rel="noopener">{L('Seite ansehen', 'View page', 'Voir la page')}</a>
-        </div>
-      </div>
       <p class="ha-card ha-note" data-ha-nohost hidden></p>
 
       <!-- Signed in, but not a host (yet). -->
@@ -1244,6 +1234,16 @@ const fields = [
               <button type="button" aria-pressed="false" data-w="requests" data-ha-req-tab hidden>{t.ib.reqTab} <span class="hd-seg-n" data-ha-req-n></span></button>
               <button type="button" aria-pressed="true" data-w="upcoming">{t.wUpcoming}</button>
               <button type="button" aria-pressed="false" data-w="past">{t.wPast}</button>
+            </div>
+          </div>
+          {/* Jirel 09.12.26: while the page is a hidden draft, say so at the top of the Overview, so a host
+              never sets everything up thinking it is public. Not dismissable. Filled by paintDraftBar(). */}
+          <div class="db" data-db hidden role="status">
+            <span class="db-ic" aria-hidden="true">✎</span>
+            <p class="db-txt"><b data-db-h></b> <span data-db-p></span></p>
+            <div class="db-act">
+              <button type="button" class="db-btn" data-db-pub>{L('Meine Seite veröffentlichen', 'Publish my page', 'Publier ma page')}</button>
+              <a class="db-link" data-db-view target="_blank" rel="noopener">{L('Seite ansehen', 'View page', 'Voir la page')}</a>
             </div>
           </div>
           {/* Beta note (Jirel 20.11.26): accounts are new, problems go to Twiggli Support in Messages. */}
