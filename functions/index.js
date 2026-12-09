@@ -4200,16 +4200,18 @@ export const hostEvents = onRequest({ region: 'europe-west3', maxInstances: 10, 
     .sort((a, b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
   // Site entries the host took over (also when they deleted them since).
   const replaced = [...new Set(all.map((x) => x.replaces).filter(Boolean))];
-  // Paid bookings per date, for the Calendar tab (no guest contact details).
+  // Paid bookings per date, for the Calendar tab (the email only once paid).
   // With reservations for dates that wait for their minimum (status reserved; marked so).
   const paid = await getFirestore().collection('bookings').where('slug', '==', slug).get()
     .then((q) => ({ docs: q.docs.filter((d) => ['paid', 'reserved', 'charging'].includes(d.data().status)) })).catch(() => ({ docs: [] }));
-  // The guest's first name and message, and the replies (no email or phone: the dashboard never needs them).
+  // The guest's first name and message, and the replies (email once paid, never the phone).
   const bookings = paid.docs.map((d) => { const x = d.data(); return { id: d.id, ...(x.status !== 'paid' ? { reserved: true } : {}), eventId: x.eventId ?? '', date: x.date, start: x.start, title: x.title, people: x.people ?? 1, name: String(x.name ?? '').split(' ')[0], amount: (x.amount ?? 0) / 100, message: x.message ?? '', thread: (x.thread ?? []).map((t) => ({ from: t.from, message: t.message, at: t.at })), paidAt: x.paidAt?.toMillis?.() ?? 0,
     // Twiggli's fee as bookingCheckout charged it (the host's rate then), and a voucher's part.
     fee: (x.fee ?? 0) / 100, pct: Number.isFinite(x.commissionPct) ? x.commissionPct : null, voucher: (x.voucherCents ?? 0) / 100,
     // The price option the guest picked (Jirel 07.12.26).
     ...(x.option ? { option: x.option } : {}),
+    // A paid guest's email, so the host can contact them (Jirel 09.12.26). Only once paid.
+    ...(x.status === 'paid' && isEmail(x.email) ? { email: x.email } : {}),
     // The request it was paid from (requestPay), so Messages shows one conversation (Jirel 07.12.26).
     ...(x.requestId ? { requestId: String(x.requestId) } : {}) }; });
   return res.status(200).json({ items, bookings, replaced });

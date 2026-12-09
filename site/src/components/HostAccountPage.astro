@@ -4951,6 +4951,8 @@ const fields = [
         fee?: number; pct?: number; voucher?: number;
         /** The price option the guest picked (Preisstufe, Jirel 07.12.26). */
         option?: string;
+        /** The guest's email, once paid (hostEvents, Jirel 09.12.26). */
+        email?: string;
         /** What the guest wrote with the booking, and the replies (hostEvents). */
         message?: string; thread?: { from: string; message: string; at: number }[]; paidAt?: number;
         /** The request it was paid from (requestPay), and a reservation still waiting for its minimum (hostEvents). */
@@ -5127,6 +5129,13 @@ const fields = [
           if (s.seats && s.booked >= s.seats) { s.waiting = s.requests; s.requests = []; }
         }
         return slots.sort((a, b) => `${a.date} ${a.start}`.localeCompare(`${b.date} ${b.start}`));
+      };
+      /** "Contact Norman": a mailto link to a paid guest (Jirel 09.12.26). */
+      const contactLink = (name: string, mail?: string) => {
+        if (!mail) return null;
+        const a = el('a', 'g-mail', `✉ ${TL(`${name} kontaktieren`, `Contact ${name}`, `Contacter ${name}`)}`) as HTMLAnchorElement;
+        a.href = `mailto:${mail}`; a.title = mail;
+        return a;
       };
       const calNames = (rs: Req[]) => { const n = rs.map(firstName); return n.length > 1 ? `${n.slice(0, -1).join(', ')} ${t.cal.and} ${n[n.length - 1]}` : n[0] ?? ''; };
       const calPeople = (n: number) => (n === 1 ? t.cal.person1 : say(t.cal.personN, { n: String(n) }));
@@ -5505,6 +5514,8 @@ const fields = [
         if (s.accepted.length || s.bookings.length) {
           const names = [...s.bookings.map((b) => `${b.name || t.guest} (${b.people || 1}${b.option ? `, ${b.option}` : ''})`), ...s.accepted.map((r) => `${firstName(r)} (${peopleOf(r)})`)];
           side.append(el('p', 'cal-guests', names.join(' · ')));
+          const links = s.bookings.map((b) => contactLink(b.name || t.guest, b.email)).filter((x): x is HTMLAnchorElement => !!x);
+          if (links.length) { const p = el('p', 'cal-guests cal-mails'); p.append(...links); side.append(p); }
           // What guests wrote with their booking, under it, with a way to answer.
           for (const b of s.bookings.filter((x) => x.message || x.thread?.length)) {
             const box = el('div', 'cal-gmsg');
@@ -7211,6 +7222,11 @@ const fields = [
         dd(TL('Uhrzeit', 'Time', 'Heure'), c.time);
         dd(TL('Personen', 'People', 'Personnes'), calPeople(c.people));
         det.append(dl);
+        {
+          const mail = c.bk?.email || (c.req as (Req & { guest?: { email?: string } }) | undefined)?.guest?.email;
+          const a = contactLink(c.name, mail);
+          if (a) { const p = el('p', 'mx-mail'); p.append(a, el('small', '', mail!)); det.append(p); }
+        }
         if (c.bk) {
           const b = c.bk;
           det.append(moneyBox(b.amount ?? 0, typeof b.pct === 'number' ? b.pct : feePct, [el('p', 'msg-mnote', b.reserved ? TL('Reserviert: wird abgebucht, sobald die Mindestzahl erreicht ist.', 'Reserved: charged once the minimum is reached.', 'Réservé : débité dès que le minimum est atteint.') : `✓ ${t.cal.mPaid}. ${t.cal.mStripe}`)]));
@@ -7748,7 +7764,7 @@ const fields = [
           { ...base, id: 'demoSunday001', title: VULVA, date: '2026-11-08', start: '11:00', end: '13:30', repeat: 'biweekly', until: '2027-04-30' },
           { slug: 'pia', id: 'demoOffice001', title: 'At your office', date: '2026-12-09', start: '14:00', end: '16:30', repeat: 'once', price: 45, seats: 12, location: 'Your office, Berlin', approve: true, media: [{ type: 'photo', url: '/img/hosts/pia-6.jpg' }] },
         ];
-        const bk = (date: string, start: string, people: number, name: string, id = '') => ({ eventId: id, date, start, title: VULVA, people, name, amount: people * 40 });
+        const bk = (date: string, start: string, people: number, name: string, id = '') => ({ eventId: id, date, start, title: VULVA, people, name, email: `${name.toLowerCase()}@example.com`, amount: people * 40 });
         calBookings = [
           bk('2026-11-13', '18:30', 9, 'Lea'), bk('2026-11-14', '11:00', 6, 'Tom'), bk('2026-11-17', '18:30', 7, 'Nora'),
           bk('2026-11-20', '18:30', 4, 'Ida'), bk('2026-11-21', '11:00', 5, 'Ben'), bk('2026-11-21', '11:00', 3, 'Kim'),
@@ -7795,7 +7811,7 @@ const fields = [
             fields: { Name: 'Norman', Workshop: VULVA, Date: '2027-01-20', Time: '18:15', People: '3', Price: '85', Message: 'Hallo! Wir sind zu dritt und würden gern am 20. Januar kommen. Geht das?' },
             pre: { total: 255, until: Date.now() - 2 * h, booking: 'demoBkNorman' },
             thread: [{ action: 'accept', prepay: true, total: 255, at: Date.now() - 49 * h, message: 'Sehr gern, ich freue mich auf euch!' } as Req['thread'][number]] });
-          calBookings.push({ id: 'demoBkNorman', requestId: 'demoNorman', eventId: '', date: '2027-01-20', start: '18:15', title: VULVA, people: 3, name: 'Norman', amount: 255, fee: 38.25, pct: 15, paidAt: Date.now() - 30 * h,
+          calBookings.push({ id: 'demoBkNorman', requestId: 'demoNorman', eventId: '', date: '2027-01-20', start: '18:15', title: VULVA, people: 3, name: 'Norman', email: 'norman@example.com', amount: 255, fee: 38.25, pct: 15, paidAt: Date.now() - 30 * h,
             message: 'Hallo! Wir sind zu dritt und würden gern am 20. Januar kommen. Geht das?', thread: [{ from: 'guest', message: 'Danke, bezahlt! Bis bald.', at: Date.now() - 29 * h }] });
           pastReqs.push({ ...rq('demoCristina', 'Cristina', VULVA, '2026-12-15', '16:00', 7, 'declined'), createdAt: Date.now() - 6 * 864e5,
             thread: [{ action: 'decline', at: Date.now() - 5 * 864e5, message: 'Leider sind wir an dem Tag schon voll.' } as Req['thread'][number]] } as unknown as Req);
@@ -9043,6 +9059,10 @@ const fields = [
   .cal-req-btn { margin-top: 6px; }
   .cal-req-btn:hover { background: #ffeee3; }
   .cal-sub-h { margin: 14px 0 0; font-size: 0.82rem; font-weight: 600; color: var(--color-text-muted); }
+  .g-mail { color: #6a3eec; font-weight: 600; text-decoration: none; margin-right: 12px; }
+  .g-mail:hover { text-decoration: underline; }
+  .mx-mail { display: flex; flex-direction: column; gap: 2px; margin: 8px 0 10px; font-size: .86rem; }
+  .mx-mail small { color: var(--color-text-muted); word-break: break-all; }
   .cal-guests { margin: 10px 0 0; font-size: 0.8rem; color: var(--color-text-muted); }
   .cal-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
   .cal-scrim { display: none; }
