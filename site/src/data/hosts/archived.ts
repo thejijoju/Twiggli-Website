@@ -7,4 +7,5 @@ export const archivedSlugs = new Set<string>([
   'celia', // Cèlia Hoste, La HoCo (knitting): asked to be removed, 09.11.26
   'mampe', // MAMPE Manufaktur (Florian Löhlein): archived 21.11.26 (Jirel)
   'dirt', // Empire of Dirt (Julia & Kerstin): paused 14.11.26, starting again Jan/Feb 2027 and will get in touch; copy, pictures and reel kept
+  'marija', // Marija (upcycling, Lichtenberg): asked to be archived so her page is off Google, 10.12.26 (Jirel)
 ]);
