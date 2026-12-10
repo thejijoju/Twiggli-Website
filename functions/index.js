@@ -2427,17 +2427,17 @@ const statementLines = async (ym, range = null) => {
     if (!inMonth(t) || !(b.amount > 0)) continue;
     const paid = b.amount - (b.voucherCents ?? 0);
     if (paid <= 0) continue; // fully paid by voucher: listed under vouchers below
-    add(b.slug, { day: b.date || new Date(t).toISOString().slice(0, 10), what: b.title || 'Workshop', people: b.people || 1, paid, fee: b.fee ?? 0, payout: paid - (b.fee ?? 0), how: b.platform ? 'twiggli' : 'stripe' });
+    add(b.slug, { day: b.date || new Date(t).toISOString().slice(0, 10), what: b.title || 'Workshop', people: b.people || 1, paid, fee: b.fee ?? 0, payout: paid - (b.fee ?? 0), how: b.platform ? 'twiggli' : 'stripe', at: t });
   }
   for (const d of (await db.collection('voucherPayouts').get()).docs) {
     const v = d.data(); const t = ms(v.at);
     if (!inMonth(t)) continue;
-    add(v.hostSlug, { day: new Date(t).toISOString().slice(0, 10), what: v.what || 'Gutschein', people: 0, paid: v.voucherCents ?? 0, fee: v.feeCents ?? 0, payout: v.netCents ?? 0, how: v.status === 'paid' ? 'voucher' : 'voucher-bank' });
+    add(v.hostSlug, { day: new Date(t).toISOString().slice(0, 10), what: v.what || 'Gutschein', people: 0, paid: v.voucherCents ?? 0, fee: v.feeCents ?? 0, payout: v.netCents ?? 0, how: v.status === 'paid' ? 'voucher' : 'voucher-bank', at: t });
   }
   for (const d of (await db.collection('formRequests').where('hold.settled', '==', 'taken').get()).docs) {
     const x = d.data(); const h = x.hold ?? {}; const t = Number(h.settledAt) || 0;
     if (!inMonth(t) || !(h.chargeCents > 0)) continue;
-    add(x.hostSlug, { day: String(x.fields?.Date ?? '').match(/\d{4}-\d\d-\d\d/)?.[0] ?? new Date(t).toISOString().slice(0, 10), what: text(x.fields?.Workshop, 120) || 'Workshop', people: Number(String(x.fields?.People ?? '').match(/\d+/)?.[0]) || 1, paid: h.chargeCents, fee: h.feeCents ?? 0, payout: h.payoutCents ?? h.chargeCents, how: h.payout === 'paid' ? 'stripe' : 'twiggli' });
+    add(x.hostSlug, { day: String(x.fields?.Date ?? '').match(/\d{4}-\d\d-\d\d/)?.[0] ?? new Date(t).toISOString().slice(0, 10), what: text(x.fields?.Workshop, 120) || 'Workshop', people: Number(String(x.fields?.People ?? '').match(/\d+/)?.[0]) || 1, paid: h.chargeCents, fee: h.feeCents ?? 0, payout: h.payoutCents ?? h.chargeCents, how: h.payout === 'paid' ? 'stripe' : 'twiggli', at: t });
   }
   for (const k of Object.keys(out)) out[k].sort((a, b) => a.day.localeCompare(b.day));
   return out;
@@ -2526,7 +2526,10 @@ export const hostStatement = onRequest({ region: 'europe-west3', maxInstances: 5
   const monthName = (m) => new Date(Date.UTC(year, m - 1, 15)).toLocaleDateString(T.loc, { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const months = Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
     const [from, to] = monthRange(`${year}-${String(m).padStart(2, '0')}`);
-    const ls = all.filter((l) => { const t = Date.parse(`${l.day}T12:00:00Z`); return t >= from && t < to; });
+    // By the month the guest paid, as the monthly statements: a booking paid in
+    // December for a January workshop counts in December (Jirel 10.12.26:
+    // Norman's payment for Aurélie's 20.01.27 workshop was missing from Einnahmen).
+    const ls = all.filter((l) => l.at >= from && l.at < to);
     return { m, name: monthName(m), lines: ls };
   });
   const sum = (k, ls) => ls.reduce((n, l) => n + (l[k] || 0), 0);
