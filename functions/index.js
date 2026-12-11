@@ -740,7 +740,7 @@ const issueVoucher = async (pi, m, buyer) => {
   const pdf = await voucherPdf({
     lang: m.lang, amount, code, validUntil, date: isoDay(today), order: String(m.ref ?? '').toUpperCase(),
     host, workshop: m.workshop, recipient: m.recipient, message: m.message, company: COMPANY,
-    photos: host ? await voucherPhotos(String(m.host_slug)) : [],
+    photos: host ? await voucherPhotos(String(m.host_slug), String(m.workshop ?? '')) : [],
   });
   const toThem = m.deliver_to === 'recipient' && isEmail(m.recipient_email);
   const common = { lang: m.lang, buyerName: m.buyer_name, amount, code, validUntil, order: String(m.ref ?? '').toUpperCase(), date: isoDay(today), payment, host, site: SITE, company: COMPANY };
@@ -756,21 +756,48 @@ const issueVoucher = async (pi, m, buyer) => {
   return toThem ? 'recipient' : 'buyer';
 };
 
-/** Up to three of the host's photos from their page, for a host voucher
- *  (Jirel 19.11.26: "pictures that fit the voucher"); none: the collage. */
-const voucherPhotos = async (slug) => {
+/** A photo for the voucher: JPEG or PNG, not a tiny placeholder. */
+const voucherImg = async (u) => {
+  try {
+    const r = await fetch(u.startsWith('https://') ? u : `${SITE}${u}`, { signal: AbortSignal.timeout(5000) });
+    if (!r.ok || !/jpe?g|png/.test(r.headers.get('content-type') ?? '')) return null;
+    const b = Buffer.from(await r.arrayBuffer());
+    return b.length > 8000 ? b : null;
+  } catch { return null; }
+};
+
+/** The bought workshop's own photos, as the host set them on that workshop
+ *  in their account (Jirel 11.12.26: the voucher should show the workshop
+ *  that was bought). Matched by its page key, else by title. */
+const workshopPhotoUrls = async (slug, workshop) => {
+  const key = slugify(workshop);
+  if (!key) return [];
+  try {
+    const db = getFirestore();
+    let edit = (await db.doc(`hostListings/${slug}__${key}`).get()).data()?.edit ?? null;
+    if (!edit?.media?.length) {
+      const snap = await db.collection('hostListings').where('__name__', '>=', `${slug}__`).where('__name__', '<', `${slug}__\uf8ff`).get();
+      const hit = snap.docs.find((d) => {
+        const l = d.data();
+        return [d.id.slice(slug.length + 2), slugify(l.edit?.title), slugify(l.title)].some((k) => k && k.length > 3 && (k.startsWith(key) || key.startsWith(k)));
+      });
+      edit = hit?.data()?.edit ?? edit;
+    }
+    return (Array.isArray(edit?.media) ? edit.media : []).filter((m) => m?.type === 'photo' && typeof m.url === 'string').map((m) => m.url);
+  } catch (err) { console.error('workshop photos', slug, err?.message); return []; }
+};
+
+/** Up to three photos for a host voucher (Jirel 19.11.26: "pictures that
+ *  fit the voucher"): the bought workshop's own first, else the host's page
+ *  photos; none: the collage. */
+const voucherPhotos = async (slug, workshop = '') => {
   if (!SLUG.test(slug)) return [];
+  const own = (await Promise.all((await workshopPhotoUrls(slug, workshop)).slice(0, 6).map(voucherImg))).filter(Boolean);
+  if (own.length) return own.slice(0, 3);
   // Their photos only (a video still is often blurry: then the collage,
   // Jirel 20.11.26); tiny files are the plain placeholders some hosts have.
   const paths = [`/img/hosts/${slug}.jpg`, ...[1, 2, 3, 4, 5, 6].map((n) => `/img/hosts/${slug}-${n}.jpg`), `/img/hosts/${slug}-wide.jpg`];
-  const got = await Promise.all(paths.map(async (p) => {
-    try {
-      const r = await fetch(`${SITE}${p}`, { signal: AbortSignal.timeout(5000) });
-      if (!r.ok || !/jpe?g/.test(r.headers.get('content-type') ?? '')) return null;
-      const b = Buffer.from(await r.arrayBuffer());
-      return b.length > 8000 ? b : null;
-    } catch { return null; }
-  }));
+  const got = await Promise.all(paths.map(voucherImg));
   return got.filter(Boolean).slice(0, 3);
 };
 
@@ -793,7 +820,7 @@ export const voucherPreview = onRequest({ region: 'europe-west3', secrets: [GMAI
     recipient: gift ? 'Lena' : '', message: gift ? (lang === 'de' ? 'Alles Liebe zum Geburtstag! Such dir was Schönes aus.' : 'Happy birthday! Pick something lovely.') : '',
   };
   const ph = typeof req.query.host === 'string' && SLUG.test(req.query.host) ? req.query.host : '';
-  if (ph) { v.host = ph; v.photos = await voucherPhotos(ph); }
+  if (ph) { v.host = ph; v.workshop = typeof req.query.workshop === 'string' ? req.query.workshop.slice(0, 120) : ''; v.photos = await voucherPhotos(ph, v.workshop); }
   const pdf = await voucherPdf({ ...v, test: true });
   const base = { ...v, test: true, buyerName: 'Jirel', payment: 'Visa •••• 4242', site: SITE };
   if (gift) {
@@ -1473,9 +1500,9 @@ const mailGuestFromHost = async (ref, x, entry, pay = null, confirm = null) => {
         ? `Erst wenn du bestätigst, werden ${eurStr(x.hold?.chargeCents ?? 0)} von deiner Karte abgebucht (sie sind dort schon reserviert), und dein Platz ist fest gebucht. Ohne deine Bestätigung wird die Reservierung nach ${HOLD_ANSWER_HOURS} Stunden aufgehoben und nichts abgebucht.`
         : `Only once you confirm is ${eurStr(x.hold?.chargeCents ?? 0)} charged to your card (it is already reserved there), and your place is booked. Without your confirmation the reservation is released after ${HOLD_ANSWER_HOURS} hours and nothing is charged.`)
       : (de ? `Ein Klick genügt, ${esc(host)} bekommt sofort Bescheid.` : `One click is enough, ${esc(host)} hears straight away.`);
-    payBox = `<table cellpadding="0" cellspacing="0" style="margin:4px 0 10px"><tr><td style="border-radius:999px;background:#6a3eec"><a href="${yesLink}" style="display:inline-block;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${yesTxt}</a></td><td style="width:10px"></td><td style="border-radius:999px;border:1px solid #6a3eec"><a href="${noLink}" style="display:inline-block;color:#6a3eec;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Passt nicht' : 'Doesn’t work'}</a></td></tr></table><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${small}</p>`;
+    payBox = `<table cellpadding="0" cellspacing="0" style="margin:4px 0 10px"><tr><td style="border-radius:999px;background:#6a3eec"><a href="${yesLink}" style="display:inline-block;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${yesTxt}</a></td><td style="width:10px"></td><td style="border-radius:999px;border:1px solid #6a3eec"><a href="${noLink}" style="display:inline-block;color:#6a3eec;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Passt nicht' : 'Doesn’t work'}</a></td></tr></table><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${small}</p>${pay && isGroupReq(x) ? await invoiceBtn(ref.id, de) : ''}`;
   } else if (pay) {
-    payBox = `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'}</a></p>`;
+    payBox = `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'}</a></p>${isGroupReq(x) ? await invoiceBtn(ref.id, de) : ''}`;
   }
   const cancel = a === 'decline' || x.status === 'paid' ? '' : cancelLine(await cancelLink(ref.id), de);
   const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${payBox}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>${cancel ? `<br><br>${cancel}` : ''}`);
@@ -3134,7 +3161,7 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
     return {
       id: d.id, subject: x.subject, fields: ADMINS.includes(email) ? x.fields : Object.fromEntries(Object.entries(x.fields ?? {}).filter(([k]) => !/^(Email|Phone|email)$/i.test(k)).map(([k, v]) => [k, /^(Message|Special notes)$/.test(k) ? maskContact(v) : k === 'Name' && x.fields?.Type !== 'Partner request' ? shortName(v) : v])), status: x.status,
       thread: ADMINS.includes(email) ? x.thread ?? [] : (x.thread ?? []).map((t) => (t.from === 'guest' ? { ...t, message: maskContact(t.message) } : t)), createdAt: x.createdAt?.toMillis?.() ?? 0,
-      ...(x.preapproval ? { pre: { total: (x.preapproval.cents ?? 0) / 100, until: x.preapproval.until ?? 0, ...(x.preapproval.booking ? { booking: String(x.preapproval.booking) } : {}) } } : {}),
+      ...(x.preapproval ? { pre: { total: (x.preapproval.cents ?? 0) / 100, until: x.preapproval.until ?? 0, ...(x.preapproval.booking ? { booking: String(x.preapproval.booking) } : {}), ...(x.preapproval.invoice ? { invoice: true } : {}) } } : {}),
       // The total the server worked out at the request (as the guest saw it), for every host alike.
       ...(x.quote?.total ? { quote: { total: x.quote.total, n: x.quote.n, unit: x.quote.unit, fee: x.quote.fee ?? 0 } } : {}),
       ...(x.hold ? { hold: { voucher: (x.hold.voucherCents ?? 0) / 100, card: (x.hold.chargeCents ?? 0) / 100, settled: x.hold.settled ?? '' } } : {}),
@@ -3336,6 +3363,11 @@ const reqIso = (x) => x.preapproval?.date || (String(x.fields?.Date ?? '').match
 const reqPeople = (x) => Math.max(1, Math.min(500, Number(String(x.fields?.People ?? '').match(/\d+/)?.[0]) || 1));
 const reqLang = (x) => (String(x.fields?.Language ?? '').startsWith('de') ? 'de' : 'en');
 const payLink = async (id) => `${FUNCTIONS_URL}/requestPay?r=${id}&k=${sign(await approveKey(), 'pay', id)}`;
+/** A group or company request (Jirel 11.12.26): no payment wall; once the host
+ *  confirms, the guest pays by link or asks for an invoice instead. */
+const isGroupReq = (x) => /group|gruppe|groupe|christmas|weihnacht|team/i.test(String(x?.subject ?? ''));
+/** The second button under "Pay now" for a group: pay by invoice instead. */
+const invoiceBtn = async (id, de) => `<p style="margin:-10px 0 22px"><a href="${await payLink(id)}&inv=1" style="display:inline-block;border:1px solid #6a3eec;color:#6a3eec;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Lieber auf Rechnung (Firmen)' : 'Pay by invoice instead (companies)'}</a></p>`;
 
 /** Checks the request can be paid, keeps the amount and the host's Stripe
  *  account on it (none: Twiggli's own), and emails the guest the payment
@@ -3380,7 +3412,7 @@ const mailPrepay = async (id, x, pre, reminder) => {
   const time = text(x.fields?.Time, 20);
   const until = new Date(pre.until).toLocaleString(de ? 'de-DE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
   const link = await payLink(id);
-  const btn = `<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'} · ${eurStr(pre.cents)}</a></p>`;
+  const btn = `<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'} · ${eurStr(pre.cents)}</a></p>${isGroupReq(x) ? await invoiceBtn(id, de) : ''}`;
   const what = `<b>${esc(ws)}</b> ${de ? 'am' : 'on'} ${esc(day)}${time ? `, ${esc(time)}` : ''} (${pre.people} ${de ? (pre.people === 1 ? 'Person' : 'Personen') : (pre.people === 1 ? 'person' : 'people')})`;
   const who = host ? esc(host) : de ? 'Deine Gastgeberin' : 'Your host';
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
@@ -3398,7 +3430,7 @@ const mailPrepay = async (id, x, pre, reminder) => {
 /** The guest's payment link (GET, from the email): a fresh Stripe checkout on
  *  the host's account for the amount the host confirmed, while the
  *  pre-approval runs. Paid: back to the booking confirmation as any booking. */
-export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_CONNECT_KEY], maxInstances: 5 }, async (req, res) => {
+export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD], maxInstances: 5 }, async (req, res) => {
   const id = String(req.query.r ?? '');
   const k = String(req.query.k ?? '');
   const page = (de) => `${SITE}${de ? '/de' : ''}/booking/confirmed/`;
@@ -3415,6 +3447,29 @@ export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_C
   if (x.status === 'paid' && pre.booking) return res.redirect(303, `${page(de)}?session_id=${pre.booking}`);
   const iso = reqIso(x);
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  // Pay by invoice instead (a group, Jirel 11.12.26): the booking stands,
+  // Twiggli sends the invoice and pays the host by bank after the workshop.
+  if (req.query.inv === '1' && isGroupReq(x)) {
+    if (pre.invoice) return say(de, de ? 'Danke, deine Rechnung ist schon angefragt. Wir melden uns per E-Mail.' : 'Thanks, your invoice is already requested. We’ll be in touch by email.');
+    if (x.status !== 'preapproved' || Date.now() > pre.until || iso < today) {
+      return say(de, de ? 'Diese Zusage ist leider abgelaufen. Antworte einfach auf unsere E-Mail, dann schauen wir, ob der Termin noch frei ist.' : 'Sorry, this pre-approval has lapsed. Just reply to our email and we’ll check whether the date is still free.');
+    }
+    await ref.update({ status: 'accepted', 'preapproval.invoice': { at: Date.now() } });
+    const ws = text(x.fields?.Workshop, 120) || 'Workshop';
+    const lines = [`${x.fields?.Name ?? '?'} (${x.email}) chose to pay by INVOICE: ${ws}, ${iso}${pre.time ? ` ${pre.time}` : ''}, ${pre.people} people, ${eurStr(pre.cents)} (host ${x.hostSlug}, commission ${pre.pct} %).`,
+      'The booking stands. Next: ask for the billing address if it is not in the request, send the invoice (Qonto), and pay the host their share by bank after the workshop.',
+      ...Object.entries(x.fields ?? {}).map(([k, v]) => `${k}: ${v}`)];
+    try { await mailJirel({ subject: `INVOICE wanted: ${x.subject}`, text: lines.join('\n') }); } catch (err) { console.error('invoice mail', id, err?.message); }
+    if (isEmail(pre.hostEmail)) {
+      try {
+        const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+        await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, replyTo: SENDER, to: pre.hostEmail, cc: INBOX,
+          subject: `Gebucht auf Rechnung: ${ws} am ${iso} / Booked, paid by invoice`,
+          html: mailText(`Gute Nachricht: ${esc(String(x.fields?.Name ?? 'Der Gast').split(/\s+/)[0])} hat deine Zusage für <b>${esc(ws)}</b> am ${esc(iso)} (${pre.people} Pers., ${eurStr(pre.cents)}) angenommen und zahlt auf Rechnung an <b>Twiggli</b>. Der Termin steht. Deinen Anteil überweisen wir dir nach dem Workshop.<br><br>Good news: your confirmed date is booked, paid by invoice to <b>Twiggli</b>. We transfer your share after the workshop.<br><br>Jirel, <b>Twiggli</b>`) });
+      } catch (err) { console.error('invoice host mail', id, err?.message); }
+    }
+    return say(de, de ? 'Danke! Dein Termin steht. Die Rechnung schicken wir dir per E-Mail. Antworte bitte auf unsere E-Mail mit deiner Rechnungsadresse (Firma, Anschrift, ggf. USt-IdNr.), falls sie noch nicht in der Anfrage steht.' : 'Thank you! Your date is booked. We’ll email you the invoice. Please reply to our email with your billing address (company, address, VAT ID if any) if it isn’t in your request yet.');
+  }
   if (x.status !== 'preapproved' || Date.now() > pre.until || iso < today) {
     return say(de, de ? 'Diese Zusage ist leider abgelaufen. Antworte einfach auf unsere E-Mail, dann schauen wir, ob der Termin noch frei ist.' : 'Sorry, this pre-approval has lapsed. Just reply to our email and we’ll check whether the date is still free.');
   }

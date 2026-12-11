@@ -3415,7 +3415,7 @@ const fields = [
       });
 
       // ── Messages and Today: the requests for this host (functions hostInbox) ──
-      type Req = { id: string; subject: string; fields: Record<string, string>; status: string; thread: { action: string; when?: string; message?: string; at: number; prepay?: boolean; total?: number }[]; createdAt: number; pre?: { total: number; until: number; booking?: string }; quote?: { total: number; n?: number; unit?: number; fee?: number } };
+      type Req = { id: string; subject: string; fields: Record<string, string>; status: string; thread: { action: string; when?: string; message?: string; at: number; prepay?: boolean; total?: number }[]; createdAt: number; pre?: { total: number; until: number; booking?: string; invoice?: boolean }; quote?: { total: number; n?: number; unit?: number; fee?: number } };
       /** The thread to open in Messages (from the Calendar, the Overview or after an answer). */
       let msgFocus = '';
       let reqs: Req[] = [];
@@ -3445,6 +3445,8 @@ const fields = [
           return TL(`Vorab zugesagt · wartet auf Zahlung${u ? ` bis ${u}` : ''}`, `Pre-approved · waiting for payment${u ? ` until ${u}` : ''}`, `Pré-acceptée · en attente du paiement${u ? ` jusqu’à ${u}` : ''}`);
         }
         if (r.status === 'paid') return TL('Bezahlt', 'Paid', 'Payé');
+        // A group that chose to pay by invoice (Jirel 11.12.26): booked, Twiggli invoices and pays the host by bank.
+        if (r.status === 'accepted' && r.pre?.invoice) return TL('Gebucht · zahlt auf Rechnung an Twiggli', 'Booked · paying Twiggli by invoice', 'Réservé · paie Twiggli sur facture');
         if (r.status === 'expired') return TL('Zusage verfallen · nicht bezahlt', 'Pre-approval lapsed · not paid', 'Pré-acceptation expirée · non payée');
         return r.status === 'accepted' && !(r as { hold?: unknown }).hold
           ? TL('Zugesagt · noch nicht bezahlt', 'Confirmed · not paid yet', 'Confirmée · pas encore payée')
@@ -6990,7 +6992,7 @@ const fields = [
         const sug = lastOf(r, 'suggest');
         const stateLine = r.status === 'offered' && offer ? say(t.cal.mOffered, { what: [offer.total ? eurC(offer.total) : offer.price ? `${eurC(offer.price)} ${t.ib.perPerson}` : '', offer.when || [offer.date, offer.time].filter(Boolean).join(' ')].filter(Boolean).join(' · ') })
           : r.status === 'suggested' && sug ? say(t.cal.mSuggested, { when: sug.when ?? '' })
-          : r.status === 'accepted' ? (hold ? t.cal.mApproved : t.ib.accepted) : r.status === 'declined' ? t.ib.declined
+          : r.status === 'accepted' ? (r.pre?.invoice ? stOf(r) : hold ? t.cal.mApproved : t.ib.accepted) : r.status === 'declined' ? t.ib.declined
           : r.status === 'cancelled' ? TL('Der Gast hat abgesagt. Für dich ist nichts mehr zu tun.', 'The guest cancelled. Nothing left for you to do.', 'La personne a annulé. Tu n’as plus rien à faire.')
           : r.status === 'closed' ? TL('Twiggli hat diese Anfrage direkt mit dem Gast geklärt. Für dich ist nichts mehr zu tun.', 'Twiggli settled this request with the guest directly. Nothing left for you to do.', 'Twiggli a réglé cette demande directement avec le participant. Tu n’as plus rien à faire.')
           : ['preapproved', 'paid', 'expired'].includes(r.status) ? stOf(r) : '';

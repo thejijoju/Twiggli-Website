@@ -57,7 +57,12 @@ export const voucherPdf = async (v) => {
   // A host voucher shows the host's own photos (Jirel 19.11.26) in the
   // same rounded frames; a general voucher keeps the first collage.
   const photos = [];
-  for (const b of (v.photos ?? []).slice(0, 3)) { try { photos.push(await doc.embedJpg(Uint8Array.from(b))); } catch { /* not a JPEG: skip */ } }
+  for (const b of (v.photos ?? []).slice(0, 3)) {
+    const u8 = Uint8Array.from(b);
+    try { photos.push(await doc.embedJpg(u8)); } catch {
+      try { photos.push(await doc.embedPng(u8)); } catch { /* neither JPEG nor PNG: skip */ }
+    }
+  }
   page.drawImage(await doc.embedJpg(asset(photos.length ? 'bg-plain.jpg' : 'bg-photos.jpg')), { x: 0, y: 0, width: W, height: H });
   if (photos.length) {
     const L = 14.1, R = 195.7, T = 14.3, B = 134, G = 4.1, split = 114.3;
@@ -78,6 +83,24 @@ export const voucherPdf = async (v) => {
       page.drawImage(img, { x: fx + (fw - iw) / 2, y: fy + (fh - ih) / 2, width: iw, height: ih });
       page.pushOperators(popGraphicsState());
     });
+  }
+  // A gift ribbon (Jirel 11.12.26): one purple band across the top of the
+  // pictures with a bow in the middle, all inside the pictures.
+  {
+    const L = 14.1, R = 195.7, hy = 33, bw = 4, s = 1.45;
+    const RIB = rgb(0.416, 0.243, 0.925), DARK = rgb(0.31, 0.16, 0.74), LITE = rgb(0.6, 0.47, 0.98);
+    page.drawRectangle({ x: L * MM, y: H - (hy + bw / 2) * MM, width: (R - L) * MM, height: bw * MM, color: RIB });
+    page.drawRectangle({ x: L * MM, y: H - (hy - bw / 2 + bw * 0.15) * MM, width: (R - L) * MM, height: 0.35 * MM, color: LITE });
+    const at = { x: W / 2, y: H - hy * MM };
+    const draw = (d, color) => page.drawSvgPath(d, { ...at, scale: s, color });
+    // Tails, then loops (darker inside), then the knot. SVG paths, y down.
+    draw('M -3 3 C -8 20 -14 34 -22 46 L -12 43 L -8 52 C -2 38 2 20 3 5 Z', DARK);
+    draw('M 3 3 C 8 20 14 34 22 46 L 12 43 L 8 52 C 2 38 -2 20 -3 5 Z', DARK);
+    draw('M 0 0 C -10 -26 -50 -30 -52 -8 C -53 8 -22 12 0 0 Z', RIB);
+    draw('M 0 0 C 10 -26 50 -30 52 -8 C 53 8 22 12 0 0 Z', RIB);
+    draw('M -3 -1 C -12 -16 -36 -18 -38 -7 C -39 0 -20 3 -3 -1 Z', DARK);
+    draw('M 3 -1 C 12 -16 36 -18 38 -7 C 39 0 20 3 3 -1 Z', DARK);
+    page.drawEllipse({ ...at, xScale: 7.5 * s, yScale: 8 * s, color: RIB, borderColor: DARK, borderWidth: 1 });
   }
   const regular = await doc.embedFont(asset('Poppins-Regular.ttf'), { subset: true });
   const semi = await doc.embedFont(asset('Poppins-SemiBold.ttf'), { subset: true });
