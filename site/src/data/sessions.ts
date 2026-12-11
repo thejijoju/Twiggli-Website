@@ -564,6 +564,9 @@ function liveSessions(hosts: Host[], lang: Lang): Session[] {
       bookUrl: w.url,
       ...(w.duration ? { duration: w.duration } : {}),
       ...(w.languages ? { languages: w.languages } : {}),
+      // What the host wrote on a dashboard date (Máté's zine workshop, 11.12.26); the
+      // workshop's own edit (withListingEdit) still goes over it.
+      ...((w as { description?: string }).description ? { description: (w as { description?: string }).description } : {}),
       ...(w.salesEnd ? { salesEnd: w.salesEnd } : {}),
       ...(w.price ? { price: w.price } : {}),
       ...(w.priceWas ? { priceWas: w.priceWas } : {}),

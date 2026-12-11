@@ -378,6 +378,17 @@ const fields = [
                 </label>
                 <button type="button" class="hd-item" data-tp-note-add>{L('Notiz speichern', 'Save note', 'Enregistrer la note')}</button>
                 <ul class="tp-adm-list" data-tp-note-list></ul>
+                {/* Jirel only: a suggested change the host applies with one click (functions hostTips suggest, 11.12.26). */}
+                <b class="tp-adm-l">{L('Änderung vorschlagen', 'Suggest a change', 'Proposer une modification')}</b>
+                <div class="vc-row">
+                  <label class="vc-f"><span>{L('Wo', 'Where', 'Où')}</span><select data-sg-where></select></label>
+                  <label class="vc-f"><span>{L('Was', 'What', 'Quoi')}</span><select data-sg-field></select></label>
+                </div>
+                <label class="vc-f" data-sg-lang-wrap hidden><span>{L('Sprache der Seite', 'Page language', 'Langue de la page')}</span><select data-sg-lang><option value="en">EN</option><option value="de">DE</option></select></label>
+                <label class="vc-f"><span>{L('Neuer Text', 'New text', 'Nouveau texte')}</span><textarea rows="4" maxlength="3000" data-sg-value></textarea></label>
+                <label class="vc-f"><span>{L('Warum (sieht der Host)', 'Why (the host sees this)', 'Pourquoi (visible par l’hôte)')}</span><input maxlength="400" data-sg-why /></label>
+                <button type="button" class="hd-item" data-sg-add>{L('Vorschlag senden', 'Send suggestion', 'Envoyer la proposition')}</button>
+                <ul class="tp-adm-list" data-sg-list></ul>
               </div>
               {/* Jirel only: a voucher sold by invoice (not via the website checkout) gets its code here (functions voucherCreate). */}
               <div class="tp-adm vc-adm" data-vc-adm hidden>
@@ -2456,7 +2467,7 @@ const fields = [
       // The first four count as new until opened.
       const ntUnread = () => { const r = ntRead(); return NT_LIST.slice(0, 4).filter((n) => !r.includes(n.id)); };
       /** The page's tips on show (renderTips below); the bell lists them too. */
-      let tipsNow: { id: string; level: number; title: string; body: string; soft?: boolean; note?: boolean; fix?: { label: string; run: () => void }; link?: { label: string; href: string } }[] = [];
+      let tipsNow: { id: string; level: number; title: string; body: string; soft?: boolean; note?: boolean; sug?: Sug; fix?: { label: string; run: () => void }; link?: { label: string; href: string } }[] = [];
       let spUnread = false;
       const paintDot = () => { $('[data-ha-dot]').hidden = !hasPending && !ntUnread().length && !tipsNow.length && !spUnread; };
       const ntEsc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -2911,8 +2922,10 @@ const fields = [
       // being fixed; fixed tips leave by themselves. Dismissed tips and
       // Jirel's notes live server-side (functions hostTips); localStorage is
       // the fallback when that can't be reached (and in the demos).
-      type Tip = { id: string; level: number; title: string; body: string; soft?: boolean; note?: boolean;
+      type Tip = { id: string; level: number; title: string; body: string; soft?: boolean; note?: boolean; sug?: Sug;
         fix?: { label: string; run: () => void }; link?: { label: string; href: string } };
+      /** A change Jirel suggests for a workshop (key) or the page (key ''), applied by the host (functions hostTips). */
+      type Sug = { id: string; key: string; wtitle: string; field: string; lang: string; value: string; why: string; status: string; at: number };
       type TipNote = { id: string; text: string; at: number };
       const TL = (de: string, en: string, fr: string) => (document.documentElement.lang === 'de' ? de : document.documentElement.lang === 'fr' ? fr : en);
       // ── Beta note and Twiggli Support (Jirel 20.11.26) ──────────────────
@@ -3028,6 +3041,7 @@ const fields = [
       let draftStatus = 'draft'; // draft | pending | approved (functions hostPublish)
       let studioKnown = false; // the studio address was asked from the server
       let tipNotes: TipNote[] = [];
+      let tipSugs: Sug[] = [];
       let tipSeen: Record<string, number> = {};
       let tipsFor = '';
       let tipsOpen = false;
@@ -3038,15 +3052,21 @@ const fields = [
         tipsFor = s;
         tipSeen = readLocalSeen(s);
         tipNotes = [];
+        tipSugs = [];
         if (DEMO) {
           const n = new URLSearchParams(location.search).get('note');
           tipNotes = n ? [{ id: 'demo', text: n, at: Date.now() }] : [];
+          // ?sug=text&sugkey=workshop-key: a suggested change, to see how it looks.
+          const sg = new URLSearchParams(location.search).get('sug');
+          const sk = new URLSearchParams(location.search).get('sugkey') ?? '';
+          tipSugs = sg ? [{ id: 'demo-sug', key: sk, wtitle: sk, field: sk ? 'description' : 'specialty', lang: 'en', value: sg, why: TL('Damit deine Seite zu diesem Workshop passt.', 'So your page matches this workshop.', 'Pour que ta page corresponde à cet atelier.'), status: 'open', at: Date.now() }] : [];
         } else {
           try {
             const r = await api('hostTips', { slug: s, action: 'get' });
             if (tipsFor !== s) return;
             tipSeen = { ...tipSeen, ...(r.dismissed ?? {}) };
             tipNotes = r.notes ?? [];
+            tipSugs = r.suggestions ?? [];
           } catch { /* the local copy stands in */ }
         }
         paintAdminNotes();
@@ -3079,12 +3099,58 @@ const fields = [
         showTab('calendar');
         if (w) { calSel = w.key; renderCal(); calEditWs(w); }
       };
+      // ── Suggested changes (Jirel 11.12.26) ──
+      // Jirel suggests a fix for a workshop or the page; the host sees it under
+      // that workshop (Listings) and in the tips, and applies it with one click.
+      const SUG_WS = ['description', 'title', 'note', 'duration'];
+      const SUG_PAGE = ['specialty', 'blurb'];
+      const sugField = (f: string) => (({
+        description: TL('Beschreibung', 'Description', 'Description'), title: TL('Titel', 'Title', 'Titre'),
+        note: TL('Kurzer Satz', 'Short line', 'Phrase courte'), duration: TL('Dauer', 'Length', 'Durée'),
+        specialty: TL('Kategorie deiner Seite', 'Your page’s category', 'Catégorie de ta page'), blurb: TL('Über dich', 'About you', 'À propos de toi'),
+      } as Record<string, string>)[f] || f);
+      const sugsOpen = () => (tipsFor === slug ? tipSugs.filter((g) => g.status === 'open') : []);
+      const sugTitle = (g: Sug) => `${TL('Vorschlag von Twiggli', 'Suggestion from Twiggli', 'Proposition de Twiggli')}: ${sugField(g.field)}${g.key ? ` · ${g.wtitle || g.key}` : ''}`;
+      const sugDo = async (g: Sug, action: 'apply' | 'decline', btns: HTMLButtonElement[]) => {
+        btns.forEach((b) => { b.disabled = true; });
+        try {
+          if (!DEMO) await api('hostTips', { slug, action, id: g.id });
+        } catch { btns.forEach((b) => { b.disabled = false; }); alert(PUB.fail); return; }
+        g.status = action === 'apply' ? 'applied' : 'declined';
+        // The workshop's own edit now has it, as if the host had typed it in the editor.
+        if (action === 'apply' && g.key && calListings.slug === slug) {
+          const it = calListings.items.find((x) => x.key === g.key);
+          if (it) it.edit = { ...(it.edit ?? {}), [g.field]: g.value } as WsEdit;
+          else calListings.items.push({ key: g.key, title: g.wtitle, status: 'live', image: '', price: '', edit: { [g.field]: g.value } as WsEdit });
+        }
+        if (action === 'apply') alert(TL('Übernommen. Deine Seite zeigt es innerhalb einer Stunde.', 'Done. Your page shows it within the hour.', 'C’est fait. Ta page l’affiche dans l’heure.'));
+        paintAdminNotes(); renderTips();
+        if (!$('[data-lst-list]').closest<HTMLElement>('[data-ha-panel]')!.hidden) void renderLst();
+      };
+      /** The suggestion with its text and the two buttons (tips and the workshop's card). */
+      const sugBox = (g: Sug, withTitle: boolean): HTMLElement => {
+        const box = el('div', 'sg-box');
+        // Under its workshop the card needs no workshop name.
+        if (withTitle) box.append(el('b', 'sg-h', `💡 ${TL('Vorschlag von Twiggli', 'Suggestion from Twiggli', 'Proposition de Twiggli')}: ${sugField(g.field)}`));
+        if (g.why) box.append(el('p', 'sg-why', g.why));
+        box.append(el('div', 'sg-val', g.value));
+        const act = el('div', 'tp-act');
+        const yes = el('button', 'tp-fix', TL('Übernehmen', 'Apply', 'Appliquer')) as HTMLButtonElement; yes.type = 'button';
+        const no = el('button', 'tp-link sg-no', TL('Nein, danke', 'No thanks', 'Non merci')) as HTMLButtonElement; no.type = 'button';
+        yes.addEventListener('click', (e) => { e.stopPropagation(); void sugDo(g, 'apply', [yes, no]); });
+        no.addEventListener('click', (e) => { e.stopPropagation(); void sugDo(g, 'decline', [yes, no]); });
+        act.append(yes, no);
+        box.append(act);
+        return box;
+      };
       const checks = (): Tip[] => {
         const h = hosts[slug];
         if (!h) return [];
         const out: Tip[] = [];
         // Jirel's notes for this host.
         for (const n of tipNotes) out.push({ id: `note:${n.id}`, level: 1, note: true, title: TL('Notiz von Jirel', 'Note from Jirel', 'Note de Jirel'), body: n.text });
+        // Jirel's suggested changes, each with Apply and No thanks.
+        for (const g of sugsOpen()) out.push({ id: `sug:${g.id}`, level: 1, sug: g, title: sugTitle(g), body: '' });
         // The page is still a hidden draft.
         if (h.draft && draftStatus !== 'approved') {
           out.push({
@@ -3180,7 +3246,7 @@ const fields = [
         // for now should be stripe, everything else second"), plus the draft
         // (it carries the Publish button) and Jirel's own notes.
         // The draft has its own bar on every tab (paintDraftBar), not a tip.
-        return out.filter((x) => x.note || x.id === 'stripe');
+        return out.filter((x) => x.note || x.sug || x.id === 'stripe');
       };
       const tipIcon = (x: Tip) => (x.note ? '✉' : x.id === 'draft' ? '✎' : x.soft ? '✦' : 'i');
       const dismissTip = (x: Tip) => {
@@ -3227,6 +3293,13 @@ const fields = [
         $('[data-tp-list]').replaceChildren(...shown.map((x) => {
           const li = el('li', `tp-item${x.soft ? ' is-soft' : ''}${x.note ? ' is-note' : ''}`);
           const txt = el('div', 'tp-txt');
+          if (x.sug) {
+            // A suggestion: answered with its own buttons, not dismissed.
+            txt.append(el('b', '', x.title), sugBox(x.sug, false));
+            li.classList.add('is-sug');
+            li.append(el('span', 'tp-ic', '💡'), txt);
+            return li;
+          }
           txt.append(el('b', '', x.title), el('p', '', x.body));
           const act = el('div', 'tp-act');
           if (x.fix) { const b = el('button', 'tp-fix', x.fix.label) as HTMLButtonElement; b.type = 'button'; b.addEventListener('click', x.fix.run); act.append(b); }
@@ -3264,6 +3337,19 @@ const fields = [
         $('[data-vc-adm]').hidden = !isAdmin;
         $('[data-rv-adm]').hidden = !isAdmin;
         if (!isAdmin) return;
+        sgPaintWhere();
+        $('[data-sg-list]').replaceChildren(...tipSugs.slice().reverse().map((g) => {
+          const st = g.status === 'applied' ? TL('✓ übernommen', '✓ applied', '✓ appliquée') : g.status === 'declined' ? TL('✗ abgelehnt', '✗ declined', '✗ refusée') : TL('offen', 'open', 'ouverte');
+          const li = el('li', '', `${g.key ? g.wtitle || g.key : TL('Seite', 'Page', 'Page')} · ${sugField(g.field)}${g.key ? '' : ` (${g.lang.toUpperCase()})`}: ${st}`);
+          const x = el('button', 'tp-x', '×') as HTMLButtonElement; x.type = 'button'; x.title = TT.dismiss;
+          x.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            try { if (!DEMO) tipSugs = (await api('hostTips', { slug, action: 'unsuggest', id: g.id })).suggestions ?? []; else tipSugs = tipSugs.filter((y) => y.id !== g.id); } catch { /* stays */ }
+            paintAdminNotes(); renderTips();
+          });
+          li.append(x);
+          return li;
+        }));
         $('[data-tp-note-list]').replaceChildren(...tipNotes.map((n) => {
           const li = el('li', '', n.text);
           const x = el('button', 'tp-x', '×') as HTMLButtonElement; x.type = 'button'; x.title = TT.dismiss;
@@ -3276,6 +3362,45 @@ const fields = [
           return li;
         }));
       };
+      // Jirel: the suggestion form (where: the page or one workshop; what: a field of it).
+      // Function declarations (hoisted): paintAdminNotes may call them first.
+      function sgPaintFields() {
+        const sgWhere = $<HTMLSelectElement>('[data-sg-where]');
+        const sgField = $<HTMLSelectElement>('[data-sg-field]');
+        const page = !sgWhere.value;
+        const was = sgField.value;
+        sgField.replaceChildren(...(page ? SUG_PAGE : SUG_WS).map((f) => { const o = el('option', '', sugField(f)) as HTMLOptionElement; o.value = f; return o; }));
+        if ([...sgField.options].some((o) => o.value === was)) sgField.value = was;
+        $('[data-sg-lang-wrap]').hidden = !page;
+      }
+      function sgPaintWhere() {
+        if (!isAdmin) return;
+        const sgWhere = $<HTMLSelectElement>('[data-sg-where]');
+        const was = sgWhere.value;
+        const page = el('option', '', TL('Die Seite', 'The page', 'La page')) as HTMLOptionElement; page.value = '';
+        sgWhere.replaceChildren(page, ...calWorkshops().map((w) => { const o = el('option', '', w.title) as HTMLOptionElement; o.value = w.key; return o; }));
+        if ([...sgWhere.options].some((o) => o.value === was)) sgWhere.value = was;
+        sgPaintFields();
+      }
+      const sgWhere = $<HTMLSelectElement>('[data-sg-where]');
+      const sgField = $<HTMLSelectElement>('[data-sg-field]');
+      sgWhere.addEventListener('focus', sgPaintWhere);
+      sgWhere.addEventListener('change', sgPaintFields);
+      $('[data-sg-add]').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const val = $<HTMLTextAreaElement>('[data-sg-value]');
+        const why = $<HTMLInputElement>('[data-sg-why]');
+        if (!val.value.trim()) { val.focus(); return; }
+        const body = { slug, action: 'suggest', key: sgWhere.value, wtitle: sgWhere.value ? sgWhere.selectedOptions[0]?.textContent ?? '' : '',
+          field: sgField.value, lang: $<HTMLSelectElement>('[data-sg-lang]').value, value: val.value.trim(), why: why.value.trim() };
+        try {
+          if (DEMO) tipSugs = [...tipSugs, { id: `demo${Date.now()}`, ...body, status: 'open', at: Date.now() } as Sug];
+          else tipSugs = (await api('hostTips', body)).suggestions ?? tipSugs;
+          val.value = ''; why.value = '';
+        } catch (err) { alert(err instanceof Error && err.message ? err.message : PUB.fail); }
+        paintAdminNotes(); renderTips();
+        if (!$('[data-lst-list]').closest<HTMLElement>('[data-ha-panel]')!.hidden) void renderLst();
+      });
       $('[data-tp-note-add]').addEventListener('click', async (e) => {
         e.stopPropagation();
         const box = $<HTMLTextAreaElement>('[data-tp-note]');
@@ -6125,6 +6250,8 @@ const fields = [
           body.append(meta);
           const desc = (e.description || b?.text || '').trim();
           if (desc) body.append(el('p', 'lst-desc', desc.length > 180 ? `${desc.slice(0, 180)}…` : desc));
+          // Jirel's suggested changes for this workshop, to apply with one click (11.12.26).
+          for (const g of sugsOpen().filter((x) => x.key === w.key || w.alias?.includes(x.key))) body.append(sugBox(g, true));
           // A video uploaded in this visit that Bunny is still encoding (the `encoding` set;
           // the stored media has no state of its own) is not "no video" (Jirel 07.12.26).
           const vidBusy = [...(e.media ?? []), ...ownEvents.filter((x) => x.wkey === w.key || calKey(x.title) === w.key || w.alias?.includes(calKey(x.title))).flatMap((x) => x.media ?? [])]
@@ -8625,6 +8752,11 @@ const fields = [
   .tp-fix { font: inherit; font-size: 0.84rem; font-weight: 600; color: #fff; background: #6a3eec; border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; }
   .tp-item.is-soft .tp-fix { color: #6a3eec; background: #fff; border: 1px solid color-mix(in srgb, #6a3eec 35%, transparent); }
   .tp-link { font-size: 0.84rem; font-weight: 600; color: #6a3eec; }
+  .sg-box { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, #f2a516 10%, #fff); border: 1px solid color-mix(in srgb, #f2a516 35%, transparent); }
+  .sg-h { display: block; font-size: 0.86rem; }
+  .sg-why { margin: 4px 0 0; font-size: 0.84rem; color: var(--color-text-muted); }
+  .sg-val { margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: #fff; font-size: 0.84rem; line-height: 1.45; white-space: pre-line; max-height: 220px; overflow-y: auto; }
+  .sg-no { font: inherit; font-size: 0.84rem; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
   .tp-x { font: inherit; font-size: 1.1rem; line-height: 1; width: 28px; height: 28px; border-radius: 50%; border: 0; background: none; color: var(--color-text-muted); cursor: pointer; }
   .tp-x:hover, .tp-x:focus-visible { background: color-mix(in srgb, #6a3eec 10%, #fff); color: #1d1d1f; }
   .nt-tip { display: flex; align-items: flex-start; background: color-mix(in srgb, #6a3eec 5%, #fff); }

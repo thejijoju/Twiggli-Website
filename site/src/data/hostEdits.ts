@@ -168,6 +168,8 @@ type EventRow = {
   repeat?: 'once' | 'weekly' | 'biweekly' | 'monthly'; until?: string;
   price?: number | null; seats?: number | null; minGuests?: number | null;
   languages?: string; location?: string; titleEn?: string;
+  /** What the host wrote about this date's workshop ("Neuer Termin"). */
+  description?: string;
   /** The date's own choice: true = guests send a request, false = they book and pay straight away. */
   request?: boolean;
   /** Taken over from the site's own schedule (functions REPLACES). */
@@ -199,6 +201,8 @@ const hours = (start: string, end?: string): string | undefined => {
 export function accountDates(daysAhead = 100): {
   slug: string; title: string; titleEn?: string; date: string; time: string; duration?: string; price?: string;
   spots?: number; minGuests?: number; languages?: string; district?: string; url: string; request: true; eventId?: string;
+  /** The host's own words for this date (the workshop's edit, if any, goes over it in sessions.ts). */
+  description?: string;
   /** The date's own booking choice, and whether it was taken over from the site (sessions.ts decides with the workshop's). */
   reqChoice?: boolean; adopted?: boolean; key?: string; onRequest?: boolean;
   /** Set where the host chose where it is: the visible line, its district, and whether
@@ -236,6 +240,7 @@ export function accountDates(daysAhead = 100): {
         ...(typeof seats === 'number' && seats > 0 ? { spots: seats } : {}),
         ...(typeof e.minGuests === 'number' && e.minGuests > 1 ? { minGuests: e.minGuests } : {}),
         ...(e.languages ? { languages: e.languages } : {}),
+        ...(e.description?.trim() ? { description: e.description.trim() } : {}),
         // Priced: paid on the spot through the host's Stripe (DateRows, BookingDialog).
         // Priced, and the host's Stripe can take it (publicEvents "payable";
         // absent in older data: as before): payable on the spot, unless the

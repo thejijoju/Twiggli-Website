@@ -3676,7 +3676,15 @@ export const hostPublishApprove = onRequest({ region: 'europe-west3', secrets: [
 // back when its level rises), and the notes Jirel writes for a host
 // (hostTips/{slug}: { notes: [{ id, text, at }] }; only admins write them).
 // Both collections are server-only (firestore.rules: no browser access).
-export const hostTips = onRequest({ region: 'europe-west3', maxInstances: 5, cors: false }, async (req, res) => {
+// Suggested changes (Jirel 11.12.26): Jirel proposes a fix for one workshop
+// (title, line, description, length) or for the page (category, about text),
+// kept in hostTips/{slug}.suggestions. The host sees it under that workshop
+// and applies it with one click, or says no thanks. Applying writes the same
+// place the host's own edit would (hostListings edit, hostProfiles), so it is
+// their change, and the site follows within the hour (publicEvents "updated").
+const SUG_FIELDS = { description: 3000, title: 120, note: 220, duration: 12, specialty: 60, blurb: 1200 };
+const SUG_PAGE = ['specialty', 'blurb'];
+export const hostTips = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 5, cors: false }, async (req, res) => {
   if (!allow(req, res)) return;
   const email = await caller(req);
   if (!email) return res.status(401).json({ error: 'Not signed in' });
@@ -3689,7 +3697,48 @@ export const hostTips = onRequest({ region: 'europe-west3', maxInstances: 5, cor
   const ID = /^[a-z0-9:_-]{1,60}$/;
   const action = String(req.body?.action ?? 'get');
   const notesOf = async () => ((await tipsRef.get()).data()?.notes ?? []).filter((x) => x && x.id && x.text);
-  if (action === 'dismiss') {
+  const sugsOf = async () => ((await tipsRef.get()).data()?.suggestions ?? []).filter((x) => x && x.id && x.field);
+  const admin = ADMINS.includes(email);
+  if (action === 'suggest' || action === 'unsuggest') {
+    if (!admin) return res.status(403).json({ error: 'Admins only' });
+    const sugs = await sugsOf();
+    if (action === 'suggest') {
+      const field = String(req.body?.field ?? '');
+      if (!(field in SUG_FIELDS)) return res.status(400).json({ error: 'Bad field' });
+      const page = SUG_PAGE.includes(field);
+      const key = page ? '' : String(req.body?.key ?? '');
+      if (!page && !LISTING_KEY.test(key)) return res.status(400).json({ error: 'Bad workshop' });
+      let value = String(req.body?.value ?? '').replace(/\r/g, '').trim().slice(0, SUG_FIELDS[field]);
+      if (field === 'duration') {
+        if (!/^\d{1,2}([.,]\d{1,2})?\s?(h|min)$/.test(value)) return res.status(400).json({ error: 'Length like 2 h or 90 min' });
+        value = value.replace(',', '.');
+      }
+      if (!value) return res.status(400).json({ error: 'Empty suggestion' });
+      sugs.push({ id: randomBytes(6).toString('hex'), key, wtitle: String(req.body?.wtitle ?? '').trim().slice(0, 120), field,
+        lang: req.body?.lang === 'de' ? 'de' : 'en', value, why: String(req.body?.why ?? '').trim().slice(0, 400), status: 'open', at: Date.now() });
+    }
+    const keep = action === 'unsuggest' ? sugs.filter((x) => x.id !== String(req.body?.id ?? '')) : sugs;
+    await tipsRef.set({ suggestions: keep.slice(-40), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+  } else if (action === 'apply' || action === 'decline') {
+    const sugs = await sugsOf();
+    const sg = sugs.find((x) => x.id === String(req.body?.id ?? '') && x.status === 'open');
+    if (!sg) return res.status(404).json({ error: 'Already done' });
+    if (action === 'apply') {
+      if (SUG_PAGE.includes(sg.field)) {
+        await db.doc(`hostProfiles/${slug}_${sg.lang}`).set({ slug, lang: sg.lang, [sg.field]: sg.value, updated_at: new Date().toISOString(), updated_by: email }, { merge: true });
+      } else {
+        const ref = db.doc(`hostListings/${slug}__${sg.key}`);
+        const prev = (await ref.get()).data();
+        // Only this one field of the workshop's edit changes (a merge), the rest stays the host's.
+        await ref.set({ slug, key: sg.key, title: prev?.title ?? sg.wtitle, status: prev?.status ?? 'live', edit: { [sg.field]: sg.value }, by: email, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      }
+    }
+    Object.assign(sg, { status: action === 'apply' ? 'applied' : 'declined', doneAt: Date.now(), doneBy: email });
+    await tipsRef.set({ suggestions: sugs, ...(action === 'apply' ? { appliedAt: FieldValue.serverTimestamp() } : {}), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    try {
+      await mailJirel({ subject: `${slug}: suggestion ${action === 'apply' ? 'applied' : 'declined'}`, text: `${email} ${action === 'apply' ? 'applied' : 'declined'} your suggestion for "${sg.wtitle || 'the page'}" (${sg.field}${SUG_PAGE.includes(sg.field) ? `, ${sg.lang}` : ''}):\n\n${sg.value}${action === 'apply' ? '\n\nThe site follows within the hour.' : ''}` });
+    } catch (err) { console.error('suggestion note failed', err?.message); }
+  } else if (action === 'dismiss') {
     const id = String(req.body?.id ?? '');
     const level = Math.max(1, Math.min(999, Math.round(Number(req.body?.level) || 1)));
     if (!ID.test(id)) return res.status(400).json({ error: 'Bad tip' });
@@ -3699,7 +3748,7 @@ export const hostTips = onRequest({ region: 'europe-west3', maxInstances: 5, cor
     const ids = (Array.isArray(req.body?.ids) ? req.body.ids : []).map(String).filter((x) => ID.test(x)).slice(0, 30);
     if (ids.length) await seenRef.set({ dismissed: Object.fromEntries(ids.map((x) => [x, FieldValue.delete()])) }, { merge: true });
   } else if (action === 'note' || action === 'unnote') {
-    if (!ADMINS.includes(email)) return res.status(403).json({ error: 'Admins only' });
+    if (!admin) return res.status(403).json({ error: 'Admins only' });
     const notes = await notesOf();
     if (action === 'note') {
       const body = String(req.body?.text ?? '').trim().slice(0, 600);
@@ -3710,7 +3759,9 @@ export const hostTips = onRequest({ region: 'europe-west3', maxInstances: 5, cor
     await tipsRef.set({ notes: keep.slice(-20), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
   } else if (action !== 'get') return res.status(400).json({ error: 'Bad action' });
   const dismissed = (await seenRef.get()).data()?.dismissed ?? {};
-  return res.status(200).json({ notes: await notesOf(), dismissed });
+  // The host sees what is still open; Jirel sees all, with how each ended.
+  const suggestions = (await sugsOf()).filter((x) => admin || x.status === 'open');
+  return res.status(200).json({ notes: await notesOf(), dismissed, suggestions });
 });
 
 // ── Twiggli Support in Messages (Jirel 20.11.26: the dashboard is in beta,
@@ -4658,6 +4709,10 @@ export const publicEvents = onRequest({ region: 'europe-west3', maxInstances: 5 
   // Rooms hosts rent out (hostListing space), as they entered them.
   const spaces = (await getFirestore().collection('hostSpace').get().catch(() => ({ docs: [] }))).docs
     .map((d) => { const x = d.data(); updated = Math.max(updated, x.updatedAt?.toMillis?.() ?? 0); return { slug: x.slug, ...(x.space ?? {}) }; });
+  // Suggested changes a host applied to their page (hostTips apply): the page
+  // texts (hostProfiles) have no time of their own here, so this one counts.
+  (await getFirestore().collection('hostTips').get().catch(() => ({ docs: [] }))).docs
+    .forEach((d) => { updated = Math.max(updated, d.data().appliedAt?.toMillis?.() ?? 0); });
   // Hosts Jirel approved in the dashboard (hostJoin): the build gives each a
   // hidden starter page until they publish it. No emails leave here.
   const joined = (await getFirestore().collection('joinedHosts').get().catch(() => ({ docs: [] }))).docs
