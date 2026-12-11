@@ -451,8 +451,9 @@ const vc = lang === 'de'
     const invoiceOn = () => picked.book === 'group' && form.querySelector<HTMLInputElement>('input[name="payBy"]:checked')?.value === 'invoice';
     /** The whole price held on the card (cents), charged only once the host
      *  accepts (Jirel 27.11.26). Since 04.12.26 also on a date request
-     *  (the guest's own date) and a group request; a group can pick an
-     *  invoice instead (anyCard: the plan as if paying by card). */
+     *  (the guest's own date). Never on a group request (Jirel 11.12.26:
+     *  no payment wall for groups): the host confirms date and price
+     *  first, then the guest pays by link or invoice. */
     const cardPlan = (anyCard = false) => {
       const kind = picked.book || 'book';
       if (voucherOk || picked.bookPay || !picked.bookSlug || picked.bookMinGuests) return null;
@@ -463,7 +464,7 @@ const vc = lang === 'de'
         if (!(Number.isFinite(unit) && unit >= 5)) return null;
         return { total: Math.round(unit * Math.max(1, Number(people?.value) || 1) * 100) };
       }
-      if (kind !== 'wish' && kind !== 'group') return null;
+      if (kind !== 'wish') return null;
       if (!anyCard && invoiceOn()) return null;
       const n = Math.max(Number(people?.value) || 0, Number(people?.min) || 1, 1);
       if (lastQuote && lastQuote.total >= 5) return { total: Math.round(lastQuote.total * 100) };
