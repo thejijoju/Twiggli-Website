@@ -197,6 +197,11 @@ const clubPopup = CLUB_POPUP_ON && !chromeless && !noindex && !/^\/(club|impress
       startRatings();
     </script>
     <script>
+      // One video moving on the page at a time (lib/onevideo.ts).
+      import { startFreeVideos } from '../lib/onevideo.ts';
+      startFreeVideos();
+    </script>
+    <script>
       // Cards already opened read fainter (lib/seen.ts).
       import { startSeen } from '../lib/seen.ts';
       startSeen();

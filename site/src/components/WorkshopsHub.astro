@@ -226,14 +226,8 @@ import Voucher from './Voucher.astro';
     .filter((r): r is { card: HTMLElement; tile: HTMLElement; video: HTMLVideoElement } => !!r.tile && !!r.video);
   startReelWalk(reels, { playingClass: 'is-playing', threshold: 0.6, startAt: 0, step: 1, holdMs: 3000 });
 
-  // The pick plays whenever it is on screen, unless the reader asked for
-  // less motion.
+  // The pick plays when it is the video on screen the reader is nearest to
+  // (lib/onevideo.ts, from the page layout), unless they asked for less motion.
   const pick = document.querySelector<HTMLVideoElement>('.hub-pick-video[data-autoplay]');
-  if (pick && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    pick.addEventListener('playing', () => pick.parentElement?.classList.add('is-live'));
-    new IntersectionObserver(([e]) => {
-      if (e?.isIntersecting) pick.play().catch(() => {});
-      else pick.pause();
-    }, { threshold: 0.3 }).observe(pick);
-  }
+  pick?.addEventListener('playing', () => pick.parentElement?.classList.add('is-live'));
 </script>

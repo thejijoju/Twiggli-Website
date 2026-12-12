@@ -19,6 +19,8 @@
  *  Used by the calendar (DayPicker) and the host directory (HostDirectory).
  */
 
+import { claim, whenFree } from './onevideo.ts';
+
 export type Reel = {
   video: HTMLVideoElement;
   /** What the pointer interacts with and what is watched for visibility —
@@ -67,8 +69,14 @@ export function startReelWalk(reels: Reel[], options: ReelWalkOptions = {}) {
      the screen four times as long, which means far fewer changes rather than
      a page that flickers between tiles. */
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const turnMs = calm ? holdMs * 4 : holdMs;
+  /* Twice as long as each grid asks for (Jirel 12.12.26: the reels changed
+     too quickly), four times for a calm reader. */
+  const turnMs = calm ? holdMs * 4 : holdMs * 2;
   const hoverable = window.matchMedia('(hover: hover)').matches;
+  /* On a computer a reel plays only while most of it shows: a clip cut off
+     at the edge of the window and still running is what made the page feel
+     busy (Jirel 12.12.26). Phones keep each grid's own measure. */
+  const need = hoverable ? Math.max(threshold, 0.75) : threshold;
   const marked = (reel: Reel) => reel.card ?? reel.tile;
 
   const onScreen = new Set<Reel>();
@@ -145,8 +153,26 @@ export function startReelWalk(reels: Reel[], options: ReelWalkOptions = {}) {
     timer = window.setTimeout(advance, ms);
   };
 
+  /* This walk's place on the page-wide floor (lib/onevideo.ts): another
+     grid, or a film, may hold it, and then this walk waits its turn. */
+  const owner = {
+    yield: () => {
+      const had = current;
+      current = null;
+      if (had) halt(had);
+      hold(turnMs);
+    },
+  };
+
   const show = (reel: Reel | null) => {
     if (current && current !== reel) halt(current);
+    if (reel && !claim(owner, reel.video, { force: hovered === reel })) {
+      // Someone else is playing where the reader is looking; try again at
+      // the next turn, or as soon as the floor comes free.
+      current = null;
+      hold(turnMs);
+      return;
+    }
     current = reel;
     if (!reel) {
       // Nothing in view to play — look again shortly rather than stopping,
@@ -255,7 +281,15 @@ export function startReelWalk(reels: Reel[], options: ReelWalkOptions = {}) {
     for (const entry of entries) {
       const reel = byTile.get(entry.target);
       if (!reel) continue;
-      if (entry.isIntersecting) onScreen.add(reel);
+      // How much shows, not merely whether any of it does: isIntersecting
+      // stays true for a tile that has scrolled nine-tenths away.
+      // Measured against as much of the tile as the window could hold, so a
+      // tile taller than the window still counts once it fills it.
+      const box = entry.boundingClientRect;
+      const view = entry.rootBounds ?? { width: window.innerWidth, height: window.innerHeight };
+      const full = Math.min(box.width, view.width) * Math.min(box.height, view.height);
+      const shown = full > 0 ? (entry.intersectionRect.width * entry.intersectionRect.height) / full : 0;
+      if (entry.isIntersecting && shown >= need - 0.001) onScreen.add(reel);
       else {
         onScreen.delete(reel);
         if (current === reel) current = null;
@@ -268,7 +302,7 @@ export function startReelWalk(reels: Reel[], options: ReelWalkOptions = {}) {
     if (!current && !hovered) {
       advance();
     }
-  }, { threshold });
+  }, { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.9, 1] });
   reels.forEach((reel) => io.observe(reel.tile));
 
   const pin = (reel: Reel) => {
@@ -349,6 +383,10 @@ export function startReelWalk(reels: Reel[], options: ReelWalkOptions = {}) {
       }
     });
   }
+
+  whenFree(() => {
+    if (!current && !hovered) advance();
+  });
 
   advance();
 
