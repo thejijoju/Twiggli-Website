@@ -518,6 +518,7 @@ const confirmVoucherBuyer = async (piId) => {
       ref: m.ref ?? '', amount: pi.amount / 100, buyer: to, buyerName: m.buyer_name ?? '',
       recipient: m.recipient ?? '', recipientEmail: m.recipient_email ?? '', deliverTo: m.deliver_to ?? 'buyer',
       host: m.host ?? '', hostSlug: m.host_slug ?? '', message: m.message ?? '', lang: m.lang ?? '',
+      workshop: m.workshop ?? '', people: Number(m.people) || 1,
       pdfSent: false, buyerConfirmedAt: FieldValue.serverTimestamp(),
     });
   } catch { return; } // already confirmed
@@ -4378,7 +4379,7 @@ const listingOptions = (list) => (Array.isArray(list) ? list : []).slice(0, 8).m
   return { label: text(o?.label, 60), price: Number.isFinite(price) && price > 0 && price <= 20000 ? price : null, min: size(o?.min), max: size(o?.max) };
 }).filter((o) => o.label && o.price);
 
-export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 5, cors: false }, async (req, res) => {
+export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 5, cors: false }, async (req, res) => {
   if (!allow(req, res)) return;
   const email = await caller(req);
   if (!email) return res.status(401).json({ error: 'Not signed in' });
@@ -4500,7 +4501,24 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
         ? (balance <= 0 ? 'redeemed' : expired ? 'expired' : heldC ? 'held' : usedEur ? 'partly' : 'open')
         : (heldC ? 'held' : 'redeemed');
       const at = v.createdAt?.toDate?.() ?? null;
+      // Who it is for and who bought it, first name and initial only, plus
+      // the workshop and places (Jirel 12.12.26: hosts track their vouchers).
+      let who = null;
+      if (mine && v.paymentIntent) {
+        try {
+          const oref = getFirestore().doc(`vouchers/${v.paymentIntent}`);
+          let o = (await oref.get()).data() ?? null;
+          if (o && !o.workshop) {
+            // Sold before 12.12.26: the workshop and places are on the Stripe payment.
+            const f = await voucherIntent(String(v.paymentIntent)).catch(() => null);
+            const md = f?.pi?.metadata ?? null;
+            if (md) { o = { ...o, workshop: md.workshop ?? '', people: Number(md.people) || 1 }; await oref.update({ workshop: o.workshop, people: o.people }).catch(() => {}); }
+          }
+          if (o) who = { forName: shortName(o.recipient), buyer: shortName(o.buyerName), workshop: text(o.workshop, 120), people: Number(o.people) || 0 };
+        } catch { /* no names then */ }
+      }
       items.push({
+        ...(who ?? {}),
         code: String(v.last4 ?? '').toUpperCase(), bought: at ? isoDay(at) : '', general: !mine,
         amount: mine ? Number(v.amount ?? 0) : null, balance: mine ? balance : null,
         held: heldC / 100, used: usedEur, usedAt: used.length ? isoDay(new Date(Math.max(...used.map((r) => r.at ?? 0)))) : '',

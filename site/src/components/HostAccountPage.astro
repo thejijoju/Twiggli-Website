@@ -828,16 +828,13 @@ const fields = [
             <ul class="hd-pay-list" data-hs-paid-list></ul>
             <p class="hd-set-sub" data-hs-paid-empty>{L('Noch keine Zahlungen. Sobald jemand bucht, siehst du es hier.', 'No payments yet. You’ll see them here as soon as someone books.', 'Aucun paiement pour l’instant. Tu les verras ici dès qu’une personne réserve.')}</p>
           </div>
-          {/* Sold vouchers (Jirel 25.11.26), without names: the code's last 4 characters identify them. */}
+          {/* Sold vouchers (Jirel 25.11.26); first names and initials since 12.12.26. */}
           <div class="vl" data-vl hidden>
             <p class="pc-lab">{L('Verkaufte Gutscheine', 'Vouchers sold', 'Bons vendus')}</p>
             <div class="pc-card">
               <div class="vl-sum" data-vl-sum></div>
               <ul class="vl-list" data-vl-list></ul>
-              <details class="vc-how">
-                <summary>{L('Warum keine Namen?', 'Why no names?', 'Pourquoi pas de noms ?')} <span aria-hidden="true">ⓘ</span></summary>
-                <p class="vl-note">{L('Aus Datenschutzgründen zeigen wir keine Namen oder E-Mails der Käufer:innen. Du erkennst einen Gutschein an den letzten 4 Zeichen seines Codes.', 'For data protection we don’t show buyers’ names or emails. You recognise a voucher by the last 4 characters of its code.', 'Pour la protection des données, nous n’affichons ni noms ni e-mails des acheteurs. Tu reconnais un bon aux 4 derniers caractères de son code.')}</p>
-              </details>
+              <p class="vl-note">{L('Gutscheine gelten 3 Jahre. Du erkennst sie an den letzten 4 Zeichen des Codes und am Vornamen; den ganzen Code kennt nur die beschenkte Person.', 'Vouchers are valid for 3 years. You recognise them by the last 4 characters of the code and the first name; only the person it is for knows the whole code.', 'Les bons sont valables 3 ans. Tu les reconnais aux 4 derniers caractères du code et au prénom ; seule la personne qui le reçoit connaît le code entier.')}</p>
             </div>
           </div>
         </div>
@@ -6619,8 +6616,8 @@ const fields = [
       $('[data-vc-no]').addEventListener('click', () => void vcSet(false));
       $('[data-vc-toggle]').addEventListener('click', () => void vcSet($('[data-vc-toggle]').getAttribute('aria-checked') !== 'true'));
       root.querySelectorAll<HTMLElement>('[data-hs-tab="pay"], [data-ha-go="settings"]').forEach((x) => x.addEventListener('click', () => void vcLoad()));
-      // ── Vouchers sold for this host (no names: GDPR, Jirel 25.11.26). ──
-      type VL = { code: string; bought: string; general: boolean; amount: number | null; balance: number | null; held: number; used: number; usedAt: string; validUntil: string; status: string };
+      // ── Vouchers sold for this host: first names and initials only (Jirel 12.12.26). ──
+      type VL = { code: string; bought: string; general: boolean; amount: number | null; balance: number | null; held: number; used: number; usedAt: string; validUntil: string; status: string; forName?: string; buyer?: string; workshop?: string; people?: number };
       const vlDate = (d: string) => { if (!d) return ''; try { return new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: '2-digit' }).format(new Date(`${d}T12:00:00`)); } catch { return d; } };
       const vlEur = (n: number) => `${(Math.round(n * 100) / 100).toLocaleString(locale, { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })} €`;
       const vlPaint = (items: VL[]) => {
@@ -6650,12 +6647,19 @@ const fields = [
           const t1 = document.createElement('b');
           t1.textContent = `•••• ${x.code}${x.general ? ` · ${TL('Allgemeiner Gutschein', 'General voucher', 'Bon général')}` : ` · ${vlEur(x.amount ?? 0)}`}`;
           const t2 = document.createElement('span');
+          // Runs out within three months: said first, so it is seen in time.
+          const soon = !x.general && !!x.validUntil && ['open', 'held', 'partly'].includes(x.status) && new Date(`${x.validUntil}T12:00:00`).getTime() - Date.now() < 92 * 86400000;
           const bits = [
+            soon ? TL(`⚠️ läuft ab am ${vlDate(x.validUntil)}`, `⚠️ runs out on ${vlDate(x.validUntil)}`, `⚠️ expire le ${vlDate(x.validUntil)}`) : '',
+            x.forName ? TL(`für ${x.forName}`, `for ${x.forName}`, `pour ${x.forName}`) : '',
+            x.buyer ? TL(`gekauft von ${x.buyer}`, `bought by ${x.buyer}`, `acheté par ${x.buyer}`) : '',
+            x.workshop ? x.workshop : '',
+            x.people ? TL(`${x.people} ${x.people === 1 ? 'Platz' : 'Plätze'}`, `${x.people} ${x.people === 1 ? 'spot' : 'spots'}`, `${x.people} ${x.people === 1 ? 'place' : 'places'}`) : '',
             x.bought && !x.general ? TL(`gekauft ${vlDate(x.bought)}`, `bought ${vlDate(x.bought)}`, `acheté le ${vlDate(x.bought)}`) : '',
             x.used ? TL(`${vlEur(x.used)} eingelöst ${vlDate(x.usedAt)}`, `${vlEur(x.used)} redeemed ${vlDate(x.usedAt)}`, `${vlEur(x.used)} utilisés le ${vlDate(x.usedAt)}`) : '',
             x.held ? TL(`${vlEur(x.held)} reserviert`, `${vlEur(x.held)} held`, `${vlEur(x.held)} réservés`) : '',
             x.status === 'partly' && x.balance ? TL(`${vlEur(x.balance)} übrig`, `${vlEur(x.balance)} left`, `${vlEur(x.balance)} restants`) : '',
-            !x.general && x.validUntil && x.status !== 'redeemed' ? TL(`gültig bis ${vlDate(x.validUntil)}`, `valid until ${vlDate(x.validUntil)}`, `valable jusqu’au ${vlDate(x.validUntil)}`) : '',
+            !soon && !x.general && x.validUntil && x.status !== 'redeemed' ? TL(`gültig bis ${vlDate(x.validUntil)}`, `valid until ${vlDate(x.validUntil)}`, `valable jusqu’au ${vlDate(x.validUntil)}`) : '',
           ].filter(Boolean);
           t2.textContent = bits.join(' · ');
           tx.append(t1, t2);
@@ -6667,7 +6671,7 @@ const fields = [
         if (calDemo || DEMO) {
           vlPaint([
             { code: 'B8HR', bought: '2026-11-17', general: false, amount: 65, balance: 65, held: 52, used: 0, usedAt: '', validUntil: '2029-12-31', status: 'held' },
-            { code: 'TPXZ', bought: '2026-11-18', general: false, amount: 120, balance: 120, held: 0, used: 0, usedAt: '', validUntil: '2029-12-31', status: 'open' },
+            { code: 'TPXZ', bought: '2026-11-18', general: false, amount: 120, balance: 120, held: 0, used: 0, usedAt: '', validUntil: '2029-12-31', status: 'open', forName: 'Hasi', buyer: 'Lena S.', workshop: 'Griechischer Kochkurs', people: 2 },
             { code: 'HVZF', bought: '2026-11-23', general: false, amount: 45, balance: 0, held: 0, used: 45, usedAt: '2026-11-24', validUntil: '2029-12-31', status: 'redeemed' },
             { code: '7AMT', bought: '', general: true, amount: null, balance: null, held: 0, used: 60, usedAt: '2026-11-22', validUntil: '', status: 'redeemed' },
           ]);
