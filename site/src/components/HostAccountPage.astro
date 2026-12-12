@@ -787,6 +787,8 @@ const fields = [
               <label>{L('Name oder Firma', 'Name or business', 'Nom ou entreprise')}<input data-st-bill-name maxlength="120" autocomplete="organization"></label>
               <label>{L('Adresse', 'Address', 'Adresse')}<input data-st-bill-addr maxlength="240" autocomplete="street-address" placeholder={L('Straße Nr., PLZ Ort', 'Street no., postcode city', 'Rue n°, code postal ville')}></label>
               <label>{L('Steuernummer oder USt-IdNr. (optional)', 'Tax or VAT number (optional)', 'Numéro fiscal ou de TVA (facultatif)')}<input data-st-bill-tax maxlength="40"></label>
+              {/* For the sales list in each statement (Jirel 12.12.26, Aurélie's VAT). */}
+              <label>{L('Dein Umsatzsteuersatz', 'Your VAT rate', 'Ton taux de TVA')}<select data-st-bill-vat><option value="">{L('nicht angegeben', 'not set', 'non indiqué')}</option><option value="19">19 %</option><option value="7">7 %</option><option value="0">{L('0 % (Kleinunternehmer)', '0% (small business)', '0 % (franchise en base)')}</option></select></label>
               <button type="button" class="pc-btn" data-st-bill-save>{L('Speichern', 'Save', 'Enregistrer')}</button> <span class="st-bill-note" data-st-bill-note></span>
             </details>
           </div>
@@ -4505,13 +4507,14 @@ const fields = [
       };
       // Billing details for the invoices (hostStatement billing / billingSave).
       const billBox = $<HTMLDetailsElement>('[data-st-bill]');
-      const billIn = { name: $<HTMLInputElement>('[data-st-bill-name]'), addr: $<HTMLInputElement>('[data-st-bill-addr]'), taxNo: $<HTMLInputElement>('[data-st-bill-tax]') };
+      const billIn = { name: $<HTMLInputElement>('[data-st-bill-name]'), addr: $<HTMLInputElement>('[data-st-bill-addr]'), taxNo: $<HTMLInputElement>('[data-st-bill-tax]'), vat: $<HTMLSelectElement>('[data-st-bill-vat]') };
       const billNote = $('[data-st-bill-note]');
       const loadBilling = async () => {
         if (DEMO || !slug) return;
         try {
-          const b = await api('hostStatement', { slug, action: 'billing' }) as { name?: string; addr?: string; taxNo?: string; own?: boolean };
+          const b = await api('hostStatement', { slug, action: 'billing' }) as { name?: string; addr?: string; taxNo?: string; vatRate?: number | null; own?: boolean };
           billIn.name.value = b.name ?? ''; billIn.addr.value = b.addr ?? ''; billIn.taxNo.value = b.taxNo ?? '';
+          billIn.vat.value = b.vatRate == null ? '' : String(b.vatRate);
           $('[data-st-bill-sum]').textContent = b.own ? `· ${b.name}` : TL('· bitte prüfen', '· please check', '· à vérifier');
           if (!b.own) billBox.open = true;
         } catch (err) { console.warn('billing', err); }
@@ -4520,7 +4523,7 @@ const fields = [
         if (!billIn.name.value.trim() || !billIn.addr.value.trim()) { billNote.textContent = TL('Bitte Name und Adresse ausfüllen.', 'Please fill in name and address.', 'Merci de remplir le nom et l’adresse.'); return; }
         billNote.textContent = '…';
         try {
-          await api('hostStatement', { slug, action: 'billingSave', name: billIn.name.value.trim(), addr: billIn.addr.value.trim(), taxNo: billIn.taxNo.value.trim() });
+          await api('hostStatement', { slug, action: 'billingSave', name: billIn.name.value.trim(), addr: billIn.addr.value.trim(), taxNo: billIn.taxNo.value.trim(), vatRate: billIn.vat.value });
           billNote.textContent = TL('Gespeichert ✓', 'Saved ✓', 'Enregistré ✓');
           $('[data-st-bill-sum]').textContent = `· ${billIn.name.value.trim()}`;
         } catch (err) { billNote.textContent = String((err as Error).message); }
@@ -9661,7 +9664,7 @@ const fields = [
   .st-bill { margin-top: 14px; border-top: 1px solid #f0eef4; padding-top: 10px; font-size: .9rem; }
   .st-bill summary { cursor: pointer; font-weight: 600; } .st-bill summary span { font-weight: 400; color: #8a8496; }
   .st-bill label { display: block; margin: 10px 0 0; color: #4a4558; font-size: .84rem; }
-  .st-bill input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 11px; border: 1px solid #ddd6ea; border-radius: 10px; font: inherit; }
+  .st-bill input, .st-bill select { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 9px 11px; border: 1px solid #ddd6ea; border-radius: 10px; font: inherit; }
   .st-bill .pc-btn { margin-top: 12px; } .st-bill-note { font-size: .84rem; color: #6b6478; }
   .er { max-width: 820px; margin: 0 auto; }
   .er-nav { display: flex; align-items: flex-end; gap: 4px; border-bottom: 1px solid rgba(31, 26, 46, .08); margin-bottom: 22px; overflow-x: auto; scrollbar-width: none; }

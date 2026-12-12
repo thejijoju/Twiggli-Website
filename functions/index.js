@@ -2410,10 +2410,48 @@ const INV = {
 /** The host's billing details: what they set, else the page name and the studio address. */
 const hostBilling = async (slug, who = null) => {
   const own = (await getFirestore().doc(`hostBilling/${slug}`).get().catch(() => null))?.data() ?? null;
-  if (own?.name && own?.addr) return { ...own, own: true };
+  const vatRate = VAT_RATES.includes(Number(own?.vatRate)) ? Number(own.vatRate) : null;
+  if (own?.name && own?.addr) return { ...own, vatRate, own: true };
   let addr = '';
   try { const st = await studioOf(slug); if (st?.street) addr = [st.street, [st.zip, 'Berlin'].filter(Boolean).join(' ')].filter(Boolean).join(', '); } catch { /* none */ }
-  return { name: own?.name || st_name(who, slug), addr: own?.addr || addr, taxNo: own?.taxNo || '', own: false };
+  return { name: own?.name || st_name(who, slug), addr: own?.addr || addr, taxNo: own?.taxNo || '', vatRate, own: false };
+};
+/** The VAT rates a host can declare for the sales list (0 = Kleinunternehmer). */
+const VAT_RATES = [0, 7, 19];
+// Every sale of the month one by one, before commission (Jirel 12.12.26, as
+// Aurélie asked on 08.12: "un justificatif comptable qui récapitule toutes les
+// ventes avant commission … date, produit vendu, montant TTC, ma TVA de 19%,
+// la commission à part"), so a host does not have to write an invoice per
+// ticket. The host's own VAT is worked out of the gross price at the rate
+// they set under Einstellungen → Zahlungen → Rechnungsdaten.
+const SALES = {
+  de: { title: 'Verkäufe im Einzelnen', intro: 'Alle Verkäufe des Monats vor Abzug der Provision, einzeln. Als Beleg für deine Buchhaltung und Umsatzsteuer.', cols: ['Datum', 'Verkauft', 'Brutto', 'USt', 'Netto', 'Provision Twiggli'], vat: (r) => `USt ${r} %`, none: 'Deinen Umsatzsteuersatz kannst du in deinem Konto unter Einstellungen → Zahlungen → Rechnungsdaten angeben, dann steht die USt hier mit drin.', small: 'Kleinunternehmer: keine Umsatzsteuer ausgewiesen.', voucher: 'Gutschein eingelöst', tot: 'Summe' },
+  en: { title: 'Sales one by one', intro: 'Every sale of the month before commission, one by one. As a record for your bookkeeping and VAT.', cols: ['Date', 'Sold', 'Gross', 'VAT', 'Net', 'Twiggli commission'], vat: (r) => `VAT ${r}%`, none: 'Set your VAT rate in your account under Settings → Payment → Billing details, and the VAT shows here too.', small: 'Small business: no VAT shown.', voucher: 'voucher redeemed', tot: 'Total' },
+  fr: { title: 'Ventes une par une', intro: 'Toutes les ventes du mois avant commission, une par une. Comme justificatif pour ta comptabilité et ta TVA.', cols: ['Date', 'Produit vendu', 'Montant TTC', 'TVA', 'Montant HT', 'Commission Twiggli'], vat: (r) => `TVA ${r} %`, none: 'Indique ton taux de TVA dans ton compte, sous Réglages → Paiement → Coordonnées de facturation, et la TVA apparaîtra ici.', small: 'Franchise en base : pas de TVA indiquée.', voucher: 'bon cadeau utilisé', tot: 'Total' },
+};
+const salesBlock = (lang, lines, bill) => {
+  if (!lines.length) return '';
+  const S = SALES[lang] ?? SALES.de; const T = STMT[lang] ?? STMT.de;
+  const eur = (c) => (c / 100).toLocaleString(T.loc, { style: 'currency', currency: 'EUR' });
+  const rate = VAT_RATES.includes(bill?.vatRate) ? bill.vatRate : null;
+  const vatOf = (c) => (rate ? Math.round((c * rate) / (100 + rate)) : 0);
+  const showVat = rate !== null && rate > 0;
+  const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(T.loc, { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+  const th = 'padding:6px 4px;border-bottom:1px solid #24272e;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#6b6478;font-weight:400';
+  const td = 'padding:7px 4px;border-bottom:1px solid #eeeaf4;font-size:12px;vertical-align:top';
+  const head = [S.cols[0], S.cols[1], S.cols[2], ...(showVat ? [S.vat(rate), S.cols[4]] : []), S.cols[5]];
+  const row = (l) => {
+    const what = `${esc(l.what)}${l.people > 1 ? ` × ${l.people}` : ''}${l.how?.startsWith('voucher') ? ` <span style="color:#8a8496">(${S.voucher})</span>` : ''}`;
+    const v = vatOf(l.paid);
+    return `<tr><td style="${td};white-space:nowrap">${esc(day(l.day))}</td><td style="${td}">${what}</td><td align="right" style="${td};white-space:nowrap">${eur(l.paid)}</td>${showVat ? `<td align="right" style="${td};white-space:nowrap">${eur(v)}</td><td align="right" style="${td};white-space:nowrap">${eur(l.paid - v)}</td>` : ''}<td align="right" style="${td};white-space:nowrap">${eur(l.fee)}</td></tr>`;
+  };
+  const sum = (f) => lines.reduce((n, l) => n + f(l), 0);
+  const tot = 'padding:8px 4px;font-size:12px;font-weight:600;border-top:1px solid #24272e';
+  const totals = `<tr><td style="${tot}" colspan="2">${S.tot}</td><td align="right" style="${tot};white-space:nowrap">${eur(sum((l) => l.paid))}</td>${showVat ? `<td align="right" style="${tot};white-space:nowrap">${eur(sum((l) => vatOf(l.paid)))}</td><td align="right" style="${tot};white-space:nowrap">${eur(sum((l) => l.paid - vatOf(l.paid)))}</td>` : ''}<td align="right" style="${tot};white-space:nowrap">${eur(sum((l) => l.fee))}</td></tr>`;
+  const note = rate === null ? S.none : rate === 0 ? S.small : '';
+  return `<div style="margin:26px 0 10px;color:#24272e"><div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a8496;margin-bottom:4px">${S.title}</div><div style="font-size:12px;color:#6b6478;margin-bottom:8px">${S.intro}</div>
+<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>${head.map((h, i) => `<th align="${i < 2 ? 'left' : 'right'}" style="${th}">${esc(h)}</th>`).join('')}</tr>${lines.map(row).join('')}${totals}</table>
+${note ? `<div style="font-size:11px;color:#8a8496;margin-top:8px">${note}</div>` : ''}</div>`;
 };
 const st_name = (who, slug) => who?.name || slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 /** The invoice block (inline styles: email and PDF alike). */
@@ -2521,7 +2559,7 @@ const statementMail = (slug, ym, lines, who, lang, bill = null) => {
   const sum = (k) => lines.reduce((n, l) => n + (l[k] || 0), 0);
   const no = `TW-${ym.replace('-', '')}-${slug.toUpperCase().slice(0, 12)}`;
   const intro = { de: `deine Abrechnung für ${esc(month)} ist da. Du findest sie jederzeit auch in deinem Konto unter <i>Einstellungen → Zahlungen</i>, als PDF für deine Steuer.`, en: `your statement for ${esc(month)} is here. You'll also find it any time in your account under <i>Settings → Payment</i>, as a PDF for your taxes.`, fr: `ton relevé de ${esc(month)} est là. Tu le retrouves à tout moment dans ton compte, sous <i>Réglages → Paiement</i>, en PDF pour tes impôts.` }[lang] ?? '';
-  const html = `<div style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.6;color:#24272e;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="40" height="40" style="border-radius:10px"><p>${T.hi} ${esc(who?.firstName || '')},</p><p>${intro}</p>${reportBody(lines, T, R, { de: 'im ', en: 'in ', fr: 'en ' }[lang] + month)}${invoiceBlock(lang, lines, bill, no, month)}<p>${T.q}</p><p>${T.bye} 💛<br>${T.sig}</p>${legalLines(T, no)}</div>`;
+  const html = `<div style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.6;color:#24272e;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="40" height="40" style="border-radius:10px"><p>${T.hi} ${esc(who?.firstName || '')},</p><p>${intro}</p>${reportBody(lines, T, R, { de: 'im ', en: 'in ', fr: 'en ' }[lang] + month)}${salesBlock(lang, lines, bill)}${invoiceBlock(lang, lines, bill, no, month)}<p>${T.q}</p><p>${T.bye} 💛<br>${T.sig}</p>${legalLines(T, no)}</div>`;
   return { subject: T.subj(month), html, no, total: sum('paid'), fee: sum('fee') };
 };
 // The host's own reports in the dashboard (Jirel 29.11.26, as Airbnb's
@@ -2535,7 +2573,7 @@ const reportDoc = (slug, title, sub, lines, who, lang, byMonth, period = '', bil
 <div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:10px"><img src="${SITE}/img/logo.png" width="36" height="36" style="border-radius:9px" alt=""><span style="font-size:18px;font-weight:500">Twiggli</span></div><button class="noprint" onclick="print()" style="background:#fff;color:#6a3eec;border:1px solid #6a3eec;border-radius:999px;padding:8px 18px;font:inherit;font-size:13px;cursor:pointer">PDF ⬇</button></div>
 <h1>${esc(title)}</h1><div style="color:#6b6478;font-size:14px">${esc(sub)} · ${esc(who?.name || who?.firstName || slug)}</div>
 ${reportBody(lines, T, R, when, byMonth ? { byMonth } : {})}
-${byMonth || !lines.length ? '' : invoiceBlock(lang, lines, bill, no, title)}
+${byMonth || !lines.length ? '' : salesBlock(lang, lines, bill) + invoiceBlock(lang, lines, bill, no, title)}
 ${legalLines(T, no)}
 </body></html>`;
 };
@@ -2565,7 +2603,8 @@ export const hostStatement = onRequest({ region: 'europe-west3', maxInstances: 5
   // Billing details for the invoices (Jirel 07.12.26).
   if (action === 'billing') return res.status(200).json(await hostBilling(slug, who));
   if (action === 'billingSave') {
-    const b = { name: text(req.body?.name, 120), addr: text(req.body?.addr, 240), taxNo: text(req.body?.taxNo, 40), at: Date.now(), by: email };
+    const rate = req.body?.vatRate === '' || req.body?.vatRate == null ? null : Number(req.body.vatRate);
+    const b = { name: text(req.body?.name, 120), addr: text(req.body?.addr, 240), taxNo: text(req.body?.taxNo, 40), vatRate: VAT_RATES.includes(rate) ? rate : null, at: Date.now(), by: email };
     if (!b.name || !b.addr) return res.status(400).json({ error: 'name and address' });
     await getFirestore().doc(`hostBilling/${slug}`).set(b);
     return res.status(200).json({ ...b, own: true });
