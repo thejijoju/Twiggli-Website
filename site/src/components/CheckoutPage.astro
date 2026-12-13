@@ -423,7 +423,8 @@ const config = {
       window.scrollTo({ top: 0 });
     };
     const noteInbox = (o: Order) => {
-      const h = o.slug ? hosts[o.slug] : null;
+      // The class that was bought (?w=…), not the host's headline workshop.
+      const h = o.slug ? (o.slug === slug && host ? host : hosts[o.slug] ?? null) : null;
       let cameFrom = 'unknown';
       try { cameFrom = sessionStorage.getItem('twiggli-came-from') || 'unknown'; } catch { /* blocked */ }
       const fields: Record<string, string> = {
