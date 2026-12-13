@@ -33,7 +33,6 @@ export const hostLang: Record<string, 'de' | 'en' | 'fr'> = {
   'olivia': 'en',
   'sina': 'de',
   'karen-rose': 'de',
-  'drawingwalks': 'en',
   'violaine': 'en',
   'tania': 'de',
   'simone': 'de',

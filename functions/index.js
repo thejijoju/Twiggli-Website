@@ -1109,7 +1109,7 @@ export const formRequest = onRequest(
 
 /** Hosts who have left Twiggli (site/src/data/hosts/archived.ts): their
  *  requests go to Jirel only. */
-const ARCHIVED_HOSTS = new Set(['sabine', 'celia', 'mampe', 'dirt', 'munio', 'loam', 'tufttuft']);
+const ARCHIVED_HOSTS = new Set(['sabine', 'celia', 'mampe', 'dirt', 'munio', 'loam', 'tufttuft', 'drawingwalks']);
 
 /** "New booking request": the request goes straight to the host the moment
  *  the guest sends it (Jirel, 09.11.26), in the designed layout of the
@@ -2788,6 +2788,7 @@ const crmRows = async () => {
   }
   const out = [];
   for (const [key, x] of rows) {
+    if (x.slugs.some((s) => ARCHIVED_HOSTS.has(s))) continue; // hosts who left Twiggli drop out of the CRM
     const ms = [...(x.email ? members.filter((d) => d.id.toLowerCase() === x.email) : []), ...x.slugs.flatMap((s) => bySlug[s] ?? [])];
     const login = Math.max(0, ...ms.map((d) => signedIn.get(d.id.toLowerCase()) ?? 0), signedIn.get(x.email) ?? 0);
     const stripe = ms.some((d) => d.data().stripe?.chargesEnabled);

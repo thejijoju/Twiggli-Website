@@ -212,7 +212,6 @@ const facets: Record<string, Pick<Host, 'activity' | 'alsoIn' | 'groupRange' | '
   // PLACEHOLDER group range — Acuity carries no class size for these.
   simone:       { activity: 'craft',       groupRange: [3, 6],    hourRange: [4, 6] },
   tania:        { activity: 'ceramics',    groupRange: [1, 8],    hourRange: [3, 3] },
-  drawingwalks: { activity: 'art',         groupRange: [1, 15],   hourRange: [2.75, 2.75] },
   // One on a private wheel session up to six in a group class; the glazing
   // class runs 2 h, the wheel and handbuilding ones 2.5.
   violaine:     { activity: 'ceramics',    groupRange: [1, 6],    hourRange: [2, 2.5] },
@@ -345,9 +344,6 @@ const hostsCopyWritten: Record<'en' | 'de', HostCopy[]> = {
     { slug: 'evelyn', name: 'Evelyn', specialty: 'Textile printing & mixed craft', studio: 'Tuka Creative Club',
       blurb: 'A safe space where adults can be kids again — mindful, beginner-friendly craft: tote printing and painting, cross-stitch, watercolour, vision board making and glass painting.',
       group: 'Up to 10 in the studio · 4–50 on-site', duration: '1.5–3 h', place: 'Ohma Studio, Friedrichshain / on-site', languages: 'EN · DE · RO · HU', priceNote: 'starting price' },
-    { slug: 'drawingwalks', name: 'Ditte', specialty: 'Urban sketching walks', studio: 'Drawing Walks',
-      blurb: 'A city tour and a drawing workshop at once. Ditte walks a neighbourhood with you, tells its stories, and sets quick, playful sketching exercises along the way — drawing as a way of seeing, which makes you look closer and catch the details you would otherwise pass without noticing. A sketchbook and a handful of materials come with you; you dress for the weather and turn up at the meeting point. Whether you have not drawn since childhood or your sketchbook never leaves your bag, you are welcome.',
-      group: 'Up to 15', duration: '2.75 h', place: 'Meeting points across Berlin', languages: 'EN' },
     { slug: 'violaine', name: 'Violaine', specialty: 'Wheel throwing & handbuilding',
       blurb: 'A ceramic studio in Neukölln teaching since 2018, where a class is three to six people around the wheels with Violaine or Brew. The 2.5-hour beginner session takes you from wedging the clay to throwing bowls and cylinders, and the studio glazes and fires two of your pieces afterwards — ready to collect about six weeks later. Handbuilding and glazing sessions run at the same size, a private wheel class takes one or two, and a four-session course spreads throwing, trimming and glazing across ten hours in a month. Clay, tools and firing are in the price; classes are held in English.',
       group: '3–6', duration: '2–2.5 h', place: 'Treptower Str. 12, Neukölln', languages: 'EN' },
@@ -564,9 +560,6 @@ const hostsCopyWritten: Record<'en' | 'de', HostCopy[]> = {
     { slug: 'evelyn', name: 'Evelyn', specialty: 'Textildruck & Mixed Craft', studio: 'Tuka Creative Club',
       blurb: 'Ein Raum, in dem Erwachsene wieder Kind sein dürfen: Taschendruck, Kreuzstich, Aquarell, Vision Boards gestalten und Glasmalerei.',
       group: 'Bis 10 im Studio · 4–50 vor Ort', duration: '1,5–3 Std.', place: 'Ohma Studio, Friedrichshain / vor Ort', languages: 'EN · DE · RO · HU', priceNote: 'Einstiegspreis' },
-    { slug: 'drawingwalks', name: 'Ditte', specialty: 'Zeichenspaziergänge', studio: 'Drawing Walks',
-      blurb: 'Stadtspaziergang und Zeichenworkshop in einem. Ditte geht mit euch durch ein Viertel, erzählt seine Geschichten und gibt unterwegs kurze, verspielte Zeichenübungen — Zeichnen als Art des Sehens, die dich genauer hinschauen lässt und Details entdecken, an denen du sonst vorbeigehst. Skizzenbuch und Material sind dabei; du ziehst dich wettergerecht an und kommst zum Treffpunkt. Ob du seit der Kindheit nicht gezeichnet hast oder dein Skizzenbuch immer dabei ist — du bist willkommen.',
-      group: 'Bis 15', duration: '2,75 Std.', place: 'Treffpunkte in ganz Berlin', languages: 'EN' },
     { slug: 'violaine', name: 'Violaine', specialty: 'Drehscheibe & Handaufbau',
       blurb: 'Ein Keramikstudio in Neukölln, das seit 2018 unterrichtet — drei bis sechs Leute an den Scheiben, angeleitet von Violaine oder Brew. Die 2,5-stündige Einsteigersession führt vom Schlagen des Tons bis zum Drehen von Schalen und Zylindern; zwei deiner Stücke glasiert und brennt das Studio danach, abholbereit nach etwa sechs Wochen. Handaufbau und Glasieren laufen in gleicher Größe, eine private Drehstunde nimmt ein bis zwei Personen, und ein Vier-Termine-Kurs verteilt Drehen, Abdrehen und Glasieren über zehn Stunden in einem Monat. Ton, Werkzeug und Brand sind inklusive; unterrichtet wird auf Englisch.',
       group: '3–6', duration: '2–2,5 Std.', place: 'Treptower Str. 12, Neukölln', languages: 'EN' },
@@ -993,20 +986,6 @@ const reels: Record<string, { video: string; poster: string }> = {
   // dropped, since a date on a reel goes stale where nobody is watching for
   // it. The poster is the glazed mug two-thirds in: what you leave with.
   tania: { video: '/video/tania.mp4', poster: '/video/tania-poster.jpg' },
-  // Ditte's own, two clips joined: the sketching itself — pads on knees, a
-  // drawing held up against the building it is of, the group working at the
-  // skate park and on the grass, and in the second clip the canal in summer,
-  // a sketchbook mid-line, and everyone sitting drawing — then, for the last
-  // second and a half, the finished ink drawing of a street: the thing you
-  // leave with, as the closing beat the loop lands on. It used to open on
-  // that drawing, held still for 2.4 seconds, which on the carousel — where
-  // a card plays for a moment as you pass — read as a photo. The poster is
-  // a sketchbook mid-line with the street behind it. Audio stripped.
-  // One stretch of her first clip is left out rather than trimmed for
-  // captions: it walks past a wall carrying a political slogan, which is the
-  // street she happened to draw that day but reads as a statement in a
-  // workshop reel.
-  drawingwalks: { video: '/video/drawingwalks.mp4', poster: '/video/drawingwalks-poster.jpg' },
   // Evelyn's own, two clips joined. The montage of her formats runs first —
   // full tables of people embroidering, making vision boards, painting glass,
   // cutting collage — because on the directory the question is what she can
@@ -1564,7 +1543,7 @@ const hostsCopy: Record<Lang, HostCopy[]> = (() => {
  *  whose teachers rotate — is left out and leads with its activity. */
 const firstNames: Record<string, string> = {
   qian: 'Qian', rebeca: 'Rebeca', nicole: 'Nicole', celina: 'Celina', evelyn: 'Evelyn',
-  drawingwalks: 'Ditte', violaine: 'Violaine', tania: 'Tania', simone: 'Simone',
+  violaine: 'Violaine', tania: 'Tania', simone: 'Simone',
   alessia: 'Alessia', sina: 'Sina', celia: 'Cèlia', olivia: 'Olivia',
   nina: 'Nina', helka: 'Helka', jem: 'Jem', maximiliana: 'Maximiliana', pia: 'Pia',
   sarah: 'Sarah', anne: 'Anna', sabine: 'Sabine', angelo: 'Angelo', faye: 'Faye',

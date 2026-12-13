@@ -350,12 +350,6 @@
       "count": 79
     },
     {
-      "slug": "drawingwalks",
-      "url": "https://www.drawingwalks.art/join-a-walk",
-      "status": "ok",
-      "count": 1
-    },
-    {
       "slug": "violaine",
       "url": "https://tothviolaine.com/collections/all/products.json?limit=250",
       "status": "ok",
@@ -731,14 +725,6 @@
       "district": "Wedding",
       "request": true,
       "url": "https://www.rose-williams.com/jewelry-courses/"
-    },
-    {
-      "slug": "drawingwalks",
-      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
-      "title": "Drawing Walk für Gruppen",
-      "titleEn": "Drawing Walk for groups",
-      "request": true,
-      "url": "https://www.drawingwalks.art/group-events-1"
     },
     {
       "slug": "tania",
