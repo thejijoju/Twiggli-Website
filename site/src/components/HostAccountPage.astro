@@ -2499,7 +2499,7 @@ const fields = [
           follower: x(`${who} folgt jetzt deiner Seite`, `${who} now follows your page`, `${who} suit maintenant ta page`),
           confirmed: x(`Deine Buchung für ${w} ist bestätigt`, `Your booking for ${w} is confirmed`, `Ta réservation pour ${w} est confirmée`),
           writeReview: x(`Wie war’s mit ${who} bei ${w}? Schreib eine kurze Bewertung`, `How was it with ${who} at ${w}? Write a short review`, `C’était comment avec ${who} à ${w} ? Écris un petit avis`),
-          expired: x(`Deine Vorab-Zusage für ${who} (${w}) ist abgelaufen`, `Your pre-approval for ${who} (${w}) expired`, `Ta pré-approbation pour ${who} (${w}) a expiré`),
+          expired: x(`Deine Einladung zum Buchen für ${who} (${w}) ist abgelaufen`, `Your invitation to book for ${who} (${w}) expired`, `Ton invitation à réserver pour ${who} (${w}) a expiré`),
           cancelled: x(`${who} hat ${w} storniert`, `${who} cancelled ${w}`, `${who} a annulé ${w}`),
           reminder: x(`Morgen: ${w}`, `Tomorrow: ${w}`, `Demain : ${w}`),
           voucher: x(`Gutschein für ${w} gekauft`, `Voucher bought for ${w}`, `Bon cadeau acheté pour ${w}`),
@@ -3415,6 +3415,11 @@ const fields = [
 
       // ── Messages and Today: the requests for this host (functions hostInbox) ──
       type Req = { id: string; subject: string; fields: Record<string, string>; status: string; thread: { action: string; when?: string; message?: string; at: number; prepay?: boolean; total?: number }[]; createdAt: number; pre?: { total: number; until: number; booking?: string; invoice?: boolean }; quote?: { total: number; n?: number; unit?: number; fee?: number } };
+      /** A group or company request (functions isGroupReq): 7 days to pay instead of 48 hours, or by invoice (Jirel 14.12.26). */
+      const isGroupR = (r: Req) => /group|gruppe|groupe|christmas|weihnacht|team/i.test(String(r.subject ?? ''));
+      const payWindow = (r: Req) => (isGroupR(r) ? TL('7 Tage', '7 days', '7 jours') : TL('48 Stunden', '48 hours', '48 heures'));
+      /** "Zum Buchen einladen" (Jirel 14.12.26): accepting a request nobody has paid for yet. */
+      const inviteTxt = () => TL('Zum Buchen einladen', 'Invite to book', 'Inviter à réserver');
       /** The thread to open in Messages (from the Calendar, the Overview or after an answer). */
       let msgFocus = '';
       let reqs: Req[] = [];
@@ -3437,16 +3442,16 @@ const fields = [
       };
       const statusText: Record<string, string> = { pending: t.stPending, accepted: t.stAccepted, declined: t.stDeclined, suggested: t.stSuggested, offered: t.stSuggested, closed: TL('Von Twiggli geklärt', 'Settled by Twiggli', 'Réglée par Twiggli'), cancelled: TL('Gast hat abgesagt', 'Guest cancelled', 'Annulée par la personne') };
       // A confirmed request is not paid unless a card or voucher hold was taken with it (Diana 24.11.26).
-      // Pre-approved (Jirel 24.11.26): the guest has a payment link for 48 hours; paid, or lapsed.
+      // Pre-approved (Jirel 24.11.26): the guest has a payment link for 48 hours (a group 7 days); paid, or lapsed.
       const stOf = (r: Req) => {
         if (r.status === 'preapproved') {
           const u = r.pre?.until ? new Date(r.pre.until).toLocaleString(document.documentElement.lang === 'de' ? 'de-DE' : document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-          return TL(`Vorab zugesagt · wartet auf Zahlung${u ? ` bis ${u}` : ''}`, `Pre-approved · waiting for payment${u ? ` until ${u}` : ''}`, `Pré-acceptée · en attente du paiement${u ? ` jusqu’à ${u}` : ''}`);
+          return TL(`Zum Buchen eingeladen · wartet auf Zahlung${u ? ` bis ${u}` : ''}`, `Invited to book · waiting for payment${u ? ` until ${u}` : ''}`, `Invitation à réserver envoyée · en attente du paiement${u ? ` jusqu’à ${u}` : ''}`);
         }
         if (r.status === 'paid') return TL('Bezahlt', 'Paid', 'Payé');
         // A group that chose to pay by invoice (Jirel 11.12.26): booked, Twiggli invoices and pays the host by bank.
         if (r.status === 'accepted' && r.pre?.invoice) return TL('Gebucht · zahlt auf Rechnung an Twiggli', 'Booked · paying Twiggli by invoice', 'Réservé · paie Twiggli sur facture');
-        if (r.status === 'expired') return TL('Zusage verfallen · nicht bezahlt', 'Pre-approval lapsed · not paid', 'Pré-acceptation expirée · non payée');
+        if (r.status === 'expired') return TL('Einladung verfallen · nicht bezahlt', 'Invitation lapsed · not paid', 'Invitation expirée · non payée');
         return r.status === 'accepted' && !(r as { hold?: unknown }).hold
           ? TL('Zugesagt · noch nicht bezahlt', 'Confirmed · not paid yet', 'Confirmée · pas encore payée')
           : statusText[r.status] ?? '';
@@ -3696,7 +3701,7 @@ const fields = [
             el('span', 'hd-req-n', [n === 1 ? t.ib.guest1 : say(t.ib.guests, { n: String(n) }), r.fields.Time, r.fields.Workshop].filter(Boolean).join(' · ')));
           // Accept or decline right here (Jirel 23.11.26): the same popups as in Messages.
           const acts = el('span', 'hd-req-acts');
-          const yes = el('button', 'hd-req-yes', (r as { hold?: unknown }).hold ? TL('Annehmen', 'Accept', 'Accepter') : TL('Vorab zusagen', 'Pre-approve', 'Pré-accepter')) as HTMLButtonElement; yes.type = 'button';
+          const yes = el('button', 'hd-req-yes', (r as { hold?: unknown }).hold ? TL('Annehmen', 'Accept', 'Accepter') : inviteTxt()) as HTMLButtonElement; yes.type = 'button';
           const no = el('button', 'hd-req-no', TL('Ablehnen', 'Decline', 'Refuser')) as HTMLButtonElement; no.type = 'button';
           yes.addEventListener('click', (ev) => { ev.stopPropagation(); openReq(r, 'accept'); });
           no.addEventListener('click', (ev) => { ev.stopPropagation(); openReq(r, 'decline'); });
@@ -3787,7 +3792,7 @@ const fields = [
             const r = it.req;
             const acts = el('div', 'hd-ev-btns');
             // Nothing paid yet: the host pre-approves and the guest gets a payment link.
-            const yes = el('button', 'hd-req-yes', (r as { hold?: unknown }).hold ? TL('Annehmen', 'Accept', 'Accepter') : TL('Vorab zusagen', 'Pre-approve', 'Pré-accepter')) as HTMLButtonElement; yes.type = 'button';
+            const yes = el('button', 'hd-req-yes', (r as { hold?: unknown }).hold ? TL('Annehmen', 'Accept', 'Accepter') : inviteTxt()) as HTMLButtonElement; yes.type = 'button';
             const no = el('button', 'hd-req-no', TL('Ablehnen', 'Decline', 'Refuser')) as HTMLButtonElement; no.type = 'button';
             yes.addEventListener('click', (ev) => { ev.stopPropagation(); openReq(r, 'accept'); });
             no.addEventListener('click', (ev) => { ev.stopPropagation(); openReq(r, 'decline'); });
@@ -3870,7 +3875,7 @@ const fields = [
             const STATUS: Record<string, string> = { accept: 'accepted', decline: 'declined', suggest: 'suggested', offer: 'offered', close: 'closed', cancel: 'cancelled' };
             r.thread = [...(r.thread ?? []), { action, ...extra, at: Date.now() } as Req['thread'][number]];
             if (STATUS[action]) r.status = STATUS[action];
-            if (action === 'accept' && extra.prepay) { r.status = 'preapproved'; r.pre = { total: Number(extra.total), until: Date.now() + 48 * 3600 * 1000 }; }
+            if (action === 'accept' && extra.prepay) { r.status = 'preapproved'; r.pre = { total: Number(extra.total), until: Date.now() + (isGroupR(r) ? 7 * 24 : 48) * 3600 * 1000 }; }
             const hold = (r as Req & { hold?: { settled?: string } }).hold;
             if (hold && (action === 'accept' || action === 'decline')) hold.settled = action === 'accept' ? 'taken' : 'released';
           } else {
@@ -3979,7 +3984,7 @@ const fields = [
         }
         thread.append(card);
         for (const h of r.thread) {
-          const line = h.action === 'accept' && h.prepay ? TL(`Vorab zugesagt. ${name} hat einen Zahlungslink über € ${(h.total ?? 0).toLocaleString(loc)} bekommen (48 Stunden gültig).`, `Pre-approved. ${name} got a payment link for €${(h.total ?? 0).toLocaleString(loc)} (valid for 48 hours).`, `Pré-acceptée. ${name} a reçu un lien de paiement de ${(h.total ?? 0).toLocaleString(loc)} € (valable 48 heures).`)
+          const line = h.action === 'accept' && h.prepay ? TL(`Zum Buchen eingeladen. ${name} hat einen Zahlungslink über € ${(h.total ?? 0).toLocaleString(loc)} bekommen (${payWindow(r)} gültig).`, `Invited to book. ${name} got a payment link for €${(h.total ?? 0).toLocaleString(loc)} (valid for ${payWindow(r)}).`, `Invitation à réserver envoyée. ${name} a reçu un lien de paiement de ${(h.total ?? 0).toLocaleString(loc)} € (valable ${payWindow(r)}).`)
             : h.action === 'guestYes' ? TL(`${name} hat deinen Vorschlag angenommen. 🎉`, `${name} accepted your suggestion. 🎉`, `${name} a accepté ta proposition. 🎉`)
             : h.action === 'guestNo' ? TL(`${name} passt der Vorschlag nicht. Du kannst einen anderen Termin vorschlagen oder absagen.`, `The suggestion doesn’t work for ${name}. You can suggest another time or decline.`, `La proposition ne convient pas à ${name}. Tu peux proposer un autre horaire ou refuser.`)
             : h.action === 'accept' ? t.ib.accepted : h.action === 'decline' ? t.ib.declined : h.action === 'suggest' ? say(t.ib.suggested, { when: h.when ?? '' })
@@ -4077,7 +4082,7 @@ const fields = [
           const acts = el('div', 'ib-acts');
           const rnote = el('p', 'ha-note'); rnote.setAttribute('role', 'status');
           const mk = (label: string) => { const b = el('button', 'ib-act', label) as HTMLButtonElement; b.type = 'button'; return b; };
-          const bAccept = mk(hold ? t.ib.accept : TL('Vorab zusagen', 'Pre-approve', 'Pré-accepter')); const bOffer = mk(t.ib.offer); const bDecline = mk(t.ib.decline);
+          const bAccept = mk(hold ? t.ib.accept : inviteTxt()); const bOffer = mk(t.ib.offer); const bDecline = mk(t.ib.decline);
           const all = [bAccept, bOffer, bDecline];
           // Accepting asks once more, in its own popup on top, with what it means.
           bAccept.addEventListener('click', () => {
@@ -7016,7 +7021,7 @@ const fields = [
           offerB.addEventListener('click', () => openOffer(r, note, all));
           acts.append(yes, offerB, no);
         } else if (r.status === 'pending') {
-          const yes = mk(TL('Vorab zusagen', 'Pre-approve', 'Pré-accepter'), 'cal-btn'); const no = mk(t.ib.decline); const offerB = mk(t.ib.offer);
+          const yes = mk(inviteTxt(), 'cal-btn'); const no = mk(t.ib.decline); const offerB = mk(t.ib.offer);
           // One way to propose another time (Jirel 07.12.26): the offer form,
           // filled in as asked, so the guest can accept and pay with one click.
           const all = [yes, no, offerB];
@@ -7054,9 +7059,10 @@ const fields = [
         if (acts.childElementCount) out.push(acts, note);
         return out;
       };
-      // "Vorab zusagen" (Jirel 24.11.26, as Airbnb's pre-approval and as group
-      // requests): nothing is paid yet, so the guest gets a link to pay the
-      // total on the host's Stripe within 48 hours (functions preapprove).
+      // "Zum Buchen einladen" (was "Vorab zusagen", Jirel 24.11.26 / 14.12.26, as
+      // Airbnb's pre-approval and as group requests): nothing is paid yet, so the
+      // guest gets a link to pay the total on the host's Stripe within 48 hours,
+      // a group within 7 days or by invoice (functions preapprove).
       const askPrepay = (r: Req, rnote: HTMLElement, all: HTMLButtonElement[]) => {
         const de = document.documentElement.lang === 'de';
         const loc = de ? 'de-DE' : document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-GB';
@@ -7080,7 +7086,7 @@ const fields = [
         const pnote = el('p', 'ha-note'); pnote.setAttribute('role', 'status');
         const btns = el('div', 'ib-confirm-acts');
         const no = mk(t.ib.acNo); no.addEventListener('click', () => dlg.close());
-        const head = el('h2', 'ib-offer-h', TL(`Anfrage von ${name} vorab zusagen?`, `Pre-approve ${name}’s request?`, `Pré-accepter la demande de ${name} ?`));
+        const head = el('h2', 'ib-offer-h', TL(`${name} zum Buchen einladen?`, `Invite ${name} to book?`, `Inviter ${name} à réserver ?`));
         const parts: HTMLElement[] = [head];
         if (stripeReady === false) {
           parts.push(el('p', 'ib-hint', TL(`Damit ${name} direkt bei dir bezahlen kann, verbinde zuerst Stripe (dauert ein paar Minuten). Oder sag ohne Zahlung zu und kläre die Bezahlung selbst.`, `So ${name} can pay you directly, set up payouts first (takes a few minutes). Or accept without payment and settle it yourself.`, `Pour que ${name} puisse te payer directement, connecte d’abord Stripe (quelques minutes). Ou accepte sans paiement et règle-le toi-même.`)), sumUp);
@@ -7091,8 +7097,9 @@ const fields = [
           btns.append(go, plain, no);
           parts.push(btns);
         } else {
-          parts.push(el('p', 'ib-hint', TL(`${name} bekommt sofort eine E-Mail mit einem Zahlungslink und hat 48 Stunden Zeit. Erst mit der Zahlung ist der Platz gebucht, das Geld geht direkt auf dein Stripe-Konto (minus ${feePct} % Twiggli). Zahlt ${name} nicht, verfällt die Zusage und der Termin ist wieder frei.`, `${name} gets an email with a payment link right away and has 48 hours. The place is booked once they pay, and the money goes straight to your Stripe account (minus ${feePct}% Twiggli). If ${name} doesn’t pay, the pre-approval lapses and the date is free again.`, `${name} reçoit tout de suite un e-mail avec un lien de paiement et a 48 heures. La place est réservée une fois payée, l’argent arrive directement sur ton compte Stripe (moins ${feePct} % Twiggli). Sans paiement, la pré-acceptation expire et la date se libère.`)), sumUp, tot);
-          const yes = mk(TL('Vorab zusagen & Zahlungslink senden', 'Pre-approve & send payment link', 'Pré-accepter et envoyer le lien'));
+          const grp = isGroupR(r);
+          parts.push(el('p', 'ib-hint', TL(`${name} bekommt sofort eine E-Mail mit einem Zahlungslink und hat ${payWindow(r)} Zeit${grp ? ' (höchstens bis zum Workshoptag)' : ''}. Erst mit der Zahlung ist der Platz gebucht, das Geld geht direkt auf dein Stripe-Konto (minus ${feePct} % Twiggli). Zahlt ${name} nicht, verfällt die Einladung und der Termin ist wieder frei.${grp ? ' Firmen können auch auf Rechnung an Twiggli zahlen, dann steht der Termin sofort und wir überweisen dir deinen Anteil nach dem Workshop.' : ''}`, `${name} gets an email with a payment link right away and has ${payWindow(r)}${grp ? ' (at most until the workshop day)' : ''}. The place is booked once they pay, and the money goes straight to your Stripe account (minus ${feePct}% Twiggli). If ${name} doesn’t pay, the invitation lapses and the date is free again.${grp ? ' Companies can also pay Twiggli by invoice: the date is then booked straight away and we transfer your share after the workshop.' : ''}`, `${name} reçoit tout de suite un e-mail avec un lien de paiement et a ${payWindow(r)}${grp ? ' (au plus tard jusqu’au jour de l’atelier)' : ''}. La place est réservée une fois payée, l’argent arrive directement sur ton compte Stripe (moins ${feePct} % Twiggli). Sans paiement, l’invitation expire et la date se libère.${grp ? ' Les entreprises peuvent aussi payer Twiggli sur facture : la date est alors réservée tout de suite et on te verse ta part après l’atelier.' : ''}`)), sumUp, tot);
+          const yes = mk(inviteTxt());
           yes.classList.add('ib-act-main', 'ib-act-grad');
           yes.addEventListener('click', () => {
             const v = Math.round(Number(inp.value) * 100) / 100;
@@ -7193,7 +7200,7 @@ const fields = [
         const o = x as { total?: number; price?: number; when?: string };
         switch (x.action) {
           case 'suggest': return say(t.ib.suggested, { when: x.when ?? '' });
-          case 'accept': return x.prepay ? TL(`Vorab zugesagt · Zahlungslink über € ${x.total ?? ''} gesendet`, `Pre-approved · payment link for €${x.total ?? ''} sent`, `Pré-acceptée · lien de paiement de ${x.total ?? ''} € envoyé`) : t.ib.accepted;
+          case 'accept': return x.prepay ? TL(`Zum Buchen eingeladen · Zahlungslink über € ${x.total ?? ''} gesendet`, `Invited to book · payment link for €${x.total ?? ''} sent`, `Invitation à réserver envoyée · lien de paiement de ${x.total ?? ''} € envoyé`) : t.ib.accepted;
           case 'decline': return t.ib.declined;
           case 'offer': return say(t.ib.offered, { what: [o.total ? eurC(o.total) : o.price ? `${eurC(o.price)} ${t.ib.perPerson}` : '', o.when].filter(Boolean).join(', ') });
           case 'close': return statusText.closed;
@@ -7254,7 +7261,7 @@ const fields = [
         if (!r) return ['', ''];
         if (r.status === 'pending' && hold && !hold.settled) return [t.cal.msgHold, 'is-hold'];
         if (r.status === 'pending') return c.past ? [TL('Abgelaufen', 'Expired', 'Expirée'), 'is-off'] : [t.cal.msgReq, ''];
-        if (r.status === 'preapproved') return [TL('Vorab zugesagt', 'Pre-approved', 'Pré-acceptée'), 'is-hold'];
+        if (r.status === 'preapproved') return [TL('Zum Buchen eingeladen', 'Invited to book', 'Invitation envoyée'), 'is-hold'];
         if (r.status === 'offered' || r.status === 'suggested') return [TL('Vorschlag gesendet', 'Suggestion sent', 'Proposition envoyée'), 'is-hold'];
         if (r.status === 'accepted') return [TL('Zugesagt', 'Confirmed', 'Confirmée'), 'is-paid'];
         if (r.status === 'paid') return [TL('Bezahlt', 'Paid', 'Payé'), 'is-paid'];

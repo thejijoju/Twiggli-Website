@@ -1273,9 +1273,11 @@ const notifyHostRequest = async (doc, email, f) => {
   // No email or phone for the host (Jirel 27.11.26): everything goes through
   // Twiggli (relayMail), so bookings stay on the platform.
   const contact = ''; // no name either (Jirel 29.11.26)
+  // Nothing paid yet (no voucher, no card held): "Zum Buchen einladen" (Jirel 14.12.26), the guest then gets the payment link.
+  const yesTxt = direct && !data.hold ? ({ de: 'Zum Buchen einladen', fr: 'Inviter à réserver' }[lang] ?? 'Invite to book') : T.yes;
   const answerUrl = (act) => holdLinks?.[act] ?? directLinks?.[act] ?? `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/messages/?req=${encodeURIComponent(doc.id)}&act=${act}`;
   const actRow = buttons ? `<tr><td style="padding:18px 30px 0"><table cellpadding="0" cellspacing="0"><tr>
-<td style="border-radius:10px;background:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#fff;text-decoration:none;border-radius:10px">${T.yes}</a></td>
+<td style="border-radius:10px;background:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#fff;text-decoration:none;border-radius:10px">${yesTxt}</a></td>
 <td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Anderen Termin vorschlagen', fr: 'Proposer un autre horaire' }[lang] ?? 'Suggest another time'}</a></td>
 <td style="width:10px"></td>
 <td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('decline')}" style="display:inline-block;padding:11px 24px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${T.no}</a></td>
@@ -1535,6 +1537,8 @@ const mailHostFromGuest = async (ref, x, message) => {
     const hold = x.hold?.card && x.hold.chargeCents;
     const link = { accept: hold ? await decideLink(id, 'accept') : await answerLink(id, 'accept'), offer: await answerLink(id, 'offer'), decline: hold ? await decideLink(id, 'decline') : await answerLink(id, 'decline') };
     const B = { de: ['Annehmen', 'Anderen Termin vorschlagen', 'Ablehnen', 'Ein Klick genügt, ohne Anmeldung.'], fr: ['Accepter', 'Proposer un autre horaire', 'Refuser', 'Un clic suffit, sans connexion.'], en: ['Accept', 'Suggest another time', 'Decline', 'One click is enough, no login needed.'] }[lang] ?? ['Accept', 'Suggest another time', 'Decline', 'One click is enough, no login needed.'];
+    // Nothing held yet: the host invites the guest to book (Jirel 14.12.26).
+    if (!x.hold) B[0] = { de: 'Zum Buchen einladen', fr: 'Inviter à réserver' }[lang] ?? 'Invite to book';
     const out = (href, label) => `<td style="border-radius:10px;border:1px solid #6a3eec"><a href="${href}" style="display:inline-block;padding:9px 16px;font-size:14px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${label}</a></td>`;
     btns = `<table cellpadding="0" cellspacing="0" style="margin:4px 0 6px"><tr><td style="border-radius:10px;background:#6a3eec"><a href="${link.accept}" style="display:inline-block;padding:10px 20px;font-size:14px;font-weight:bold;color:#fff;text-decoration:none;border-radius:10px">${B[0]}</a></td><td style="width:8px"></td>${out(link.offer, B[1])}<td style="width:8px"></td>${out(link.decline, B[2])}</tr></table><span style="font-size:13px;color:#6b7076">${B[3]}</span><br><br>`;
     btnText = `\n\n${B[0]}: ${link.accept}\n${B[1]}: ${link.offer}\n${B[2]}: ${link.decline}`;
@@ -2096,13 +2100,14 @@ ${msgField(L('z. B. Am Samstag hätte ich um 15 Uhr noch Platz.', 'e.g. I still 
   if (act === 'accept') {
     if (req.method !== 'POST') {
       const voucher = !!x.hold; // voucher (and card) held: accepting redeems it
-      return page(`<h2 style="margin:0 0 6px;font-size:20px">${L(`Anfrage von ${guest} annehmen`, `Accept ${guest}'s request`, `Accepter la demande de ${guest}`)}</h2>
+      // Nothing paid yet: the host invites the guest to book (Jirel 14.12.26), a held voucher or card is simply accepted.
+      return page(`<h2 style="margin:0 0 6px;font-size:20px">${voucher ? L(`Anfrage von ${guest} annehmen`, `Accept ${guest}'s request`, `Accepter la demande de ${guest}`) : L(`${guest} zum Buchen einladen`, `Invite ${guest} to book`, `Inviter ${guest} à réserver`)}</h2>
 <p>${what}</p>
 <form method="post">${hidden}
 ${voucher ? `<p class="box">${L('Schon über <b>Twiggli</b> bezahlt (Gutschein). Nimmst du an, wird er eingelöst und <b>Twiggli</b> überweist dir deine Einnahmen.', 'Already paid through <b>Twiggli</b> (voucher). If you accept, it is redeemed and <b>Twiggli</b> transfers your earnings to you.', 'Déjà payé via <b>Twiggli</b> (bon cadeau). Si tu acceptes, il est encaissé et <b>Twiggli</b> te verse tes revenus.')}</p>`
     : `<label>${L('Gesamtpreis für den Gast (€, brutto)', 'Total for the guest (€, gross)', 'Total pour la personne (€, TTC)')}</label><input type="number" name="total" min="5" step="0.01" required value="${total0 || ''}">
-<p class="box">${L(`${guest} bekommt sofort einen Zahlungslink und hat 48 Stunden Zeit zu bezahlen. Sobald bezahlt ist, steht die Buchung und du bekommst eine E-Mail.`, `${guest} gets a payment link straight away and has 48 hours to pay. Once paid, the booking is confirmed and you get an email.`, `${guest} reçoit tout de suite un lien de paiement et a 48 heures pour payer. Une fois payé, la réservation est confirmée et tu reçois un e-mail.`)}</p>`}
-<button>${L('Ja, annehmen', 'Yes, accept', 'Oui, accepter')}</button></form>
+<p class="box">${L(`${guest} bekommt sofort einen Zahlungslink und hat ${prepayWindow(x, 'de')} Zeit zu bezahlen${isGroupReq(x) ? ' (höchstens bis zum Workshoptag), per Karte oder auf Rechnung' : ''}. Sobald bezahlt ist, steht die Buchung und du bekommst eine E-Mail.`, `${guest} gets a payment link straight away and has ${prepayWindow(x, 'en')} to pay${isGroupReq(x) ? ' (at most until the workshop day), by card or by invoice' : ''}. Once paid, the booking is confirmed and you get an email.`, `${guest} reçoit tout de suite un lien de paiement et a ${prepayWindow(x, 'fr')} pour payer${isGroupReq(x) ? ' (au plus tard jusqu’au jour de l’atelier), par carte ou sur facture' : ''}. Une fois payé, la réservation est confirmée et tu reçois un e-mail.`)}</p>`}
+<button>${voucher ? L('Ja, annehmen', 'Yes, accept', 'Oui, accepter') : L('Zum Buchen einladen', 'Invite to book', 'Inviter à réserver')}</button></form>
 <p style="font-size:14px"><a href="${await answerLink(id, 'offer')}" style="color:#6a3eec">${L('Passt nicht ganz? Anderen Termin vorschlagen', 'Not quite? Suggest another time', 'Pas tout à fait ? Proposer un autre horaire')}</a></p>`);
     }
     const body = x.hold ? {} : { prepay: true, total: Number(q.total) || 0 };
@@ -2111,7 +2116,7 @@ ${voucher ? `<p class="box">${L('Schon über <b>Twiggli</b> bezahlt (Gutschein).
     if (code !== 200) return fail(out);
     return page(`<p>${x.hold
       ? L(`Danke! ${guest} ist gebucht und bekommt die Bestätigung. <b>Twiggli</b> überweist dir deine Einnahmen.`, `Thank you! ${guest} is booked and gets the confirmation. <b>Twiggli</b> transfers your earnings to you.`, `Merci ! ${guest} est inscrit·e et reçoit la confirmation. <b>Twiggli</b> te verse tes revenus.`)
-      : L(`Danke! ${guest} hat jetzt den Zahlungslink. Sobald bezahlt ist, bekommst du die Buchung per E-Mail.`, `Thank you! ${guest} now has the payment link. Once paid, you get the booking by email.`, `Merci ! ${guest} a maintenant le lien de paiement. Une fois payé, tu reçois la réservation par e-mail.`)}</p>${account}`);
+      : L(`Danke! ${guest} ist zum Buchen eingeladen und hat jetzt den Zahlungslink. Sobald bezahlt ist, bekommst du die Buchung per E-Mail.`, `Thank you! ${guest} is invited to book and now has the payment link. Once paid, you get the booking by email.`, `Merci ! ${guest} est invité·e à réserver et a maintenant le lien de paiement. Une fois payé, tu reçois la réservation par e-mail.`)}</p>${account}`);
   }
 
   // Decline
@@ -3286,7 +3291,7 @@ const answerRequest = async ({ ref, x, id, email, action, message = '', when = '
   }
   // "Vorab zusagen" (Jirel 24.11.26, as Airbnb's pre-approval): a request
   // nobody has paid for yet. The guest gets a link to pay on the host's Stripe
-  // within 48 hours; once paid it is a booking like any other (bookingConfirm).
+  // within prepayHours (48 h, a group 7 days); once paid it is a booking like any other (bookingConfirm).
   let prepay = null;
   if (action === 'accept' && !x.hold && req.body?.prepay === true) {
     try { prepay = await preapprove(ref, x, Number(req.body?.total)); } catch (err) {
@@ -3416,6 +3421,32 @@ export const hostReply = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP
 
 // ── Pre-approval: the guest pays a request on the host's Stripe ──────────
 const PREPAY_HOURS = 48;
+/** A group or company gets 7 days to pay instead of 48 hours (Jirel 14.12.26:
+ *  "most companies do invoices", and they need time to get them approved). */
+const PREPAY_GROUP_DAYS = 7;
+const prepayHours = (x) => (isGroupReq(x) ? PREPAY_GROUP_DAYS * 24 : PREPAY_HOURS);
+/** The payment window in words ("7 Tage" / "48 Stunden"), for emails and pages. */
+const prepayWindow = (x, lang) => (isGroupReq(x)
+  ? { de: `${PREPAY_GROUP_DAYS} Tage`, fr: `${PREPAY_GROUP_DAYS} jours` }[lang] ?? `${PREPAY_GROUP_DAYS} days`
+  : { de: `${PREPAY_HOURS} Stunden`, fr: `${PREPAY_HOURS} heures` }[lang] ?? `${PREPAY_HOURS} hours`);
+/** 00:00 Europe/Berlin on that day, in ms. */
+const berlinDayStart = (iso) => {
+  const utc = Date.parse(`${iso}T00:00:00Z`);
+  const h = Number(new Date(utc).toLocaleString('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hourCycle: 'h23' })); // 1 or 2
+  return utc - (Number.isFinite(h) ? h : 1) * 3600000;
+};
+/** Until when the guest can pay: the window (prepayHours), but never past the
+ *  start of the workshop day (00:00 Berlin). A request for today itself runs
+ *  until the workshop starts (or the end of the day without a time). */
+const prepayUntil = (x, iso, time = '') => {
+  const now = Date.now();
+  let cap = /^\d{4}-\d\d-\d\d$/.test(String(iso ?? '')) ? berlinDayStart(iso) : Infinity;
+  if (cap < now + 3600000) {
+    const t = /^(\d\d):(\d\d)/.exec(String(time ?? ''));
+    cap = t ? cap + (Number(t[1]) * 60 + Number(t[2])) * 60000 : cap + 86400000;
+  }
+  return Math.min(now + prepayHours(x) * 3600000, Math.max(cap, now + 3600000));
+};
 const eurStr = (c) => `€${(c / 100).toFixed(2).replace(/\.00$/, '').replace('.', ',')}`;
 const reqIso = (x) => x.preapproval?.date || (String(x.fields?.Date ?? '').match(/(\d{4}-\d\d-\d\d)/)?.[1] ?? '');
 const reqPeople = (x) => Math.max(1, Math.min(500, Number(String(x.fields?.People ?? '').match(/\d+/)?.[0]) || 1));
@@ -3425,7 +3456,16 @@ const payLink = async (id) => `${FUNCTIONS_URL}/requestPay?r=${id}&k=${sign(awai
  *  confirms, the guest pays by link or asks for an invoice instead. */
 const isGroupReq = (x) => /group|gruppe|groupe|christmas|weihnacht|team/i.test(String(x?.subject ?? ''));
 /** The second button under "Pay now" for a group: pay by invoice instead. */
-const invoiceBtn = async (id, de) => `<p style="margin:-10px 0 22px"><a href="${await payLink(id)}&inv=1" style="display:inline-block;border:1px solid #6a3eec;color:#6a3eec;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Lieber auf Rechnung (Firmen)' : 'Pay by invoice instead (companies)'}</a></p>`;
+const invoiceBtn = async (id, de) => `<p style="margin:-10px 0 22px"><a href="${await payLink(id)}&inv=1" style="display:inline-block;border:1px solid #6a3eec;color:#6a3eec;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Auf Rechnung bezahlen (Firmen)' : 'Pay by invoice (companies)'}</a></p>`;
+const INVOICE_HINT = { de: 'Für Firmen: Rechnung per E-Mail, zahlbar per Überweisung.', en: 'For companies: invoice by email, payable by bank transfer.' };
+/** A group's two ways to pay (Jirel 14.12.26: "not everyone can pay with a
+ *  credit card"): card and invoice, side by side and the same size (they wrap
+ *  under each other on a phone). */
+const payChoiceBtns = async (id, de, cents) => {
+  const link = await payLink(id);
+  const b = 'display:inline-block;box-sizing:border-box;width:250px;max-width:100%;margin:0 8px 10px 0;padding:11px 16px;border:2px solid #6a3eec;border-radius:999px;text-align:center;text-decoration:none;font-weight:bold;font-size:15px';
+  return `<div style="margin:22px 0 4px"><a href="${link}" style="${b};background:#6a3eec;color:#fff">${de ? 'Mit Karte bezahlen' : 'Pay by card'} · ${eurStr(cents)}</a><a href="${link}&inv=1" style="${b};background:#fff;color:#6a3eec">${de ? 'Auf Rechnung bezahlen' : 'Pay by invoice'}</a></div><p style="margin:0 0 22px;font-size:13px;color:#6b7076">${de ? INVOICE_HINT.de : INVOICE_HINT.en}</p>`;
+};
 
 /** Checks the request can be paid, keeps the amount and the host's Stripe
  *  account on it (none: Twiggli's own), and emails the guest the payment
@@ -3446,7 +3486,7 @@ const preapprove = async (ref, x, totalEur, offer = null) => {
   let hostEmail = anyM?.id ?? '';
   if (!hostEmail) { try { hostEmail = (await hostContact(x.hostSlug))?.emails?.[0] ?? ''; } catch { /* sheet not readable */ } }
   const pct = await commissionFor(md?.slugs?.length ? md.slugs : [x.hostSlug], md, ref.id);
-  const until = Date.now() + PREPAY_HOURS * 3600000;
+  const until = prepayUntil(x, iso, offer?.time || text(x.fields?.Time, 20));
   const pre = { cents, people: offer?.people || reqPeople(x), account: m ? md.stripe.accountId : '', ...(m ? {} : { platform: true }), hostEmail, pct, until, at: Date.now(),
     ...(offer?.date ? { date: offer.date } : {}), ...(offer?.time ? { time: offer.time } : {}), ...(offer ? { offer: true } : {}) };
   await ref.update({ preapproval: pre });
@@ -3470,7 +3510,14 @@ const mailPrepay = async (id, x, pre, reminder) => {
   const time = text(x.fields?.Time, 20);
   const until = new Date(pre.until).toLocaleString(de ? 'de-DE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
   const link = await payLink(id);
-  const btn = `<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'} · ${eurStr(pre.cents)}</a></p>${isGroupReq(x) ? await invoiceBtn(id, de) : ''}`;
+  const group = isGroupReq(x);
+  const btn = group ? await payChoiceBtns(id, de, pre.cents)
+    : `<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'} · ${eurStr(pre.cents)}</a></p>`;
+  const how = group
+    ? (de ? 'Mit Karte läuft die Zahlung sicher über Stripe, und du bekommst sofort deine Buchungsbestätigung mit der genauen Adresse. Auf Rechnung gibst du kurz die Rechnungsdaten an, dann steht der Termin und die Rechnung kommt per E-Mail. Ist bis dahin weder bezahlt noch auf Rechnung gebucht, verfällt die Zusage und der Termin wird wieder frei.'
+      : 'By card, payment goes securely through Stripe and you get your booking confirmation with the exact address straight away. By invoice, you just fill in the billing details, the date is booked and the invoice comes by email. If it is neither paid nor booked on invoice by then, the pre-approval lapses and the date is freed up again.')
+    : (de ? 'Die Zahlung läuft sicher über Stripe. Danach bekommst du sofort deine Buchungsbestätigung mit der genauen Adresse. Ist bis dahin nicht bezahlt, verfällt die Zusage und der Termin wird wieder frei.'
+      : 'Payment goes securely through Stripe, and you get your booking confirmation with the exact address straight away. If it isn\'t paid by then, the pre-approval lapses and the date is freed up again.');
   const what = `<b>${esc(ws)}</b> ${de ? 'am' : 'on'} ${esc(day)}${time ? `, ${esc(time)}` : ''} (${pre.people} ${de ? (pre.people === 1 ? 'Person' : 'Personen') : (pre.people === 1 ? 'person' : 'people')})`;
   const who = host ? esc(host) : de ? 'Deine Gastgeberin' : 'Your host';
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
@@ -3480,17 +3527,52 @@ const mailPrepay = async (id, x, pre, reminder) => {
       ? (de ? `Erinnerung: Bitte bezahle ${ws} bis ${until}` : `Reminder: please pay for ${ws} by ${until}`)
       : (de ? `${host || 'Deine Anfrage'}: Zusage für ${ws} am ${day} 🎉` : `${host ? `${host} said yes` : 'Your request was accepted'}: ${ws} on ${day} 🎉`),
     html: mailText(de
-      ? `Hallo ${esc(first_)},<br><br>${reminder ? `kurze Erinnerung: ${who} hat dir ${what} zugesagt. Bezahlt ist es noch nicht.` : `gute Nachricht: ${who} hat deine Anfrage für ${what} angenommen! 🎉`}<br><br>Damit dein Platz fest gebucht ist, bezahle bitte <b>bis ${esc(until)}</b>:${btn}Die Zahlung läuft sicher über Stripe. Danach bekommst du sofort deine Buchungsbestätigung mit der genauen Adresse. Ist bis dahin nicht bezahlt, verfällt die Zusage und der Termin wird wieder frei.<br><br>Fragen? Antworte einfach auf diese E-Mail.<br><br>Liebe Grüße 💛<br>Jirel von <b>Twiggli</b>`
-      : `Hi ${esc(first_)},<br><br>${reminder ? `a quick reminder: ${who} said yes to ${what}. It isn't paid yet.` : `good news: ${who} accepted your request for ${what}! 🎉`}<br><br>To book your place for sure, please pay <b>by ${esc(until)}</b>:${btn}Payment goes securely through Stripe, and you get your booking confirmation with the exact address straight away. If it isn't paid by then, the pre-approval lapses and the date is freed up again.<br><br>Questions? Just reply to this email.<br><br>Warm regards 💛<br>Jirel from <b>Twiggli</b>`),
+      ? `Hallo ${esc(first_)},<br><br>${reminder ? `kurze Erinnerung: ${who} hat dir ${what} zugesagt. Bezahlt ist es noch nicht.` : `gute Nachricht: ${who} hat deine Anfrage für ${what} angenommen! 🎉`}<br><br>${group ? `Damit euer Termin fest gebucht ist, bezahle bitte <b>bis ${esc(until)}</b>, mit Karte oder auf Rechnung:` : `Damit dein Platz fest gebucht ist, bezahle bitte <b>bis ${esc(until)}</b>:`}${btn}${how}<br><br>Fragen? Antworte einfach auf diese E-Mail.<br><br>Liebe Grüße 💛<br>Jirel von <b>Twiggli</b>`
+      : `Hi ${esc(first_)},<br><br>${reminder ? `a quick reminder: ${who} said yes to ${what}. It isn't paid yet.` : `good news: ${who} accepted your request for ${what}! 🎉`}<br><br>${group ? `To book your date for sure, please pay <b>by ${esc(until)}</b>, by card or by invoice:` : `To book your place for sure, please pay <b>by ${esc(until)}</b>:`}${btn}${how}<br><br>Questions? Just reply to this email.<br><br>Warm regards 💛<br>Jirel from <b>Twiggli</b>`),
   });
+};
+
+// ── Pay by invoice (groups and companies, Jirel 14.12.26) ─────────────────
+/** The billing details asked on the invoice form: [name, max length, required]. */
+const INVOICE_FIELDS = [['company', 120, true], ['contact', 100, false], ['street', 120, true], ['city', 100, true], ['vatId', 30, false], ['email', 120, true], ['po', 60, false]];
+/** The invoice form page (requestPay with inv=1): the booking at the top, the
+ *  billing details below. Everything shown is escaped. Pure, so a preview can
+ *  render it. o: { de, ws, day, time, people, total, hidden, cardLink, v, err }. */
+const invoiceFormPage = (o) => {
+  const de = !!o.de;
+  const v = o.v ?? {};
+  const T = de
+    ? { title: 'Auf Rechnung buchen', lead: 'Gib kurz die Rechnungsdaten an. Danach ist dein Termin fest gebucht, und die Rechnung kommt per E-Mail, zahlbar per Überweisung.', ws: 'Workshop', date: 'Datum', time: 'Uhrzeit', people: 'Personen', total: 'Gesamt', opt: 'optional',
+      company: 'Firma', contact: 'Ansprechpartner*in', street: 'Straße und Hausnummer', city: 'PLZ und Ort', vatId: 'USt-IdNr.', email: 'E-Mail für die Rechnung', po: 'Bestellnummer/PO',
+      ph: { company: 'z. B. Muster GmbH', contact: 'z. B. Lena Schmidt', street: 'z. B. Torstraße 12', city: 'z. B. 10119 Berlin', vatId: 'z. B. DE123456789', email: '', po: '' },
+      btn: 'Verbindlich auf Rechnung buchen', fine: 'Mit dem Absenden ist der Termin verbindlich gebucht. Die Rechnung kommt per E-Mail von <b>Twiggli</b>.', card: 'Lieber mit Karte bezahlen?' }
+    : { title: 'Book and pay by invoice', lead: 'Just fill in the billing details. Your date is then booked for sure, and the invoice comes by email, payable by bank transfer.', ws: 'Workshop', date: 'Date', time: 'Time', people: 'People', total: 'Total', opt: 'optional',
+      company: 'Company', contact: 'Contact person', street: 'Street and number', city: 'Postcode and city', vatId: 'VAT ID', email: 'Email for the invoice', po: 'Purchase order no. (PO)',
+      ph: { company: 'e.g. Example Ltd', contact: 'e.g. Lena Smith', street: 'e.g. Torstraße 12', city: 'e.g. 10119 Berlin', vatId: 'e.g. DE123456789', email: '', po: '' },
+      btn: 'Book now, pay by invoice', fine: 'Submitting books the date for sure. The invoice comes by email from <b>Twiggli</b>.', card: 'Rather pay by card?' };
+  const row = (k, val) => (val ? `<tr><td>${esc(k)}</td><td>${esc(val)}</td></tr>` : '');
+  const field = ([name, max, req]) => `<label for="f-${name}">${esc(T[name])}${req ? '' : ` <span class="opt">(${T.opt})</span>`}</label><input id="f-${name}" name="${name}" type="${name === 'email' ? 'email' : 'text'}" maxlength="${max}"${req ? ' required' : ''} value="${esc(v[name] ?? '')}"${T.ph[name] ? ` placeholder="${esc(T.ph[name])}"` : ''}${{ company: ' autocomplete="organization"', contact: ' autocomplete="name"', street: ' autocomplete="street-address"', email: ' autocomplete="email"' }[name] ?? ''}>`;
+  return `<!doctype html><html lang="${de ? 'de' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(T.title)} · Twiggli</title><meta name="robots" content="noindex">
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f3fd;font-family:Arial,Helvetica,sans-serif;color:#24272e;font-size:16px;line-height:1.5}main{max-width:520px;margin:0 auto;padding:24px 16px 40px}.logo{font-size:22px;font-weight:bold;color:#6a3eec;margin:0 0 14px}.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(36,39,46,.08)}h1{font-size:22px;line-height:1.25;margin:0 0 6px}.lead{margin:0 0 16px;color:#454a50;font-size:15px}table{width:100%;border-collapse:collapse;margin:0 0 4px;background:#f3eefe;border-radius:12px;overflow:hidden}td{padding:8px 14px;font-size:15px;vertical-align:top}td:first-child{color:#6b7076;width:40%}td:last-child{font-weight:bold;text-align:right}tr.sum td{border-top:1px solid #ddd2fb;font-size:17px;color:#24272e}label{display:block;margin:14px 0 5px;font-size:14px;font-weight:bold;color:#454a50}.opt{font-weight:normal;color:#8b8f96}input{width:100%;padding:12px;border:1px solid #d9d3ea;border-radius:10px;font:16px Arial,Helvetica,sans-serif;color:#24272e;background:#fff}input:focus{outline:2px solid #6a3eec;outline-offset:0;border-color:#6a3eec}.two{display:flex;gap:12px}.two>div{flex:1;min-width:0}button{width:100%;margin-top:22px;background:#6a3eec;color:#fff;border:0;padding:15px 20px;border-radius:999px;font:bold 16px Arial,Helvetica,sans-serif;cursor:pointer}button:hover{background:#5a30d6}.err{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fdecec;color:#a3242a;font-size:14px}.fine{margin:12px 0 0;font-size:13px;color:#6b7076;text-align:center}.alt{margin:18px 0 0;text-align:center;font-size:14px}.alt a{color:#6a3eec}@media(max-width:420px){.two{display:block}}</style></head>
+<body><main><p class="logo">Twiggli</p><div class="card"><h1>${esc(T.title)}</h1><p class="lead">${esc(T.lead)}</p>
+<table>${row(T.ws, o.ws)}${row(T.date, o.day)}${row(T.time, o.time)}${row(T.people, String(o.people ?? ''))}<tr class="sum"><td>${esc(T.total)}</td><td>${esc(o.total)}</td></tr></table>
+<form method="post">${o.hidden ?? ''}${o.err ? `<p class="err" role="alert" style="margin-top:16px">${esc(o.err)}</p>` : ''}
+${field(INVOICE_FIELDS[0])}${field(INVOICE_FIELDS[1])}${field(INVOICE_FIELDS[2])}
+<div class="two"><div>${field(INVOICE_FIELDS[3])}</div><div>${field(INVOICE_FIELDS[4])}</div></div>
+${field(INVOICE_FIELDS[5])}${field(INVOICE_FIELDS[6])}
+<button type="submit">${esc(T.btn)}</button><p class="fine">${T.fine}</p></form></div>
+${o.cardLink ? `<p class="alt"><a href="${esc(o.cardLink)}">${esc(T.card)}</a></p>` : ''}</main></body></html>`;
 };
 
 /** The guest's payment link (GET, from the email): a fresh Stripe checkout on
  *  the host's account for the amount the host confirmed, while the
  *  pre-approval runs. Paid: back to the booking confirmation as any booking. */
 export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD], maxInstances: 5 }, async (req, res) => {
-  const id = String(req.query.r ?? '');
-  const k = String(req.query.k ?? '');
+  // POST: only the invoice form (hidden r, k, inv); everything else is a GET link.
+  const post = req.method === 'POST';
+  const q = post ? { ...req.query, ...(req.body && typeof req.body === 'object' ? req.body : {}) } : req.query;
+  const id = String(q.r ?? '');
+  const k = String(q.k ?? '');
   const page = (de) => `${SITE}${de ? '/de' : ''}/booking/confirmed/`;
   const say = (de, msg) => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><div style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:12vh auto;padding:0 20px;font-size:16px;line-height:1.6;color:#24272e"><p style="font-size:22px;font-weight:bold;color:#6a3eec">Twiggli</p><p>${msg}</p><p><a href="${SITE}${de ? '/de' : ''}/" style="color:#6a3eec">${de ? 'Zu Twiggli' : 'Go to Twiggli'}</a></p></div>`);
   if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !/^[0-9a-f]{64}$/.test(k)) return say(false, 'This link is not valid.');
@@ -3505,19 +3587,48 @@ export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_C
   if (x.status === 'paid' && pre.booking) return res.redirect(303, `${page(de)}?session_id=${pre.booking}`);
   const iso = reqIso(x);
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
-  // Pay by invoice instead (a group, Jirel 11.12.26): the booking stands,
-  // Twiggli sends the invoice and pays the host by bank after the workshop.
-  if (req.query.inv === '1' && isGroupReq(x)) {
-    if (pre.invoice) return say(de, de ? 'Danke, deine Rechnung ist schon angefragt. Wir melden uns per E-Mail.' : 'Thanks, your invoice is already requested. We’ll be in touch by email.');
-    if (x.status !== 'preapproved' || Date.now() > pre.until || iso < today) {
-      return say(de, de ? 'Diese Zusage ist leider abgelaufen. Antworte einfach auf unsere E-Mail, dann schauen wir, ob der Termin noch frei ist.' : 'Sorry, this pre-approval has lapsed. Just reply to our email and we’ll check whether the date is still free.');
-    }
-    await ref.update({ status: 'accepted', 'preapproval.invoice': { at: Date.now() } });
+  // Pay by invoice (a group, Jirel 11.12.26 / 14.12.26): the guest fills in
+  // the billing details, then the booking stands; Twiggli sends the invoice
+  // and pays the host by bank after the workshop. The GET only shows the form
+  // (mail scanners open links), the POST books.
+  if (String(q.inv ?? '') === '1' && isGroupReq(x)) {
+    const lapsed = () => say(de, de ? 'Diese Zusage ist leider abgelaufen. Antworte einfach auf unsere E-Mail, dann schauen wir, ob der Termin noch frei ist.' : 'Sorry, this pre-approval has lapsed. Just reply to our email and we’ll check whether the date is still free.');
+    const already = () => say(de, de ? 'Danke, deine Rechnung ist schon angefragt. Wir melden uns per E-Mail.' : 'Thanks, your invoice is already requested. We’ll be in touch by email.');
+    if (pre.invoice) return already();
+    if (x.status !== 'preapproved' || Date.now() > pre.until || iso < today) return lapsed();
     const ws = text(x.fields?.Workshop, 120) || 'Workshop';
-    const lines = [`${x.fields?.Name ?? '?'} (${x.email}) chose to pay by INVOICE: ${ws}, ${iso}${pre.time ? ` ${pre.time}` : ''}, ${pre.people} people, ${eurStr(pre.cents)} (host ${x.hostSlug}, commission ${pre.pct} %).`,
-      'The booking stands. Next: ask for the billing address if it is not in the request, send the invoice (Qonto), and pay the host their share by bank after the workshop.',
-      ...Object.entries(x.fields ?? {}).map(([k, v]) => `${k}: ${v}`)];
-    try { await mailJirel({ subject: `INVOICE wanted: ${x.subject}`, text: lines.join('\n') }); } catch (err) { console.error('invoice mail', id, err?.message); }
+    const time = pre.time || (/^\d\d:\d\d/.test(String(x.fields?.Time ?? '')) ? String(x.fields.Time).slice(0, 5) : '');
+    const v = {};
+    for (const [name, max] of INVOICE_FIELDS) v[name] = text(post ? q[name] : '', max);
+    if (!post) v.email = text(x.email, 120);
+    const form = (err = '') => res.status(err ? 400 : 200).set('Content-Type', 'text/html; charset=utf-8').set('Cache-Control', 'no-store').send(invoiceFormPage({
+      de, ws, time, people: pre.people, v, err,
+      day: new Date(`${iso}T12:00:00Z`).toLocaleDateString(de ? 'de-DE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+      total: de ? `${(pre.cents / 100).toLocaleString('de-DE', { minimumFractionDigits: pre.cents % 100 ? 2 : 0, maximumFractionDigits: 2 })} €` : eurStr(pre.cents).replace(',', '.'),
+      hidden: `<input type="hidden" name="r" value="${esc(id)}"><input type="hidden" name="k" value="${esc(k)}"><input type="hidden" name="inv" value="1">`,
+      cardLink: `${FUNCTIONS_URL}/requestPay?r=${id}&k=${k}`,
+    }));
+    if (!post) return form();
+    const missing = INVOICE_FIELDS.filter(([name, , required]) => required && !v[name]);
+    if (missing.length) return form(de ? 'Bitte fülle Firma, Straße und Hausnummer, PLZ und Ort und die E-Mail für die Rechnung aus.' : 'Please fill in company, street and number, postcode and city, and the email for the invoice.');
+    if (!isEmail(v.email)) return form(de ? 'Bitte prüfe die E-Mail für die Rechnung.' : 'Please check the email for the invoice.');
+    const invoice = { at: Date.now(), ...v };
+    // Once only: a double click or a second tab books nothing twice.
+    const booked = await getFirestore().runTransaction(async (t) => {
+      const cur = (await t.get(ref)).data();
+      if (!cur?.preapproval || cur.preapproval.invoice) return 'already';
+      if (cur.status !== 'preapproved' || Date.now() > cur.preapproval.until) return 'lapsed';
+      t.update(ref, { status: 'accepted', 'preapproval.invoice': invoice });
+      return 'ok';
+    });
+    if (booked === 'already') return already();
+    if (booked === 'lapsed') return lapsed();
+    const billing = [`Company: ${v.company}`, `Contact: ${v.contact || '-'}`, `Street: ${v.street}`, `Postcode/city: ${v.city}`, `VAT ID: ${v.vatId || '-'}`, `Invoice email: ${v.email}`, `PO: ${v.po || '-'}`];
+    const lines = [`${x.fields?.Name ?? '?'} (${x.email}) chose to pay by INVOICE: ${ws}, ${iso}${time ? ` ${time}` : ''}, ${pre.people} people, ${eurStr(pre.cents)} (host ${x.hostSlug}, commission ${pre.pct} %).`,
+      '', 'BILLING DETAILS', ...billing, '',
+      'The booking stands. Next: send the invoice (Qonto) to the invoice email above, and pay the host their share by bank after the workshop.',
+      '', 'Request:', ...Object.entries(x.fields ?? {}).map(([fk, fv]) => `${fk}: ${fv}`)];
+    try { await mailJirel({ subject: `INVOICE wanted: ${v.company} · ${x.subject}`, text: lines.join('\n') }); } catch (err) { console.error('invoice mail', id, err?.message); }
     if (isEmail(pre.hostEmail)) {
       try {
         const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
@@ -3526,8 +3637,9 @@ export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_C
           html: mailText(`Gute Nachricht: ${esc(String(x.fields?.Name ?? 'Der Gast').split(/\s+/)[0])} hat deine Zusage für <b>${esc(ws)}</b> am ${esc(iso)} (${pre.people} Pers., ${eurStr(pre.cents)}) angenommen und zahlt auf Rechnung an <b>Twiggli</b>. Der Termin steht. Deinen Anteil überweisen wir dir nach dem Workshop.<br><br>Good news: your confirmed date is booked, paid by invoice to <b>Twiggli</b>. We transfer your share after the workshop.<br><br>Jirel, <b>Twiggli</b>`) });
       } catch (err) { console.error('invoice host mail', id, err?.message); }
     }
-    return say(de, de ? 'Danke! Dein Termin steht. Die Rechnung schicken wir dir per E-Mail. Antworte bitte auf unsere E-Mail mit deiner Rechnungsadresse (Firma, Anschrift, ggf. USt-IdNr.), falls sie noch nicht in der Anfrage steht.' : 'Thank you! Your date is booked. We’ll email you the invoice. Please reply to our email with your billing address (company, address, VAT ID if any) if it isn’t in your request yet.');
+    return say(de, de ? `Danke! Dein Termin steht. Die Rechnung kommt per E-Mail an <b>${esc(v.email)}</b>.` : `Thank you! Your date is booked. The invoice will come by email to <b>${esc(v.email)}</b>.`);
   }
+  if (post) return say(de, de ? 'Dieser Link ist nicht gültig.' : 'This link is not valid.');
   if (x.status !== 'preapproved' || Date.now() > pre.until || iso < today) {
     return say(de, de ? 'Diese Zusage ist leider abgelaufen. Antworte einfach auf unsere E-Mail, dann schauen wir, ob der Termin noch frei ist.' : 'Sorry, this pre-approval has lapsed. Just reply to our email and we’ll check whether the date is still free.');
   }
@@ -3621,13 +3733,16 @@ export const preapprovalCheck = onCron({ schedule: 'every 60 minutes', timeZone:
     }
     await d.ref.update({ status: 'expired', 'preapproval.expiredAt': Date.now() });
     const guest = String(x.fields?.Name ?? 'Der Gast').split(/\s+/)[0];
+    // Cut short by the workshop day: the date, not "within 7 days".
+    const capped = pre.at && pre.until - pre.at < prepayHours(x) * 3600000 - 60000;
+    const untilTxt = new Date(pre.until).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
     const ws = String(x.fields?.Workshop ?? 'Workshop');
     try {
       const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
       await mail.sendMail({
         from: { name: 'Twiggli', address: SENDER }, replyTo: SENDER, to: pre.hostEmail, cc: INBOX,
         subject: `Nicht bezahlt: ${guest}, ${ws} am ${reqIso(x)}`,
-        html: mailText(`Hallo,<br><br>${esc(guest)} hat die Zusage für <b>${esc(ws)}</b> am ${esc(reqIso(x))} nicht innerhalb von ${PREPAY_HOURS} Stunden bezahlt. Die Zusage ist damit verfallen und der Termin ist für dich wieder frei.<br><br>Meldet sich ${esc(guest)} doch noch, kannst du die Anfrage in deinem Twiggli-Konto unter Nachrichten beantworten.<br><br>Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>`),
+        html: mailText(`Hallo,<br><br>${esc(guest)} hat die Einladung zum Buchen für <b>${esc(ws)}</b> am ${esc(reqIso(x))} nicht rechtzeitig bezahlt (Frist: ${capped ? `bis ${esc(untilTxt)}` : prepayWindow(x, 'de')}). Die Einladung ist damit verfallen und der Termin ist für dich wieder frei.<br><br>Meldet sich ${esc(guest)} doch noch, kannst du die Anfrage in deinem Twiggli-Konto unter Nachrichten beantworten.<br><br>Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>`),
       });
     } catch (err) { console.error('prepay expired mail', d.id, err?.message); }
   }
