@@ -137,7 +137,9 @@ export const voucherPdf = async (v) => {
   // first vouchers' look, Jirel 19.11.26).
   const lines = wrap(what, regular, 10, 130 * MM).slice(0, 2).length;
   const boxTop = Math.max(top + 4, 193 + (lines - 1) * 5 + 8);
-  const bw = 66 * MM, bh = 18 * MM;
+  // As wide as the code needs (a 12-character code ran into the dashed line).
+  const codeW = [...String(v.code)].reduce((a, c) => a + semi.widthOfTextAtSize(c, 18) + 1.6, -1.6);
+  const bw = Math.max(66 * MM, codeW + 14 * MM), bh = 18 * MM;
   const bx = (W - bw) / 2, by = H - boxTop * MM - bh, br = 3 * MM;
   const box = `M ${br} 0 H ${bw - br} A ${br} ${br} 0 0 1 ${bw} ${br} V ${bh - br} A ${br} ${br} 0 0 1 ${bw - br} ${bh} H ${br} A ${br} ${br} 0 0 1 0 ${bh - br} V ${br} A ${br} ${br} 0 0 1 ${br} 0 Z`;
   page.drawSvgPath(box, { x: bx, y: by + bh, color: rgb(1, 1, 1), opacity: 0.85, borderColor: PURPLE, borderWidth: 0.9, borderDashArray: [2.5, 2], borderOpacity: 0.9 });

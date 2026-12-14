@@ -797,9 +797,13 @@ const voucherPhotos = async (slug, workshop = '') => {
   if (own.length) return own.slice(0, 3);
   // Their photos only (a video still is often blurry: then the collage,
   // Jirel 20.11.26); tiny files are the plain placeholders some hosts have.
-  const paths = [`/img/hosts/${slug}.jpg`, ...[1, 2, 3, 4, 5, 6].map((n) => `/img/hosts/${slug}-${n}.jpg`), `/img/hosts/${slug}-wide.jpg`];
-  const got = await Promise.all(paths.map(voucherImg));
-  return got.filter(Boolean).slice(0, 3);
+  // Pictures picked for the voucher only (site/public/img/vouchers, e.g. stills
+  // from the host's own reel) come right after the main photo. The -wide
+  // banner is left out: it is a strip of the main photo, and stretched into a
+  // frame it looked odd (studio32, Jirel 14.12.26). The same picture twice is dropped.
+  const paths = [`/img/hosts/${slug}.jpg`, ...[1, 2, 3].map((n) => `/img/vouchers/${slug}-${n}.jpg`), ...[1, 2, 3, 4, 5, 6].map((n) => `/img/hosts/${slug}-${n}.jpg`)];
+  const got = (await Promise.all(paths.map(voucherImg))).filter(Boolean);
+  return got.filter((b, i) => got.findIndex((o) => o.equals(b)) === i).slice(0, 3);
 };
 
 /** A test voucher email to Jirel's own inbox only, to see what buyers
