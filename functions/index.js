@@ -1526,8 +1526,21 @@ const mailHostFromGuest = async (ref, x, message) => {
     fr: [`${g} a répondu`, `${esc(g)} t’a répondu au sujet de <b>${esc(ws)}</b> :`, 'Réponds simplement à ce mail ou dans ton espace <b>Twiggli</b>, rubrique Messages. Ta réponse arrive chez la personne via <b>Twiggli</b>. Accepte, propose un autre horaire ou refuse, tout est dans Messages', 'Bises', 'fondatrice'],
     en: [`${g} replied`, `${esc(g)} replied about <b>${esc(ws)}</b>:`, 'Just reply to this email or in your <b>Twiggli</b> account under Messages. Your answer reaches your guest through <b>Twiggli</b>. Accept, suggest another time or decline, all under Messages', 'Warm regards', 'Founder'] }[lang] ?? null;
   const T = L ?? [`${g} replied`, `${esc(g)} replied:`, 'Just reply to this email. Your answer reaches', 'Warm regards', 'Founder'];
-  const html = mailText(`${lang === 'de' ? 'Hallo' : lang === 'fr' ? 'Coucou' : 'Hi'} ${esc(who.firstName || '')},<br><br>${T[1]}<br><br>${quoteBox(maskContact(message, lang))}${T[2]}.<br><br>${T[3]} 💛<br>Jirel, ${T[4]} @ <b>Twiggli</b>`);
-  await relaySend(ref, { to: who.emails, subject: `${T[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
+  // While the request is still open, the same one-click buttons as the request
+  // email (signed pages, no login needed, Jirel 14.12.26: "having to log in
+  // would be a big barrier"), so the host can answer straight from the reply.
+  let btns = '', btnText = '';
+  if (isOpenRequest(x) && !x.fields?.Studio) {
+    const id = ref.id;
+    const hold = x.hold?.card && x.hold.chargeCents;
+    const link = { accept: hold ? await decideLink(id, 'accept') : await answerLink(id, 'accept'), offer: await answerLink(id, 'offer'), decline: hold ? await decideLink(id, 'decline') : await answerLink(id, 'decline') };
+    const B = { de: ['Annehmen', 'Anderen Termin vorschlagen', 'Ablehnen', 'Ein Klick genügt, ohne Anmeldung.'], fr: ['Accepter', 'Proposer un autre horaire', 'Refuser', 'Un clic suffit, sans connexion.'], en: ['Accept', 'Suggest another time', 'Decline', 'One click is enough, no login needed.'] }[lang] ?? ['Accept', 'Suggest another time', 'Decline', 'One click is enough, no login needed.'];
+    const out = (href, label) => `<td style="border-radius:10px;border:1px solid #6a3eec"><a href="${href}" style="display:inline-block;padding:9px 16px;font-size:14px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${label}</a></td>`;
+    btns = `<table cellpadding="0" cellspacing="0" style="margin:4px 0 6px"><tr><td style="border-radius:10px;background:#6a3eec"><a href="${link.accept}" style="display:inline-block;padding:10px 20px;font-size:14px;font-weight:bold;color:#fff;text-decoration:none;border-radius:10px">${B[0]}</a></td><td style="width:8px"></td>${out(link.offer, B[1])}<td style="width:8px"></td>${out(link.decline, B[2])}</tr></table><span style="font-size:13px;color:#6b7076">${B[3]}</span><br><br>`;
+    btnText = `\n\n${B[0]}: ${link.accept}\n${B[1]}: ${link.offer}\n${B[2]}: ${link.decline}`;
+  }
+  const html = mailText(`${lang === 'de' ? 'Hallo' : lang === 'fr' ? 'Coucou' : 'Hi'} ${esc(who.firstName || '')},<br><br>${T[1]}<br><br>${quoteBox(maskContact(message, lang))}${btns}${T[2]}.<br><br>${T[3]} 💛<br>Jirel, ${T[4]} @ <b>Twiggli</b>`);
+  await relaySend(ref, { to: who.emails, subject: `${T[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<\/td>/g, ' ').replace(/<[^>]+>/g, '') + btnText });
 };
 
 /** The text of a reply without the quoted email below it. */
