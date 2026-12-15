@@ -1226,7 +1226,7 @@ const notifyHostRequest = async (doc, email, f) => {
       date: type === 'Date request' ? `Der Gast hat keinen passenden Termin gefunden. Magst du einen öffnen oder einen anderen vorschlagen?` : '',
       rows: studio ? [['Raum', what], ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People], ['Vorname', gFirst], ['E-Mail', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Wo', f.Where]] : []), ['Datum', when], ['Uhrzeit', f.Time], ['Personen', f.People], ['Preis pro Person', f.Price], ...(quote ? [['Gesamt für den Gast', `${eur(quote.total)}${quote.vat === 'gross' ? ' inkl. MwSt.' : ''}${quote.fee ? `, davon ${eur(quote.fee)} Anfahrt` : ''}`]] : [])],
-      msg: 'Nachricht', earn: 'Mögliche Einnahmen', earnNote: (g) => `${eur(g)} gesamt, ${eur(g * 0.85)} nach 15 % Twiggli-Provision${type === 'Partner request' ? '' : ' (falls für dich vereinbart)'}`,
+      msg: 'Nachricht', earn: 'Mögliche Einnahmen', sum: 'Gesamt', fee: 'Servicegebühr (Host)', free: 'erste Buchung gebührenfrei', you: 'Für dich',
       contact: 'Kontakt', bye: 'Liebe Grüße', sig: 'Jirel, Gründerin @ <b>Twiggli</b>',
       yes: 'Annehmen', no: 'Ablehnen', act: `Beides öffnet die Anfrage direkt in deinem <b>Twiggli</b>-Konto, und der Gast bekommt deine Antwort automatisch.`,
       subject: `Neue ${studio ? 'Raumanfrage' : 'Anfrage'} über Twiggli: ${what}${when ? `, ${when}` : ''}${people ? ` (${people} ${people === 1 ? 'Person' : 'Personen'})` : ''}${soon === 'today' ? ' · heute' : soon === 'tomorrow' ? ' · morgen' : ''} 💌`,
@@ -1242,7 +1242,7 @@ const notifyHostRequest = async (doc, email, f) => {
       date: type === 'Date request' ? `The guest didn't find a date that works. Could you open one, or suggest another?` : '',
       rows: studio ? [['Space', what], ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People], ['First name', gFirst], ['Email', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Where', f.Where]] : []), ['Date', when], ['Time', f.Time], ['People', f.People], ['Price per person', f.Price], ...(quote ? [['Total for the guest', `${eur(quote.total)}${quote.vat === 'gross' ? ' incl. VAT' : ''}${quote.fee ? `, incl. ${eur(quote.fee)} travel` : ''}`]] : [])],
-      msg: 'Message', earn: 'Your earnings', earnNote: (g) => `${eur(g)} in total, ${eur(g * 0.85)} after the 15% Twiggli commission${type === 'Partner request' ? '' : ' (where agreed with you)'}`,
+      msg: 'Message', earn: 'Your earnings', sum: 'Total', fee: 'Service fee (host)', free: 'first booking free', you: 'You earn',
       contact: 'Contact', bye: 'Warm regards', sig: 'Jirel, Founder @ <b>Twiggli</b>',
       yes: 'Accept', no: 'Decline', act: `Both open the request straight in your <b>Twiggli</b> account, and the guest gets your answer automatically.`,
       subject: `New ${studio ? 'studio request' : 'request'} via Twiggli: ${what}${when ? `, ${when}` : ''}${people ? ` (${people} ${people === 1 ? 'person' : 'people'})` : ''}${soon ? ` · ${soon}` : ''} 💌`,
@@ -1258,7 +1258,7 @@ const notifyHostRequest = async (doc, email, f) => {
       date: type === 'Date request' ? `La personne n’a pas trouvé de date qui convient. Tu peux en ouvrir une ou en proposer une autre ?` : '',
       rows: studio ? [['Espace', what], ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People], ['Prénom', gFirst], ['E-mail', gMail]]
         : [['Atelier', what], ...(f.Where ? [['Où', f.Where]] : []), ['Date', when], ['Heure', f.Time], ['Personnes', f.People], ['Prix par personne', f.Price], ...(quote ? [['Total pour le client', `${eur(quote.total)}${quote.vat === 'gross' ? ' TTC' : ''}${quote.fee ? `, dont ${eur(quote.fee)} de déplacement` : ''}`]] : [])],
-      msg: 'Message', earn: 'Revenus possibles', earnNote: (g) => `${eur(g)} au total, ${eur(g * 0.85)} après la commission Twiggli de 15 %${type === 'Partner request' ? '' : ' (si convenue avec toi)'}`,
+      msg: 'Message', earn: 'Revenus possibles', sum: 'Total', fee: 'Frais de service (hôte)', free: 'première réservation offerte', you: 'Pour toi',
       contact: 'Contact', bye: 'Bises', sig: 'Jirel, fondatrice @ <b>Twiggli</b>',
       yes: 'Accepter', no: 'Refuser', act: `Les deux ouvrent la demande directement dans ton espace <b>Twiggli</b>, et la personne reçoit ta réponse automatiquement.`,
       subject: `Nouvelle ${studio ? 'demande de location' : 'demande'} via Twiggli : ${what}${when ? `, ${when}` : ''}${people ? ` (${people} pers.)` : ''} 💌`,
@@ -1267,6 +1267,19 @@ const notifyHostRequest = async (doc, email, f) => {
   if (!T) return '';
   // The host's earnings: without VAT (theirs to pay over), with the venue extra.
   const gross = !studio && quote ? (quote.net ?? quote.total) : !studio && one && people ? one * people : 0;
+  // The fee as an amount, as in Airbnb's "Service fee (host) -€66.96" (Jirel 15.12.26),
+  // smaller and in grey: this host's real rate (0 % on the first booking, else 15 % or theirs).
+  let pct = DEFAULT_COMMISSION;
+  if (gross) {
+    try {
+      const m = await getFirestore().collection('hostMembers').where('slugs', 'array-contains', slug).limit(5).get();
+      const md = m.docs.map((d) => d.data()).find((d) => Number.isFinite(d?.commissionPct)) ?? m.docs[0]?.data();
+      pct = await commissionFor(md?.slugs?.length ? md.slugs : [slug], md, doc.id);
+    } catch (err) { console.error('request mail fee', slug, err?.message); }
+  }
+  const feeAmt = Math.round(gross * pct) / 100;
+  const sumLabel = !quote && one && people ? `${people} × ${eur(one)}` : T.sum;
+  const earnRows = gross ? [[sumLabel, eur(gross)], [`${T.fee}${pct ? '' : ` · ${T.free}`}`, feeAmt ? `-${eur(feeAmt)}` : eur(0)], [T.you, eur(gross - feeAmt)]] : [];
   const cell = 'padding:9px 0;border-bottom:1px solid #efe9e2;font-size:14px';
   const table = T.rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="${cell};color:#6b7076">${esc(k)}</td><td align="right" style="${cell};font-weight:bold">${esc(v)}</td></tr>`).join('');
   const rawMsg = String((studio ? f['Special notes'] : f.Message) ?? '').trim();
@@ -1297,12 +1310,12 @@ ${vNote ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:10px;backgr
 <tr><td style="padding:6px 30px 0"><table width="100%" cellpadding="0" cellspacing="0">${table}</table></td></tr>
 ${actRow}
 ${message ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.msg}</p><p style="margin:0;padding:10px 14px;border-left:3px solid #6a3eec;font-size:14px;line-height:1.6;color:#454a50;white-space:pre-wrap">${esc(message)}</p></td></tr>` : ''}
-${gross ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#1f8a4c;font-weight:bold">${T.earn}</p><p style="margin:0;font-size:15px;color:#1f8a4c;font-weight:bold">${T.earnNote(gross)}</p></td></tr>` : ''}
+${gross ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.earn}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="padding:4px 0;font-size:14px;color:#2b2f33">${esc(earnRows[0][0])}</td><td align="right" style="padding:4px 0;font-size:14px;color:#2b2f33">${earnRows[0][1]}</td></tr><tr><td style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${esc(earnRows[1][0])}</td><td align="right" style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${earnRows[1][1]}</td></tr><tr><td style="padding:8px 0 0;border-top:1px solid #efe9e2;font-size:15px;color:#24272e;font-weight:bold">${esc(earnRows[2][0])}</td><td align="right" style="padding:8px 0 0;border-top:1px solid #efe9e2;font-size:15px;color:#24272e;font-weight:bold">${earnRows[2][1]}</td></tr></table></td></tr>` : ''}
 <tr><td style="padding:16px 30px 0"><p style="margin:20px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${T.bye} 💛<br>${T.sig}</p></td></tr>
 <tr><td style="padding:14px 30px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
 </table></div>`;
   const strip = (h) => String(h).replace(/<[^>]+>/g, '');
-  const text = [T.hi, strip(T.intro), strip(T.date), vNote ? strip(vNote) : '', '', ...T.rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), buttons ? `\n${T.yes}: ${answerUrl('accept')}\n${T.no}: ${answerUrl('decline')}` : '', message ? `\n${T.msg}: ${message}` : '', gross ? `\n${T.earn}: ${T.earnNote(gross)}` : '', `\n${T.bye}\n${strip(T.sig)}`].filter((x) => x !== '').join('\n');
+  const text = [T.hi, strip(T.intro), strip(T.date), vNote ? strip(vNote) : '', '', ...T.rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), buttons ? `\n${T.yes}: ${answerUrl('accept')}\n${T.no}: ${answerUrl('decline')}` : '', message ? `\n${T.msg}: ${message}` : '', gross ? `\n${T.earn}:\n${earnRows.map(([k, v]) => `${k}: ${v}`).join('\n')}` : '', `\n${T.bye}\n${strip(T.sig)}`].filter((x) => x !== '').join('\n');
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
   const ref = await relayRef(doc);
   const sent = await mail.sendMail({
