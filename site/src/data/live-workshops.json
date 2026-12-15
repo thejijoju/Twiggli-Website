@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-07T14:50:15.368Z",
+  "updated": "2026-12-14T20:34:12.339Z",
   "sources": [
     {
       "slug": "landsinn",
@@ -11,7 +11,7 @@
       "slug": "tinkery",
       "url": "https://r.jina.ai/https://www.thetinkery.at/deutsch/kunstkurse-auf-deutsch/",
       "status": "ok",
-      "count": 4
+      "count": 3
     },
     {
       "slug": "lomu",
@@ -23,7 +23,7 @@
       "slug": "pausify",
       "url": "https://www.pausify.org/event",
       "status": "ok",
-      "count": 5
+      "count": 3
     },
     {
       "slug": "lama",
@@ -137,19 +137,19 @@
       "slug": "galleria-lucia",
       "url": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
       "status": "ok",
-      "count": 22
+      "count": 13
     },
     {
       "slug": "kohfink",
       "url": "https://imkerei-kohfink.de/BACK-KURSE/",
       "status": "ok",
-      "count": 2
+      "count": 1
     },
     {
       "slug": "pastamadre",
       "url": "https://www.pastamadre.de/calendar-kurstermine",
       "status": "ok",
-      "count": 23
+      "count": 22
     },
     {
       "slug": "angelo",
@@ -161,19 +161,19 @@
       "slug": "angelo",
       "url": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
       "status": "ok",
-      "count": 23
+      "count": 19
     },
     {
       "slug": "ceramic-kingdom",
       "url": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "status": "ok",
-      "count": 64
+      "count": 65
     },
     {
       "slug": "ceramic-kingdom",
       "url": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "status": "ok",
-      "count": 36
+      "count": 29
     },
     {
       "slug": "petitejungle",
@@ -185,19 +185,19 @@
       "slug": "aria",
       "url": "https://gokonfetti.com/de-de/p/atelier-aria-hart-xley9w/",
       "status": "ok",
-      "count": 35
+      "count": 38
     },
     {
       "slug": "schmiede",
       "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "status": "ok",
-      "count": 12
+      "count": 11
     },
     {
       "slug": "schmiede",
       "url": "https://www.schmiedekurse-berlin.de/kinderschmiedekurse/",
-      "status": "failed: no upcoming events parsed",
-      "count": 0
+      "status": "ok",
+      "count": 2
     },
     {
       "slug": "schmiede",
@@ -221,7 +221,7 @@
       "slug": "druckrausch",
       "url": "https://www.druckrausch.com/termine",
       "status": "ok",
-      "count": 23
+      "count": 21
     },
     {
       "slug": "bumerang",
@@ -251,7 +251,7 @@
       "slug": "sarah",
       "url": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
       "status": "ok",
-      "count": 1
+      "count": 5
     },
     {
       "slug": "sarah",
@@ -281,13 +281,13 @@
       "slug": "faye",
       "url": "https://www.senle.studio/scheduling",
       "status": "ok",
-      "count": 14
+      "count": 13
     },
     {
       "slug": "celina",
       "url": "https://www.gestaltwandel.com/booking",
       "status": "ok",
-      "count": 29
+      "count": 27
     },
     {
       "slug": "kohfink",
@@ -305,7 +305,7 @@
       "slug": "jem",
       "url": "https://www.fischtal-foodlab.com/event-pages-sitemap.xml",
       "status": "ok",
-      "count": 4
+      "count": 2
     },
     {
       "slug": "karen-rose",
@@ -317,7 +317,7 @@
       "slug": "whittle",
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES",
       "status": "failed: HTTP 403",
-      "count": 23
+      "count": 22
     },
     {
       "slug": "loom-lab",
@@ -341,13 +341,19 @@
       "slug": "rebeca",
       "url": "https://www.tickettailor.com/events/turnedartist",
       "status": "failed: no upcoming events parsed",
-      "count": 1
+      "count": 0
     },
     {
       "slug": "mampe",
       "url": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "status": "ok",
-      "count": 79
+      "count": 76
+    },
+    {
+      "slug": "drawingwalks",
+      "url": "https://www.drawingwalks.art/join-a-walk",
+      "status": "ok",
+      "count": 6
     },
     {
       "slug": "violaine",
@@ -359,7 +365,7 @@
       "slug": "tania",
       "url": "https://taniavarelastudio.com/keramikhandbuilding/",
       "status": "ok",
-      "count": 2
+      "count": 1
     },
     {
       "slug": "tania",
@@ -389,7 +395,7 @@
       "slug": "alessia",
       "url": "https://alessiasinopoli.it/portrait-workshop/",
       "status": "ok",
-      "count": 6
+      "count": 8
     },
     {
       "slug": "pia",
@@ -401,7 +407,7 @@
       "slug": "sina",
       "url": "https://www.eventbrite.de/o/sinamaker-99895128061",
       "status": "ok",
-      "count": 3
+      "count": 5
     },
     {
       "slug": "studio32",
@@ -419,7 +425,7 @@
       "slug": "helka",
       "url": "https://www.helkaceramics.com/pottery-classes-workshops",
       "status": "ok",
-      "count": 10
+      "count": 9
     },
     {
       "slug": "maximiliana",
@@ -461,7 +467,7 @@
       "slug": "dirt",
       "url": "https://empireofdirt.studio/products.json?limit=250",
       "status": "ok",
-      "count": 3
+      "count": 4
     }
   ],
   "recurring": [
@@ -727,6 +733,14 @@
       "url": "https://www.rose-williams.com/jewelry-courses/"
     },
     {
+      "slug": "drawingwalks",
+      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
+      "title": "Drawing Walk für Gruppen",
+      "titleEn": "Drawing Walk for groups",
+      "request": true,
+      "url": "https://www.drawingwalks.art/group-events-1"
+    },
+    {
       "slug": "tania",
       "sourceUrl": "https://taniavarelastudio.com/keramikhandbuilding/",
       "title": "Private Keramik-Session",
@@ -783,703 +797,10 @@
     {
       "slug": "galleria-lucia",
       "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
-      "date": "2026-12-07",
-      "time": "14:00",
-      "duration": "1.5–2 h",
-      "price": "€66",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
-      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-08",
-      "time": "14:00",
-      "price": "€55",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN",
-      "date": "2026-12-09",
-      "time": "14:00",
-      "duration": "0.75–1 h",
-      "price": "€12",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/products/Mampe_Kleine_Schnapsgeschichten.png?v=1756723689",
-      "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROßE SCHNAPSGESCHICHTEN",
-      "date": "2026-12-09",
-      "time": "16:00",
-      "duration": "1.5 h",
-      "price": "€24",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_59ba0dc9-d886-4665-b74a-9320e41479d6.png?v=1700519954",
-      "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Strawstar Binding",
-      "date": "2026-12-09",
-      "time": "17:00",
-      "spots": 20,
-      "duration": "2 h",
-      "price": "€59",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-85335443.jpg?1764245598",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85335443/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "rebeca",
-      "sourceUrl": "https://www.tickettailor.com/events/turnedartist",
-      "title": "Anatomy Course - Chin & Mouth",
-      "date": "2026-12-09",
-      "time": "17:15",
-      "duration": "1 h",
-      "district": "Prenzlauer Berg",
-      "image": "https://uploads.tickettailorassets.com/c_crop,dpr_1.0,h_550,q_100,w_550,x_44,y_2/c_scale,h_250,q_85,w_250/v1/production/userfiles/fm1ltoardj0o8k7tubhp.jpg?_a=BAAHWXDQ",
-      "url": "https://www.tickettailor.com/events/turnedartist/2348244"
-    },
-    {
-      "slug": "druckrausch",
-      "sourceUrl": "https://www.druckrausch.com/termine",
-      "title": "Basis-Siebdruck-Kurs -Fotografie-",
-      "date": "2026-12-09",
-      "time": "18:00",
-      "duration": "2.5 h",
-      "price": "€87",
-      "url": "https://www.druckrausch.com/booking-calendar/09-12-basis-siebdruck-kurs-fotografie",
-      "image": "https://static.wixstatic.com/media/daf795_1f24a350d689494faac3d52a675b63ff~mv2.jpg/v1/fit/w_1772,h_1329,al_c,q_90/daf795_1f24a350d689494faac3d52a675b63ff~mv2.jpg",
-      "district": "Friedenau"
-    },
-    {
-      "slug": "whittle",
-      "sourceUrl": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES",
-      "title": "Schnitzkurs Basis",
-      "titleEn": "Whittling Basics",
-      "date": "2026-12-09",
-      "time": "18:15",
-      "duration": "2.5 h",
-      "price": "€99",
-      "district": "Charlottenburg",
-      "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-09",
-      "time": "18:30",
-      "price": "€55",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "qian",
-      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
-      "title": "Try The Wheel- Taster",
-      "date": "2026-12-09",
-      "time": "19:00",
-      "spots": 2,
-      "duration": "2 h",
-      "price": "€85",
-      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "angelo",
-      "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
-      "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
-      "date": "2026-12-10",
-      "time": "17:30",
-      "duration": "2 h",
-      "price": "€49",
-      "spots": 8,
-      "request": true,
-      "url": "https://www.coffeeandbananas.com/",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "kohfink",
-      "sourceUrl": "https://imkerei-kohfink.de/BACK-KURSE/",
-      "title": "Honiglebkuchen backen",
-      "date": "2026-12-10",
-      "time": "18:00",
-      "duration": "4 h",
-      "price": "€55",
-      "url": "https://eventfrog.de/de/p/essen-trinken/workshop-honiglebkuchen-backen-7504521817408703502.html",
-      "district": "Kaulsdorf",
-      "image": "https://res.eventfrog.net/pxl-20250918-182040536-ZMAZVFBY.webp"
-    },
-    {
-      "slug": "helka",
-      "sourceUrl": "https://www.helkaceramics.com/pottery-classes-workshops",
-      "title": "Evening pottery workshop",
-      "date": "2026-12-10",
-      "time": "19:00",
-      "duration": "2.5 h",
-      "soldOut": true,
-      "price": "€95",
-      "district": "Kreuzberg",
-      "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/a4dc9bcb-0365-4a7f-b03d-ee0bf0242894/20-04-Lisa-Kosak-0282_compressed.jpg",
-      "url": "https://www.helkaceramics.com/pottery-classes-workshops/p/evening-workshop"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-11",
-      "time": "14:00",
-      "price": "€55",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "angelo",
-      "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
-      "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
-      "date": "2026-12-11",
-      "time": "17:30",
-      "duration": "2 h",
-      "price": "€49",
-      "spots": 8,
-      "request": true,
-      "url": "https://www.coffeeandbananas.com/",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "qian",
-      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
-      "title": "Make Your Own Jewellery Workshop",
-      "date": "2026-12-11",
-      "time": "18:00",
-      "spots": 6,
-      "duration": "1.5 h",
-      "price": "€45",
-      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410863/calendar/11221316",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
-      "date": "2026-12-11",
-      "time": "18:30",
-      "duration": "1.5–2 h",
-      "price": "€66",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
-      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
-      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
-      "date": "2026-12-11",
-      "time": "19:15",
-      "duration": "2 h",
-      "price": "€65",
-      "spots": 6,
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
-      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Mosaic Tile Making",
-      "date": "2026-12-12",
-      "time": "09:30",
-      "spots": 6,
-      "duration": "4.5 h",
-      "price": "€89",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-95116740.jpg?1782735863",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/95116740/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-12",
-      "time": "10:00",
-      "price": "€55",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Neriage",
-      "date": "2026-12-12",
-      "time": "10:00",
-      "spots": 6,
-      "duration": "3.5 h",
-      "price": "€98",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100653050/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "3D Printing in Clay - Intro & Production",
-      "date": "2026-12-12",
-      "time": "10:00",
-      "spots": 4,
-      "duration": "3 h",
-      "price": "€163",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/65358096/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Nerikomi | December (Week 50)",
-      "date": "2026-12-12",
-      "time": "10:00",
-      "spots": 6,
-      "duration": "5 h",
-      "price": "€132",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/97550781/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "schmiede",
-      "sourceUrl": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
-      "title": "Messerschmieden mit japanischem Damaszenerstahl 23. Lagen",
-      "date": "2026-12-12",
-      "time": "10:00",
-      "duration": "2 Tage",
-      "price": "€450",
-      "spots": 1,
-      "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
-      "request": true,
-      "district": "Blankenburg",
-      "image": "https://image.jimcdn.com/app/cms/image/transf/dimension=2000x1500:format=jpg/path/s670a799786839477/backgroundarea/i6038267879300c95/version/1507885810/image.jpg"
-    },
-    {
-      "slug": "druckrausch",
-      "sourceUrl": "https://www.druckrausch.com/termine",
-      "title": "Siebdruck + Papercutting",
-      "date": "2026-12-12",
-      "time": "10:30",
-      "duration": "3.5 h",
-      "price": "€77",
-      "url": "https://www.druckrausch.com/booking-calendar/12-12-siebdruck-papercutting",
-      "image": "https://static.wixstatic.com/media/daf795_78aa6ed7f58a4e9f81175e37e9486a11~mv2.jpg/v1/fit/w_1134,h_756,al_c,q_85/daf795_78aa6ed7f58a4e9f81175e37e9486a11~mv2.jpg",
-      "district": "Friedenau"
-    },
-    {
-      "slug": "pausify",
-      "sourceUrl": "https://www.pausify.org/event",
-      "title": "Lese- & Fokus-Session",
-      "titleEn": "Co-reading & focus session",
-      "date": "2026-12-12",
-      "time": "11:00",
-      "duration": "2.5 h",
-      "price": "€9.90",
-      "url": "https://www.pausify.org/event/saturday-event-dec-12-206",
-      "district": "Moabit",
-      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
-    },
-    {
-      "slug": "tania",
-      "sourceUrl": "https://taniavarelastudio.com/keramikhandbuilding/",
-      "title": "Dein Frühstücksset",
-      "titleEn": "Your Breakfast Set",
-      "date": "2026-12-12",
-      "time": "11:00",
-      "duration": "3 h",
-      "url": "https://taniavarelastudio.com/keramikhandbuilding/",
-      "district": "Charlottenburg",
-      "image": "https://taniavarelastudio.com/wp-content/uploads/2025/10/set-desayuno-55e-fondo-1-1080x1350-1.jpg"
-    },
-    {
-      "slug": "studio32",
-      "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
-      "title": "Plätzchen-Klassiker backen lernen – Weihnachtsbäckerei Backkurs",
-      "date": "2026-12-12",
-      "time": "11:00",
-      "price": "€119",
-      "district": "Schöneberg",
-      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194492697%2F1615024444013%2F1%2Foriginal.20260928-063848?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=948e47d3213fc67b689fe320f58e9577",
-      "url": "https://www.eventbrite.de/e/platzchen-klassiker-backen-lernen-weihnachtsbackerei-backkurs-tickets-2002411220865"
-    },
-    {
-      "slug": "faye",
-      "sourceUrl": "https://www.senle.studio/scheduling",
-      "title": "Incense Lab I: Grundlagen des Dufts (DE)",
-      "date": "2026-12-12",
-      "time": "13:00",
-      "spots": 12,
-      "duration": "2.5 h",
-      "price": "€68",
-      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85769426/calendar/13025469",
-      "district": "Friedrichshain",
-      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
-    },
-    {
-      "slug": "qian",
-      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
-      "title": "Try The Wheel- Taster",
-      "date": "2026-12-12",
-      "time": "14:00",
-      "spots": 1,
-      "duration": "2 h",
-      "price": "€85",
-      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Design your own scented candle with crystals, Workshop in Berlin",
-      "date": "2026-12-12",
-      "time": "14:00",
-      "duration": "1.5–2 h",
-      "price": "€61",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
-      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN",
-      "date": "2026-12-12",
-      "time": "14:00",
-      "soldOut": true,
-      "duration": "0.75–1 h",
-      "price": "€12",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/products/Mampe_Kleine_Schnapsgeschichten.png?v=1756723689",
-      "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten"
-    },
-    {
-      "slug": "pastamadre",
-      "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
-      "title": "Sauerteig Brot Workshop",
-      "date": "2026-12-12",
-      "time": "15:00",
-      "duration": "5 h",
-      "price": "€76–100",
-      "url": "https://www.pastamadre.de/contact",
-      "district": "Wedding",
-      "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROßE SCHNAPSGESCHICHTEN",
-      "date": "2026-12-12",
-      "time": "16:00",
-      "soldOut": true,
-      "duration": "1.5 h",
-      "price": "€24",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_59ba0dc9-d886-4665-b74a-9320e41479d6.png?v=1700519954",
-      "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten"
-    },
-    {
-      "slug": "faye",
-      "sourceUrl": "https://www.senle.studio/scheduling",
-      "title": "Incense Lab I: Grundlagen des Dufts (DE)",
-      "date": "2026-12-12",
-      "time": "17:00",
-      "soldOut": true,
-      "duration": "2.5 h",
-      "price": "€68",
-      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85769426/calendar/13025469",
-      "district": "Friedrichshain",
-      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Strawstar Binding",
-      "date": "2026-12-12",
-      "time": "18:00",
-      "spots": 19,
-      "duration": "2 h",
-      "price": "€59",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-85335443.jpg?1764245598",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85335443/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
-      "title": "Try Handbuilding",
-      "date": "2026-12-12",
-      "time": "19:00",
-      "duration": "2 h",
-      "price": "€59",
-      "spots": 4,
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/67e926d9cd3cec2c4def782b/1580394425498/IMG_0177.jpg?format=1500w",
-      "url": "https://www.ceramickingdomberlin.com/try-handbuilding",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
-      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
-      "date": "2026-12-12",
-      "time": "19:15",
-      "duration": "2 h",
-      "price": "€65",
-      "spots": 2,
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
-      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "studio32",
-      "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
-      "title": "Cocktailkurs in Berlin: Klassiker & Neues",
-      "date": "2026-12-12",
-      "time": "20:00",
-      "price": "€65",
-      "district": "Kreuzberg",
-      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1170866000%2F1615024444013%2F1%2Foriginal.20251113-112148?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.434&s=59d073291ac14c71743dc761ae3f5660",
-      "url": "https://www.eventbrite.de/e/cocktailkurs-in-berlin-klassiker-neues-tickets-1969157961471"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
-      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
-      "date": "2026-12-13",
-      "time": "10:00",
-      "duration": "2 h",
-      "price": "€65",
-      "spots": 5,
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
-      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Mini Pottery Experience Workshop",
-      "date": "2026-12-13",
-      "time": "10:00",
-      "spots": 5,
-      "duration": "1.5 h",
-      "price": "€54",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/65357547/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Nerikomi | December (Week 50)",
-      "date": "2026-12-13",
-      "time": "10:00",
-      "spots": 6,
-      "duration": "5 h",
-      "price": "€132",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/97550781/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Notebook Binding",
-      "date": "2026-12-13",
-      "time": "10:00",
-      "spots": 20,
-      "duration": "3.5 h",
-      "price": "€69",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-85334520.jpg?1763198865",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334520/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "tinkery",
-      "sourceUrl": "https://www.thetinkery.at/deutsch/kunstkurse-auf-deutsch/",
-      "title": "Wie hat Oma das nochmal gemacht?",
-      "date": "2026-12-13",
-      "time": "11:00",
-      "duration": "3.5 h",
-      "district": "Mitte",
-      "url": "https://www.thetinkery.at/deutsch/kunstkurse-auf-deutsch/"
-    },
-    {
-      "slug": "pausify",
-      "sourceUrl": "https://www.pausify.org/event",
-      "title": "Lese- & Fokus-Session",
-      "titleEn": "Co-reading & focus session",
-      "date": "2026-12-13",
-      "time": "11:00",
-      "duration": "2.5 h",
-      "price": "€9.90",
-      "url": "https://www.pausify.org/event/sunday-event-dec-13-207",
-      "district": "Moabit",
-      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
-    },
-    {
-      "slug": "angelo",
-      "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
-      "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
-      "date": "2026-12-13",
-      "time": "11:00",
-      "duration": "2 h",
-      "price": "€49",
-      "spots": 8,
-      "request": true,
-      "url": "https://www.coffeeandbananas.com/",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "sarah",
-      "sourceUrl": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
-      "title": "Sunday Morning Pages & Brunch",
-      "date": "2026-12-13",
-      "time": "11:00",
-      "duration": "2 h",
-      "price": "€39",
-      "url": "https://www.paypal.com/ncp/payment/3ELPY6MN9V48E",
-      "district": "Prenzlauer Berg",
-      "image": "https://sarahniklowitz.de/wp-content/uploads/2026/05/sarah-niklowitz-6a08c423d00f9.png"
-    },
-    {
-      "slug": "dirt",
-      "sourceUrl": "https://empireofdirt.studio/products.json?limit=250",
-      "title": "Mini: Wheel Throwing",
-      "date": "2026-12-13",
-      "time": "11:00",
-      "duration": "3 h",
-      "price": "€80",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0880/6072/3529/files/IMG_6961.jpg?v=1745264596",
-      "url": "https://empireofdirt.studio/products/taster-class-wheel-throwing"
-    },
-    {
-      "slug": "faye",
-      "sourceUrl": "https://www.senle.studio/scheduling",
-      "title": "Scented Snowflakes: Christmas Incense Ornament Workshop",
-      "date": "2026-12-13",
-      "time": "13:00",
-      "spots": 16,
-      "duration": "2.5 h",
-      "price": "€64",
-      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/99947687/calendar/13025469",
-      "district": "Friedrichshain",
-      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-13",
-      "time": "14:00",
-      "soldOut": true,
-      "price": "€55",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "alessia",
-      "sourceUrl": "https://alessiasinopoli.it/portrait-workshop/",
-      "title": "Realistic Portrait Drawing with Pencil",
-      "date": "2026-12-13",
-      "time": "14:00",
-      "duration": "4 h",
-      "district": "Prenzlauer Berg",
-      "request": true,
-      "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
-    },
-    {
-      "slug": "pastamadre",
-      "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
-      "title": "Gemüse Fermentieren",
-      "date": "2026-12-13",
-      "time": "15:00",
-      "duration": "3 h",
-      "price": "€76–100",
-      "url": "https://www.pastamadre.de/contact",
-      "district": "Wedding",
-      "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Bookbinding: Softcover",
-      "date": "2026-12-13",
-      "time": "15:00",
-      "spots": 8,
-      "duration": "3 h",
-      "price": "€59",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-85334903.jpg?1764245500",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334903/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "faye",
-      "sourceUrl": "https://www.senle.studio/scheduling",
-      "title": "Incense Lab I: Foundations of Scent (EN)",
-      "date": "2026-12-13",
-      "time": "17:00",
-      "spots": 6,
-      "duration": "2.5 h",
-      "price": "€68",
-      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85541570/calendar/13025469",
-      "district": "Friedrichshain",
-      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
-      "date": "2026-12-13",
-      "time": "18:30",
-      "duration": "1.5–2 h",
-      "price": "€66",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
-      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Flexible Glazing Group Class",
-      "date": "2026-12-14",
-      "time": "18:00",
-      "spots": 2,
-      "duration": "2 h",
-      "price": "€69",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/64701453/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
       "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
       "date": "2026-12-15",
       "time": "14:00",
-      "price": "€55",
+      "price": "€54",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
       "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
@@ -1507,18 +828,6 @@
       "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1141036523%2F2441551045951%2F1%2Foriginal.20251001-073234?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.621&fp-y=0.247&s=9303584889904279002dfc46abced29b",
       "url": "https://www.eventbrite.de/e/improv-quilting-workshop-play-with-color-fabric-creativity-tickets-2004818850149",
       "duration": "2.25 h"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN",
-      "date": "2026-12-16",
-      "time": "14:00",
-      "duration": "0.75–1 h",
-      "price": "€12",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/products/Mampe_Kleine_Schnapsgeschichten.png?v=1756723689",
-      "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten"
     },
     {
       "slug": "mampe",
@@ -1564,7 +873,7 @@
       "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
       "date": "2026-12-16",
       "time": "18:30",
-      "price": "€55",
+      "price": "€54",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
       "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
@@ -1594,19 +903,6 @@
       "district": "Prenzlauer Berg"
     },
     {
-      "slug": "angelo",
-      "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
-      "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
-      "date": "2026-12-17",
-      "time": "17:30",
-      "duration": "2 h",
-      "price": "€49",
-      "spots": 8,
-      "request": true,
-      "url": "https://www.coffeeandbananas.com/",
-      "district": "Prenzlauer Berg"
-    },
-    {
       "slug": "galleria-lucia",
       "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
       "title": "Design your own scented candle with crystals, Workshop in Berlin",
@@ -1624,7 +920,7 @@
       "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
       "date": "2026-12-18",
       "time": "14:00",
-      "price": "€55",
+      "price": "€54",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
       "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
@@ -1642,26 +938,13 @@
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
     {
-      "slug": "angelo",
-      "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
-      "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
-      "date": "2026-12-18",
-      "time": "17:30",
-      "duration": "2 h",
-      "price": "€49",
-      "spots": 8,
-      "request": true,
-      "url": "https://www.coffeeandbananas.com/",
-      "district": "Prenzlauer Berg"
-    },
-    {
       "slug": "galleria-lucia",
       "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
       "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
       "date": "2026-12-18",
       "time": "18:30",
       "duration": "1.5–2 h",
-      "price": "€66",
+      "price": "€65",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
       "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
@@ -1696,7 +979,7 @@
       "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
       "date": "2026-12-19",
       "time": "10:00",
-      "price": "€55",
+      "price": "€54",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
       "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
@@ -1709,7 +992,7 @@
       "time": "10:00",
       "duration": "7 h",
       "price": "€225",
-      "spots": 3,
+      "spots": 1,
       "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "request": true,
       "district": "Blankenburg",
@@ -1739,6 +1022,17 @@
       "price": "€165",
       "district": "Charlottenburg",
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=e6e6c91e-77c0-4b86-992a-ec9bb8417b2e&c_type=OCCURRING_SERVICES"
+    },
+    {
+      "slug": "studio32",
+      "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
+      "title": "Plätzchen-Klassiker backen lernen – Weihnachtsbäckerei Backkurs",
+      "date": "2026-12-19",
+      "time": "11:00",
+      "price": "€119",
+      "district": "Schöneberg",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194492697%2F1615024444013%2F1%2Foriginal.20260928-063848?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=948e47d3213fc67b689fe320f58e9577",
+      "url": "https://www.eventbrite.de/e/platzchen-klassiker-backen-lernen-weihnachtsbackerei-backkurs-tickets-2002411220865"
     },
     {
       "slug": "druckrausch",
@@ -1789,19 +1083,6 @@
       "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
     },
     {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN",
-      "date": "2026-12-19",
-      "time": "14:00",
-      "soldOut": true,
-      "duration": "0.75–1 h",
-      "price": "€12",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/products/Mampe_Kleine_Schnapsgeschichten.png?v=1756723689",
-      "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten"
-    },
-    {
       "slug": "faye",
       "sourceUrl": "https://www.senle.studio/scheduling",
       "title": "Incense Lab I: Grundlagen des Dufts (DE)",
@@ -1846,7 +1127,7 @@
       "date": "2026-12-19",
       "time": "18:30",
       "duration": "1.5–2 h",
-      "price": "€66",
+      "price": "€65",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
       "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
@@ -1865,6 +1146,17 @@
       "district": "Neukölln"
     },
     {
+      "slug": "studio32",
+      "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
+      "title": "Cocktailkurs in Berlin: Klassiker & Neues",
+      "date": "2026-12-19",
+      "time": "20:00",
+      "price": "€65",
+      "district": "Kreuzberg",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1170866000%2F1615024444013%2F1%2Foriginal.20251113-112148?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.434&s=59d073291ac14c71743dc761ae3f5660",
+      "url": "https://www.eventbrite.de/e/cocktailkurs-in-berlin-klassiker-neues-tickets-1969157961471"
+    },
+    {
       "slug": "galleria-lucia",
       "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
       "title": "Design your own scented candle with crystals, Workshop in Berlin",
@@ -1877,25 +1169,12 @@
       "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
     },
     {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Refresh",
-      "date": "2026-12-20",
-      "time": "10:00",
-      "spots": 6,
-      "duration": "2.5 h",
-      "price": "€67",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/65358826/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
-    },
-    {
       "slug": "celina",
       "sourceUrl": "https://www.gestaltwandel.com/booking",
       "title": "Notebook Binding",
       "date": "2026-12-20",
       "time": "10:00",
-      "spots": 20,
+      "spots": 18,
       "duration": "3.5 h",
       "price": "€69",
       "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-85334520.jpg?1763198865",
@@ -1957,7 +1236,7 @@
       "title": "Incense Lab I: Foundations of Scent (EN)",
       "date": "2026-12-20",
       "time": "13:00",
-      "spots": 14,
+      "spots": 12,
       "duration": "2.5 h",
       "price": "€68",
       "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85541570/calendar/13025469",
@@ -1970,7 +1249,7 @@
       "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
       "date": "2026-12-20",
       "time": "14:00",
-      "price": "€55",
+      "price": "€54",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
       "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
@@ -1982,10 +1261,21 @@
       "date": "2026-12-20",
       "time": "18:30",
       "duration": "1.5–2 h",
-      "price": "€66",
+      "price": "€65",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
       "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "drawingwalks",
+      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
+      "title": "Draw away the darkness",
+      "date": "2026-12-21",
+      "time": "18:00",
+      "spots": 10,
+      "duration": "2 h",
+      "price": "€35",
+      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
     },
     {
       "slug": "galleria-lucia",
@@ -1993,10 +1283,21 @@
       "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
       "date": "2026-12-22",
       "time": "14:00",
-      "price": "€55",
+      "price": "€54",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
       "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "drawingwalks",
+      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
+      "title": "Draw away the darkness",
+      "date": "2026-12-22",
+      "time": "18:00",
+      "spots": 10,
+      "duration": "2 h",
+      "price": "€35",
+      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
     },
     {
       "slug": "ceramic-kingdom",
@@ -2029,7 +1330,7 @@
       "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
       "date": "2026-12-23",
       "time": "18:30",
-      "price": "€55",
+      "price": "€54",
       "district": "Prenzlauer Berg",
       "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
       "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
@@ -2097,6 +1398,39 @@
       "request": true,
       "url": "https://www.coffeeandbananas.com/",
       "district": "Prenzlauer Berg"
+    },
+    {
+      "slug": "drawingwalks",
+      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
+      "title": "Draw away the darkness",
+      "date": "2026-12-27",
+      "time": "18:00",
+      "spots": 10,
+      "duration": "2 h",
+      "price": "€35",
+      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
+    },
+    {
+      "slug": "drawingwalks",
+      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
+      "title": "Draw away the darkness",
+      "date": "2026-12-28",
+      "time": "18:00",
+      "spots": 10,
+      "duration": "2 h",
+      "price": "€35",
+      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
+    },
+    {
+      "slug": "drawingwalks",
+      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
+      "title": "Draw away the darkness",
+      "date": "2026-12-29",
+      "time": "18:00",
+      "spots": 10,
+      "duration": "2 h",
+      "price": "€35",
+      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
     },
     {
       "slug": "whittle",
@@ -2194,7 +1528,7 @@
       "time": "13:00",
       "duration": "2.5 h",
       "price": "€59",
-      "spots": 10,
+      "spots": 8,
       "request": true,
       "url": "https://www.ariahart.de/",
       "district": "Friedrichshagen"
@@ -2268,7 +1602,7 @@
       "title": "Intro to Handbuilding + 2 hour glazing session (Week 1)",
       "date": "2027-01-04",
       "time": "18:00",
-      "spots": 7,
+      "spots": 6,
       "duration": "4 h",
       "price": "€121",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635658/calendar/10335256",
@@ -2291,38 +1625,47 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-01-06",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-01-06",
       "time": "15:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-01-06",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
+    },
+    {
+      "slug": "qian",
+      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
+      "title": "Try The Wheel- Taster",
+      "date": "2027-01-06",
+      "time": "18:00",
+      "spots": 3,
+      "duration": "2 h",
+      "price": "€85",
+      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
+      "district": "Prenzlauer Berg"
     },
     {
       "slug": "druckrausch",
@@ -2349,6 +1692,17 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "alessia",
+      "sourceUrl": "https://alessiasinopoli.it/portrait-workshop/",
+      "title": "Realistic Portrait Drawing with Pencil",
+      "date": "2027-01-07",
+      "district": "Prenzlauer Berg",
+      "request": true,
+      "url": "https://alessiasinopoli.it/portrait-workshop/",
+      "price": "€55",
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+    },
+    {
       "slug": "schmiede",
       "sourceUrl": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "title": "Kompaktkurs Messerschmieden – 1 Tag",
@@ -2364,13 +1718,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-01-08",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
@@ -2486,15 +1839,26 @@
       "image": "https://beat-etage.de/wp-content/uploads/2026/04/Logo-black-blocks-transp-back-250x103x72.png"
     },
     {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "slug": "qian",
+      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
+      "title": "Try The Wheel- Taster",
       "date": "2027-01-09",
       "time": "14:00",
-      "duration": "1 h",
+      "spots": 3,
+      "duration": "2 h",
+      "price": "€85",
+      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
+      "district": "Prenzlauer Berg"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
+      "date": "2027-01-09",
+      "time": "14:00",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -2513,26 +1877,24 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-01-09",
       "time": "16:00",
       "soldOut": true,
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG 2027: ca. auf Deutsch",
+      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG",
       "date": "2027-01-09",
       "time": "18:00",
-      "duration": "2 h",
       "price": "€77",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/03GT_5be1b6ca-515d-4c95-96d0-431d0e1a88c4.jpg?v=1793006880",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GT.png?v=1796822616",
       "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
     },
     {
@@ -2556,7 +1918,7 @@
       "time": "19:15",
       "duration": "2 h",
       "price": "€65",
-      "spots": 4,
+      "spots": 2,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -2674,12 +2036,24 @@
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
     {
+      "slug": "qian",
+      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
+      "title": "Wheel Throwing — Beginner Course (4 Sessions)",
+      "date": "2027-01-11",
+      "time": "18:00",
+      "spots": 3,
+      "duration": "2 h",
+      "price": "€250",
+      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410642/calendar/11221316",
+      "district": "Prenzlauer Berg"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Intro to Handbuilding + 2 hour glazing session (Week 1)",
       "date": "2027-01-11",
       "time": "18:00",
-      "spots": 7,
+      "spots": 6,
       "duration": "4 h",
       "price": "€121",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635658/calendar/10335256",
@@ -2694,11 +2068,24 @@
       "date": "2027-01-11",
       "time": "19:00",
       "duration": "4 × 3 h",
-      "spots": 7,
+      "spots": 6,
       "price": "€295",
       "district": "Kreuzberg",
       "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/402fabcd-7fc0-422b-9bbb-4765f204ed67/Daniel%2BFar%25C3%25B2_Helka%2BCeramics_050_0Q1A3067_compressed.jpg",
       "url": "https://www.helkaceramics.com/pottery-classes-workshops/p/4-week-tableware-class"
+    },
+    {
+      "slug": "dirt",
+      "sourceUrl": "https://empireofdirt.studio/products.json?limit=250",
+      "title": "Intensive: Wheel Throwing for Beginners – 5 Termine",
+      "titleEn": "Intensive: Wheel Throwing for Beginners – 5 dates",
+      "date": "2027-01-11",
+      "time": "19:00",
+      "duration": "5 × 2.5 h",
+      "price": "€330",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0880/6072/3529/files/IMG_6962.jpg?v=1745264657",
+      "url": "https://empireofdirt.studio/products/five-week-pottery-class"
     },
     {
       "slug": "ceramic-kingdom",
@@ -2706,7 +2093,7 @@
       "title": "Wheel Throwing | Evening Course (WEEK 2)",
       "date": "2027-01-11",
       "time": "19:30",
-      "spots": 5,
+      "spots": 4,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635430/calendar/10335256",
@@ -2721,7 +2108,7 @@
       "date": "2027-01-12",
       "time": "01:00",
       "duration": "8 × 1 h",
-      "spots": 8,
+      "spots": 7,
       "price": "€305",
       "district": "Kreuzberg",
       "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/bf6f1caf-a9f2-4681-9681-d2db02db6570/Daniel+Far%C3%B2_Helka+Ceramics_022_0Q1A2298.jpg",
@@ -2746,7 +2133,7 @@
       "title": "Plaster Mold-Making Class",
       "date": "2027-01-12",
       "time": "16:00",
-      "spots": 3,
+      "spots": 2,
       "duration": "4.5 h",
       "price": "€114",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/98463025/calendar/10335256",
@@ -2754,12 +2141,24 @@
       "district": "Neukölln"
     },
     {
+      "slug": "sina",
+      "sourceUrl": "https://www.eventbrite.de/o/sinamaker-99895128061",
+      "title": "Visible Mending- Weave Darning Workshop",
+      "date": "2027-01-12",
+      "time": "18:30",
+      "price": "€35",
+      "district": "Friedrichshain",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F948422053%2F2441551045951%2F1%2Foriginal.20250130-115320?w=640&auto=format%2Ccompress&q=75&sharp=10&s=5c3ead55f1655bb13dfd550961769fe3",
+      "url": "https://www.eventbrite.de/e/visible-mending-weave-darning-workshop-tickets-2006342823394",
+      "duration": "1.75 h"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Wheel Throwing | Evening Course (WEEK 2)",
       "date": "2027-01-12",
       "time": "19:30",
-      "spots": 5,
+      "spots": 4,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635430/calendar/10335256",
@@ -2769,37 +2168,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-01-13",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-01-13",
       "time": "15:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-01-13",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -2859,7 +2255,7 @@
       "date": "2027-01-13",
       "time": "19:00",
       "duration": "2.5 h",
-      "spots": 6,
+      "spots": 2,
       "price": "€95",
       "district": "Kreuzberg",
       "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/a4dc9bcb-0365-4a7f-b03d-ee0bf0242894/20-04-Lisa-Kosak-0282_compressed.jpg",
@@ -2883,7 +2279,7 @@
       "title": "Wheel Throwing | Evening Course (WEEK 2)",
       "date": "2027-01-14",
       "time": "19:30",
-      "spots": 5,
+      "spots": 4,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635430/calendar/10335256",
@@ -2893,13 +2289,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-01-15",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
@@ -3043,13 +2438,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-01-16",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -3067,13 +2461,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-01-16",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -3169,13 +2562,13 @@
     {
       "slug": "faye",
       "sourceUrl": "https://www.senle.studio/scheduling",
-      "title": "Wearable Scent: Incense Bracelet Making & Jewelry Design",
+      "title": "Duft zum Tragen: Duftarmbänder selbst herstellen & Schmuckdesign (DE)",
       "date": "2027-01-17",
       "time": "13:00",
       "spots": 16,
       "duration": "2.5 h",
       "price": "€74",
-      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/97365416/calendar/13025469",
+      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/101530631/calendar/13025469",
       "district": "Friedrichshain",
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
     },
@@ -3192,6 +2585,18 @@
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
     {
+      "slug": "sina",
+      "sourceUrl": "https://www.eventbrite.de/o/sinamaker-99895128061",
+      "title": "Improv Quilting Workshop – Play with Color, Fabric & Creativity",
+      "date": "2027-01-19",
+      "time": "18:15",
+      "price": "€48",
+      "district": "Friedrichshain",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1141036523%2F2441551045951%2F1%2Foriginal.20251001-073234?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.621&fp-y=0.247&s=9303584889904279002dfc46abced29b",
+      "url": "https://www.eventbrite.de/e/improv-quilting-workshop-play-with-color-fabric-creativity-tickets-2006342609755",
+      "duration": "2.25 h"
+    },
+    {
       "slug": "rebeca",
       "sourceUrl": "https://www.tickettailor.com/events/learnlino",
       "title": "Lino Café",
@@ -3205,25 +2610,23 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-01-20",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-01-20",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -3276,12 +2679,25 @@
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
     {
+      "slug": "faye",
+      "sourceUrl": "https://www.senle.studio/scheduling",
+      "title": "Special TCM Ritual Session - January: Tired but Wide Awake? Winter rituals for deeper rest.",
+      "date": "2027-01-21",
+      "time": "18:30",
+      "spots": 12,
+      "duration": "1 h",
+      "price": "€26",
+      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/97744625/calendar/14728359",
+      "district": "Friedrichshain",
+      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Wheel Throwing | Evening Course (WEEK 2)",
       "date": "2027-01-21",
       "time": "19:30",
-      "spots": 5,
+      "spots": 4,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635430/calendar/10335256",
@@ -3470,37 +2886,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-01-23",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-01-23",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG 2027: ca. auf Deutsch",
+      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG",
       "date": "2027-01-23",
       "time": "18:00",
-      "duration": "2 h",
       "price": "€77",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/03GT_5be1b6ca-515d-4c95-96d0-431d0e1a88c4.jpg?v=1793006880",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GT.png?v=1796822616",
       "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
     },
     {
@@ -3569,6 +2982,30 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "sarah",
+      "sourceUrl": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "title": "Sunday Morning Pages & Brunch",
+      "date": "2027-01-24",
+      "time": "11:00",
+      "duration": "2 h",
+      "price": "€39",
+      "url": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "district": "Prenzlauer Berg",
+      "image": "https://sarahniklowitz.de/wp-content/uploads/2026/05/sarah-niklowitz-6a08c423d00f9.png"
+    },
+    {
+      "slug": "dirt",
+      "sourceUrl": "https://empireofdirt.studio/products.json?limit=250",
+      "title": "Mini: Wheel Throwing",
+      "date": "2027-01-24",
+      "time": "11:00",
+      "duration": "3 h",
+      "price": "€80",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0880/6072/3529/files/IMG_6961.jpg?v=1745264596",
+      "url": "https://empireofdirt.studio/products/taster-class-wheel-throwing"
+    },
+    {
       "slug": "faye",
       "sourceUrl": "https://www.senle.studio/scheduling",
       "title": "Incense Lab I: Foundations of Scent (EN)",
@@ -3622,37 +3059,23 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-01-27",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
-      "date": "2027-01-27",
-      "time": "15:00",
-      "duration": "1 h",
-      "price": "€12",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
-      "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-01-27",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -3666,18 +3089,6 @@
       "price": "€99",
       "district": "Charlottenburg",
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
-      "date": "2027-01-29",
-      "time": "14:00",
-      "duration": "1 h",
-      "price": "€12",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
-      "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "druckrausch",
@@ -3823,13 +3234,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-01-30",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -3860,13 +3270,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-01-30",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -4013,49 +3422,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-02-03",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
-      "date": "2027-02-03",
-      "time": "15:00",
-      "duration": "1 h",
-      "price": "€12",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
-      "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-02-03",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-02-05",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
@@ -4116,7 +3510,7 @@
       "title": "Neriage",
       "date": "2027-02-06",
       "time": "10:00",
-      "spots": 7,
+      "spots": 5,
       "duration": "3.5 h",
       "price": "€98",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100653050/calendar/10335256",
@@ -4202,13 +3596,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-02-06",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -4226,13 +3619,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-02-06",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -4251,13 +3643,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG 2027: ca. auf Deutsch",
+      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG",
       "date": "2027-02-06",
       "time": "18:00",
-      "duration": "2 h",
       "price": "€77",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/03GT_5be1b6ca-515d-4c95-96d0-431d0e1a88c4.jpg?v=1793006880",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GT.png?v=1796822616",
       "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
     },
     {
@@ -4403,6 +3794,17 @@
       "url": "https://www.helkaceramics.com/pottery-classes-workshops/p/4-week-tableware-class"
     },
     {
+      "slug": "alessia",
+      "sourceUrl": "https://alessiasinopoli.it/portrait-workshop/",
+      "title": "Realistic Portrait Drawing with Pencil",
+      "date": "2027-02-09",
+      "district": "Prenzlauer Berg",
+      "request": true,
+      "url": "https://alessiasinopoli.it/portrait-workshop/",
+      "price": "€55",
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+    },
+    {
       "slug": "celina",
       "sourceUrl": "https://www.gestaltwandel.com/booking",
       "title": "baby+busy",
@@ -4423,7 +3825,7 @@
       "date": "2027-02-09",
       "time": "19:00",
       "duration": "4 × 3 h",
-      "spots": 8,
+      "spots": 7,
       "price": "€295",
       "district": "Kreuzberg",
       "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/402fabcd-7fc0-422b-9bbb-4765f204ed67/Daniel%2BFar%25C3%25B2_Helka%2BCeramics_050_0Q1A3067_compressed.jpg",
@@ -4432,37 +3834,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-02-10",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-02-10",
       "time": "15:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-02-10",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -4505,13 +3904,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-02-12",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
@@ -4561,7 +3959,7 @@
       "time": "10:00",
       "duration": "2 h",
       "price": "€65",
-      "spots": 8,
+      "spots": 5,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -4622,13 +4020,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-02-13",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -4647,13 +4044,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-02-13",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -4747,6 +4143,19 @@
       "district": "Neukölln"
     },
     {
+      "slug": "celina",
+      "sourceUrl": "https://www.gestaltwandel.com/booking",
+      "title": "Notebook Binding",
+      "date": "2027-02-14",
+      "time": "10:00",
+      "spots": 20,
+      "duration": "3.5 h",
+      "price": "€69",
+      "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-85334520.jpg?1763198865",
+      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334520/calendar/12995646",
+      "district": "Gesundbrunnen"
+    },
+    {
       "slug": "angelo",
       "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
       "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
@@ -4760,6 +4169,18 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "sarah",
+      "sourceUrl": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "title": "Sunday Morning Pages & Brunch",
+      "date": "2027-02-14",
+      "time": "11:00",
+      "duration": "2 h",
+      "price": "€39",
+      "url": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "district": "Prenzlauer Berg",
+      "image": "https://sarahniklowitz.de/wp-content/uploads/2026/05/sarah-niklowitz-6a08c423d00f9.png"
+    },
+    {
       "slug": "faye",
       "sourceUrl": "https://www.senle.studio/scheduling",
       "title": "Valentine’s Special Event: A Winter Tasting of Wine, Incense with Wein Bunny",
@@ -4767,7 +4188,7 @@
       "time": "14:00",
       "spots": 16,
       "duration": "2 h",
-      "price": "€62",
+      "price": "€66",
       "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/101035242/calendar/13025469",
       "district": "Friedrichshain",
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
@@ -4839,7 +4260,7 @@
       "title": "Wheel Throwing | Evening Course (WEEK 7)",
       "date": "2027-02-15",
       "time": "19:30",
-      "spots": 7,
+      "spots": 5,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635536/calendar/10335256",
@@ -4852,7 +4273,7 @@
       "title": "Wheel Throwing | Evening Course (WEEK 7)",
       "date": "2027-02-16",
       "time": "19:30",
-      "spots": 7,
+      "spots": 5,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635536/calendar/10335256",
@@ -4862,25 +4283,23 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-02-17",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-02-17",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -4897,13 +4316,26 @@
       "url": "https://www.petitejungle.de/products/terrarium-workshop-size-m-20-01-2027"
     },
     {
+      "slug": "faye",
+      "sourceUrl": "https://www.senle.studio/scheduling",
+      "title": "February: Where Do We Hold Our Emotions? Spring rituals for releasing tension.",
+      "date": "2027-02-17",
+      "time": "18:30",
+      "spots": 12,
+      "duration": "1 h",
+      "price": "€26",
+      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/101401635/calendar/13025469",
+      "district": "Friedrichshain",
+      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
+    },
+    {
       "slug": "helka",
       "sourceUrl": "https://www.helkaceramics.com/pottery-classes-workshops",
       "title": "Evening pottery workshop",
       "date": "2027-02-17",
       "time": "19:00",
       "duration": "2.5 h",
-      "spots": 8,
+      "spots": 6,
       "price": "€95",
       "district": "Kreuzberg",
       "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/a4dc9bcb-0365-4a7f-b03d-ee0bf0242894/20-04-Lisa-Kosak-0282_compressed.jpg",
@@ -4927,7 +4359,7 @@
       "title": "Wheel Throwing | Evening Course (WEEK 7)",
       "date": "2027-02-18",
       "time": "19:30",
-      "spots": 7,
+      "spots": 5,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635536/calendar/10335256",
@@ -4945,18 +4377,6 @@
       "url": "https://www.druckrausch.com/booking-calendar/19-02-express-siebdruck-kurs",
       "image": "https://static.wixstatic.com/media/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg/v1/fit/w_1299,h_866,al_c,q_85/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg",
       "district": "Friedenau"
-    },
-    {
-      "slug": "jem",
-      "sourceUrl": "https://www.fischtal-foodlab.com/event-pages-sitemap.xml",
-      "title": "Kimchi selber machen - Fermentations-Workshop in Berlin",
-      "date": "2027-02-19",
-      "time": "18:00",
-      "duration": "3 h",
-      "price": "€65",
-      "image": "https://static.wixstatic.com/media/d918f6_498c0f5a07d0408abdcf1218b8718253~mv2.jpg/v1/fill/w_3024,h_4032,al_c,q_90/d918f6_498c0f5a07d0408abdcf1218b8718253~mv2.jpg",
-      "url": "https://www.fischtal-foodlab.com/event-details-registration/kimchi-selber-machen-fermentations-workshop-in-berlin",
-      "district": "Zehlendorf"
     },
     {
       "slug": "ceramic-kingdom",
@@ -5075,13 +4495,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-02-20",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -5099,25 +4518,23 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-02-20",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG 2027: ca. auf Deutsch",
+      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG",
       "date": "2027-02-20",
       "time": "18:00",
-      "duration": "2 h",
       "price": "€77",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/03GT_5be1b6ca-515d-4c95-96d0-431d0e1a88c4.jpg?v=1793006880",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GT.png?v=1796822616",
       "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
     },
     {
@@ -5215,7 +4632,7 @@
       "title": "Incense Lab I: Grundlagen des Dufts (DE)",
       "date": "2027-02-21",
       "time": "13:00",
-      "spots": 13,
+      "spots": 8,
       "duration": "2.5 h",
       "price": "€68",
       "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85769426/calendar/13025469",
@@ -5249,37 +4666,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-02-24",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-02-24",
       "time": "15:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-02-24",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -5312,7 +4726,7 @@
       "title": "Wheel Throwing | Evening Course (WEEK 7)",
       "date": "2027-02-25",
       "time": "19:30",
-      "spots": 7,
+      "spots": 5,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635536/calendar/10335256",
@@ -5322,13 +4736,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-02-26",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
@@ -5355,6 +4768,19 @@
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
+    },
+    {
+      "slug": "celina",
+      "sourceUrl": "https://www.gestaltwandel.com/booking",
+      "title": "Mosaic Tile Making",
+      "date": "2027-02-27",
+      "time": "09:30",
+      "spots": 6,
+      "duration": "4.5 h",
+      "price": "€89",
+      "image": "https://cdn-s.acuityscheduling.com/appointmentType-95116740.jpg?1782735863",
+      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/95116740/calendar/12995646",
+      "district": "Gesundbrunnen"
     },
     {
       "slug": "ceramic-kingdom",
@@ -5438,13 +4864,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-02-27",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -5461,27 +4886,14 @@
       "district": "Gesundbrunnen"
     },
     {
-      "slug": "jem",
-      "sourceUrl": "https://www.fischtal-foodlab.com/event-pages-sitemap.xml",
-      "title": "Fermenting Vegetables: A Hands-On Workshop in Berlin",
-      "date": "2027-02-27",
-      "time": "15:00",
-      "duration": "3.5 h",
-      "price": "€65",
-      "image": "https://static.wixstatic.com/media/d918f6_52d94077d93b4db885bb03e140df2e32~mv2.jpeg/v1/fill/w_3526,h_2644,al_c,q_90/d918f6_52d94077d93b4db885bb03e140df2e32~mv2.jpeg",
-      "url": "https://www.fischtal-foodlab.com/event-details-registration/fermenting-vegetables-a-hands-on-workshop-in-berlin-3",
-      "district": "Zehlendorf"
-    },
-    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-02-27",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -5547,15 +4959,27 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "sarah",
+      "sourceUrl": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "title": "Sunday Morning Pages & Brunch",
+      "date": "2027-02-28",
+      "time": "11:00",
+      "duration": "2 h",
+      "price": "€39",
+      "url": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "district": "Prenzlauer Berg",
+      "image": "https://sarahniklowitz.de/wp-content/uploads/2026/05/sarah-niklowitz-6a08c423d00f9.png"
+    },
+    {
       "slug": "faye",
       "sourceUrl": "https://www.senle.studio/scheduling",
-      "title": "Wearable Scent: Incense Bracelet Making & Jewelry Design",
+      "title": "Duft zum Tragen: Duftarmbänder selbst herstellen & Schmuckdesign (DE)",
       "date": "2027-02-28",
       "time": "13:00",
       "spots": 16,
       "duration": "2.5 h",
       "price": "€74",
-      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/97365416/calendar/13025469",
+      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/101530631/calendar/13025469",
       "district": "Friedrichshain",
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
     },
@@ -5587,37 +5011,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-03-03",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-03-03",
       "time": "15:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-03-03",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -5641,6 +5062,7 @@
       "time": "17:00",
       "duration": "3 h",
       "price": "€130",
+      "soldOut": true,
       "url": "https://www.schmiedekurse-berlin.de/schwei%C3%9Fkurse-kurstermine/",
       "request": true,
       "district": "Blankenburg",
@@ -5660,13 +5082,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-03-05",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
@@ -5702,7 +5123,7 @@
       "time": "10:00",
       "duration": "2 h",
       "price": "€65",
-      "spots": 8,
+      "spots": 6,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -5716,6 +5137,7 @@
       "duration": "4 h",
       "price": "€90",
       "url": "https://www.druckrausch.com/booking-calendar/06-03-drucken-wie-warhol",
+      "image": "https://static.wixstatic.com/media/daf795_dee1b40745794a16bb764180a8c5f359~mv2.jpg/v1/fit/w_10667,h_6000,al_c,q_90/daf795_dee1b40745794a16bb764180a8c5f359~mv2.jpg",
       "district": "Friedenau"
     },
     {
@@ -5772,37 +5194,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-03-06",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-03-06",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG 2027: ca. auf Deutsch",
+      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG",
       "date": "2027-03-06",
       "time": "18:00",
-      "duration": "2 h",
       "price": "€77",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/03GT_5be1b6ca-515d-4c95-96d0-431d0e1a88c4.jpg?v=1793006880",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GT.png?v=1796822616",
       "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
     },
     {
@@ -5892,6 +5311,19 @@
       "image": "https://berlindaisuki.de/wp-content/uploads/2024/02/Soja_Produkt.png"
     },
     {
+      "slug": "faye",
+      "sourceUrl": "https://www.senle.studio/scheduling",
+      "title": "Incense Lab I: Foundations of Scent (EN)",
+      "date": "2027-03-07",
+      "time": "13:00",
+      "spots": 16,
+      "duration": "2.5 h",
+      "price": "€68",
+      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85541570/calendar/13025469",
+      "district": "Friedrichshain",
+      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
+    },
+    {
       "slug": "pastamadre",
       "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
       "title": "Sauerteig Brot Workshop",
@@ -5969,37 +5401,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-03-10",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-03-10",
       "time": "15:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-03-10",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -6011,6 +5440,7 @@
       "duration": "2.5 h",
       "price": "€87",
       "url": "https://www.druckrausch.com/booking-calendar/10-03-basis-siebdruck-kurs-fotografie",
+      "image": "https://static.wixstatic.com/media/daf795_1f24a350d689494faac3d52a675b63ff~mv2.jpg/v1/fit/w_1772,h_1329,al_c,q_90/daf795_1f24a350d689494faac3d52a675b63ff~mv2.jpg",
       "district": "Friedenau"
     },
     {
@@ -6039,15 +5469,25 @@
       "url": "https://www.helkaceramics.com/pottery-classes-workshops/p/evening-workshop"
     },
     {
+      "slug": "alessia",
+      "sourceUrl": "https://alessiasinopoli.it/portrait-workshop/",
+      "title": "Realistic Portrait Drawing with Pencil",
+      "date": "2027-03-11",
+      "district": "Prenzlauer Berg",
+      "request": true,
+      "url": "https://alessiasinopoli.it/portrait-workshop/",
+      "price": "€55",
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-03-12",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
@@ -6084,7 +5524,7 @@
       "time": "19:15",
       "duration": "2 h",
       "price": "€65",
-      "spots": 8,
+      "spots": 5,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -6137,6 +5577,7 @@
       "duration": "2 h",
       "price": "€60",
       "url": "https://www.druckrausch.com/booking-calendar/13-03-basis-siebdruckworkshop",
+      "image": "https://static.wixstatic.com/media/daf795_4e63d180fe004c46ab21e3e405c4a9d4~mv2.jpg/v1/fit/w_1772,h_1181,al_c,q_90/daf795_4e63d180fe004c46ab21e3e405c4a9d4~mv2.jpg",
       "district": "Friedenau"
     },
     {
@@ -6155,13 +5596,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-03-13",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -6177,15 +5617,27 @@
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
     {
+      "slug": "celina",
+      "sourceUrl": "https://www.gestaltwandel.com/booking",
+      "title": "Stamp Carving",
+      "date": "2027-03-13",
+      "time": "15:00",
+      "spots": 20,
+      "duration": "2.5 h",
+      "price": "€50",
+      "image": "https://cdn-s.acuityscheduling.com/appointmentType-94361705.jpg?1781177694",
+      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/94361705/calendar/12995646",
+      "district": "Gesundbrunnen"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-03-13",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -6241,6 +5693,18 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "sarah",
+      "sourceUrl": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "title": "Sunday Morning Pages & Brunch",
+      "date": "2027-03-14",
+      "time": "11:00",
+      "duration": "2 h",
+      "price": "€39",
+      "url": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "district": "Prenzlauer Berg",
+      "image": "https://sarahniklowitz.de/wp-content/uploads/2026/05/sarah-niklowitz-6a08c423d00f9.png"
+    },
+    {
       "slug": "alessia",
       "sourceUrl": "https://alessiasinopoli.it/portrait-workshop/",
       "title": "Realistic Portrait Drawing with Pencil",
@@ -6268,37 +5732,34 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-03-17",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-03-17",
       "time": "15:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-03-17",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -6336,6 +5797,7 @@
       "duration": "1.5 h",
       "price": "€45",
       "url": "https://www.druckrausch.com/booking-calendar/17-03-express-siebdruck-kurs",
+      "image": "https://static.wixstatic.com/media/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg/v1/fit/w_1299,h_866,al_c,q_85/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg",
       "district": "Friedenau"
     },
     {
@@ -6353,13 +5815,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-03-19",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
@@ -6371,6 +5832,7 @@
       "duration": "1.5 h",
       "price": "€45",
       "url": "https://www.druckrausch.com/booking-calendar/19-03-express-siebdruck-kurs",
+      "image": "https://static.wixstatic.com/media/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg/v1/fit/w_1299,h_866,al_c,q_85/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg",
       "district": "Friedenau"
     },
     {
@@ -6465,13 +5927,12 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-03-20",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
@@ -6489,25 +5950,23 @@
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-03-20",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG 2027: ca. auf Deutsch",
+      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG",
       "date": "2027-03-20",
       "time": "18:00",
-      "duration": "2 h",
       "price": "€77",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/03GT_5be1b6ca-515d-4c95-96d0-431d0e1a88c4.jpg?v=1793006880",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GT.png?v=1796822616",
       "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
     },
     {
@@ -6586,39 +6045,66 @@
       "url": "https://www.tickettailor.com/events/learnlino/2558458"
     },
     {
+      "slug": "schmiede",
+      "sourceUrl": "https://www.schmiedekurse-berlin.de/kinderschmiedekurse/",
+      "title": "Schmiedekurs für Kinder 10-14 Jahre – Vormittagskurs",
+      "date": "2027-03-23",
+      "time": "10:00",
+      "duration": "3 Tage",
+      "price": "€150",
+      "spots": 4,
+      "url": "https://www.schmiedekurse-berlin.de/kinderschmiedekurse/",
+      "request": true,
+      "district": "Blankenburg",
+      "image": "https://image.jimcdn.com/app/cms/image/transf/dimension=2000x1500:format=jpg/path/s670a799786839477/backgroundarea/i6038267879300c95/version/1507885810/image.jpg",
+      "kids": true
+    },
+    {
+      "slug": "schmiede",
+      "sourceUrl": "https://www.schmiedekurse-berlin.de/kinderschmiedekurse/",
+      "title": "Schmiedekurs für Kinder 10-14 Jahre – Nachmittagskurs",
+      "date": "2027-03-23",
+      "time": "14:00",
+      "duration": "3 Tage",
+      "price": "€150",
+      "spots": 4,
+      "url": "https://www.schmiedekurse-berlin.de/kinderschmiedekurse/",
+      "request": true,
+      "district": "Blankenburg",
+      "image": "https://image.jimcdn.com/app/cms/image/transf/dimension=2000x1500:format=jpg/path/s670a799786839477/backgroundarea/i6038267879300c95/version/1507885810/image.jpg",
+      "kids": true
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "KLEINE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
       "date": "2027-03-24",
       "time": "14:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/Mampe_Kleine_Schnapsgeschichten_a95430f5-92c1-474c-a6d4-68736db08932.png?v=1792503752",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "SMALL SCHNAPPS STORIES 2027 in English",
+      "title": "SMALL SCHNAPPS STORIES",
       "date": "2027-03-24",
       "time": "15:00",
-      "duration": "1 h",
       "price": "€12",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SG01_37502e56-0745-4371-8885-2ddf62b9e5b3.png?v=1792141641",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
     },
     {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROSSE SCHNAPSGESCHICHTEN 2027: ca. auf Deutsch",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
       "date": "2027-03-24",
       "time": "16:00",
-      "duration": "1.5 h",
       "price": "€24",
       "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_2f8c951c-7680-40c7-b574-a267aa0c55de.png?v=1792582962",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
@@ -6725,6 +6211,114 @@
       "district": "Neukölln"
     },
     {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
+      "date": "2027-03-28",
+      "time": "10:00",
+      "duration": "2 h",
+      "price": "€65",
+      "spots": 8,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "angelo",
+      "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
+      "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
+      "date": "2027-03-28",
+      "time": "11:00",
+      "duration": "2 h",
+      "price": "€49",
+      "spots": 8,
+      "request": true,
+      "url": "https://www.coffeeandbananas.com/",
+      "district": "Prenzlauer Berg"
+    },
+    {
+      "slug": "sarah",
+      "sourceUrl": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "title": "Sunday Morning Pages & Brunch",
+      "date": "2027-03-28",
+      "time": "11:00",
+      "duration": "2 h",
+      "price": "€39",
+      "url": "https://sarahniklowitz.de/sunday-morning-pages-brunch/",
+      "district": "Prenzlauer Berg",
+      "image": "https://sarahniklowitz.de/wp-content/uploads/2026/05/sarah-niklowitz-6a08c423d00f9.png"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
+      "date": "2027-03-31",
+      "time": "14:00",
+      "price": "€12",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
+      "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "SMALL SCHNAPPS STORIES",
+      "date": "2027-03-31",
+      "time": "15:00",
+      "price": "€12",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
+      "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
+      "date": "2027-03-31",
+      "time": "16:00",
+      "price": "€24",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
+      "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "SMALL SCHNAPPS STORIES",
+      "date": "2027-04-02",
+      "time": "14:00",
+      "price": "€12",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
+      "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
+      "date": "2027-04-02",
+      "time": "19:15",
+      "duration": "2 h",
+      "price": "€65",
+      "spots": 8,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
+      "date": "2027-04-03",
+      "time": "10:00",
+      "duration": "2 h",
+      "price": "€65",
+      "spots": 8,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
+    },
+    {
       "slug": "whittle",
       "sourceUrl": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES",
       "title": "Schnitzkurs Whittle",
@@ -6735,6 +6329,105 @@
       "price": "€165",
       "district": "Charlottenburg",
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=e6e6c91e-77c0-4b86-992a-ec9bb8417b2e&c_type=OCCURRING_SERVICES"
+    },
+    {
+      "slug": "aria",
+      "sourceUrl": "https://gokonfetti.com/de-de/p/atelier-aria-hart-xley9w/",
+      "title": "Anfänger-Malkurs: Abstrakte Malerei in Berlin",
+      "date": "2027-04-03",
+      "time": "12:00",
+      "duration": "2.5 h",
+      "price": "€49",
+      "spots": 10,
+      "request": true,
+      "url": "https://www.ariahart.de/",
+      "district": "Friedrichshagen"
+    },
+    {
+      "slug": "aria",
+      "sourceUrl": "https://gokonfetti.com/de-de/p/atelier-aria-hart-xley9w/",
+      "title": "Intuitives Paint & Drink für Anfänger in Berlin",
+      "date": "2027-04-03",
+      "time": "12:00",
+      "duration": "2.5 h",
+      "price": "€55",
+      "spots": 10,
+      "request": true,
+      "url": "https://www.ariahart.de/",
+      "district": "Friedrichshagen"
+    },
+    {
+      "slug": "aria",
+      "sourceUrl": "https://gokonfetti.com/de-de/p/atelier-aria-hart-xley9w/",
+      "title": "Acrylpouring für Anfänger (incl. Getränke) in Berlin",
+      "date": "2027-04-03",
+      "time": "13:00",
+      "duration": "2.5 h",
+      "price": "€59",
+      "spots": 10,
+      "request": true,
+      "url": "https://www.ariahart.de/",
+      "district": "Friedrichshagen"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
+      "date": "2027-04-03",
+      "time": "14:00",
+      "price": "€12",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
+      "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
+    },
+    {
+      "slug": "pastamadre",
+      "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
+      "title": "Sauerteig Brot Workshop",
+      "date": "2027-04-03",
+      "time": "15:00",
+      "duration": "5 h",
+      "price": "€76–100",
+      "url": "https://www.pastamadre.de/contact",
+      "district": "Wedding",
+      "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
+      "date": "2027-04-03",
+      "time": "16:00",
+      "price": "€24",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
+      "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try Handbuilding",
+      "date": "2027-04-03",
+      "time": "19:00",
+      "duration": "2 h",
+      "price": "€59",
+      "spots": 7,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/67e926d9cd3cec2c4def782b/1580394425498/IMG_0177.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/try-handbuilding",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
+      "date": "2027-04-03",
+      "time": "19:15",
+      "duration": "2 h",
+      "price": "€65",
+      "spots": 8,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
     },
     {
       "slug": "whittle",
