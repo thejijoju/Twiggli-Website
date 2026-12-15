@@ -4559,7 +4559,7 @@ const fields = [
       };
       stLoad = () => { void loadStatements(); };
       // ── Einnahmen (Jirel 29.11.26, as Airbnb's Earnings) ──
-      type ErLine = { day: string; what: string; people: number; paid: number; fee: number; payout: number; how: string; upcoming?: boolean };
+      type ErLine = { day: string; what: string; people: number; paid: number; fee: number; payout: number; how: string; upcoming?: boolean; paidOn?: string };
       type ErMonth = { m: number; name: string; bookings: number; paid: number; fee: number; payout: number; lines: ErLine[] };
       const erCache: Record<string, ErMonth[]> = {}; // by host and year (admins switch hosts)
       let erYear = new Date().getFullYear(); let erMonth = new Date().getMonth() + 1; let erTab = 'overview';
@@ -4581,7 +4581,7 @@ const fields = [
       const erLineCard = (l: ErLine) => {
         const c = erEl('div', 'er-line');
         const d = erEl('div', 'er-day', new Date(`${l.day}T12:00:00`).toLocaleDateString(erLoc(), { day: 'numeric', month: 'short' }));
-        const t = erEl('div', 'er-what'); t.append(erEl('b', '', l.what), erEl('span', '', `${l.people ? `${l.people} ${TL(l.people === 1 ? 'Gast' : 'Gäste', l.people === 1 ? 'guest' : 'guests', l.people === 1 ? 'participant' : 'participants')} · ` : ''}${TL('Provision', 'commission', 'commission')} ${erEur(l.fee)}`));
+        const t = erEl('div', 'er-what'); t.append(erEl('b', '', l.what), erEl('span', '', `${l.people ? `${l.people} ${TL(l.people === 1 ? 'Gast' : 'Gäste', l.people === 1 ? 'guest' : 'guests', l.people === 1 ? 'participant' : 'participants')} · ` : ''}${TL('Provision', 'commission', 'commission')} ${erEur(l.fee)}${l.how === 'bank' ? ` · ✓ ${TL('per Überweisung (IBAN) bezahlt', 'paid by bank transfer (IBAN)', 'payé par virement (IBAN)')}${l.paidOn ? ` ${new Date(`${l.paidOn}T12:00:00`).toLocaleDateString(erLoc(), { day: 'numeric', month: 'short' })}` : ''}` : l.how === 'twiggli' ? ` · ${TL('Überweisung durch Twiggli folgt', 'Twiggli will transfer it', 'virement par Twiggli à venir')}` : ''}`));
         const v = erEl('div', 'er-amt', `+${erEur(l.payout)}`);
         c.append(d, t, v); return c;
       };
