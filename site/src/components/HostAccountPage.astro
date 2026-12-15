@@ -3956,6 +3956,8 @@ const fields = [
         // to their name, for the host's own reminder and follow-up (Jirel 03.12.26).
         const mail = (r as Req & { guest?: { email?: string } }).guest?.email;
         if (mail) { const a = el('a', 'ib-mail', mail) as HTMLAnchorElement; a.href = `mailto:${mail}`; head.append(a); }
+        const billTo = (r as Req & { guest?: { billTo?: string } }).guest?.billTo;
+        if (billTo) { const b = el('div', 'ib-bill', `🧾 ${TL('Rechnung an', 'Invoice to', 'Facture à')}: ${billTo}`); b.style.cssText = 'flex-basis:100%;font-size:12.5px;color:#4a4558;margin-top:4px'; head.append(b); }
         const thread = el('div', 'ib-thread');
         if (r.fields.Message) {
           const b = el('div', 'ib-bubble');
@@ -5088,7 +5090,9 @@ const fields = [
         /** What the guest wrote with the booking, and the replies (hostEvents). */
         message?: string; thread?: { from: string; message: string; at: number }[]; paidAt?: number;
         /** The request it was paid from (requestPay), and a reservation still waiting for its minimum (hostEvents). */
-        requestId?: string; reserved?: boolean };
+        requestId?: string; reserved?: boolean;
+        /** What the guest wrote for an invoice on the payment page, once paid (Jirel 15.12.26). */
+        billTo?: string };
       type Ws = { title: string; key: string; image: string; color: string; price?: string; alias?: string[]; booking?: string };
       type CalSlot = {
         key: string; date: string; start: string; end?: string; title: string; ev?: Ev; seats: number | null; booked: number;
@@ -5264,9 +5268,11 @@ const fields = [
       };
       /** "Contact Norman": a paid guest's email as a mailto link (subject: workshop and date),
        *  the address written out, and a Copy button for hosts without a mail app (Jirel 09.12.26). */
-      const contactLink = (name: string, mail?: string, title = '', date = '') => {
+      const contactLink = (name: string, mail?: string, title = '', date = '', bill = '') => {
         if (!mail) return null;
         const box = el('div', 'g-contact');
+        // What the guest wrote for an invoice on the payment page (Jirel 15.12.26).
+
         const day = date ? new Date(`${date}T12:00:00`).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
         const subject = ['Twiggli', [title, day].filter(Boolean).join(', ')].filter(Boolean).join(': ');
         const a = el('a', 'g-mail', `✉ ${TL(`${name} kontaktieren`, `Contact ${name}`, `Contacter ${name}`)}`) as HTMLAnchorElement;
@@ -5281,6 +5287,8 @@ const fields = [
         });
         line.append(el('small', '', mail), copy);
         box.append(a, line);
+        // What the guest wrote for an invoice on the payment page (Jirel 15.12.26).
+        if (bill) { const b = el('div', 'g-bill', `🧾 ${TL('Rechnung an', 'Invoice to', 'Facture à')}: ${bill}`); b.style.cssText = 'flex-basis:100%;font-size:13px;color:#4a4558;margin-top:4px'; box.append(b); }
         return box;
       };
       const calNames = (rs: Req[]) => { const n = rs.map(firstName); return n.length > 1 ? `${n.slice(0, -1).join(', ')} ${t.cal.and} ${n[n.length - 1]}` : n[0] ?? ''; };
@@ -5660,7 +5668,7 @@ const fields = [
         if (s.accepted.length || s.bookings.length) {
           const names = [...s.bookings.map((b) => `${b.name || t.guest} (${b.people || 1}${b.option ? `, ${b.option}` : ''})`), ...s.accepted.map((r) => `${firstName(r)} (${peopleOf(r)})`)];
           side.append(el('p', 'cal-guests', names.join(' · ')));
-          for (const b of s.bookings) { const c = contactLink(b.name || t.guest, b.email, b.title || s.title, s.date); if (c) side.append(c); }
+          for (const b of s.bookings) { const c = contactLink(b.name || t.guest, b.email, b.title || s.title, s.date, b.billTo || ''); if (c) side.append(c); }
           // What guests wrote with their booking, under it, with a way to answer.
           for (const b of s.bookings.filter((x) => x.message || x.thread?.length)) {
             const box = el('div', 'cal-gmsg');
@@ -7379,8 +7387,9 @@ const fields = [
         dd(TL('Personen', 'People', 'Personnes'), calPeople(c.people));
         det.append(dl);
         {
-          const mail = c.bk?.email || (c.req as (Req & { guest?: { email?: string } }) | undefined)?.guest?.email;
-          const a = contactLink(c.name, mail, c.title, c.date);
+          const g = (c.req as (Req & { guest?: { email?: string; billTo?: string } }) | undefined)?.guest;
+          const mail = c.bk?.email || g?.email;
+          const a = contactLink(c.name, mail, c.title, c.date, c.bk?.billTo || g?.billTo || '');
           if (a) det.append(a);
         }
         if (c.bk) {

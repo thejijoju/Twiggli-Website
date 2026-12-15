@@ -1088,6 +1088,7 @@ export const formRequest = onRequest(
           ? `Jetzt wird nichts abgebucht. Der Betrag wird nur auf deiner Karte reserviert und erst belastet, wenn ${text(fields.Host, 60) || 'der Gastgeber'} deine Anfrage annimmt. Sagt er ab oder antwortet nicht innerhalb von ${HOLD_ANSWER_HOURS} Stunden, wird die Reservierung aufgehoben.`
           : `You won't be charged now. The amount is only reserved on your card and charged once ${text(fields.Host, 60) || 'the host'} accepts your request. If they decline or don't answer within ${HOLD_ANSWER_HOURS} hours, the reservation is released.`);
         p.set('payment_intent_data[capture_method]', 'manual');
+        billField(p, de);
         p.set('payment_intent_data[description]', `Twiggli request ${doc.id}: ${text(fields.Workshop, 80)} (${text(fields.Name, 60)})`);
         for (const [k, v] of Object.entries({ kind: vRef ? 'twiggli voucher request' : 'twiggli card hold', request_id: doc.id, host: hostSlug })) { p.set(`metadata[${k}]`, v); p.set(`payment_intent_data[metadata][${k}]`, v); }
         // On Twiggli's app Stripe account (the Connect platform, Jirel 03.12.26),
@@ -1375,7 +1376,7 @@ export const holdConfirm = onRequest({ ...OPTS, secrets: [STRIPE_SECRET_KEY, STR
   const first = await getFirestore().runTransaction(async (t) => {
     const cur = (await t.get(doc)).data();
     if (cur.status !== 'awaiting_payment') return false;
-    t.update(doc, { status: 'pending', 'hold.paymentIntent': s.payment_intent.id });
+    t.update(doc, { status: 'pending', 'hold.paymentIntent': s.payment_intent.id, ...(billOf(s) ? { billTo: billOf(s) } : {}) });
     return true;
   });
   if (first) await deliverRequest(doc, x.subject, x.email, x.fields);
@@ -3200,6 +3201,20 @@ const mySlugs = async (email) => {
 // and The Makery do. Paid = paid online (pre-approval) or the held card was
 // charged on accept. A plain accept without payment: only through Twiggli.
 // Never the phone.
+// The guest's billing details (Jirel 15.12.26, as Aurélie asked on 08.12:
+// company guests need an invoice from the host, who needs their billing
+// address). One optional field on Stripe's payment page; the host sees it
+// next to the guest's email once paid.
+const billField = (p, de) => {
+  p.set('custom_fields[0][key]', 'billing');
+  p.set('custom_fields[0][label][type]', 'custom');
+  p.set('custom_fields[0][label][custom]', de ? 'Rechnung an (Firma, Name, Adresse)' : 'Invoice to (company, name, address)');
+  p.set('custom_fields[0][type]', 'text');
+  p.set('custom_fields[0][text][maximum_length]', '255');
+  p.set('custom_fields[0][optional]', 'true');
+};
+/** What the guest wrote in that field on the Checkout session ('' if nothing). */
+const billOf = (s) => text((s?.custom_fields ?? []).find((f) => f?.key === 'billing')?.text?.value ?? '', 255);
 const paidReq = (x) => x.status === 'paid' || (x.status === 'accepted' && x.hold?.settled === 'taken');
 
 export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, cors: false }, async (req, res) => {
@@ -3228,7 +3243,7 @@ export const hostInbox = onRequest({ region: 'europe-west3', maxInstances: 10, c
       // The total the server worked out at the request (as the guest saw it), for every host alike.
       ...(x.quote?.total ? { quote: { total: x.quote.total, n: x.quote.n, unit: x.quote.unit, fee: x.quote.fee ?? 0 } } : {}),
       ...(x.hold ? { hold: { voucher: (x.hold.voucherCents ?? 0) / 100, card: (x.hold.chargeCents ?? 0) / 100, settled: x.hold.settled ?? '' } } : {}),
-      guest: { requests: asked[x.email] ?? 1, cameFrom: String(x.fields?.['Came from'] ?? ''), lang: String(x.fields?.Language ?? ''), ...(paidReq(x) && isEmail(x.email) ? { email: x.email } : {}) },
+      guest: { requests: asked[x.email] ?? 1, cameFrom: String(x.fields?.['Came from'] ?? ''), lang: String(x.fields?.Language ?? ''), ...(paidReq(x) && isEmail(x.email) ? { email: x.email } : {}), ...(paidReq(x) && x.billTo ? { billTo: String(x.billTo) } : {}) },
     };
   }).sort((a, b) => b.createdAt - a.createdAt).slice(0, 200);
   return res.status(200).json({ items });
@@ -3666,6 +3681,7 @@ export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_C
   p.set('line_items[0][price_data][product_data][name]', `${people}× ${ws} · ${day}${time ? `, ${time}` : ''}`);
   p.set('line_items[0][price_data][product_data][description]', (CANCEL_TEXT[cancel])[de ? 0 : 1]);
   if (fee > 0 && pre.account) p.set('payment_intent_data[application_fee_amount]', String(fee));
+  billField(p, de);
   p.set('payment_intent_data[description]', `Twiggli request ${id}: ${ws}, ${iso} ${time}, ${people}× (${text(x.fields?.Name, 60)})`);
   const meta = { kind: 'twiggli booking', request_id: id, date: iso, start: time, people: String(people), name: text(x.fields?.Name, 100), slug: x.hostSlug, commission_pct: String(pre.pct) };
   for (const [mk, v] of Object.entries(meta)) { p.set(`metadata[${mk}]`, v); p.set(`payment_intent_data[metadata][${mk}]`, v); }
@@ -3689,7 +3705,7 @@ export const requestPay = onRequest({ region: 'europe-west3', secrets: [STRIPE_C
 /** Paid: the request becomes "paid" and points at its booking (the dashboard shows the booking). */
 const requestPaid = async (bk, id) => {
   if (!bk.requestId) return;
-  await getFirestore().doc(`formRequests/${bk.requestId}`).update({ status: 'paid', 'preapproval.booking': id, paidAt: Date.now() }).catch((err) => console.error('requestPaid', err?.message));
+  await getFirestore().doc(`formRequests/${bk.requestId}`).update({ status: 'paid', 'preapproval.booking': id, paidAt: Date.now(), ...(bk.billTo ? { billTo: bk.billTo } : {}) }).catch((err) => console.error('requestPaid', err?.message));
 };
 
 /** Every hour: a reminder to the guest a day before the pre-approval lapses,
@@ -3712,7 +3728,7 @@ export const preapprovalCheck = onCron({ schedule: 'every 60 minutes', timeZone:
           const first = await db.runTransaction(async (t) => {
             const cur = (await t.get(ref)).data();
             if (!cur || cur.status === 'paid') return false;
-            t.update(ref, { status: 'paid', paidAt: FieldValue.serverTimestamp(), paymentIntent: String(s.payment_intent ?? '') });
+            t.update(ref, { status: 'paid', paidAt: FieldValue.serverTimestamp(), paymentIntent: String(s.payment_intent ?? ''), ...(billOf(s) ? { billTo: billOf(s) } : {}) });
             return true;
           });
           if (first) {
@@ -4494,6 +4510,8 @@ export const hostEvents = onRequest({ region: 'europe-west3', maxInstances: 10, 
     ...(x.option ? { option: x.option } : {}),
     // A paid guest's email, so the host can contact them (Jirel 09.12.26). Only once paid.
     ...(x.status === 'paid' && isEmail(x.email) ? { email: x.email } : {}),
+    // What the guest wrote for an invoice (company, name, address), once paid (Jirel 15.12.26).
+    ...(x.status === 'paid' && x.billTo ? { billTo: String(x.billTo) } : {}),
     // The request it was paid from (requestPay), so Messages shows one conversation (Jirel 07.12.26).
     ...(x.requestId ? { requestId: String(x.requestId) } : {}) }; });
   return res.status(200).json({ items, bookings, replaced });
@@ -5583,6 +5601,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
   p.set('line_items[0][price_data][product_data][name]', `${voucherCents ? `${people}× ` : ''}${ev.title}${opt.label ? ` (${opt.label})` : ''} · ${when}`);
   p.set('line_items[0][price_data][product_data][description]', [voucherLine, (CANCEL_TEXT[ev.cancel] ?? CANCEL_TEXT['7d'])[de ? 0 : 1], ev.location].filter(Boolean).join(' · '));
   if (fee > 0) p.set('payment_intent_data[application_fee_amount]', String(fee));
+  billField(p, de);
   p.set('payment_intent_data[description]', `Twiggli: ${ev.title}, ${date} ${ev.start}, ${people}× (${name})`);
   const meta = { kind: 'twiggli booking', event_id: eventId, date, start: ev.start, people: String(people), name, slug: ev.slug, commission_pct: String(pct) };
   for (const [k, v] of Object.entries(meta)) { p.set(`metadata[${k}]`, v); p.set(`payment_intent_data[metadata][${k}]`, v); }
@@ -5641,10 +5660,10 @@ export const bookingConfirm = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY,
       short = have < cur.voucherCents; // used up meanwhile: Jirel sorts it out
       if (vd) t.update(vRef, { balance: Math.max(0, have - cur.voucherCents) / 100, redemptions: FieldValue.arrayUnion({ bookingId: id, hostSlug: cur.slug, amount: cur.voucherCents / 100, at: Date.now(), status: 'redeemed' }) });
     }
-    t.update(ref, { status: 'paid', paidAt: FieldValue.serverTimestamp(), paymentIntent: String(s.payment_intent ?? ''), ...(short ? { voucherShort: true } : {}) });
+    t.update(ref, { status: 'paid', paidAt: FieldValue.serverTimestamp(), paymentIntent: String(s.payment_intent ?? ''), ...(short ? { voucherShort: true } : {}), ...(billOf(s) ? { billTo: billOf(s) } : {}) });
     return true;
   });
-  bk = { ...bk, status: 'paid' };
+  bk = { ...bk, status: 'paid', ...(billOf(s) ? { billTo: billOf(s) } : {}) };
   if (!first) return res.status(200).json(out());
   await sendBookingMails(id, bk);
   if (bk.voucherHash && bk.voucherCents) { try { await voucherPayout(bk.voucherHash, bk.slug, bk.voucherCents, id, `${bk.title}, ${bk.date}, ${bk.name}`); } catch (err) { console.error('voucherPayout confirm', id, err?.message); } }
