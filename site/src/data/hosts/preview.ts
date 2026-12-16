@@ -225,6 +225,12 @@ const en: HostCopy[] = [
     blurb: 'Marija is a textile artist and does upcycling: fabric and materials left out to give away in her neighbourhood, or brought by from all over Berlin, are washed and turned into cushion covers and other one-of-a-kind pieces. In her workshops you make paper from waste paper and scraps of coloured card, blended and poured, with flowers or a little glitter; add wax seals and you have your own envelopes, Christmas cards and paper. You can also fold paper Christmas stars, or do small projects with needle and thread, such as Sashiko. Calm, hands-on and good-looking, and she has plenty of experience with kindergarten children as well as older people. One-off workshops for companies and groups, in her large studio in Lichtenberg near Ostkreuz, or she brings everything to you.',
     group: 'From 5 people, groups and teams', duration: '1.5–3 h, depending on the group', place: 'Her studio in Lichtenberg near Ostkreuz, or at your place', languages: 'DE · EN · NL · SR · HR',
     priceNote: 'group prices on request', photoCredit: 'Studio Marija Jaensch' },
+  // Anni's Cookie Kitchen: host application of 16.12.26 (Lara for Anni), text and
+  // photos from anniscookiekitchen.de; Jirel 16.12.26: "anni is perfect. set up her account".
+  { slug: 'annis-cookie-kitchen', name: "Anni's Cookie Kitchen", specialty: 'Cookie decorating workshops with royal icing',
+    blurb: 'Anni is a cookie artist from Berlin with a big community online, and in her own studio in Prenzlauer Berg she shows you how to turn cookies into little works of art. In about two and a half hours you learn the basics of royal icing, how to get the different consistencies right and the tricks that make the lines clean, then you decorate several cookies with seasonal motifs: hearts for Valentine\'s Day, bunnies for Easter, flowers for Mother\'s Day. You take every cookie home with you, so bring a tin. Made for beginners as much as for anyone who has tried royal icing before; it is all about being creative, having fun and a relaxed afternoon with other cookie fans.',
+    group: 'Small groups', duration: '2.5 h', place: "Anni's studio in Prenzlauer Berg", languages: 'DE',
+    priceNote: 'cookies, icing and tools included', photoCredit: "Anni's Cookie Kitchen" },
 ];
 
 const de: HostCopy[] = [
@@ -312,6 +318,10 @@ const de: HostCopy[] = [
     blurb: 'Marija ist Textilkünstlerin und macht Upcycling: Stoffe und Material, die in ihrem Kiez zum Verschenken ausgelegt oder aus ganz Berlin vorbeigebracht werden, werden gewaschen und zu Kissenbezügen und anderen Unikaten verarbeitet. In ihren Workshops schöpft ihr Papier aus Altpapier und Resten von farbigem Karton, gemischt und gegossen, mit Blüten oder etwas Glitzer; dazu Siegel aus Wachs, und ihr habt eigene Briefumschläge, Weihnachtskarten und Papier gemacht. Ihr könnt auch Weihnachtssterne aus Papier falten oder kleine Projekte mit Nadel und Faden machen, wie Sashiko. Ruhig, handfest und schick, und sie hat viel Erfahrung mit Kindergartenkindern wie mit älteren Menschen. Einmalige Workshops für Firmen und Gruppen, in ihrem großen Studio in Lichtenberg nahe Ostkreuz, oder sie bringt alles zu euch mit.',
     group: 'Ab 5 Personen, Gruppen und Teams', duration: '1,5–3 Std., je nach Gruppe', place: 'Ihr Studio in Lichtenberg nahe Ostkreuz, oder bei euch', languages: 'DE · EN · NL · SR · HR',
     priceNote: 'Gruppenpreise auf Anfrage', photoCredit: 'Studio Marija Jaensch' },
+  { slug: 'annis-cookie-kitchen', name: "Anni's Cookie Kitchen", specialty: 'Kekse dekorieren mit Royal Icing',
+    blurb: 'Anni ist Cookie-Artist aus Berlin mit einer großen Community online, und in ihrem eigenen Studio in Prenzlauer Berg zeigt sie dir, wie aus Keksen kleine Kunstwerke werden. In rund zweieinhalb Stunden lernst du die Grundlagen von Royal Icing, die verschiedenen Konsistenzen und die Tricks für saubere Linien, dann dekorierst du mehrere Cookies mit Motiven zur Saison: Herzen zum Valentinstag, Hasen zu Ostern, Blumen zum Muttertag. Alle Cookies nimmst du mit nach Hause, bring also eine Dose mit. Für Anfänger*innen genauso wie für alle, die Royal Icing schon ausprobiert haben; im Mittelpunkt stehen Kreativität, gemeinsamer Spaß und ein entspannter Nachmittag mit anderen Cookie-Fans.',
+    group: 'Kleine Gruppen', duration: '2,5 Std.', place: 'Annis Studio in Prenzlauer Berg', languages: 'DE',
+    priceNote: 'Cookies, Icing und Werkzeug inklusive', photoCredit: "Anni's Cookie Kitchen" },
 ];
 
 /** French copy, for a host who writes in French (Lucille). Every other
@@ -372,6 +382,8 @@ const facets: Record<string, Facets> = {
   pigi:                  { activity: 'food',        groupRange: [1, 10],   hourRange: [5, 5],   groupPrice: 80 },
   'pia-christmas':       { activity: 'art',         groupRange: [4, 10],   hourRange: [2, 2],   groupPrice: 45 },
   'ingo-thomas':         { activity: 'craft', alsoIn: ['art'], groupRange: [4, 8], hourRange: [8, 8], groupPrice: 149 },
+  // PLACEHOLDER group size: not on her site yet (the photos show about ten at one table).
+  'annis-cookie-kitchen': { activity: 'food', alsoIn: ['art'], groupRange: [1, 10], hourRange: [2.5, 2.5], groupPrice: 99 },
 };
 
 const firstNames: Record<string, string> = {
@@ -380,6 +392,7 @@ const firstNames: Record<string, string> = {
   yahelis: 'Yahel', 'groove-in-focus': 'Eric', 'luc-demissy': 'Luc', concreare: 'Constanze',
   'jeannette-tolksdorff': 'Jeannette', paintnow: 'Ilinca', 'atelier-sinn': 'Kora', 'lucille-guder': 'Lucille', marija: 'Marija', 'fave-studio': 'Elena & Giulia', pigi: 'Pigi', 'pia-christmas': 'Pia',
   'ingo-thomas': 'Ingo',
+  'annis-cookie-kitchen': 'Anni',
 };
 
 const areas: Record<string, { area: string; onSite?: boolean }> = {
@@ -393,6 +406,7 @@ const areas: Record<string, { area: string; onSite?: boolean }> = {
   yahelis: { area: 'Friedrichshain' }, 'groove-in-focus': { area: 'Neukölln', onSite: true },
   'luc-demissy': { area: 'Prenzlauer Berg', onSite: true }, concreare: { area: 'Charlottenburg' }, 'jeannette-tolksdorff': { area: 'Pankow' },
   paintnow: { area: 'Berlin', onSite: true }, 'atelier-sinn': { area: 'Prenzlauer Berg' }, 'lucille-guder': { area: 'Kreuzberg', onSite: true }, marija: { area: 'Lichtenberg', onSite: true }, 'fave-studio': { area: 'Neukölln' }, pigi: { area: 'Kreuzberg' }, 'pia-christmas': { area: 'Friedrichshain' },
+  'annis-cookie-kitchen': { area: 'Prenzlauer Berg' },
 };
 
 /** Formats each preview host runs on request, with no public date. */

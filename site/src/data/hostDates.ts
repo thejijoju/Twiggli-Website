@@ -29,6 +29,19 @@ export interface HostDate {
 }
 
 export const hostDates: HostDate[] = [
+  // Anni's Cookie Kitchen: dates from her own site (16.12.26); she takes them over in her dashboard.
+  { slug: 'annis-cookie-kitchen', title: 'Cookie Workshop Valentinstag: Kekse dekorieren mit Anni', titleEn: 'Valentine\'s cookie workshop: decorate cookies with Anni',
+    date: '2027-02-13', time: '14:00', duration: '2.5 h', price: '€99', district: 'Prenzlauer Berg', url: '', request: true },
+  { slug: 'annis-cookie-kitchen', title: 'Cookie Workshop Valentinstag: Kekse dekorieren mit Anni', titleEn: 'Valentine\'s cookie workshop: decorate cookies with Anni',
+    date: '2027-02-14', time: '14:00', duration: '2.5 h', price: '€99', district: 'Prenzlauer Berg', url: '', request: true },
+  { slug: 'annis-cookie-kitchen', title: 'Cookie Workshop Ostern: Kekse dekorieren mit Anni', titleEn: 'Easter cookie workshop: decorate cookies with Anni',
+    date: '2027-03-20', time: '14:00', duration: '2.5 h', price: '€99', district: 'Prenzlauer Berg', url: '', request: true },
+  { slug: 'annis-cookie-kitchen', title: 'Cookie Workshop Ostern: Kekse dekorieren mit Anni', titleEn: 'Easter cookie workshop: decorate cookies with Anni',
+    date: '2027-03-21', time: '14:00', duration: '2.5 h', price: '€99', district: 'Prenzlauer Berg', url: '', request: true },
+  { slug: 'annis-cookie-kitchen', title: 'Cookie Workshop Muttertag: Kekse dekorieren mit Anni', titleEn: 'Mother\'s Day cookie workshop: decorate cookies with Anni',
+    date: '2027-05-08', time: '14:00', duration: '2.5 h', price: '€99', district: 'Prenzlauer Berg', url: '', request: true },
+  { slug: 'annis-cookie-kitchen', title: 'Cookie Workshop Muttertag: Kekse dekorieren mit Anni', titleEn: 'Mother\'s Day cookie workshop: decorate cookies with Anni',
+    date: '2027-05-09', time: '14:00', duration: '2.5 h', price: '€99', district: 'Prenzlauer Berg', url: '', request: true },
   // BYUTYFUL (Lucie): her first open date, email of 24.11.26 (in German).
   { slug: 'byutyful', title: 'Workshop: eigener Raumduft & zwei Duftsteine', titleEn: 'Workshop: your own room scent & two scent stones',
     date: '2026-12-14', time: '18:00', duration: '2 h', price: '€59', spots: 10, district: 'Friedrichshain', url: '', request: true },

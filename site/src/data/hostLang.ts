@@ -71,6 +71,7 @@ export const hostLang: Record<string, 'de' | 'en' | 'fr'> = {
   'atelier-sinn': 'de',
   'k26': 'de',
   'ingo-thomas': 'de',
+  'annis-cookie-kitchen': 'de',
   'jeannette-tolksdorff': 'de',
   'schoppe-braeu': 'de',
   'rtmis': 'de',
