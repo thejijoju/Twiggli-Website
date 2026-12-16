@@ -205,17 +205,44 @@ const fields = [
 
 <Base title={t.pageTitle} description={t.lede} lang={lang} pageClass="ha-page" noindex translations={['en', 'de', 'fr']} bare>
   {/* The wash at the top follows the time of day (Jirel 14.11.26, like Luma):
-      dawn, day (the purple-to-yellow she loves), dusk, night blue, and late
-      at night a deep blue with stars. ?daypart=night etc. to preview. */}
+      dawn, day (the purple-to-yellow she loves), dusk, and once the sun is
+      down over Berlin a deep blue with stars; snow falls in that band when it
+      snows. ?daypart=late / ?snow=1 to preview. */}
   <script is:inline>
     (function () {
-      var set = function () {
-        var q = new URLSearchParams(location.search).get('daypart');
-        var h = new Date().getHours();
-        var p = q || (h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : h >= 20 && h < 23 ? 'night' : 'late');
-        document.documentElement.dataset.daypart = p;
+      // Follows the real sky over Berlin (Jirel 15.12.26): dark with stars
+      // once the sun is down, snow falling in the sky band when it snows.
+      var sun = function (d) {
+        var g = 2 * Math.PI / 365 * (Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5) - 1);
+        var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+        var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+        var r = Math.PI / 180, lat = 52.52 * r, lng = 13.405;
+        var ha = Math.acos(Math.cos(90.833 * r) / (Math.cos(lat) * Math.cos(dec)) - Math.tan(lat) * Math.tan(dec)) / r;
+        return [720 - 4 * (lng + ha) - eq, 720 - 4 * (lng - ha) - eq]; // sunrise, sunset in UTC minutes
       };
-      set(); setInterval(set, 10 * 60 * 1000);
+      var root = document.documentElement, qs = new URLSearchParams(location.search);
+      var set = function () {
+        var d = new Date(), m = d.getUTCHours() * 60 + d.getUTCMinutes(), t = sun(d);
+        var p = qs.get('daypart') || (m < t[0] - 45 || m > t[1] + 40 ? 'late' : m < t[0] + 60 ? 'dawn' : m > t[1] - 75 ? 'dusk' : 'day');
+        root.dataset.daypart = p;
+      };
+      var snowCodes = [71, 73, 75, 77, 85, 86];
+      var snow = function () {
+        if (qs.has('snow')) { root.toggleAttribute('data-snow', qs.get('snow') !== '0'); return; }
+        try {
+          var c = JSON.parse(sessionStorage.getItem('ha-wx') || 'null');
+          if (c && Date.now() - c.t < 20 * 60 * 1000) { root.toggleAttribute('data-snow', c.s); return; }
+        } catch (e) {}
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.405&current=weather_code')
+          .then(function (r) { return r.json(); })
+          .then(function (j) {
+            var s = snowCodes.indexOf(j && j.current ? j.current.weather_code : -1) >= 0;
+            root.toggleAttribute('data-snow', s);
+            try { sessionStorage.setItem('ha-wx', JSON.stringify({ t: Date.now(), s: s })); } catch (e) {}
+          })
+          .catch(function () {});
+      };
+      set(); snow(); setInterval(function () { set(); snow(); }, 10 * 60 * 1000);
     })();
   </script>
   <!-- Its own slim bar instead of the site menu (a full-screen app, like Luma). -->
@@ -8410,6 +8437,11 @@ const fields = [
     content: ''; position: fixed; inset: 0 0 auto 0; height: 300px; z-index: -1; pointer-events: none;
     background: linear-gradient(180deg, var(--ha-w1), var(--ha-w2) 60%, rgba(253, 249, 243, 0));
   }
+  /* Phones: the page tint would cover the dark sky and the snow, so on a
+     late or snowy evening the page goes clear and the band shows. */
+  @media (max-width: 760px) {
+    html[data-daypart='late'] body.is-bare .page, html[data-snow] body.is-bare .page { background: transparent !important; background-image: none !important; }
+  }
   /* Times of day. Day is the original purple-to-yellow. */
   html { --ha-w1: rgba(106, 62, 236, 0.16); --ha-w2: rgba(255, 201, 77, 0.09); --ha-base: #fdf8f2; }
   html[data-daypart='dawn'] { --ha-w1: rgba(255, 150, 130, 0.26); --ha-w2: rgba(150, 190, 255, 0.12); --ha-base: #fdf8f4; }
@@ -8431,6 +8463,31 @@ const fields = [
   @keyframes ha-twinkle { from { opacity: .6; } to { opacity: 1; } }
   html[data-daypart='late'] body.is-bare::after { filter: drop-shadow(0 0 2px rgba(255, 236, 170, 0.7)); }
   @media (prefers-reduced-motion: reduce) { html[data-daypart='late'] body.is-bare::after { animation: none; } }
+  /* Snowing in Berlin: flakes fall in the sky band at the top only (Jirel
+     15.12.26); by day the band turns a soft winter grey so they show. */
+  html[data-snow]:not([data-daypart='late']) { --ha-w1: rgba(96, 112, 150, 0.40); --ha-w2: rgba(170, 182, 210, 0.20); }
+  html[data-snow]::before, html[data-snow]::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 230px; z-index: -1; pointer-events: none;
+    -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
+    filter: drop-shadow(0 0 1px rgba(60, 70, 110, 0.35));
+  }
+  html[data-snow]::before {
+    background-image:
+      radial-gradient(circle at 8% 12%, #fff 0 2.2px, transparent 2.8px), radial-gradient(circle at 31% 48%, #fff 0 2.6px, transparent 3.2px),
+      radial-gradient(circle at 57% 9%, #fff 0 2px, transparent 2.6px), radial-gradient(circle at 74% 63%, #fff 0 2.8px, transparent 3.4px),
+      radial-gradient(circle at 92% 30%, #fff 0 2.2px, transparent 2.8px), radial-gradient(circle at 44% 82%, #fff 0 2.4px, transparent 3px);
+    background-size: 260px 230px; animation: ha-snow 11s linear infinite;
+  }
+  html[data-snow]::after {
+    background-image:
+      radial-gradient(circle at 18% 30%, #fff 0 1.4px, transparent 1.9px), radial-gradient(circle at 39% 6%, #fff 0 1.2px, transparent 1.7px),
+      radial-gradient(circle at 63% 41%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 85% 77%, #fff 0 1.2px, transparent 1.7px),
+      radial-gradient(circle at 4% 66%, #fff 0 1.4px, transparent 1.9px), radial-gradient(circle at 52% 92%, #fff 0 1.3px, transparent 1.8px);
+    background-size: 180px 230px; animation: ha-snow-s 16s linear infinite; opacity: 0.85;
+  }
+  @keyframes ha-snow { from { background-position: 0 0; } to { background-position: 40px 230px; } }
+  @keyframes ha-snow-s { from { background-position: 0 0; } to { background-position: -30px 230px; } }
+  @media (prefers-reduced-motion: reduce) { html[data-snow]::before, html[data-snow]::after { animation: none; } }
   /* On the dark band the top bar turns light. */
   html[data-daypart='late'] .ha-tabs button, html[data-daypart='late'] .ha .hd-bell { color: rgba(255, 255, 255, 0.72); }
   html[data-daypart='late'] .ha-tabs button[aria-selected='true'], html[data-daypart='late'] .ha .ha-tabs button:hover, html[data-daypart='late'] .ha .hd-bell:hover { color: #fff; }

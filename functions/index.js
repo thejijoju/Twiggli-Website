@@ -1227,6 +1227,7 @@ const notifyHostRequest = async (doc, email, f) => {
       rows: studio ? [['Raum', what], ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People], ['Vorname', gFirst], ['E-Mail', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Wo', f.Where]] : []), ['Datum', when], ['Uhrzeit', f.Time], ['Personen', f.People], ['Preis pro Person', f.Price], ...(quote ? [['Gesamt für den Gast', `${eur(quote.total)}${quote.vat === 'gross' ? ' inkl. MwSt.' : ''}${quote.fee ? `, davon ${eur(quote.fee)} Anfahrt` : ''}`]] : [])],
       msg: 'Nachricht', earn: 'Mögliche Einnahmen', sum: 'Gesamt', fee: 'Servicegebühr (Host)', free: 'erste Buchung gebührenfrei', you: 'Für dich',
+      quick: '⏱ <b>Bitte antworte innerhalb von 24 Stunden.</b> So sicherst du dir die Buchung am besten, und der Gast bleibt nicht im Ungewissen.',
       contact: 'Kontakt', bye: 'Liebe Grüße', sig: 'Jirel, Gründerin @ <b>Twiggli</b>',
       yes: 'Annehmen', no: 'Ablehnen', act: `Beides öffnet die Anfrage direkt in deinem <b>Twiggli</b>-Konto, und der Gast bekommt deine Antwort automatisch.`,
       subject: `Neue ${studio ? 'Raumanfrage' : 'Anfrage'} über Twiggli: ${what}${when ? `, ${when}` : ''}${people ? ` (${people} ${people === 1 ? 'Person' : 'Personen'})` : ''}${soon === 'today' ? ' · heute' : soon === 'tomorrow' ? ' · morgen' : ''} 💌`,
@@ -1243,6 +1244,7 @@ const notifyHostRequest = async (doc, email, f) => {
       rows: studio ? [['Space', what], ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People], ['First name', gFirst], ['Email', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Where', f.Where]] : []), ['Date', when], ['Time', f.Time], ['People', f.People], ['Price per person', f.Price], ...(quote ? [['Total for the guest', `${eur(quote.total)}${quote.vat === 'gross' ? ' incl. VAT' : ''}${quote.fee ? `, incl. ${eur(quote.fee)} travel` : ''}`]] : [])],
       msg: 'Message', earn: 'Your earnings', sum: 'Total', fee: 'Service fee (host)', free: 'first booking free', you: 'You earn',
+      quick: '⏱ <b>Please reply within 24 hours.</b> It’s the best way to lock in the booking, and the guest isn’t left waiting.',
       contact: 'Contact', bye: 'Warm regards', sig: 'Jirel, Founder @ <b>Twiggli</b>',
       yes: 'Accept', no: 'Decline', act: `Both open the request straight in your <b>Twiggli</b> account, and the guest gets your answer automatically.`,
       subject: `New ${studio ? 'studio request' : 'request'} via Twiggli: ${what}${when ? `, ${when}` : ''}${people ? ` (${people} ${people === 1 ? 'person' : 'people'})` : ''}${soon ? ` · ${soon}` : ''} 💌`,
@@ -1259,6 +1261,7 @@ const notifyHostRequest = async (doc, email, f) => {
       rows: studio ? [['Espace', what], ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People], ['Prénom', gFirst], ['E-mail', gMail]]
         : [['Atelier', what], ...(f.Where ? [['Où', f.Where]] : []), ['Date', when], ['Heure', f.Time], ['Personnes', f.People], ['Prix par personne', f.Price], ...(quote ? [['Total pour le client', `${eur(quote.total)}${quote.vat === 'gross' ? ' TTC' : ''}${quote.fee ? `, dont ${eur(quote.fee)} de déplacement` : ''}`]] : [])],
       msg: 'Message', earn: 'Revenus possibles', sum: 'Total', fee: 'Frais de service (hôte)', free: 'première réservation offerte', you: 'Pour toi',
+      quick: '⏱ <b>Réponds dans les 24 heures.</b> C’est le meilleur moyen de décrocher la réservation, et la personne n’est pas laissée dans l’attente.',
       contact: 'Contact', bye: 'Bises', sig: 'Jirel, fondatrice @ <b>Twiggli</b>',
       yes: 'Accepter', no: 'Refuser', act: `Les deux ouvrent la demande directement dans ton espace <b>Twiggli</b>, et la personne reçoit ta réponse automatiquement.`,
       subject: `Nouvelle ${studio ? 'demande de location' : 'demande'} via Twiggli : ${what}${when ? `, ${when}` : ''}${people ? ` (${people} pers.)` : ''} 💌`,
@@ -1291,7 +1294,7 @@ const notifyHostRequest = async (doc, email, f) => {
   const yesTxt = direct && !data.hold ? ({ de: 'Zum Buchen einladen', fr: 'Inviter à réserver' }[lang] ?? 'Invite to book') : T.yes;
   const answerUrl = (act) => holdLinks?.[act] ?? directLinks?.[act] ?? `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/messages/?req=${encodeURIComponent(doc.id)}&act=${act}`;
   const actRow = buttons ? `<tr><td style="padding:18px 30px 0"><table cellpadding="0" cellspacing="0"><tr>
-<td style="border-radius:10px;background:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#fff;text-decoration:none;border-radius:10px">${yesTxt}</a></td>
+<td bgcolor="#6a3eec" style="border-radius:10px;background:#6a3eec;background-color:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#ffffff;background-color:#6a3eec;text-decoration:none;border-radius:10px">${yesTxt}</a></td>
 <td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Anderen Termin vorschlagen', fr: 'Proposer un autre horaire' }[lang] ?? 'Suggest another time'}</a></td>
 <td style="width:10px"></td>
 <td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('decline')}" style="display:inline-block;padding:11px 24px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${T.no}</a></td>
@@ -1308,6 +1311,7 @@ ${T.date ? `<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#454a
 ${vNote ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:10px;background:#f3eefe;font-size:14px;line-height:1.6;color:#24272e">${vNote}</p>` : ''}
 </td></tr>
 <tr><td style="padding:6px 30px 0"><table width="100%" cellpadding="0" cellspacing="0">${table}</table></td></tr>
+<tr><td style="padding:16px 30px 0"><p style="margin:0;padding:10px 14px;border-radius:10px;background:#f3eefe;font-size:14px;line-height:1.6;color:#24272e">${T.quick}</p></td></tr>
 ${actRow}
 ${message ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.msg}</p><p style="margin:0;padding:10px 14px;border-left:3px solid #6a3eec;font-size:14px;line-height:1.6;color:#454a50;white-space:pre-wrap">${esc(message)}</p></td></tr>` : ''}
 ${gross ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.earn}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="padding:4px 0;font-size:14px;color:#2b2f33">${esc(earnRows[0][0])}</td><td align="right" style="padding:4px 0;font-size:14px;color:#2b2f33">${earnRows[0][1]}</td></tr><tr><td style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${esc(earnRows[1][0])}</td><td align="right" style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${earnRows[1][1]}</td></tr><tr><td style="padding:8px 0 0;border-top:1px solid #f7f4f1;font-size:15px;color:#24272e;font-weight:bold">${esc(earnRows[2][0])}</td><td align="right" style="padding:8px 0 0;border-top:1px solid #f7f4f1;font-size:15px;color:#24272e;font-weight:bold">${earnRows[2][1]}</td></tr></table></td></tr>` : ''}
@@ -1315,7 +1319,7 @@ ${gross ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-siz
 <tr><td style="padding:14px 30px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
 </table></div>`;
   const strip = (h) => String(h).replace(/<[^>]+>/g, '');
-  const text = [T.hi, strip(T.intro), strip(T.date), vNote ? strip(vNote) : '', '', ...T.rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), buttons ? `\n${T.yes}: ${answerUrl('accept')}\n${T.no}: ${answerUrl('decline')}` : '', message ? `\n${T.msg}: ${message}` : '', gross ? `\n${T.earn}:\n${earnRows.map(([k, v]) => `${k}: ${v}`).join('\n')}` : '', `\n${T.bye}\n${strip(T.sig)}`].filter((x) => x !== '').join('\n');
+  const text = [T.hi, strip(T.intro), strip(T.date), vNote ? strip(vNote) : '', strip(T.quick), '', ...T.rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), buttons ? `\n${T.yes}: ${answerUrl('accept')}\n${T.no}: ${answerUrl('decline')}` : '', message ? `\n${T.msg}: ${message}` : '', gross ? `\n${T.earn}:\n${earnRows.map(([k, v]) => `${k}: ${v}`).join('\n')}` : '', `\n${T.bye}\n${strip(T.sig)}`].filter((x) => x !== '').join('\n');
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
   const ref = await relayRef(doc);
   const sent = await mail.sendMail({
