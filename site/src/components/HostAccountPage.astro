@@ -28,6 +28,8 @@ import { voucherHosts } from '../data/vouchers.ts';
 import { teamOffers } from '../data/teamOffers.ts';
 import { writtenSpaces } from '../data/spaces.ts';
 import { href, withBase, type Lang } from '../lib/url.ts';
+import { defaultWorkshopTags } from '../data/hostTags.ts';
+import keywordTags from '../data/hostKeywordTags.json';
 
 /** view: the part of the account the address opens (settings/preferences …), see pages/host/account/[...view].astro. */
 interface Props { lang: Lang; view?: string }
@@ -120,6 +122,8 @@ const hosts = Object.fromEntries(
         priceNote: (w.price?.[l] ?? '').replace(/^\s*(\d+\s*€\s*pro Stunde|€\s?\d+\s*per hour)\s*/i, '').trim(), included: w.included?.[l] ?? '', suits: w.suits[l], about: w.copy[l], access: w.access?.[l] ?? '', photos: w.photos ?? [] };
     })(),
     place: (h as unknown as { place?: string }).place ?? '',
+    // Twiggli's suggested tags per workshop, in the host's language, to start the editor from (Jirel 16.12.26).
+    tags: Object.fromEntries(Object.keys((keywordTags as Record<string, object>)[h.slug] ?? {}).map((k) => [k, defaultWorkshopTags(h.slug, k, hostLang[h.slug] === 'en' ? 'en' : 'de')])),
     page: href(lang, `/workshops/${h.activity}/${h.slug}/`),
     // Their own pictures, to pick a cover for a new date without uploading.
     photos: [...new Set([h.photo, ...(h.gallery ?? [])].filter((x): x is string => !!x))].slice(0, 8),
@@ -967,6 +971,9 @@ const fields = [
                 <button type="button" class="cal-btn2" data-ws-opt-add>{L('+ Preisstufe hinzufügen', '+ Add a price option', '+ Ajouter une option')}</button>
               </fieldset>
               <label class="cal-f"><span>{t.cal.wsNote}</span><input name="note" maxlength="220" placeholder={t.cal.wsNotePh} /></label>
+              {/* What the workshop is about, for Google and AI search (Jirel 16.12.26): the host changes or adds their own. */}
+              <label class="cal-f"><span>{L('Tags', 'Tags', 'Mots-clés')} <em>({L('mit Komma getrennt, bis zu 8', 'separated by commas, up to 8', 'séparés par des virgules, 8 max.')})</em></span><input name="tags" maxlength="300" placeholder={L('z. B. Keramik, Ton, Töpferscheibe, Tassen', 'e.g. Ceramics, Clay, Pottery Wheel, Mugs', 'p. ex. Céramique, Argile, Tour, Tasses')} /></label>
+              <p class="cal-ws-hint">{L('Worum es im Workshop geht: was man macht, mit welchem Material, welche Technik. So finden Gäste ihn bei Google und in KI-Suchen.', 'What the workshop is about: what you make, the material, the technique. It helps guests find it on Google and in AI search.', 'De quoi parle l’atelier : ce qu’on fabrique, la matière, la technique. Cela aide à le trouver sur Google et dans les recherches IA.')}</p>
               <WhereFields lang={lang} kind="ws" />
               {/* The same workshop at the studio and at the guest's (Anna 24.11.26). */}
               <div class="ws-ag" data-ws-ag>
@@ -6908,6 +6915,9 @@ const fields = [
         wsF('price').value = String(e.price ?? (first?.price ?? calNum(w.price) ?? '') ?? '');
         wsF('seats').value = String(e.seats ?? first?.seats ?? '');
         wsF('note').value = e.note ?? '';
+        // The host's own tags, else Twiggli's suggestions for this workshop (Jirel 16.12.26).
+        const sugg = (hosts[slug] as unknown as { tags?: Record<string, string[]> }).tags ?? {};
+        wsF('tags').value = ((e as { tags?: string[] }).tags?.length ? (e as { tags?: string[] }).tags! : sugg[w.key] ?? Object.entries(sugg).find(([k]) => w.alias?.includes(k))?.[1] ?? []).join(', ');
         wsMedia = e.media?.length ? [...e.media] : (w.image ? [{ type: 'photo', url: w.image }] : []);
         wsGone = new Set((e as { hidden?: string[] }).hidden ?? []);
         // The video the page plays on this workshop shows in its listing, chosen,
@@ -6978,7 +6988,8 @@ const fields = [
         };
         const ag = body.where !== 'guest' && wsF('atGuest').checked;
         Object.assign(body, { atGuest: ag, atGuestFee: ag ? Math.max(0, Math.round(Number(wsF('atGuestFee').value) || 0)) || null : null,
-          atGuestFeeFreeFrom: Number(wsF('atGuestFeeFreeFrom').value) || null, priceUnit: wsF<HTMLSelectElement>('priceUnit').value, options: wsOpts(), section: wsF<HTMLSelectElement>('section').value });
+          atGuestFeeFreeFrom: Number(wsF('atGuestFeeFreeFrom').value) || null, priceUnit: wsF<HTMLSelectElement>('priceUnit').value, options: wsOpts(), section: wsF<HTMLSelectElement>('section').value,
+          tags: [...new Set(wsF('tags').value.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 8) });
         const btn = $<HTMLButtonElement>('[data-cal-ws-save]');
         wsBusy = true; btn.disabled = true;
         wsNote(t.saving);
@@ -6997,7 +7008,7 @@ const fields = [
           // Shown at once here; the public page follows with the next hourly build.
           const items = calListings.slug === slug ? calListings.items : [];
           const had = items.find((x) => x.key === wsCur!.key);
-          const edit = { title, price: body.price, note: body.note, description: body.description, duration, seats: body.seats, media: wsMedia, booking, hidden: [...wsGone], groups: body.groups, partner: (had?.edit as { partner?: unknown } | null | undefined)?.partner, where: body.where, place: body.place, atGuest: (body as { atGuest?: boolean }).atGuest, atGuestFee: (body as { atGuestFee?: number | null }).atGuestFee, atGuestFeeFreeFrom: (body as { atGuestFeeFreeFrom?: number | null }).atGuestFeeFreeFrom, priceUnit: (body as { priceUnit?: string }).priceUnit, options: (body as { options?: unknown[] }).options, section: (body as { section?: string }).section };
+          const edit = { title, price: body.price, note: body.note, description: body.description, duration, seats: body.seats, media: wsMedia, booking, hidden: [...wsGone], groups: body.groups, partner: (had?.edit as { partner?: unknown } | null | undefined)?.partner, where: body.where, place: body.place, atGuest: (body as { atGuest?: boolean }).atGuest, atGuestFee: (body as { atGuestFee?: number | null }).atGuestFee, atGuestFeeFreeFrom: (body as { atGuestFeeFreeFrom?: number | null }).atGuestFeeFreeFrom, priceUnit: (body as { priceUnit?: string }).priceUnit, options: (body as { options?: unknown[] }).options, section: (body as { section?: string }).section, tags: (body as { tags?: string[] }).tags };
           if (had) had.edit = edit;
           else items.push({ key: wsCur.key, title: wsCur.title, status: 'live', image: wsCur.image, price: wsCur.price ?? '', edit });
           calListings = { slug, items };

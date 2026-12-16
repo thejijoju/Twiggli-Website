@@ -4809,6 +4809,9 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
       // (Petite Jungle's jar sizes S/M, Aria's lower price from 8 people).
       priceUnit: b.priceUnit === 'group' ? 'group' : 'person',
       options: listingOptions(b.options),
+      // The workshop's tags (Jirel 16.12.26: hosts change or add their own, per workshop),
+      // shown on its page and read by search engines and AI search. Max 8, 30 characters each.
+      ...(Array.isArray(b.tags) ? { tags: [...new Set(b.tags.filter((x) => typeof x === 'string').map((x) => x.replace(/[<>\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30)).filter(Boolean))].slice(0, 8) } : {}),
     };
     const prev = (await ref.get()).data();
     // The partner-workshop terms are set in their own section (action 'partner'): kept here.

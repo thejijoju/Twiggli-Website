@@ -1,5 +1,6 @@
 ---
 import { studioOf } from '../data/hostEdits.ts';
+import { workshopTags } from '../data/hostTags.ts';
 /** One class's page — "Try the wheel" under Ceramic Kingdom — with every
  *  upcoming date of it. The long tail: someone who has heard the name of a
  *  class, or searches the exact thing a host calls theirs. */
@@ -38,6 +39,8 @@ const lede = workshopLede(w, lang);
 const next = w.sessions[0];
 // Every date of this class carries the class's own reel, where it has one.
 const media = next.host;
+/** What this workshop is about (Jirel 16.12.26): the host's own tags, else Twiggli's. */
+const tags = workshopTags(host.slug, key, lang);
 const pageUrl = absolute(workshopHref(lang, host, key));
 const image = media.poster ? absolute(media.poster) : hostImage(host);
 
@@ -61,6 +64,7 @@ const events = w.sessions.slice(0, 30).map((s) => {
     description: clip(lede, 300),
     organizer: { '@type': 'Organization', name: host.studio ?? host.name, url: absolute(hostHref(lang, host)) },
     performer: { '@type': 'Organization', name: host.name },
+    ...(tags.length ? { keywords: tags.join(', ') } : {}),
     ...(price !== undefined
       ? { offers: { '@type': 'Offer', price, priceCurrency: 'EUR', validFrom: offerValidFrom(), url: `${pageUrl}#${s.id}`, availability: s.soldOut ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' } }
       : {}),
@@ -119,6 +123,7 @@ const wishAttrs = {
       <h1 class="page-title">{w.title}</h1>
       <p class="page-lede">{lede}</p>
       {next.usp && <p class="page-facts">{next.usp}</p>}
+      {tags.length > 0 && <ul class="host-tags ws-tags">{tags.map((t) => <li>{t}</li>)}</ul>}
     </section>
     <NoticeCard lang={lang} slug={host.slug} title={w.title} place={host.studio ?? host.place} />
 

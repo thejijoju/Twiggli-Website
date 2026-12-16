@@ -155,7 +155,7 @@ const searchText = (host: Host) => [
         </span>
       </div>
       <p class="maker-sub">{[host.firstName, districtFor(host)].filter(Boolean).join(' · ')}</p>
-      {tagsFor(host.slug, lang).length > 0 && <ul class="host-tags">{tagsFor(host.slug, lang).map((t) => <li>{t}</li>)}</ul>}
+      {tagsFor(host.slug, lang, 5).length > 0 && <ul class="host-tags">{tagsFor(host.slug, lang, 5).map((t) => <li>{t}</li>)}</ul>}
       <p class="maker-price">
         <strong>{priceStart(rangeFor(host))}</strong>
         {hasFigure(rangeFor(host)) && <span>{priceCopy.priceMeta}</span>}

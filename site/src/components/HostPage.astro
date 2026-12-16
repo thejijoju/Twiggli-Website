@@ -54,20 +54,23 @@ const preview = isPreviewHost(host.slug);
 // guests said afterwards (data/trust.ts). Only what is on record.
 const confirmed = confirmedLine(host.slug, host.firstName ?? host.name, lang);
 const guestReviews = reviewsFor(host.slug);
-const reviewSchema = guestReviews.length ? {
+// Every host page carries this (16.12.26), with its search tags as keywords;
+// the reviews join it where there are any.
+const reviewSchema = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: `${host.specialty} — ${host.name}`,
   provider: { '@type': 'Person', name: host.firstName ?? host.name },
   areaServed: { '@type': 'City', name: 'Berlin' },
-  review: guestReviews.map((r) => ({
+  keywords: tagsFor(host.slug, lang, 40).join(', ') || undefined,
+  review: guestReviews.length ? guestReviews.map((r) => ({
     '@type': 'Review',
     author: { '@type': 'Person', name: r.name },
     reviewBody: r.text,
     datePublished: `${r.month}-01`,
     inLanguage: r.lang,
-  })),
-} : undefined;
+  })) : undefined,
+};
 const sessions = preview ? previewSessionsFor(host.slug, lang) : sessionsFor(host.slug, lang);
 const workshops = preview ? [] : workshopsFor(host.slug, lang);
 const cards = hostWorkshops(host.slug, lang);

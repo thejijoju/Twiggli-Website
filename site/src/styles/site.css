@@ -55,8 +55,9 @@
   /* Page background: a warm off-white, per request, rather than pure white.
      --color-surface lifts off it in the other direction (a hair darker) so
      inputs and cards still read as distinct from the page. */
-  --color-bg: #fdf3e7;
-  --color-surface: #f6ebdd;
+  /* 16.12.26 (Jirel): a little whiter, closer to Etsy's off-white. */
+  --color-bg: #fdf8f2;
+  --color-surface: #f7f0e7;
 
   --color-accent: #6a3eec;
   --color-accent-100: #f4f4ff;
@@ -157,7 +158,7 @@ a:hover { color: var(--color-accent); }
   /* Since 23.10.26 the wash runs the whole page, top to bottom: warm cream
      on the left into lavender on the right, held in place while the page
      scrolls (phones that ignore fixed simply stretch it down the page). */
-  background-image: linear-gradient(115deg, #fff4e6 0%, #fbeee9 45%, #efe6ff 100%);
+  background-image: linear-gradient(115deg, #fffaf4 0%, #fcf5f2 45%, #efe6ff 100%);
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-attachment: fixed;
@@ -226,14 +227,15 @@ a:hover { color: var(--color-accent); }
    links — still see-through, just enough to keep them legible over whatever
    is passing below. Base.astro toggles the class. */
 .site-header.is-stuck {
-  background: color-mix(in srgb, var(--color-bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  backdrop-filter: blur(14px) saturate(1.6);
+  /* White frosted glass (Jirel 16.12.26), not tinted with the cream. */
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
   box-shadow: 0 1px 0 color-mix(in srgb, var(--color-text) 8%, transparent);
 }
 /* Without a blur to lean on, the tint has to do the legibility work alone. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .site-header.is-stuck { background: color-mix(in srgb, var(--color-bg) 92%, transparent); }
+  .site-header.is-stuck { background: rgba(255, 255, 255, 0.92); }
 }
 /* Nothing ever adds .is-stuck where that script did not run — an in-app
    browser that blocks module scripts was where this last bit — and a bar
@@ -241,9 +243,9 @@ a:hover { color: var(--color-accent); }
    So the pane is the default and the transparency is what gets handed back,
    by a marker Base.astro sets inline, before the first paint. */
 .site-header:not(.is-stuck) {
-  background: color-mix(in srgb, var(--color-bg) 62%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(1.6);
-  backdrop-filter: blur(14px) saturate(1.6);
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
 }
 [data-header-live] .site-header:not(.is-stuck) {
   background: transparent;
@@ -3704,6 +3706,7 @@ html.sheet-locked { overflow: hidden; }
 .host-tags { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .host-tags li { margin: 0; padding: 3px 10px; border: 1px solid color-mix(in srgb, var(--color-text) 16%, transparent); border-radius: 999px; font-size: 12.5px; line-height: 1.4; color: var(--color-text-muted); }
 .maker-sub + .host-tags { margin: 6px 0 2px; }
+.host-tags.ws-tags { margin: 14px 0 0; }
 /* The reel and, under it, the host's photos as a slideshow. */
 .host-col { display: grid; gap: 14px; min-width: 0; }
 .host-slides { position: relative; }

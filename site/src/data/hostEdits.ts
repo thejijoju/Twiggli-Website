@@ -47,6 +47,8 @@ export type ListingEdit = {
   priceUnit?: 'person' | 'group';
   /** Price options (jar sizes, a lower price from 8 people …), each with its own group size. */
   options?: { label: string; price: number; min?: number | null; max?: number | null }[];
+  /** The workshop's own tags as the host set them (Jirel 16.12.26). */
+  tags?: string[];
 };
 /** The price a host's listing shows: its options as a span ("€65–85"), and "per group"
  *  where the price is for the whole group (Jirel 01.12.26). Undefined without a price. */

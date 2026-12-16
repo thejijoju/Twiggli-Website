@@ -29,7 +29,7 @@
 /* ── The ground: colour blobs, or the host's picture, blurred ── */
 .co-bg {
   position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-  background: linear-gradient(115deg, #fff4e6 0%, #fbeee9 45%, #efe6ff 100%);
+  background: linear-gradient(115deg, #fffaf4 0%, #fcf5f2 45%, #efe6ff 100%);
 }
 .co-blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: 0.75; }
 .co-blob-1 { width: 52vmax; height: 52vmax; left: -14vmax; top: -18vmax; background: #ffd9b8; }
