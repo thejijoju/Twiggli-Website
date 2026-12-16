@@ -434,6 +434,15 @@ const fields = [
                 <button type="button" class="hd-item" data-vc-save>{L('Gutschein anlegen', 'Add voucher', 'Ajouter le bon')}</button>
                 <p class="ha-adm-note" data-vc-msg role="status"></p>
               </div>
+              {/* Jirel only: a voucher used outside the site (guest booked straight with the host) is closed here, so it can't be redeemed again (functions voucherRedeemOutside). */}
+              <div class="tp-adm vc-adm" data-vx-adm hidden>
+                <b class="tp-adm-l">{L('Gutschein außerhalb eingelöst', 'Voucher used outside Twiggli', 'Bon utilisé hors Twiggli')}</b>
+                <label class="vc-f"><span>Code</span><input data-vx-code placeholder="TW-XXXX-XXXX" maxlength="20" /></label>
+                <label class="vc-f"><span>{L('Betrag (€, leer = ganzer Rest)', 'Amount (€, empty = all that is left)', 'Montant (€, vide = tout le reste)')}</span><input data-vx-amount type="number" min="1" max="2000" step="0.01" /></label>
+                <label class="vc-f"><span>{L('Notiz', 'Note', 'Note')}</span><input data-vx-note maxlength="200" /></label>
+                <button type="button" class="hd-item" data-vx-save>{L('Als eingelöst markieren', 'Mark as used', 'Marquer comme utilisé')}</button>
+                <p class="ha-adm-note" data-vx-msg role="status"></p>
+              </div>
               {/* Jirel only: a review that came by email goes straight onto the host's page (functions reviewAdd), the host is told by email and in Twiggli Support. First name only. */}
               <div class="tp-adm vc-adm" data-rv-adm hidden>
                 <b class="tp-adm-l">{L('Bewertung eintragen', 'Add a review', 'Ajouter un avis')}</b>
@@ -3368,6 +3377,7 @@ const fields = [
       const paintAdminNotes = () => {
         $('[data-tp-adm]').hidden = !isAdmin;
         $('[data-vc-adm]').hidden = !isAdmin;
+        $('[data-vx-adm]').hidden = !isAdmin;
         $('[data-rv-adm]').hidden = !isAdmin;
         if (!isAdmin) return;
         sgPaintWhere();
@@ -6097,6 +6107,22 @@ const fields = [
           }
         });
       }
+      // ── Admin: a voucher used outside the site (Jirel 16.12.26) ──────────
+      $('[data-vx-save]').addEventListener('click', async () => {
+        const msg = $('[data-vx-msg]');
+        const code = $<HTMLInputElement>('[data-vx-code]').value.trim().toUpperCase();
+        const amt = $<HTMLInputElement>('[data-vx-amount]').value.trim();
+        if (code.replace(/[^A-Z0-9]/g, '').length < 8) { msg.textContent = TL('Bitte den Code eingeben.', 'Please enter the code.', 'Merci d’entrer le code.'); return; }
+        msg.textContent = '…';
+        try {
+          const r = await api('voucherRedeemOutside', { code, ...(amt ? { amount: Number(amt) } : {}), note: $<HTMLInputElement>('[data-vx-note]').value.trim() });
+          msg.textContent = `✓ ${code}: ${r.used} € ${TL('eingelöst, Rest', 'used, left', 'utilisé, reste')} ${r.left} €.`;
+          $<HTMLInputElement>('[data-vx-code]').value = '';
+        } catch (err) {
+          const e = String(err);
+          msg.textContent = e.includes('404') ? TL('Diesen Code gibt es nicht.', 'No such code.', 'Code inconnu.') : e.includes('409') ? TL('Schon ganz eingelöst.', 'Already fully used.', 'Déjà entièrement utilisé.') : TL('Hat nicht geklappt, bitte nochmal.', 'Didn’t work, please try again.', 'Ça n’a pas marché, réessaie.');
+        }
+      });
       // ── Admin: a review that came by email (Jirel 05.12.26) ──────────────
       {
         const rvHost = $<HTMLSelectElement>('[data-rv-host]');

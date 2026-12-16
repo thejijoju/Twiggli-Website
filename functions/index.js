@@ -859,6 +859,31 @@ export const voucherCreate = onRequest({ region: 'europe-west3', maxInstances: 2
   return res.status(200).json({ ok: true });
 });
 
+/** An admin marks a voucher as used outside the site (the guest booked
+ *  straight with the host, e.g. Carolin at Druckrausch 16.12.26), so the
+ *  code can't be redeemed again. No payout here: Jirel pays the host by bank. */
+export const voucherRedeemOutside = onRequest({ region: 'europe-west3', maxInstances: 2, cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email || !ADMINS.includes(email)) return res.status(403).json({ error: 'Admins only' });
+  const raw = cleanCode(req.body?.code);
+  if (raw.length < 8 || raw.length > 20) return res.status(400).json({ error: 'Bad code' });
+  const ref = getFirestore().doc(`voucherCodes/${await codeHash(raw)}`);
+  try {
+    const out = await getFirestore().runTransaction(async (t) => {
+      const d = (await t.get(ref)).data();
+      if (!d) return { error: 'not found', status: 404 };
+      const have = Math.round(Number(d.balance ?? 0) * 100);
+      if (!(have > 0)) return { error: 'already used', status: 409 };
+      const want = req.body?.amount === undefined || req.body?.amount === '' ? have : Math.round(Number(req.body.amount) * 100);
+      if (!(want > 0) || want > have) return { error: 'Bad amount', status: 400 };
+      t.update(ref, { balance: (have - want) / 100, redemptions: FieldValue.arrayUnion({ hostSlug: text(req.body?.hostSlug, 80) || d.hostSlug || '', amount: want / 100, at: Date.now(), status: 'redeemed', outside: true, note: text(req.body?.note, 200), by: email }) });
+      return { ok: true, used: want / 100, left: (have - want) / 100 };
+    });
+    return res.status(out.status ?? 200).json(out);
+  } catch (err) { console.error('voucherRedeemOutside', err?.message); return res.status(500).json({ error: 'failed' }); }
+});
+
 /** The booking form's "Redeem voucher": is this code good here? */
 export const voucherCheck = onRequest({ region: 'europe-west3', maxInstances: 5, cors: false }, async (req, res) => {
   if (!allow(req, res)) return;
