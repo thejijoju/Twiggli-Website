@@ -24,6 +24,7 @@ const { lang } = Astro.props;
 const t = ui(lang).spaces;
 const hosts = getHosts(lang);
 const z = spaceSizeCopy[lang];
+const notAllowedLabel = ({ de: 'Nicht möglich', fr: 'Pas possible', es: 'No es posible', it: 'Non possibile', nl: 'Niet mogelijk', pl: 'Niedozwolone', tr: 'İzin verilmez' } as Record<string, string>)[lang] ?? 'Not possible';
 const sizeText = (n?: number) => (n ? z.upTo.replace('{n}', String(n)) : z.onRequest);
 
 const cards = spaces.map((space) => {
@@ -148,6 +149,7 @@ const marks = spaces.map((space) => ({
               <dl class="space-meta">
                 <div><dt>{z.label}</dt><dd>{sizeText(space.capacity)}</dd></div>
                 <div><dt>{t.labelSuits}</dt><dd>{space.suits[lang]}</dd></div>
+                {space.notAllowed?.[lang] && <div><dt>{notAllowedLabel}</dt><dd>{space.notAllowed[lang]}</dd></div>}
                 <div>
                   <dt>{t.labelHost}</dt>
                   <dd>{host ? <a href={hostHref(lang, host)}>{host.firstName ?? host.name}</a> : space.manager ?? space.name}</dd>

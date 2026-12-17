@@ -31,6 +31,12 @@ const e = bigEventsCopy[lang].dialog;
 const ag = lang === 'de' ? { where: 'Wo?', host: 'Bei {host}', me: 'Bei mir', fee: '+€{fee} Anfahrt', addr: 'Adresse', addrPh: 'Straße, PLZ' }
   : lang === 'fr' ? { where: 'Où ?', host: 'Chez {host}', me: 'Chez moi', fee: '+€{fee} déplacement', addr: 'Adresse', addrPh: 'Rue, code postal' }
   : { where: 'Where?', host: 'At {host}’s', me: 'At my place', fee: '+€{fee} travel', addr: 'Address', addrPh: 'Street, postcode' };
+// What the space is for (Celina 16.12.26: her lease allows only some uses), required.
+const uc = lang === 'de' ? { q: 'Wofür brauchst du den Raum?', opts: ['Workshop / Kurs', 'Foto- oder Videodreh', 'Treffen / Feier', 'Sonstiges'], d: 'Kurz beschrieben', dPh: 'z. B. Töpferkurs für 8 Personen, Geburtstag ohne Musik, Produktfotos' }
+  : lang === 'fr' ? { q: 'Pour quoi as-tu besoin de l’espace ?', opts: ['Atelier / cours', 'Shooting photo ou vidéo', 'Réunion / fête', 'Autre'], d: 'En quelques mots', dPh: 'p. ex. cours de poterie pour 8, anniversaire sans musique, photos produit' }
+  : { q: 'What do you need the space for?', opts: ['Workshop / class', 'Photo or video shoot', 'Meeting / celebration', 'Other'], d: 'In a few words', dPh: 'e.g. pottery class for 8, birthday without music, product photos' };
+// The same choices in English for the email to the space (functions translate them).
+const useKeys = ['Workshop / class', 'Photo or video shoot', 'Meeting / celebration', 'Other'];
 // Group formats with their own minimum (groupFormats.ts, Jirel 29.11.26).
 const fmc = lang === 'de'
   ? { qTitle: 'Dein Preis', qGroup: 'Gruppenpreis', qTravel: 'Anfahrt & Aufbau', qTravelFree: 'Anfahrt & Aufbau (ab {n} Personen inklusive)', qVat: 'MwSt. 19 %', qTotal: 'Gesamt', qInclVat: 'inkl. MwSt.', qNet: 'davon netto {amount}', qNoVat: 'Ohne MwSt. (Kleinunternehmen)', qAsGiven: 'Preis wie vom Gastgeber angegeben', qNote: 'Du zahlst jetzt noch nichts. Der Gastgeber bestätigt Termin und Preis.', fmtLegend: 'Welches Format?', fmtFrom: 'ab {n} Personen', fmtTo: 'bis {n} Personen', fmtOther: 'Etwas anderes / noch offen', fmtNone: 'Für {n} Personen gibt es hier kein passendes Format. Möglich ab {min} Personen.', fmtTooMany: 'Für {n} Personen gibt es hier kein passendes Format. Möglich bis {max} Personen.', fmtPick: 'Bitte wähle ein Format.', fmtMin: 'Dieses Angebot ist ab {n} Personen buchbar.', fmtMax: 'Dieses Angebot ist bis {n} Personen buchbar.' }
@@ -187,6 +193,16 @@ const vc = lang === 'de'
           <legend>{lang === 'de' ? 'Was möchtest du mieten?' : lang === 'fr' ? 'Que veux-tu louer ?' : 'What would you like to rent?'}</legend>
           <div class="book-often-chips" data-book-sopts-list></div>
         </fieldset>
+        <fieldset class="book-field book-field-wide book-often">
+          <legend>{uc.q}</legend>
+          <div class="book-often-chips">
+            {uc.opts.map((o, i) => <label><input type="radio" name="use" value={useKeys[i]} data-book-use /><span>{o}</span></label>)}
+          </div>
+        </fieldset>
+        <label class="book-field book-field-wide">
+          <span>{uc.d}</span>
+          <input name="useText" type="text" maxlength="200" placeholder={uc.dPh} data-book-use />
+        </label>
         <label class="book-field">
           <span>{c.start}</span>
           <input name="start" type="time" step="900" />
@@ -593,6 +609,7 @@ const vc = lang === 'de'
       // its message box is for special notes.
       const studio = kind === 'studio';
       if (studioBox) studioBox.hidden = !studio;
+      dialog.querySelectorAll<HTMLInputElement>('[data-book-use]').forEach((el) => { el.required = studio; });
       // The space's options, one to pick (required when there are any).
       const sBox = dialog.querySelector<HTMLElement>('[data-book-sopts]');
       const sList = dialog.querySelector<HTMLElement>('[data-book-sopts-list]');
@@ -771,6 +788,7 @@ const vc = lang === 'de'
         ...(lastQuote ? { Total: `€${lastQuote.total.toFixed(2)}${lastQuote.vat === 'gross' ? ' incl. VAT' : lastQuote.vat === 'none' ? ' (no VAT)' : ' (as the host gives the price)'}: ${lastQuote.n} × €${lastQuote.unit}${lastQuote.fee ? ` + €${lastQuote.fee} travel & set-up` : ''}` } : {}),
         ...(picked.bookGroup ? { 'Group size (host)': picked.bookGroup } : {}),
         ...(kind === 'studio' ? {
+          Use: [String(data.get('use') ?? ''), String(data.get('useText') ?? '').trim()].filter(Boolean).join(': ') || 'not said',
           'Start time': String(data.get('start') ?? ''),
           Hours: String(data.get('hours') ?? ''),
           'How often': data.get('often') === 'regular' ? 'Regularly' : 'One time',

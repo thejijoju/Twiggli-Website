@@ -119,7 +119,7 @@ const hosts = Object.fromEntries(
       const p = Number((w.price?.en ?? '').match(/€\s?(\d+)/)?.[1]);
       return { name: w.name, district: w.district, capacity: w.capacity ?? null, size: typeof w.size === 'string' ? w.size : w.size?.[l] ?? '', price: Number.isFinite(p) && p > 0 ? p : null,
         // What their rate says beyond the hourly figure ("zzgl. MwSt."), kept when they save.
-        priceNote: (w.price?.[l] ?? '').replace(/^\s*(\d+\s*€\s*pro Stunde|€\s?\d+\s*per hour)\s*/i, '').trim(), included: w.included?.[l] ?? '', suits: w.suits[l], about: w.copy[l], access: w.access?.[l] ?? '', photos: w.photos ?? [] };
+        priceNote: (w.price?.[l] ?? '').replace(/^\s*(\d+\s*€\s*pro Stunde|€\s?\d+\s*per hour)\s*/i, '').trim(), included: w.included?.[l] ?? '', suits: w.suits[l], notAllowed: w.notAllowed?.[l] ?? '', about: w.copy[l], access: w.access?.[l] ?? '', photos: w.photos ?? [] };
     })(),
     place: (h as unknown as { place?: string }).place ?? '',
     // Twiggli's suggested tags per workshop, in the host's language, to start the editor from (Jirel 16.12.26).
@@ -1163,6 +1163,7 @@ const fields = [
                 </fieldset>
                 <p class="pw-fee" data-rm-fee></p>
                 <label class="cal-f-lbl"><span>{L('Wofür eignet sich der Raum?', 'What does the space suit?', 'Pour quoi convient l’espace ?')}</span><input name="suits" maxlength="300" placeholder={L('Workshops, Teamevents, Fotoshootings', 'Workshops, team events, photo shoots', 'Ateliers, événements d’équipe, shootings')} /></label>
+                <label class="cal-f-lbl"><span>{L('Was ist in deinem Raum nicht erlaubt?', 'What is not allowed in your space?', 'Qu’est-ce qui n’est pas permis dans ton espace ?')}</span><input name="notAllowed" maxlength="300" required placeholder={L('z. B. Partys mit Musik, offenes Feuer, Übernachtungen – oder „nichts“', 'e.g. parties with music, open fire, overnight stays – or “nothing”', 'p. ex. fêtes avec musique, feu, nuitées – ou « rien »')} /></label>
                 <label class="cal-f-lbl"><span>{L('Beschreibung', 'Description', 'Description')}</span><textarea name="about" rows="4" maxlength="1500"></textarea></label>
                 <label class="cal-f-lbl"><span>{L('Was ist inklusive?', 'What is included?', 'Qu’est-ce qui est inclus ?')}</span><input name="included" maxlength="400" placeholder={L('Tische, Stühle, Küche, WLAN, Beamer', 'Tables, chairs, kitchen, Wi-Fi, projector', 'Tables, chaises, cuisine, Wi-Fi, projecteur')} /></label>
                 <label class="cal-f-lbl"><span>{L('Anfahrt und Zugang (optional)', 'Getting there and access (optional)', 'Accès (facultatif)')}</span><input name="access" maxlength="300" placeholder={L('U7 Eisenacher Str., barrierefrei', 'U7 Eisenacher Str., step-free', 'U7 Eisenacher Str., accessible')} /></label>
@@ -1530,7 +1531,7 @@ const fields = [
 
   type Profile = Record<string, string>;
   type Slot = { title: string; weekdays: string[]; time: string; duration?: string | null; price?: number | null };
-  type Sp = { on?: boolean; name?: string; district?: string; capacity?: number | null; size?: string; price?: number | null; priceNote?: string; included?: string; suits?: string; about?: string; access?: string; photos?: string[]; options?: { label: string; price?: number | null; capacity?: number | null; size?: string }[] };
+  type Sp = { on?: boolean; name?: string; district?: string; capacity?: number | null; size?: string; price?: number | null; priceNote?: string; included?: string; notAllowed?: string; suits?: string; about?: string; access?: string; photos?: string[]; options?: { label: string; price?: number | null; capacity?: number | null; size?: string }[] };
   type HostData = { name: string; first?: string; find?: string; voucher?: boolean; space?: Sp | null; page: string; en: Profile; de: Profile; slots: Slot[]; photos: string[]; draft?: boolean; card?: string; video?: boolean };
 
   const root = document.querySelector<HTMLElement>('[data-ha]');
@@ -6617,6 +6618,7 @@ const fields = [
         spF('price').value = sp.price ? String(sp.price) : '';
         spF('priceNote').value = sp.priceNote ?? '';
         spF('suits').value = sp.suits ?? '';
+        spF('notAllowed').value = sp.notAllowed ?? '';
         spF<HTMLTextAreaElement>('about').value = sp.about ?? '';
         spF('included').value = sp.included ?? '';
         spF('access').value = sp.access ?? '';
@@ -6661,7 +6663,7 @@ const fields = [
       spForm.addEventListener('submit', async (ev) => {
         ev.preventDefault();
         const sp: Sp = { on: true, name: spF('name').value.trim(), district: spF<HTMLSelectElement>('district').value, capacity: Number(spF('capacity').value) || null, size: spF('size').value.trim(),
-          price: Number(spF('price').value) || null, priceNote: spF('priceNote').value.trim(), suits: spF('suits').value.trim(), about: spF<HTMLTextAreaElement>('about').value.trim(),
+          price: Number(spF('price').value) || null, priceNote: spF('priceNote').value.trim(), suits: spF('suits').value.trim(), notAllowed: spF('notAllowed').value.trim(), about: spF<HTMLTextAreaElement>('about').value.trim(),
           included: spF('included').value.trim(), access: spF('access').value.trim(), photos: spPhotos, options: rmOpts() };
         const note = $('[data-rm-note]');
         if (!sp.name) { note.hidden = false; note.textContent = TL('Bitte gib dem Raum einen Namen.', 'Please give the space a name.', 'Donne un nom à l’espace.'); return; }

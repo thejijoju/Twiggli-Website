@@ -1211,6 +1211,9 @@ const notifyHostRequest = async (doc, email, f) => {
   const eur = (n) => `€${(Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, '')}`;
   const when = String(f.Date ?? '').replace(/^(?:preferred: )?\d{4}-\d\d-\d\d \((.*?)\)$/, '$1').replace(/^flexible: /, '');
   const often = /regular/i.test(String(f['How often'] ?? ''));
+  // What the space is for (Celina 16.12.26), in the space's language.
+  const useRaw = String(f.Use ?? '').trim();
+  const useIn = (l) => { const t = { de: { 'Workshop / class': 'Workshop / Kurs', 'Photo or video shoot': 'Foto- oder Videodreh', 'Meeting / celebration': 'Treffen / Feier', Other: 'Sonstiges', 'not said': 'nicht angegeben' }, fr: { 'Workshop / class': 'Atelier / cours', 'Photo or video shoot': 'Shooting photo ou vidéo', 'Meeting / celebration': 'Réunion / fête', Other: 'Autre', 'not said': 'non précisé' } }[l]; if (!t || !useRaw) return useRaw; const k = Object.keys(t).find((x) => useRaw === x || useRaw.startsWith(`${x}: `)); return k ? t[k] + useRaw.slice(k.length) : useRaw; };
   // Accept / Decline buttons (Jirel 22.11.26), only for hosts with an account
   // and Stripe connected: each opens this request in their dashboard
   // (Messages), where the same confirm popup as there takes the answer.
@@ -1249,7 +1252,7 @@ const notifyHostRequest = async (doc, email, f) => {
         : studio ? `${gName ? esc(gName) : 'Jemand'} möchte über <b>Twiggli</b> deinen Raum mieten. Bitte melde dich direkt mit Verfügbarkeit und Preis: Wenn du auf diese E-Mail antwortest, geht deine Antwort direkt an ${gName ? esc(gName) : 'den Gast'}${gMail ? ` (${esc(gMail)})` : ''}.`
         : `${gName ? esc(gName) : 'Ein Gast'} hat über <b>Twiggli</b> bei dir angefragt. Bitte nimm an, schlag einen anderen Termin vor oder sag ab, einfach mit Antwort auf diese E-Mail oder in deinem <b>Twiggli</b>-Konto. Deine Antwort geht über <b>Twiggli</b> an den Gast.`,
       date: type === 'Date request' ? `Der Gast hat keinen passenden Termin gefunden. Magst du einen öffnen oder einen anderen vorschlagen?` : '',
-      rows: studio ? [['Raum', what], ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People], ['Vorname', gFirst], ['E-Mail', gMail]]
+      rows: studio ? [['Raum', what], ...(useRaw ? [['Wofür', useIn('de')]] : []), ['Datum', when], ['Beginn', f['Start time']], ['Stunden', f.Hours], ['Wie oft', often ? 'Regelmäßig' : 'Einmalig'], ['Personen', f.People], ['Vorname', gFirst], ['E-Mail', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Wo', f.Where]] : []), ['Datum', when], ['Uhrzeit', f.Time], ['Personen', f.People], ['Preis pro Person', f.Price], ...(quote ? [['Gesamt für den Gast', `${eur(quote.total)}${quote.vat === 'gross' ? ' inkl. MwSt.' : ''}${quote.fee ? `, davon ${eur(quote.fee)} Anfahrt` : ''}`]] : [])],
       msg: 'Nachricht', earn: 'Mögliche Einnahmen', sum: 'Gesamt', fee: 'Servicegebühr (Host)', free: 'erste Buchung gebührenfrei', you: 'Für dich',
       quick: '⏱ <b>Bitte antworte innerhalb von 24 Stunden.</b> So sicherst du dir die Buchung am besten, und der Gast bleibt nicht im Ungewissen.',
@@ -1266,7 +1269,7 @@ const notifyHostRequest = async (doc, email, f) => {
         : studio ? `${gName ? esc(gName) : 'Someone'} would like to rent your space through <b>Twiggli</b>. Please get in touch directly with availability and price: replying to this email goes straight to ${gName ? esc(gName) : 'the guest'}${gMail ? ` (${esc(gMail)})` : ''}.`
         : `${gName ? esc(gName) : 'A guest'} sent you a request on <b>Twiggli</b>. Please accept, suggest another time or decline, simply by replying to this email or in your <b>Twiggli</b> account. Your answer reaches the guest through <b>Twiggli</b>.`,
       date: type === 'Date request' ? `The guest didn't find a date that works. Could you open one, or suggest another?` : '',
-      rows: studio ? [['Space', what], ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People], ['First name', gFirst], ['Email', gMail]]
+      rows: studio ? [['Space', what], ...(useRaw ? [['Used for', useRaw]] : []), ['Date', when], ['Start', f['Start time']], ['Hours', f.Hours], ['How often', often ? 'Regularly' : 'One time'], ['People', f.People], ['First name', gFirst], ['Email', gMail]]
         : [['Workshop', what], ...(f.Where ? [['Where', f.Where]] : []), ['Date', when], ['Time', f.Time], ['People', f.People], ['Price per person', f.Price], ...(quote ? [['Total for the guest', `${eur(quote.total)}${quote.vat === 'gross' ? ' incl. VAT' : ''}${quote.fee ? `, incl. ${eur(quote.fee)} travel` : ''}`]] : [])],
       msg: 'Message', earn: 'Your earnings', sum: 'Total', fee: 'Service fee (host)', free: 'first booking free', you: 'You earn',
       quick: '⏱ <b>Please reply within 24 hours.</b> It’s the best way to lock in the booking, and the guest isn’t left waiting.',
@@ -1283,7 +1286,7 @@ const notifyHostRequest = async (doc, email, f) => {
         : studio ? `${gName ? esc(gName) : 'Quelqu’un'} aimerait louer ton espace via <b>Twiggli</b>. Contacte la personne directement avec tes disponibilités et ton prix : en répondant à ce mail, ta réponse va directement à ${gName ? esc(gName) : 'la personne'}${gMail ? ` (${esc(gMail)})` : ''}.`
         : `${gName ? esc(gName) : 'Une personne'} t’a envoyé une demande sur <b>Twiggli</b>. Accepte, propose un autre horaire ou refuse, simplement en répondant à ce mail ou dans ton espace <b>Twiggli</b>. Ta réponse arrive chez la personne via <b>Twiggli</b>.`,
       date: type === 'Date request' ? `La personne n’a pas trouvé de date qui convient. Tu peux en ouvrir une ou en proposer une autre ?` : '',
-      rows: studio ? [['Espace', what], ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People], ['Prénom', gFirst], ['E-mail', gMail]]
+      rows: studio ? [['Espace', what], ...(useRaw ? [['Pour', useIn('fr')]] : []), ['Date', when], ['Début', f['Start time']], ['Heures', f.Hours], ['Fréquence', often ? 'Régulièrement' : 'Une fois'], ['Personnes', f.People], ['Prénom', gFirst], ['E-mail', gMail]]
         : [['Atelier', what], ...(f.Where ? [['Où', f.Where]] : []), ['Date', when], ['Heure', f.Time], ['Personnes', f.People], ['Prix par personne', f.Price], ...(quote ? [['Total pour le client', `${eur(quote.total)}${quote.vat === 'gross' ? ' TTC' : ''}${quote.fee ? `, dont ${eur(quote.fee)} de déplacement` : ''}`]] : [])],
       msg: 'Message', earn: 'Revenus possibles', sum: 'Total', fee: 'Frais de service (hôte)', free: 'première réservation offerte', you: 'Pour toi',
       quick: '⏱ <b>Réponds dans les 24 heures.</b> C’est le meilleur moyen de décrocher la réservation, et la personne n’est pas laissée dans l’attente.',
@@ -4697,7 +4700,7 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
       .filter((u) => /^\/img\/(spaces|hosts)\/[a-z0-9-]+\.(jpg|png|webp)$/.test(u) || (u.startsWith('https://firebasestorage.googleapis.com/v0/b/') && u.includes(`hostMedia%2F${slug}%2F`))).slice(0, 10);
     const space = {
       on: p.on === true, name: text(p.name, 80), district: text(p.district, 40), capacity: n(p.capacity, 500), size: text(p.size, 40),
-      price: n(p.price, 5000), priceNote: text(p.priceNote, 80), included: long(p.included, 400), suits: long(p.suits, 300),
+      price: n(p.price, 5000), priceNote: text(p.priceNote, 80), included: long(p.included, 400), suits: long(p.suits, 300), notAllowed: long(p.notAllowed, 300),
       about: long(p.about, 1500), access: long(p.access, 300), photos,
       // What guests can rent (Celina 01.12.26: the whole studio, or one room or another):
       // each option with its own price per hour and size; a guest asks for one of them.
@@ -4709,7 +4712,7 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
     try {
       await mailJirel({
         subject: space.on ? `${slug}: ${prev?.space?.on ? 'room for rent changed' : 'offers a room for rent'} 🏠` : `${slug}: no longer rents out a room`,
-        text: space.on ? `${email} (${slug}) rents out "${space.name}" in ${space.district || '?'}: up to ${space.capacity ?? '?'} people, ${space.size || '?'}, €${space.price ?? '?'}/h ${space.priceNote}. Suits: ${space.suits}. Included: ${space.included}. ${space.photos.length} photo(s). The "Raum mieten" page follows within the hour.` : `${email} took "${prev?.space?.name ?? slug}" off the "Raum mieten" page.`,
+        text: space.on ? `${email} (${slug}) rents out "${space.name}" in ${space.district || '?'}: up to ${space.capacity ?? '?'} people, ${space.size || '?'}, €${space.price ?? '?'}/h ${space.priceNote}. Suits: ${space.suits}. Not allowed: ${space.notAllowed || '-'}. Included: ${space.included}. ${space.photos.length} photo(s). The "Raum mieten" page follows within the hour.` : `${email} took "${prev?.space?.name ?? slug}" off the "Raum mieten" page.`,
       });
     } catch {}
     return res.status(200).json({ ok: true });

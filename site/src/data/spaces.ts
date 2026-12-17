@@ -46,6 +46,9 @@ export type Space = {
   capacity?: number;
   /** What the room suits, per language. */
   suits: Record<Lang, string>;
+  /** What the space does not allow (Celina 16.12.26: her lease rules out
+   *  some uses), per language; general studio requests are matched against it. */
+  notAllowed?: Record<Lang, string>;
   /** One paragraph, per language. */
   copy: Record<Lang, string>;
   /** Shown where the space has given a rate; absent means "on request". */
@@ -95,6 +98,16 @@ const written: Space[] = [
       nl: 'Creatieve workshops · cursussen · teamdagen · privégroepen',
       pl: 'Warsztaty kreatywne · kursy · dni zespołowe · grupy prywatne',
       tr: 'El sanatları atölyeleri · kurslar · ekip günleri · özel gruplar',
+    },
+    notAllowed: {
+      en: 'Parties with music, regular birthday parties (it is a residential building)',
+      de: 'Partys mit Musik, regelmäßige Geburtstagsfeiern (Wohnhaus)',
+      fr: 'Fêtes avec musique, anniversaires réguliers (immeuble d’habitation)',
+      es: 'Fiestas con música, cumpleaños frecuentes (edificio residencial)',
+      it: 'Feste con musica, compleanni ricorrenti (edificio residenziale)',
+      nl: 'Feesten met muziek, regelmatige verjaardagsfeesten (woongebouw)',
+      pl: 'Imprezy z muzyką, regularne urodziny (budynek mieszkalny)',
+      tr: 'Müzikli partiler, düzenli doğum günü kutlamaları (konut binası)',
     },
     copy: {
       en: 'The calm workshop room Celina teaches her nine crafts in — bookbinding, silk painting, glass soldering, mosaic, concrete, stamps. Long tables, tools within reach, and everything a messy afternoon needs, in a quiet street in Gesundbrunnen. It takes up to twenty people seated for a workshop.',
@@ -458,6 +471,7 @@ export const spaces: Space[] = (() => {
       copy: h.about ? all(h.about) : base?.copy ?? all(''),
       ...(h.price ? { price: perHour(h.price, h.priceNote ?? '') } : {}),
       ...(h.included ? { included: all(h.included) } : {}),
+      ...(h.notAllowed ? { notAllowed: all(h.notAllowed) } : base?.notAllowed ? { notAllowed: base.notAllowed } : {}),
       ...(h.access ? { access: all(h.access) } : {}),
       ...(h.options?.length ? { options: h.options } : {}),
     };
