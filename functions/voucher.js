@@ -152,12 +152,19 @@ export const voucherPdf = async (v) => {
   spaced(v.code, semi, 18, boxTop + 14, 1.6, INK);
   if (v.test) centre(de ? 'TESTGUTSCHEIN · NICHT EINLÖSBAR' : 'TEST VOUCHER · NOT REDEEMABLE', bold, 9, boxTop - 2, rgb(0.76, 0.2, 0.3));
 
-  const how = v.host
-    ? (de ? `Nur auf twiggli.com einlösbar: Wähl bei ${v.host} einen Termin und gib den Code unter „Gutschein hinzufügen“ ein. Der Wert wird vom Preis abgezogen, ein Rest bleibt auf dem Code. Behalte den Code für dich, bis du ihn einlöst.`
-          : `Redeemable on twiggli.com only: pick a date with ${v.host} and enter the code under “Add a voucher”. The value is deducted from the price; anything left stays on the code. Keep the code to yourself until you redeem it.`)
-    : (de ? 'Nur auf twiggli.com einlösbar: Such dir auf twiggli.com/voucher einen Workshop bei einer Berliner Maker*in aus und gib den Code unter „Gutschein hinzufügen“ ein. Der Wert wird vom Preis abgezogen, ein Rest bleibt auf dem Code. Behalte den Code für dich, bis du ihn einlöst.'
-          : 'Redeemable on twiggli.com only: pick a workshop at any participating Berlin maker on twiggli.com/voucher and enter the code under “Add a voucher”. The value is deducted from the price; anything left stays on the code. Keep the code to yourself until you redeem it.');
-  wrap(how, regular, 7.8, 160 * MM).slice(0, 4).forEach((l, i) => centre(l, regular, 7.8, boxTop + bh / MM + 8 + i * 4, MUTED));
+  // How to redeem, as three short numbered steps (Jirel 17.12.26: Carolin
+  // booked the host directly and then didn't know whether that counted).
+  const steps = v.host
+    ? (de ? [`Auf twiggli.com bei ${v.host} einen Termin wählen.`, 'Beim Buchen unter „Gutschein hinzufügen“ den Code eingeben.', `Fertig: ${v.host} bekommt deine Buchung sofort.`]
+          : [`On twiggli.com, pick a date with ${v.host}.`, 'When booking, enter the code under “Add a voucher”.', `Done: ${v.host} gets your booking right away.`])
+    : (de ? ['Auf twiggli.com/voucher einen Workshop und Termin wählen.', 'Beim Buchen unter „Gutschein hinzufügen“ den Code eingeben.', 'Fertig: Die Maker*in bekommt deine Buchung sofort.']
+          : ['On twiggli.com/voucher, pick a workshop and a date.', 'When booking, enter the code under “Add a voucher”.', 'Done: the maker gets your booking right away.']);
+  const y = boxTop + bh / MM + 7.5;
+  centre(de ? 'So löst du ihn ein (nur auf twiggli.com)' : 'How to redeem (on twiggli.com only)', semi, 10, y, PURPLE);
+  steps.forEach((t, i) => {
+    const line = `${i + 1}.  ${t}`;
+    centre(line, regular, 9, y + 5.2 + i * 4.6, INK);
+  });
 
   const details = [
     v.code,

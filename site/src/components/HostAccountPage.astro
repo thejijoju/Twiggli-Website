@@ -849,6 +849,12 @@ const fields = [
                 <button type="button" class="vc-no" data-vc-no>{L('Nein danke', 'No thanks', 'Non merci')}</button>
               </div>
             </div>
+            {/* Vouchers count only when redeemed on Twiggli (Jirel 17.12.26, after a guest booked a host directly). */}
+            <div class="vc-only">
+              <b>{L('Gutscheine werden nur über Twiggli eingelöst', 'Vouchers are redeemed on Twiggli only', 'Les bons s’utilisent uniquement sur Twiggli')}</b>
+              <p>{L('Der Gast gibt den Code beim Buchen auf deiner Twiggli-Seite ein. Dann bekommst du sofort eine E-Mail, und die Buchung erscheint hier im Dashboard unter Nachrichten, markiert „mit Gutschein“.', 'The guest enters the code when booking on your Twiggli page. You then get an email right away, and the booking shows up here in your dashboard under Messages, marked “with voucher”.', 'La personne saisit le code en réservant sur ta page Twiggli. Tu reçois alors tout de suite un e-mail, et la réservation apparaît ici dans ton tableau de bord, dans Messages, marquée « avec bon cadeau ».')}</p>
+              <p>{L('Meldet sich jemand mit Gutschein direkt bei dir, schick ihn bitte auf deine Twiggli-Seite: Nur dort eingelöste Gutscheine können wir dir auszahlen.', 'If someone with a voucher contacts you directly, please send them to your Twiggli page: we can only pay you for vouchers redeemed there.', 'Si quelqu’un avec un bon te contacte directement, renvoie-le vers ta page Twiggli : nous ne pouvons te verser que les bons utilisés là-bas.')}</p>
+            </div>
             <details class="vc-how">
               <summary>{L('So funktioniert’s', 'How it works', 'Comment ça marche')} <span aria-hidden="true">ⓘ</span></summary>
               <ul class="vc-terms">
@@ -876,6 +882,7 @@ const fields = [
             <div class="pc-card">
               <div class="vl-sum" data-vl-sum></div>
               <ul class="vl-list" data-vl-list></ul>
+              <p class="vl-note"><b>{L('Nur über Twiggli einlösbar.', 'Redeemable on Twiggli only.', 'Uniquement sur Twiggli.')}</b> {L('Sobald ein Gast den Code auf deiner Seite einlöst, bekommst du eine E-Mail und die Buchung unter Nachrichten.', 'As soon as a guest redeems the code on your page, you get an email and the booking under Messages.', 'Dès qu’une personne utilise le code sur ta page, tu reçois un e-mail et la réservation dans Messages.')}</p>
               <p class="vl-note">{L('Gutscheine gelten 3 Jahre. Du erkennst sie an den letzten 4 Zeichen des Codes und am Vornamen; den ganzen Code kennt nur die beschenkte Person.', 'Vouchers are valid for 3 years. You recognise them by the last 4 characters of the code and the first name; only the person it is for knows the whole code.', 'Les bons sont valables 3 ans. Tu les reconnais aux 4 derniers caractères du code et au prénom ; seule la personne qui le reçoit connaît le code entier.')}</p>
             </div>
           </div>
@@ -9629,6 +9636,10 @@ const fields = [
   .vc-how summary::-webkit-details-marker { display: none; }
   .vc-terms { margin: 10px 0 8px; padding-left: 18px; display: grid; gap: 6px; font-size: .86rem; color: #454a50; }
   .vc-small { color: #6b7076; font-size: .8rem; }
+  .vc-only { margin: 12px 0 4px; padding: 12px 14px; border-radius: 12px; background: #f3eefe; border-left: 4px solid #6a3eec; font-size: .88rem; line-height: 1.5; color: #24272e; }
+  .vc-only b { display: block; margin-bottom: 4px; color: #6a3eec; }
+  .vc-only p { margin: 0 0 6px; }
+  .vc-only p:last-child { margin-bottom: 0; }
   .vc-msg { margin: 0; padding: 0 20px 14px 72px; font-size: .84rem; color: #1d8a4a; font-weight: 500; }
   .vc-msg:empty { display: none; }
   .price-hint { display: block; margin: -4px 0 6px; font-size: .8rem; color: #6b7076; }
