@@ -1749,6 +1749,12 @@ const voucherPayout = async (voucherHash, hostSlug, cents, refId, what = '') => 
 // (holdDecide, no account needed) or Accept in the dashboard (hostReply).
 // The guest is told either way, and is only charged on Accept.
 const HOLD_ANSWER_HOURS = 48;
+/** The answer pages behind the email buttons, as one centred card on a dimmed
+ *  grey page (Jirel 17.12.26: like the NYT pop-up): our logo, big headline,
+ *  one black button, the other choice as a purple link under it. */
+const MODAL_CSS = `*{box-sizing:border-box}body{position:relative;margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#56575c;overflow-x:hidden}.bg{position:fixed;inset:-40px;background-size:cover;background-position:center;filter:blur(14px);transform:scale(1.08)}.bg:after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.35)}body{font-family:Arial,Helvetica,sans-serif;color:#24272e}.card{position:relative;width:100%;max-width:440px;background:#fff;border-radius:22px;padding:36px 28px 30px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3)}.logo{display:block;width:68px;height:68px;margin:0 auto 18px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.15)}h1{margin:0 0 12px;font-size:27px;line-height:1.2;color:#24272e}p{margin:0 0 14px;font-size:16px;line-height:1.55;color:#454a50}.what{margin:0 0 22px;padding:12px 14px;border-radius:12px;background:#f7f4ff;font-size:15px;color:#24272e}.btn{display:block;width:100%;margin:6px 0 0;padding:16px 20px;border:0;border-radius:12px;background:#111;color:#fff;font:bold 17px Arial,Helvetica,sans-serif;cursor:pointer;text-decoration:none}.btn:hover{background:#000}.alt{display:inline-block;margin-top:18px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:underline}.sig{margin-top:22px;font-size:13px;color:#8a8f96}.sig b{color:#6a3eec}label{display:block;margin:12px 0 4px;font-size:14px;color:#454a50;text-align:left}input,textarea{width:100%;padding:10px 12px;border:1px solid #d9d3ea;border-radius:10px;font:15px Arial,Helvetica,sans-serif}.row{display:flex;gap:10px}.row>div{flex:1}.box{margin:12px 0;padding:12px 14px;border-radius:10px;background:#f3eefe;font-size:14px;text-align:left}button{margin-top:16px;width:100%;background:#111;color:#fff;border:0;padding:15px 20px;border-radius:12px;font:bold 16px Arial,Helvetica,sans-serif;cursor:pointer}form{margin:0}`;
+// bg: the host's own gallery photo; a Twiggli studio photo shows where it's missing.
+const modalHtml = (lang, inner, bg = '') => `<!doctype html><html lang="${lang || 'de'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><style>${MODAL_CSS}</style><body><div class="bg" style="background-image:${[bg, `${SITE}/img/retreats/jingdezhen-studio.jpg`].filter(Boolean).map((u) => `url('${u}')`).join(',')}"></div><div class="card"><img class="logo" src="https://www.twiggli.com/img/logo.png" alt="Twiggli">${inner}<p class="sig"><b>Twiggli</b> · hello@twiggli.com</p></div></body></html>`;
 const decideLink = async (id, act) => `${FUNCTIONS_URL}/holdDecide?r=${id}&a=${act}&k=${sign(await approveKey(), `decide-${act}`, id)}`;
 /** The guest's own "call off my request" link (Jirel 02.12.26: a guest who decides
  *  otherwise must be able to say so, and the host's buttons must go away). */
@@ -1989,17 +1995,22 @@ const decideHold = async (ref, accepted, by, auto = false) => {
 export const holdDecide = onRequest({ region: 'europe-west3', secrets: [STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD], maxInstances: 5 }, async (req, res) => {
   const q = req.method === 'POST' ? { ...req.query, ...(req.body ?? {}) } : req.query;
   const id = String(q.r ?? ''); const act = String(q.a ?? ''); const k = String(q.k ?? '');
-  const page = (msg, form = '') => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><div style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:12vh auto;padding:0 20px;font-size:16px;line-height:1.6;color:#24272e"><p style="font-size:22px;font-weight:bold;color:#6a3eec">Twiggli</p>${msg}${form}</div>`);
+  let pageLang = 'de'; let pageBg = '';
+  // A message page, or (with a title) the confirm card: headline, details, button.
+  const page = (msg, form = '', title = '') => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(modalHtml(pageLang, `${title ? `<h1>${title}</h1>` : ''}${msg}${form}`, pageBg));
   if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !['accept', 'decline', 'guest'].includes(act) || !/^[0-9a-f]{64}$/.test(k)) return page('<p>This link is not valid.</p>');
   const a = Buffer.from(sign(await approveKey(), `decide-${act}`, id)); const b = Buffer.from(k);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return page('<p>This link is not valid.</p>');
   const ref = getFirestore().doc(`formRequests/${id}`);
   const x = (await ref.get()).data();
   if (!x?.hold?.card) return page('<p>This request no longer exists.</p>');
+  // The host's own workshop photo, blurred behind the card.
+  if (/^[a-z0-9-]{1,60}$/.test(String(x.hostSlug ?? ''))) pageBg = `${SITE}/img/hosts/${x.hostSlug}-1.jpg`;
   // The guest's yes to the host's other date (a=guest, Jirel 04.12.26):
   // only then is the held card charged.
   if (act === 'guest') {
     const de = reqLang(x) === 'de';
+    pageLang = de ? 'de' : 'en';
     const G = (d, e) => (de ? d : e);
     const sg = x.hold.suggested;
     const ws = esc(String(x.fields?.Workshop ?? ''));
@@ -2007,8 +2018,9 @@ export const holdDecide = onRequest({ region: 'europe-west3', secrets: [STRIPE_S
     if (x.hold.settled) return page(`<p>${x.hold.settled === 'taken' ? G('Du bist schon gebucht. Bis bald!', 'You are already booked. See you soon!') : G('Diese Anfrage ist schon abgeschlossen. Es wurde nichts abgebucht.', 'This request is already closed. Nothing was charged.')}</p>`);
     if (!sg) return page(`<p>${G('Hier gibt es keinen neuen Termin zu bestätigen. Schreib uns gern an hello@twiggli.com.', 'There is no new date to confirm here. Feel free to write to hello@twiggli.com.')}</p>`);
     if (req.method !== 'POST') {
-      return page(`<p>${G(`<b>${ws}</b>${whenTxt ? ` am <b>${whenTxt}</b>` : ''} bestätigen? Dann werden ${eurStr(x.hold.chargeCents)} von deiner Karte abgebucht und dein Platz ist fest gebucht.`, `Confirm <b>${ws}</b>${whenTxt ? ` on <b>${whenTxt}</b>` : ''}? Then ${eurStr(x.hold.chargeCents)} is charged to your card and your place is booked.`)}</p>`,
-        `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="guest"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:#6a3eec;color:#fff;border:0;padding:12px 22px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${G('Ja, buchen', 'Yes, book it')}</button></form>`);
+      return page(`<p class="what"><b>${ws}</b>${whenTxt ? `<br>${whenTxt}` : ''}</p><p>${G(`Dann werden ${eurStr(x.hold.chargeCents)} von deiner Karte abgebucht und dein Platz ist fest gebucht.`, `Then ${eurStr(x.hold.chargeCents)} is charged to your card and your place is booked.`)}</p>`,
+        `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="guest"><input type="hidden" name="k" value="${k}"><button class="btn">${G('Ja, verbindlich buchen', 'Yes, book my place')}</button></form>`,
+        G('Neuen Termin bestätigen?', 'Confirm the new date?'));
     }
     try {
       if (sg.date || sg.time || sg.when) {
@@ -2030,27 +2042,43 @@ export const holdDecide = onRequest({ region: 'europe-west3', secrets: [STRIPE_S
   }
   const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || HOST_LANG[x.hostSlug] || 'de';
   const L = (de, en, fr) => (lang === 'de' ? de : lang === 'fr' ? fr : en);
-  const guest = esc(String(x.fields?.Name ?? '').split(/\s+/)[0] || 'the guest');
+  pageLang = lang === 'fr' ? 'fr' : lang === 'de' ? 'de' : 'en';
+  const guest = esc(String(x.fields?.Name ?? '').split(/\s+/)[0] || L('dem Gast', 'the guest', 'la personne'));
   const ws = esc(String(x.fields?.Workshop ?? ''));
   const iso = reqIso(x);
+  // A readable date: "Samstag, 19. Dezember, 15:00".
+  const whenTxt = (() => {
+    const d = /^\d{4}-\d{2}-\d{2}/.test(iso) ? new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString(pageLang === 'de' ? 'de-DE' : pageLang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : iso;
+    const t = String(x.fields?.Time ?? '').trim();
+    return esc([d, t].filter(Boolean).join(', '));
+  })();
+  const people = Number(String(x.fields?.People ?? x.fields?.Persons ?? '').match(/\d+/)?.[0] || 0);
+  const whatBox = `<p class="what"><b>${ws}</b>${whenTxt ? `<br>${whenTxt}` : ''}${people ? `<br>${people} ${L(people === 1 ? 'Person' : 'Personen', people === 1 ? 'person' : 'people', people === 1 ? 'personne' : 'personnes')}` : ''}</p>`;
   if (x.hold.settled) {
-    return page(`<p>${x.hold.settled === 'taken' ? L('Diese Anfrage hast du schon angenommen. Danke!', 'You already accepted this request. Thank you!', 'Tu as déjà accepté cette demande. Merci !') : L('Diese Anfrage ist schon abgeschlossen (abgelehnt oder abgelaufen). Es wurde nichts abgebucht.', 'This request is already closed (declined or lapsed). Nothing was charged.', 'Cette demande est déjà close (refusée ou expirée). Rien n’a été débité.')}</p>`);
+    if (x.hold.settled === 'taken') return page(`<p>${L('Diese Anfrage hast du schon angenommen. Danke!', 'You already accepted this request. Thank you!', 'Tu as déjà accepté cette demande. Merci !')}</p>`, '', L('Schon angenommen', 'Already accepted', 'Déjà acceptée'));
+    // Lapsed (no answer in time) and declined read differently (Jirel 17.12.26).
+    if (x.status === 'expired') return page(`${whatBox}<p>${L(`Diese Anfrage ist abgelaufen, weil innerhalb von ${HOLD_ANSWER_HOURS} Stunden keine Antwort kam. ${guest} wurde informiert und es wurde nichts abgebucht. Du musst nichts mehr tun.`, `This request lapsed because there was no answer within ${HOLD_ANSWER_HOURS} hours. ${guest} has been told and nothing was charged. Nothing more to do.`, `Cette demande a expiré, faute de réponse sous ${HOLD_ANSWER_HOURS} heures. ${guest} a été prévenu·e et rien n’a été débité. Tu n’as plus rien à faire.`)}</p>`, '', L('Anfrage abgelaufen', 'Request lapsed', 'Demande expirée'));
+    return page(`${whatBox}<p>${L(`Du hast diese Anfrage schon abgelehnt. ${guest} weiß Bescheid und es wurde nichts abgebucht.`, `You already declined this request. ${guest} knows and nothing was charged.`, `Tu as déjà refusé cette demande. ${guest} est au courant et rien n’a été débité.`)}</p>`, '', L('Schon abgelehnt', 'Already declined', 'Déjà refusée'));
   }
   if (act === 'accept' && x.hold.suggested) {
     return page(`<p>${L('Du hast einen anderen Termin vorgeschlagen. Sobald der Gast ihn bestätigt, wird die Karte belastet und du bekommst Bescheid.', 'You suggested another date. As soon as the guest confirms it, the card is charged and you hear from us.', 'Tu as proposé une autre date. Dès que la personne la confirme, la carte est débitée et tu es prévenu·e.')}</p>`);
   }
   if (req.method !== 'POST') {
-    const btn = act === 'accept' ? L('Ja, annehmen', 'Yes, accept', 'Oui, accepter') : L('Ablehnen', 'Decline', 'Refuser');
-    return page(`<p>${act === 'accept'
-      ? L(`<b>${guest}</b> für <b>${ws}</b> am ${esc(iso)} annehmen? Erst dann wird ${eurStr(x.hold.chargeCents)} von der Karte abgebucht und ${guest} bekommt die Bestätigung mit deiner Adresse.`, `Accept <b>${guest}</b> for <b>${ws}</b> on ${esc(iso)}? Only then is ${eurStr(x.hold.chargeCents)} charged to their card, and ${guest} gets the confirmation with your address.`, `Accepter <b>${guest}</b> pour <b>${ws}</b> le ${esc(iso)} ? Ce n’est qu’alors que ${eurStr(x.hold.chargeCents)} sont débités, et ${guest} reçoit la confirmation avec ton adresse.`)
-      : L(`Anfrage von <b>${guest}</b> für <b>${ws}</b> am ${esc(iso)} ablehnen? Es wird nichts abgebucht, und ${guest} bekommt Bescheid.`, `Decline <b>${guest}</b>'s request for <b>${ws}</b> on ${esc(iso)}? Nothing is charged, and ${guest} is told.`, `Refuser la demande de <b>${guest}</b> pour <b>${ws}</b> le ${esc(iso)} ? Rien n’est débité, et ${guest} est prévenu·e.`)}</p>`,
-      `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="${act}"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:${act === 'accept' ? '#6a3eec;color:#fff;border:0' : '#fff;color:#6a3eec;border:1px solid #6a3eec'};padding:12px 24px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${btn}</button></form>`);
+    const hidden = `<input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="${act}"><input type="hidden" name="k" value="${k}">`;
+    // One step, clearly the last one (Constanze 15.12.26 opened the decline
+    // link, didn't press the second button, and the request lapsed).
+    const other = await decideLink(id, act === 'accept' ? 'decline' : 'accept');
+    return page(`${whatBox}<p>${act === 'accept'
+      ? L(`Erst jetzt werden ${eurStr(x.hold.chargeCents)} von der Karte abgebucht, und ${guest} bekommt die Bestätigung mit deiner Adresse.`, `Only now is ${eurStr(x.hold.chargeCents)} charged to the card, and ${guest} gets the confirmation with your address.`, `Ce n’est qu’alors que ${eurStr(x.hold.chargeCents)} sont débités, et ${guest} reçoit la confirmation avec ton adresse.`)
+      : L(`Es wird nichts abgebucht, und ${guest} bekommt automatisch Bescheid.`, `Nothing is charged, and ${guest} is told automatically.`, `Rien n’est débité, et ${guest} est prévenu·e automatiquement.`)}</p>`,
+      `<form method="post">${hidden}<button class="btn">${act === 'accept' ? L('Ja, annehmen', 'Yes, accept', 'Oui, accepter') : L('Ja, Anfrage ablehnen', 'Yes, decline request', 'Oui, refuser la demande')}</button></form><a class="alt" href="${other}">${act === 'accept' ? L('oder doch ablehnen', 'or decline instead', 'ou plutôt refuser') : L('oder doch annehmen', 'or accept instead', 'ou plutôt accepter')}</a>`,
+      act === 'accept' ? L(`Anfrage von ${guest} annehmen?`, `Accept the request from ${guest}?`, `Accepter la demande de ${guest} ?`) : L(`Anfrage von ${guest} ablehnen?`, `Decline the request from ${guest}?`, `Refuser la demande de ${guest} ?`));
   }
   try {
     const out = await decideHold(ref, act === 'accept', `${x.hostSlug} (email link)`);
-    return page(`<p>${out === 'accepted'
-      ? L(`Danke! ${guest} ist gebucht und bekommt jetzt die Bestätigung. <b>Twiggli</b> überweist dir deine Einnahmen.`, `Thank you! ${guest} is booked and gets the confirmation now. <b>Twiggli</b> transfers your earnings to you.`, `Merci ! ${guest} est inscrit·e et reçoit la confirmation. <b>Twiggli</b> te verse tes revenus.`)
-      : L(`Erledigt. ${guest} bekommt Bescheid, und es wurde nichts abgebucht.`, `Done. ${guest} is told, and nothing was charged.`, `C’est fait. ${guest} est prévenu·e, et rien n’a été débité.`)}</p>`);
+    return page(`${whatBox}<p>${out === 'accepted'
+      ? L(`${guest} ist gebucht und bekommt jetzt die Bestätigung. <b>Twiggli</b> überweist dir deine Einnahmen.`, `${guest} is booked and gets the confirmation now. <b>Twiggli</b> transfers your earnings to you.`, `${guest} est inscrit·e et reçoit la confirmation. <b>Twiggli</b> te verse tes revenus.`)
+      : L(`${guest} bekommt Bescheid, und es wurde nichts abgebucht. Du musst nichts mehr tun.`, `${guest} is told, and nothing was charged. Nothing more to do.`, `${guest} est prévenu·e, et rien n’a été débité. Tu n’as plus rien à faire.`)}</p>`, '', out === 'accepted' ? L('Danke, angenommen! 🎉', 'Thank you, accepted! 🎉', 'Merci, c’est accepté ! 🎉') : L('Erledigt: abgelehnt', 'Done: declined', 'C’est fait : refusée'));
   } catch (err) {
     console.error('holdDecide', id, err?.message);
     return page(`<p>${L('Das hat leider nicht geklappt (die Reservierung auf der Karte ist evtl. abgelaufen). Bitte schreib kurz an hello@twiggli.com.', 'Sorry, that didn’t work (the card reservation may have lapsed). Please write to hello@twiggli.com.', 'Désolée, ça n’a pas marché (la réservation a peut-être expiré). Écris-nous à hello@twiggli.com.')}</p>`);
@@ -2074,14 +2102,15 @@ const reqTotal = (x) => {
 export const hostAnswer = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 5 }, async (req, res) => {
   const q = req.method === 'POST' ? { ...req.query, ...(req.body ?? {}) } : req.query;
   const id = String(q.r ?? ''); const act = String(q.a ?? ''); const k = String(q.k ?? '');
-  let pageLang = 'de';
-  const page = (body) => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><html lang="${pageLang}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><style>label{display:block;margin:12px 0 4px;font-size:14px;color:#454a50}input,textarea{box-sizing:border-box;width:100%;padding:10px 12px;border:1px solid #d9d3ea;border-radius:10px;font:15px Tahoma,Arial,sans-serif}.row{display:flex;gap:10px}.row>div{flex:1}button{margin-top:16px;background:#6a3eec;color:#fff;border:0;padding:12px 22px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer}button.out{background:#fff;color:#6a3eec;border:1px solid #6a3eec}.box{margin:12px 0;padding:12px 14px;border-radius:10px;background:#f3eefe;font-size:14px}</style><div style="font-family:Tahoma,Arial,sans-serif;max-width:480px;margin:8vh auto;padding:0 20px;font-size:16px;line-height:1.6;color:#24272e"><p style="font-size:22px;font-weight:bold;color:#6a3eec">Twiggli</p>${body}</div>`);
+  let pageLang = 'de'; let pageBg = '';
+  const page = (body) => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(modalHtml(pageLang, body.replace(/<h2 style="[^"]*">/g, '<h1>').replace(/<\/h2>/g, '</h1>'), pageBg));
   if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !['accept', 'offer', 'decline'].includes(act) || !/^[0-9a-f]{64}$/.test(k)) return page('<p>This link is not valid.</p>');
   const a = Buffer.from(sign(await approveKey(), `answer-${act}`, id)); const b = Buffer.from(k);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return page('<p>This link is not valid.</p>');
   const ref = getFirestore().doc(`formRequests/${id}`);
   const x = (await ref.get()).data();
   if (!x?.hostSlug) return page('<p>This request no longer exists.</p>');
+  if (/^[a-z0-9-]{1,60}$/.test(x.hostSlug)) pageBg = `${SITE}/img/hosts/${x.hostSlug}-1.jpg`;
   const lang = (await hostPrefs(x.hostSlug).catch(() => ({}))).lang || HOST_LANG[x.hostSlug] || 'de';
   pageLang = /^(de|en|fr)$/.test(lang) ? lang : 'de';
   const L = (de, en, fr) => (lang === 'de' ? de : lang === 'fr' ? fr : en);
