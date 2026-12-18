@@ -40,6 +40,7 @@ import { simpleParser } from 'mailparser';
 import { serveMcp, buildPublic, buildAdmin } from './mcp.js';
 import { newVoucherCode, voucherMail, voucherPdf } from './voucher.js';
 import { optionPrice } from './bookingOption.js';
+import { TWIGGLI_LEGAL, reportData, reportMail, reportRange, berlinToday, dayStart } from './earningsReport.js';
 
 const STRIPE_SECRET_KEY = defineSecret('STRIPE_SECRET_KEY');
 // An app password of the Gmail account the requests go to (Google account →
@@ -2494,7 +2495,7 @@ const grant = (email, slug) =>
 // the host received. It is the host's receipt for their tax return (the
 // "2 Belege" Aurélie asked for). Twiggli is a Kleinunternehmer: no VAT on
 // the commission (§ 19 UStG). Jirel can preview it first (statementPreview).
-const TWIGGLI_LEGAL = { name: 'Twiggli UG (haftungsbeschränkt)', addr: 'Rodenkirchener Str. 147, 50997 Köln', tax: '219/5837/3439', reg: 'Amtsgericht Köln, HRB 119837', ceo: 'Tamara Marie Jirel Kuenen' };
+// TWIGGLI_LEGAL: in earningsReport.js (the site's custom report uses it too).
 // The commission invoice in every monthly statement (Jirel 07.12.26, as Luma's
 // fee invoices): Twiggli UG is a Kleinunternehmerin (§ 19 UStG, no VAT). The
 // host's billing details are theirs to set (Einstellungen → Zahlungen); until
@@ -2681,6 +2682,11 @@ ${byMonth || !lines.length ? '' : salesBlock(lang, lines, bill) + invoiceBlock(l
 ${legalLines(T, no)}
 </body></html>`;
 };
+/** Which report emails a host wants (hostReports/{slug}): monthly on unless turned off. */
+const reportSubs = async (slug) => {
+  const v = (await getFirestore().doc(`hostReports/${slug}`).get().catch(() => null))?.data() ?? {};
+  return { monthly: v.monthly !== false, quarterly: v.quarterly === true, yearly: v.yearly === true };
+};
 export const hostStatement = onRequest({ region: 'europe-west3', maxInstances: 5, cors: false }, async (req, res) => {
   if (!allow(req, res)) return;
   const email = await caller(req);
@@ -2713,6 +2719,14 @@ export const hostStatement = onRequest({ region: 'europe-west3', maxInstances: 5
     await getFirestore().doc(`hostBilling/${slug}`).set(b);
     return res.status(200).json({ ...b, own: true });
   }
+  // Reports by email (Jirel 18.12.26): monthly is the statement above (on by
+  // default, as before), quarterly and yearly the custom report (earningsReports).
+  if (action === 'reportSubs') return res.status(200).json(await reportSubs(slug));
+  if (action === 'reportSubsSave') {
+    const v = { monthly: req.body?.monthly !== false, quarterly: req.body?.quarterly === true, yearly: req.body?.yearly === true, at: Date.now(), by: email };
+    await getFirestore().doc(`hostReports/${slug}`).set(v);
+    return res.status(200).json(v);
+  }
   if (action === 'list') {
     const today = new Date().toISOString().slice(0, 10);
     return res.status(200).json({ year, months: months.map((x) => ({ m: x.m, name: x.name, bookings: x.lines.length, paid: sum('paid', x.lines), fee: sum('fee', x.lines), payout: sum('payout', x.lines), lines: x.lines.map((l) => ({ ...l, upcoming: l.day > today })) })), total: { paid: sum('paid', all), fee: sum('fee', all), payout: sum('payout', all) } });
@@ -2735,6 +2749,7 @@ export const monthlyStatements = onCron({ schedule: '40 8 2 * *', timeZone: 'Eur
   for (const [slug, lines] of Object.entries(all)) {
     const ref = db.doc(`statements/${ym}_${slug}`);
     if ((await ref.get()).exists) continue; // never twice
+    if (!(await reportSubs(slug)).monthly) { done.push(`${slug}: not sent (monthly email turned off under Einnahmen → Berichte)`); continue; }
     let who = null; try { who = await hostContact(slug); } catch { /* sheet */ }
     if (!who?.emails?.length) { done.push(`${slug}: NOT sent (no email)`); continue; }
     const lang = (await hostPrefs(slug).catch(() => ({}))).lang || who.lang || HOST_LANG[slug] || 'de';
@@ -2749,6 +2764,39 @@ export const monthlyStatements = onCron({ schedule: '40 8 2 * *', timeZone: 'Eur
   }
   if (log.length) await protokoll(log);
   if (done.length) await mailJirel({ subject: `Monthly statements ${ym}: ${done.length} hosts`, text: done.join('\n') }).catch(() => {});
+});
+/** On the 2nd after each quarter at 08:50 (and on 2 January for the past
+ *  year): the custom earnings report to every host who asked for it under
+ *  Einnahmen → Berichte (hostReports/{slug}), with zeros if nothing happened. */
+export const earningsReports = onCron({ schedule: '50 8 2 1,4,7,10 *', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 1, timeoutSeconds: 300 }, async () => {
+  const db = getFirestore();
+  const today = berlinToday();
+  const kinds = [['quarterly', reportRange('lastQuarter', today)], ...(today.slice(5, 7) === '01' ? [['yearly', reportRange('lastYear', today)]] : [])];
+  const subs = (await db.collection('hostReports').get()).docs.map((d) => [d.id, d.data()]);
+  const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+  const done = [];
+  for (const [kind, { from, to }] of kinds) {
+    const want = subs.filter(([, v]) => v[kind] === true);
+    if (!want.length) continue;
+    const all = await statementLines('', [dayStart(from), dayStart(to) + 86400000]);
+    const key = kind === 'yearly' ? `${from.slice(0, 4)}-Y` : `${from.slice(0, 4)}-Q${Math.floor((Number(from.slice(5, 7)) - 1) / 3) + 1}`;
+    for (const [slug] of want) {
+      const ref = db.doc(`statements/${key}_${slug}`);
+      if ((await ref.get()).exists) continue; // never twice
+      let who = null; try { who = await hostContact(slug); } catch { /* sheet */ }
+      if (!who?.emails?.length) { done.push(`${slug} ${key}: NOT sent (no email)`); continue; }
+      const lang = (await hostPrefs(slug).catch(() => ({}))).lang || who.lang || HOST_LANG[slug] || 'de';
+      const data = reportData({ lines: all[slug] ?? [], from, to });
+      const link = `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/?report=${from}_${to}`;
+      const m = reportMail(data, { kind, lang, host: { name: st_name(who, slug), slug }, firstName: who.firstName || '', link, site: SITE });
+      try {
+        await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, replyTo: SENDER, to: who.emails, bcc: INBOX, subject: m.subject, html: m.html, text: m.html.replace(/<br>/g, '\n').replace(/<\/(p|tr|div)>/g, '\n').replace(/<[^>]+>/g, ' ').replace(/[ \t]+/g, ' ') });
+        await ref.set({ slug, period: key, kind, from, to, totalCents: data.sum.gross, feeCents: data.sum.fee, sentTo: who.emails, at: Date.now() });
+        done.push(`${slug} ${key}: ${(data.sum.gross / 100).toFixed(2)} € gross, ${(data.sum.fee / 100).toFixed(2)} € commission`);
+      } catch (err) { done.push(`${slug} ${key}: NOT sent (${err?.message})`); }
+    }
+  }
+  if (done.length) await mailJirel({ subject: `Earnings reports ${today}: ${done.length}`, text: done.join('\n') }).catch(() => {});
 });
 /** Jirel's preview: ?month=2026-11 (&slug=…) shows the statements without sending (signed in as admin, POST from the dashboard). */
 export const statementPreview = onRequest({ region: 'europe-west3', maxInstances: 2, cors: false }, async (req, res) => {

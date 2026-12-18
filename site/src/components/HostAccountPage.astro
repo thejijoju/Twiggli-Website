@@ -1098,7 +1098,50 @@ const fields = [
             </div>
             <div data-er-view="upcoming" hidden><h1 class="er-t">{L('Anstehend', 'Upcoming', 'À venir')}</h1><p class="er-sub">{L('Bezahlte Buchungen, deren Workshop noch kommt.', 'Paid bookings whose workshop is still ahead.', 'Réservations payées dont l’atelier est à venir.')}</p><div data-er-up></div></div>
             <div data-er-view="paid" hidden><h1 class="er-t">{L('Ausgezahlt', 'Paid', 'Versé')}</h1><p class="er-sub">{L('Buchungen, deren Workshop stattgefunden hat.', 'Bookings whose workshop has taken place.', 'Réservations dont l’atelier a eu lieu.')}</p><div data-er-paid></div></div>
-            <div data-er-view="reports" hidden><h1 class="er-t">{L('Berichte', 'Reports', 'Rapports')}</h1><p class="er-sub">{L('Für jeden Monat ein PDF für deine Steuer, dazu dein Jahresbericht.', 'A PDF for every month for your taxes, plus your yearly report.', 'Un PDF par mois pour tes impôts, et ton rapport annuel.')}</p><div data-er-reports></div></div>
+            <div data-er-view="reports" hidden><h1 class="er-t">{L('Berichte', 'Reports', 'Rapports')}</h1><p class="er-sub">{L('Für jeden Monat ein PDF für deine Steuer, dazu dein Jahresbericht.', 'A PDF for every month for your taxes, plus your yearly report.', 'Un PDF par mois pour tes impôts, et ton rapport annuel.')}</p>
+              {/* Custom report and reports by email (Jirel 18.12.26, as Airbnb's "Create custom report"). */}
+              <div class="er-tools">
+                <div class="er-tool">
+                  <div><b>{L('Eigener Bericht', 'Custom report', 'Rapport personnalisé')}</b><span>{L('Zeitraum und Workshops selbst wählen, als PDF für Steuer und Buchhaltung.', 'Pick the dates and workshops yourself, as a PDF for taxes and bookkeeping.', 'Choisis la période et les ateliers, en PDF pour tes impôts et ta comptabilité.')}</span></div>
+                  <button type="button" class="er-black" data-cr-open>{L('Eigenen Bericht erstellen', 'Create custom report', 'Créer un rapport personnalisé')}</button>
+                </div>
+                <div class="er-tool er-mail" data-rs>
+                  <div><b>{L('Bericht per E-Mail erhalten', 'Get your report by email', 'Recevoir ton rapport par e-mail')}</b><span>{L('Automatisch in dein Postfach, in deiner Sprache.', 'Automatically in your inbox, in your language.', 'Automatiquement dans ta boîte mail, dans ta langue.')}</span></div>
+                  <div class="er-subs">
+                    <div class="er-sub-row"><div><b>{L('Monatlich', 'Monthly', 'Mensuel')}</b><span>{L('Am 2. für den Vormonat, mit Rechnung', 'On the 2nd for the month before, with invoice', 'Le 2 pour le mois précédent, avec facture')}</span></div><button type="button" class="pc-sw" role="switch" aria-checked="true" data-rs-k="monthly" aria-label={L('Monatlich', 'Monthly', 'Mensuel')}></button></div>
+                    <div class="er-sub-row"><div><b>{L('Vierteljährlich', 'Quarterly', 'Trimestriel')}</b><span>{L('Am 2. nach jedem Quartal', 'On the 2nd after each quarter', 'Le 2 après chaque trimestre')}</span></div><button type="button" class="pc-sw" role="switch" aria-checked="false" data-rs-k="quarterly" aria-label={L('Vierteljährlich', 'Quarterly', 'Trimestriel')}></button></div>
+                    <div class="er-sub-row"><div><b>{L('Jährlich', 'Yearly', 'Annuel')}</b><span>{L('Am 2. Januar für das vergangene Jahr', 'On 2 January for the past year', 'Le 2 janvier pour l’année écoulée')}</span></div><button type="button" class="pc-sw" role="switch" aria-checked="false" data-rs-k="yearly" aria-label={L('Jährlich', 'Yearly', 'Annuel')}></button></div>
+                  </div>
+                  <p class="er-rs-note" data-rs-note role="status"></p>
+                </div>
+              </div>
+              <div data-er-reports></div>
+              <dialog class="cr" data-cr aria-labelledby="cr-title">
+                <form method="dialog" class="cr-f" data-cr-form>
+                  <div class="cr-top"><button type="submit" class="cr-x" value="close" aria-label={L('Schließen', 'Close', 'Fermer')}>←</button><h2 id="cr-title">{L('Eigenen Bericht erstellen', 'Create custom report', 'Créer un rapport personnalisé')}</h2></div>
+                  <h3>{L('Zeitraum wählen', 'Choose dates', 'Choisir la période')}</h3>
+                  <div class="cr-opts">
+                    <label class="cr-opt"><span><b>{L('Letzter Monat', 'Last month', 'Mois dernier')}</b><small data-cr-range="lastMonth"></small></span><input type="radio" name="cr-kind" value="lastMonth" /></label>
+                    <label class="cr-opt"><span><b>{L('Letztes Quartal', 'Last quarter', 'Trimestre dernier')}</b><small data-cr-range="lastQuarter"></small></span><input type="radio" name="cr-kind" value="lastQuarter" /></label>
+                    <label class="cr-opt"><span><b>{L('Dieses Jahr bis heute', 'Year to date', 'Depuis le début de l’année')}</b><small data-cr-range="ytd"></small></span><input type="radio" name="cr-kind" value="ytd" checked /></label>
+                    <label class="cr-opt"><span><b>{L('Letztes Jahr', 'Last year', 'Année dernière')}</b><small data-cr-range="lastYear"></small></span><input type="radio" name="cr-kind" value="lastYear" /></label>
+                    <label class="cr-opt"><span><b>{L('Eigener Zeitraum', 'Custom', 'Période personnalisée')}</b><small>{L('Start- und Enddatum wählen', 'Pick a start and end date', 'Choisis une date de début et de fin')}</small></span><input type="radio" name="cr-kind" value="custom" /></label>
+                    <div class="cr-dates" data-cr-dates hidden>
+                      <label>{L('Von', 'From', 'Du')}<input type="date" data-cr-from min="2025-01-01" /></label>
+                      <label>{L('Bis', 'To', 'Au')}<input type="date" data-cr-to min="2025-01-01" /></label>
+                    </div>
+                  </div>
+                  <div class="cr-h"><h3>{L('Workshops auswählen', 'Select workshops to include', 'Choisir les ateliers')}</h3><button type="button" class="cr-all" data-cr-all></button></div>
+                  <p class="cr-count" data-cr-count></p>
+                  <div class="cr-ws" data-cr-ws></div>
+                  <h3>{L('Optionale Details', 'Include optional details', 'Détails facultatifs')}</h3>
+                  <label class="cr-opt"><span><b>{L('Auszahlungswege', 'Payout methods', 'Modes de versement')}</b><small>{L('Summen je Weg: Stripe, Banküberweisung, Überweisung durch Twiggli', 'Totals per method: Stripe, bank transfer, transfer by Twiggli', 'Totaux par mode : Stripe, virement bancaire, virement par Twiggli')}</small></span><input type="checkbox" data-cr-payouts checked /></label>
+                  <label class="cr-opt"><span><b>{L('Statistiken', 'Statistics', 'Statistiques')}</b><small>{L('Buchungen, Gäste und durchschnittliche Gruppengröße', 'Bookings, guests and average group size', 'Réservations, participants et taille moyenne des groupes')}</small></span><input type="checkbox" data-cr-stats checked /></label>
+                  <p class="cr-note" data-cr-note role="status"></p>
+                  <div class="cr-foot"><button type="button" class="er-black" data-cr-make>{L('PDF-Bericht erstellen', 'Create PDF report', 'Créer le rapport PDF')}</button></div>
+                </form>
+              </dialog>
+            </div>
           </div>
         </section>
         {/* Jirel only (28.11.26): every host and prospect in one table, in stages that update themselves; reminders after a preview. */}
@@ -1535,6 +1578,8 @@ const fields = [
   import { postcodeDistrict } from '../data/berlinPostcodes.ts';
   import { playHls } from '../lib/hls.ts';
   import { isHls } from '../lib/videoSrc.ts';
+  // The custom earnings report: one builder for this page and the report emails (functions).
+  import { reportData, reportPage, reportRange, rangeLabel, berlinToday } from '../../../functions/earningsReport.js';
 
   type Profile = Record<string, string>;
   type Slot = { title: string; weekdays: string[]; time: string; duration?: string | null; price?: number | null };
@@ -3890,6 +3935,7 @@ const fields = [
         renderMsgPanel(); // Messages may already be open (a link to /messages/): fill it now
         renderCal();
         openFromMail();
+        openReportFromMail();
       };
       // The Accept / Decline buttons in the "New booking request" email
       // (functions notifyHostRequest, Jirel 22.11.26) land here with
@@ -4696,6 +4742,7 @@ const fields = [
         if (!pd.children.length) pd.append(erEmpty(TL('Noch keine Auszahlungen in diesem Jahr.', 'No payouts this year yet.', 'Pas encore de versements cette année.')));
         // Reports: the latest month big, the others as tiles, plus the year.
         const rp = $('[data-er-reports]'); rp.replaceChildren();
+        void rsLoad();
         const nowM = erYear === new Date().getFullYear() ? new Date().getMonth() + 1 : 12;
         const withData = months.filter((x) => x.bookings && x.m <= nowM).reverse();
         const open = (m: number | null) => { if (DEMO) return; const keep = stYear.value; stYear.value = String(erYear); void stOpen(m).finally(() => { stYear.value = keep; }); };
@@ -4719,6 +4766,100 @@ const fields = [
         yr.addEventListener('click', () => open(null)); grid.prepend(yr);
         rp.append(grid);
       };
+      // ── Custom report (Jirel 18.12.26, as Airbnb's "Create custom report"):
+      //    dates, workshops, optional details; printed as a PDF like the statements.
+      const crBox = $<HTMLDialogElement>('[data-cr]');
+      const crLang = () => (['de', 'en', 'fr'].includes(document.documentElement.lang) ? document.documentElement.lang : 'en');
+      const crKind = () => (crBox.querySelector<HTMLInputElement>('input[name="cr-kind"]:checked')?.value ?? 'ytd');
+      const crFrom = $<HTMLInputElement>('[data-cr-from]'); const crTo = $<HTMLInputElement>('[data-cr-to]');
+      const crNote = $('[data-cr-note]');
+      let crList: { title: string; keys: string[]; image: string }[] = [];
+      const crBoxes = () => [...crBox.querySelectorAll<HTMLInputElement>('[data-cr-ws] input[type="checkbox"]')];
+      const crCount = () => {
+        const all = crBoxes(); const on = all.filter((b) => b.checked).length;
+        $('[data-cr-count]').textContent = TL(`${on} von ${all.length} ausgewählt`, `${on} of ${all.length} selected`, `${on} sur ${all.length} sélectionné${on > 1 ? 's' : ''}`);
+        $('[data-cr-all]').textContent = on === all.length ? TL('Alle abwählen', 'Deselect all', 'Tout désélectionner') : TL('Alle auswählen', 'Select all', 'Tout sélectionner');
+        ($('[data-cr-make]') as HTMLButtonElement).disabled = on === 0;
+      };
+      const crRange = () => {
+        const k = crKind();
+        return k === 'custom' ? { from: crFrom.value, to: crTo.value } : reportRange(k, berlinToday());
+      };
+      const crOpen = (pre?: { from: string; to: string }) => {
+        const today = berlinToday();
+        for (const k of ['lastMonth', 'lastQuarter', 'ytd', 'lastYear']) { const r = reportRange(k, today); $(`[data-cr-range="${k}"]`).textContent = rangeLabel(r.from, r.to, crLang()); }
+        crFrom.max = today; crTo.max = today;
+        if (pre) { crBox.querySelector<HTMLInputElement>('input[value="custom"]')!.checked = true; crFrom.value = pre.from; crTo.value = pre.to; }
+        else if (!crFrom.value) { const r = reportRange('ytd', today); crFrom.value = r.from; crTo.value = r.to; }
+        $('[data-cr-dates]').hidden = crKind() !== 'custom';
+        // The host's workshops (as in Kalender and Angebote), then vouchers and the rest.
+        crList = calWorkshops().map((w) => ({ title: w.title, keys: [w.key, ...(w.alias ?? [])], image: w.image }));
+        const box = $('[data-cr-ws]'); box.replaceChildren();
+        const row = (title: string, img: HTMLElement, val: string) => {
+          const l = erEl('label', 'cr-row'); const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; cb.value = val;
+          cb.addEventListener('change', crCount);
+          l.append(img, erEl('span', '', title), cb); box.append(l);
+        };
+        for (const w of crList) {
+          const im = erEl('span', 'cr-img');
+          if (w.image) { const i = document.createElement('img'); i.src = w.image; i.alt = ''; i.loading = 'lazy'; im.append(i); }
+          row(w.title, im, w.keys[0]);
+        }
+        row(TL('Gutscheine & Sonstiges', 'Vouchers & other', 'Bons cadeaux & autres'), erEl('span', 'cr-img cr-img-other', '🎁'), '__other');
+        crNote.textContent = '';
+        crCount();
+        if (!crBox.open) crBox.showModal();
+      };
+      crBox.querySelectorAll<HTMLInputElement>('input[name="cr-kind"]').forEach((r) => r.addEventListener('change', () => { $('[data-cr-dates]').hidden = crKind() !== 'custom'; }));
+      $('[data-cr-all]').addEventListener('click', () => { const all = crBoxes(); const on = all.every((b) => b.checked); all.forEach((b) => { b.checked = !on; }); crCount(); });
+      $('[data-cr-open]').addEventListener('click', () => crOpen());
+      $('[data-cr-make]').addEventListener('click', async () => {
+        const { from, to } = crRange();
+        if (!/^\d{4}-\d\d-\d\d$/.test(from) || !/^\d{4}-\d\d-\d\d$/.test(to) || from > to || from < '2025-01-01') { crNote.textContent = TL('Bitte wähle ein gültiges Start- und Enddatum.', 'Please pick a valid start and end date.', 'Choisis une date de début et de fin valides.'); return; }
+        const picked = crBoxes().filter((b) => b.checked).map((b) => b.value);
+        const w = window.open('', '_blank');
+        crNote.textContent = '…';
+        try {
+          const years: number[] = []; for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y++) years.push(y);
+          const lines = (await Promise.all(years.map(erGet))).flatMap((ms) => ms.flatMap((x) => x.lines));
+          const data = reportData({ lines, from, to, workshops: crList.length ? crList : null, pick: picked.filter((k) => k !== '__other'), other: picked.includes('__other') });
+          const html = reportPage(data, { lang: crLang(), host: { name: hosts[slug]?.name ?? slug, slug }, site: location.origin, opts: { payouts: $<HTMLInputElement>('[data-cr-payouts]').checked, stats: $<HTMLInputElement>('[data-cr-stats]').checked } });
+          if (!w) throw new Error(TL('Bitte erlaube Pop-ups für twiggli.com.', 'Please allow pop-ups for twiggli.com.', 'Autorise les pop-ups pour twiggli.com.'));
+          w.document.open(); w.document.write(html); w.document.close();
+          if (!DEMO) setTimeout(() => { try { w.print(); } catch { /* the PDF button is on the page */ } }, 600);
+          crNote.textContent = '';
+        } catch (err) { if (w) w.close(); crNote.textContent = String((err as Error).message); }
+      });
+      // The quarterly / yearly report email links here (?report=from_to): the form, already filled in.
+      const openReportFromMail = () => {
+        const q = new URLSearchParams(location.search);
+        const m = /^(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)$/.exec(q.get('report') ?? '');
+        if (!m) return;
+        q.delete('report');
+        history.replaceState(history.state, '', location.pathname + (q.toString() ? `?${q}` : '') + location.hash);
+        showTab('earnings'); erTab = 'reports'; void erDraw();
+        crOpen({ from: m[1], to: m[2] });
+      };
+      // Reports by email (hostStatement reportSubs): monthly is the statement (on by default).
+      const rsNote = $('[data-rs-note]');
+      const rsBtns = [...root.querySelectorAll<HTMLButtonElement>('[data-rs-k]')];
+      let rsFor = '';
+      const rsLoad = async () => {
+        if (DEMO || !slug || rsFor === slug) return;
+        rsFor = slug;
+        try {
+          const v = await api('hostStatement', { slug, action: 'reportSubs' }) as Record<string, boolean>;
+          for (const b of rsBtns) b.setAttribute('aria-checked', String(!!v[b.dataset.rsK!]));
+        } catch (err) { rsFor = ''; console.warn('reportSubs', err); }
+      };
+      for (const b of rsBtns) b.addEventListener('click', async () => {
+        b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true'));
+        const v = Object.fromEntries(rsBtns.map((x) => [x.dataset.rsK!, x.getAttribute('aria-checked') === 'true']));
+        if (DEMO) { rsNote.textContent = TL('Demo: nichts gespeichert.', 'Demo: nothing saved.', 'Démo : rien d’enregistré.'); return; }
+        rsNote.textContent = '…';
+        try { await api('hostStatement', { slug, action: 'reportSubsSave', ...v }); rsNote.textContent = TL('Gespeichert ✓', 'Saved ✓', 'Enregistré ✓'); }
+        catch (err) { rsNote.textContent = String((err as Error).message); b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')); }
+      });
       root.querySelectorAll<HTMLButtonElement>('[data-er-tab]').forEach((b) => b.addEventListener('click', () => { erTab = b.dataset.erTab!; void erDraw(); }));
       erStart = () => { void erDraw(); };
       erMini = () => {
@@ -8076,6 +8217,7 @@ const fields = [
         renderMsgs(); // the Overview's cards and numbers, from the demo's requests and bookings
         showTab('calendar');
         openFromMail();
+        openReportFromMail();
       };
       if (DEMO) startDemo();
       else finishSignIn().finally(() => {
@@ -9867,6 +10009,38 @@ const fields = [
   .er-tile b { font-size: 1.05rem; text-align: center; } .er-tile span { color: #4a4558; }
   .er-tile:disabled { cursor: default; opacity: .6; } .er-tile:not(:disabled):hover { border-color: #c9b8ff; }
   .er-tile-year { background: #f6f2ff; border-color: #e5dcff; } .er-tile-year b { color: #4b2bb0; }
+  /* Custom report and reports by email (Jirel 18.12.26) */
+  .er-tools { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; margin: 0 0 18px; }
+  .er-tool { background: #fff; border: 1px solid #eeeaf4; border-radius: 20px; padding: 22px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; box-shadow: 0 2px 12px rgba(31, 26, 46, .05); }
+  .er-tool > div:first-child { display: flex; flex-direction: column; gap: 4px; } .er-tool > div:first-child b { font-size: 1.1rem; } .er-tool > div:first-child span { color: #6b6478; font-size: .9rem; }
+  .er-black { align-self: flex-start; border: 0; background: #1f1a2e; color: #fff; border-radius: 12px; padding: 12px 20px; font: inherit; font-weight: 600; cursor: pointer; } .er-black:hover { background: #000; } .er-black:disabled { opacity: .4; cursor: default; }
+  .er-subs { display: grid; gap: 2px; } .er-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-top: 1px solid #f0eef4; }
+  .er-sub-row b { display: block; font-size: .95rem; } .er-sub-row span { font-size: .82rem; color: #6b6478; }
+  .er-rs-note { margin: 0; font-size: .84rem; color: #6a3eec; } .er-rs-note:empty { display: none; }
+  .cr { border: 0; padding: 0; border-radius: 24px; width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); box-shadow: 0 24px 60px rgba(31, 26, 46, .25); color: #1f1a2e; }
+  .cr::backdrop { background: rgba(31, 26, 46, .4); }
+  .cr-f { padding: 22px 28px 0; font-family: inherit; }
+  .cr-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; } .cr-top h2 { font-size: 1.5rem; margin: 0; }
+  .cr-x { border: 0; background: #f3f0f8; width: 38px; height: 38px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex: none; }
+  .cr h3 { font-size: 1.15rem; margin: 26px 0 8px; }
+  .cr-opt { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-bottom: 1px solid #f0eef4; cursor: pointer; }
+  .cr-opt span { display: flex; flex-direction: column; } .cr-opt b { font-weight: 500; } .cr-opt small { color: #6b6478; font-size: .86rem; }
+  .cr-opt input { width: 22px; height: 22px; accent-color: #1f1a2e; flex: none; margin: 0; }
+  .cr-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px 0 4px; } .cr-dates[hidden] { display: none; }
+  .cr-dates label { display: flex; flex-direction: column; gap: 4px; font-size: .84rem; color: #6b6478; }
+  .cr-dates input { border: 1px solid #dcd8e4; border-radius: 12px; padding: 11px 12px; font: inherit; color: #1f1a2e; }
+  .cr-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .cr-h h3 { margin-bottom: 2px; }
+  .cr-all { border: 0; background: none; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; padding: 0; white-space: nowrap; }
+  .cr-count { margin: 0 0 6px; color: #6b6478; font-size: .9rem; }
+  .cr-row { display: flex; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid #f0eef4; cursor: pointer; }
+  .cr-row span:not(.cr-img) { flex: 1; min-width: 0; } .cr-row input { width: 22px; height: 22px; accent-color: #1f1a2e; flex: none; margin: 0; }
+  .cr-img { width: 52px; height: 52px; border-radius: 12px; overflow: hidden; background: #f3f0f8; flex: none; display: grid; place-items: center; font-size: 1.4rem; }
+  .cr-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cr-note { color: #b42318; font-size: .88rem; margin: 12px 0 0; } .cr-note:empty { display: none; }
+  .cr-foot { position: sticky; bottom: 0; background: #fff; border-top: 1px solid #eeeaf4; margin: 18px -28px 0; padding: 14px 28px; display: flex; justify-content: flex-end; }
+  .cr-foot .er-black { align-self: auto; }
+  @media (max-width: 860px) { .er-tools { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .cr { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; margin: 0; } .cr-f { padding: 16px 16px 0; } .cr-top h2 { font-size: 1.2rem; } .cr-foot { margin: 18px -16px 0; padding: 12px 16px; } .cr-foot .er-black { width: 100%; } }
   @media (max-width: 860px) { .er-h { font-size: 1.7rem; } .er-nav { flex-wrap: nowrap; } .er-nav .er-h { display: none; } .er-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .er-bars { gap: 3px; height: 180px; } .er-lab { font-size: .72rem; padding: 2px 6px; } .er-chart { padding: 16px 48px 16px 12px !important; } .er-chart .er-grid-lines { inset: 16px 12px 16px 12px; } .er-stats { grid-template-columns: repeat(3, 1fr); gap: 6px; } .er-stat b { font-size: 1.02rem; } .er-stat span { font-size: .74rem; } .er-card { padding: 18px 16px; } .er-line { gap: 10px; padding: 10px 12px; } .er-day { min-width: 48px; font-size: .74rem; } .er-amt { font-size: .9rem; } }
   .imp { border: 1px dashed #c9bdf6; background: #faf8ff; border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; }
   .imp-h { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; } .imp-h b { font-size: .95rem; } .imp-h span { font-size: .84rem; color: #6b6478; }
