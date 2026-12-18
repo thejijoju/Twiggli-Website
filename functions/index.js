@@ -39,6 +39,7 @@ import { ImapFlow } from 'imapflow';
 import { simpleParser } from 'mailparser';
 import { serveMcp, buildPublic, buildAdmin } from './mcp.js';
 import { newVoucherCode, voucherMail, voucherPdf } from './voucher.js';
+import { holdLive, heldCents, freeCents, takeCents } from './voucherLedger.js';
 import { optionPrice } from './bookingOption.js';
 import { TWIGGLI_LEGAL, reportData, reportMail, reportRange, berlinToday, dayStart } from './earningsReport.js';
 
@@ -583,9 +584,31 @@ const voucherKey = async () => {
 };
 const cleanCode = (code) => String(code ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const codeHash = async (raw) => createHmac('sha256', await voucherKey()).update(raw).digest('hex');
-const HOLD_MS = 7 * 24 * 3600 * 1000;
-/** Cents of a voucher held for open requests (holds older than 7 days lapse). */
-const heldCents = (v) => Object.values(v.holds ?? {}).reduce((n, h) => n + (Date.now() - (h?.at ?? 0) < HOLD_MS ? (h?.cents ?? 0) : 0), 0);
+/** Holds `cents` of a voucher under `key` until `until` (ms), if that much
+ *  is still free; false if not (someone else used or holds it). */
+const holdVoucher = async (hash, key, cents, until) => {
+  const vRef = getFirestore().doc(`voucherCodes/${hash}`);
+  return getFirestore().runTransaction(async (t) => {
+    const vd = (await t.get(vRef)).data();
+    if (!vd || freeCents(vd, key) < cents) return false;
+    t.update(vRef, { [`holds.${key}`]: { cents, at: Date.now(), until } });
+    return true;
+  });
+};
+/** Inside a transaction: takes up to `cents` from a voucher, never more than
+ *  is left after other people's holds, so a code can't be spent twice
+ *  (Jirel 18.12.26). Clears `key`'s own hold and returns the cents taken;
+ *  fewer than asked means it was used up meanwhile (the caller flags it). */
+const takeVoucher = (t, vRef, vd, key, cents, rec) => {
+  if (!vd) return 0;
+  const { take, balanceCents } = takeCents(vd, key, cents);
+  t.update(vRef, {
+    balance: balanceCents / 100,
+    [`holds.${key}`]: FieldValue.delete(),
+    ...(take ? { redemptions: FieldValue.arrayUnion({ ...rec, amount: take / 100, at: Date.now(), status: 'redeemed', ...(take < cents ? { asked: cents / 100 } : {}) }) } : {}),
+  });
+  return take;
+};
 
 /** The voucher behind a code, or why it can't be used at this host. */
 const lookupVoucher = async (code, hostSlug) => {
@@ -874,12 +897,14 @@ export const voucherRedeemOutside = onRequest({ region: 'europe-west3', maxInsta
     const out = await getFirestore().runTransaction(async (t) => {
       const d = (await t.get(ref)).data();
       if (!d) return { error: 'not found', status: 404 };
-      const have = Math.round(Number(d.balance ?? 0) * 100);
+      // What's held for an open request or checkout stays theirs.
+      const bal = Math.round(Number(d.balance ?? 0) * 100);
+      const have = bal - heldCents(d);
       if (!(have > 0)) return { error: 'already used', status: 409 };
       const want = req.body?.amount === undefined || req.body?.amount === '' ? have : Math.round(Number(req.body.amount) * 100);
       if (!(want > 0) || want > have) return { error: 'Bad amount', status: 400 };
-      t.update(ref, { balance: (have - want) / 100, redemptions: FieldValue.arrayUnion({ hostSlug: text(req.body?.hostSlug, 80) || d.hostSlug || '', amount: want / 100, at: Date.now(), status: 'redeemed', outside: true, note: text(req.body?.note, 200), by: email }) });
-      return { ok: true, used: want / 100, left: (have - want) / 100 };
+      t.update(ref, { balance: (bal - want) / 100, redemptions: FieldValue.arrayUnion({ hostSlug: text(req.body?.hostSlug, 80) || d.hostSlug || '', amount: want / 100, at: Date.now(), status: 'redeemed', outside: true, note: text(req.body?.note, 200), by: email }) });
+      return { ok: true, used: want / 100, left: (bal - want) / 100 };
     });
     return res.status(out.status ?? 200).json(out);
   } catch (err) { console.error('voucherRedeemOutside', err?.message); return res.status(500).json({ error: 'failed' }); }
@@ -1474,20 +1499,22 @@ const settleHold = async (ref, x, accepted) => {
       } catch (err) { console.error('hold transfer', ref.id, err?.message); payout['hold.payoutError'] = String(err?.message ?? 'transfer').slice(0, 300); }
     }
   }
+  // Settled once, even if the host clicks Accept in the email and the
+  // dashboard at the same moment: the check is inside the transaction.
+  let taken = null;
   await getFirestore().runTransaction(async (t) => {
+    taken = null;
+    if ((await t.get(ref)).data()?.hold?.settled) return;
     const vd = vRef ? (await t.get(vRef)).data() : null;
-    if (vd && accepted && h.voucherCents) {
-      t.update(vRef, {
-        balance: Math.max(0, Math.round((vd.balance ?? 0) * 100) - h.voucherCents) / 100,
-        [`holds.${ref.id}`]: FieldValue.delete(),
-        redemptions: FieldValue.arrayUnion({ requestId: ref.id, hostSlug: x.hostSlug, amount: h.voucherCents / 100, at: Date.now(), status: 'redeemed' }),
-      });
-    } else if (vd) t.update(vRef, { [`holds.${ref.id}`]: FieldValue.delete() });
-    t.update(ref, { 'hold.settled': accepted ? 'taken' : 'released', 'hold.settledAt': Date.now(), ...payout });
+    taken = 0;
+    if (vd && accepted && h.voucherCents) taken = takeVoucher(t, vRef, vd, ref.id, h.voucherCents, { requestId: ref.id, hostSlug: x.hostSlug });
+    else if (vd) t.update(vRef, { [`holds.${ref.id}`]: FieldValue.delete() });
+    t.update(ref, { 'hold.settled': accepted ? 'taken' : 'released', 'hold.settledAt': Date.now(), ...payout, ...(accepted && h.voucherCents && taken < h.voucherCents ? { 'hold.voucherShort': true, 'hold.voucherTaken': taken } : {}) });
   });
-  if (accepted && h.voucherHash && h.voucherCents) {
-    try { await voucherPayout(h.voucherHash, x.hostSlug, h.voucherCents, ref.id, `${x.fields?.Workshop ?? ''}, ${x.fields?.Name ?? ''}`); } catch (err) { console.error('voucherPayout hold', ref.id, err?.message); }
+  if (accepted && h.voucherHash && taken) {
+    try { await voucherPayout(h.voucherHash, x.hostSlug, taken, ref.id, `${x.fields?.Workshop ?? ''}, ${x.fields?.Name ?? ''}`, h.voucherCents); } catch (err) { console.error('voucherPayout hold', ref.id, err?.message); }
   }
+  if (accepted && h.voucherHash && taken !== null && taken < h.voucherCents) await voucherShortMail(ref.id, x.hostSlug, h.voucherCents, taken);
 };
 
 // ── Messages through Twiggli (Jirel 27.11.26) ─────────────────────────────
@@ -1689,14 +1716,26 @@ export const inboxRelay = onCron({ schedule: 'every 2 minutes', timeZone: 'Europ
 // before, or hosts without Stripe, are listed for a bank transfer. One
 // payout per booking/request (voucherPayouts/{refId}), Jirel hears either way.
 const VOUCHER_PCT = 15;
-const voucherPayout = async (voucherHash, hostSlug, cents, refId, what = '') => {
+/** A voucher had less left than a booking counted on (used up meanwhile):
+ *  only what was there is redeemed and paid out, and Jirel is told, so the
+ *  guest can be asked for the rest (Jirel 18.12.26). */
+const voucherShortMail = async (refId, hostSlug, asked, taken) => {
+  const eur = (c) => `€${(c / 100).toFixed(2).replace('.', ',')}`;
+  try {
+    await mailJirel({
+      subject: `Voucher short: ${eur(asked - taken)} missing at ${hostSlug}`,
+      text: `Booking/request ${refId} at ${hostSlug} counted on ${eur(asked)} from a Twiggli voucher, but only ${eur(taken)} was left on the code (it was used elsewhere meanwhile).\n\nOnly ${eur(taken)} was redeemed and paid out to the host. The remaining ${eur(asked - taken)} is NOT covered: ask the guest to pay it, or decide to cover it.`,
+    });
+  } catch (err) { console.error('voucher short mail', refId, err?.message); }
+};
+const voucherPayout = async (voucherHash, hostSlug, cents, refId, what = '', asked = cents) => {
   if (!voucherHash || !hostSlug || !(cents > 0) || !refId) return;
   const db = getFirestore();
   const pRef = db.doc(`voucherPayouts/${refId}`);
   const vd = (await db.doc(`voucherCodes/${voucherHash}`).get()).data() ?? {};
   const fee = Math.round(cents * VOUCHER_PCT / 100);
   const net = cents - fee;
-  const base = { hostSlug, voucherCents: cents, feeCents: fee, netCents: net, voucherRef: vd.ref ?? '', last4: vd.last4 ?? '', what: text(what, 200), at: FieldValue.serverTimestamp() };
+  const base = { hostSlug, voucherCents: cents, feeCents: fee, netCents: net, voucherRef: vd.ref ?? '', last4: vd.last4 ?? '', what: text(what, 200), at: FieldValue.serverTimestamp(), ...(asked > cents ? { askedCents: asked } : {}) };
   try { await pRef.create({ ...base, status: 'pending' }); } catch { return; } // already paid out (or in progress)
   let acct = '';
   try {
@@ -4811,7 +4850,7 @@ export const hostListing = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
       const reds = Array.isArray(v.redemptions) ? v.redemptions : [];
       const used = reds.filter((r) => r?.hostSlug === slug && r.status === 'redeemed');
       const asked = new Set(reds.filter((r) => r?.hostSlug === slug && r.status === 'requested').map((r) => r.requestId));
-      const heldC = Object.entries(v.holds ?? {}).reduce((n, [id, h]) => n + ((mine || asked.has(id)) && Date.now() - (h?.at ?? 0) < HOLD_MS ? (h?.cents ?? 0) : 0), 0);
+      const heldC = Object.entries(v.holds ?? {}).reduce((n, [id, h]) => n + ((mine || asked.has(id)) && holdLive(h) ? (h?.cents ?? 0) : 0), 0);
       if (!mine && !used.length && !heldC) continue;
       const usedEur = Math.round(used.reduce((n, r) => n + Number(r.amount ?? 0), 0) * 100) / 100;
       const balance = Number(v.balance ?? 0);
@@ -5670,6 +5709,16 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
     ...(voucherCents ? { voucherHash, voucherCents } : {}),
     ...(opt.label ? { option: opt.label } : {}),
   };
+  // A card checkout with a voucher (Jirel 18.12.26): the voucher part is held
+  // while the guest pays (35 minutes, the checkout lasts 30), so the same
+  // code can't be spent elsewhere meanwhile; taken once the booking is paid.
+  let voucherHold = '';
+  if (voucherCents && (reserve || charge)) {
+    voucherHold = `ck${randomBytes(8).toString('hex')}`;
+    if (!await holdVoucher(voucherHash, voucherHold, voucherCents, Date.now() + 35 * 60 * 1000)) return res.status(409).json({ error: 'voucher', reason: 'used' });
+    booking.voucherHold = voucherHold;
+  }
+  const dropHold = () => (voucherHold ? db.doc(`voucherCodes/${voucherHash}`).update({ [`holds.${voucherHold}`]: FieldValue.delete() }).catch(() => {}) : null);
   if (reserve) {
     // The card is kept on the host's Stripe account (a customer there), so the
     // charge later is the host's own direct charge, as for any other booking.
@@ -5697,7 +5746,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
     for (const [k, v] of Object.entries(meta)) { sp.set(`metadata[${k}]`, v); sp.set(`setup_intent_data[metadata][${k}]`, v); }
     const r = await stripeAs(key, account, 'checkout/sessions', sp);
     const s = await r.json();
-    if (!r.ok) { console.error('reserve checkout', s?.error?.message); return res.status(502).json({ error: 'stripe', message: s?.error?.message }); }
+    if (!r.ok) { console.error('reserve checkout', s?.error?.message); await dropHold(); return res.status(502).json({ error: 'stripe', message: s?.error?.message }); }
     await db.doc(`bookings/${s.id}`).set({ ...booking, mode: 'reserve', customer: cust.id, minGuests: minG, decideHours: Number.isFinite(ev.decideHours) ? ev.decideHours : 48 });
     return res.status(200).json({ url: s.url });
   }
@@ -5709,8 +5758,9 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
       await db.runTransaction(async (t) => {
         const vRef = db.doc(`voucherCodes/${voucherHash}`);
         const vd = (await t.get(vRef)).data();
-        if (!vd || Math.round((vd.balance ?? 0) * 100) < voucherCents) throw new Error('voucher-used');
-        t.update(vRef, { balance: Math.round(vd.balance * 100 - voucherCents) / 100, redemptions: FieldValue.arrayUnion({ bookingId: id, hostSlug: ev.slug, amount: voucherCents / 100, at: Date.now(), status: 'redeemed' }) });
+        // Not enough left once other people's holds count: nothing is taken.
+        if (!vd || freeCents(vd, id) < voucherCents) throw new Error('voucher-used');
+        takeVoucher(t, vRef, vd, id, voucherCents, { bookingId: id, hostSlug: ev.slug });
         t.set(ref, { ...booking, status: 'paid', paidBy: 'voucher', paidAt: FieldValue.serverTimestamp() });
       });
     } catch { return res.status(409).json({ error: 'voucher', reason: 'used' }); }
@@ -5739,7 +5789,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
   for (const [k, v] of Object.entries(meta)) { p.set(`metadata[${k}]`, v); p.set(`payment_intent_data[metadata][${k}]`, v); }
   const r = await stripeAs(key, account, 'checkout/sessions', p);
   const s = await r.json();
-  if (!r.ok) { console.error('bookingCheckout', s?.error?.message); return res.status(502).json({ error: 'stripe', message: s?.error?.message }); }
+  if (!r.ok) { console.error('bookingCheckout', s?.error?.message); await dropHold(); return res.status(502).json({ error: 'stripe', message: s?.error?.message }); }
   await db.doc(`bookings/${s.id}`).set(booking);
   return res.status(200).json({ url: s.url });
 });
@@ -5780,7 +5830,9 @@ export const bookingConfirm = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY,
   }
   if (s.payment_status !== 'paid') return res.status(200).json({ ...out(), status: 'unpaid' });
   // Paid: mark it once (two tabs could confirm at the same moment).
+  let taken = 0;
   const first = await getFirestore().runTransaction(async (t) => {
+    taken = 0;
     const cur = (await t.get(ref)).data();
     if (cur.status === 'paid') return false;
     // The voucher part is taken from the code now that the rest is paid.
@@ -5788,17 +5840,17 @@ export const bookingConfirm = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY,
     if (cur.voucherHash && cur.voucherCents) {
       const vRef = getFirestore().doc(`voucherCodes/${cur.voucherHash}`);
       const vd = (await t.get(vRef)).data();
-      const have = Math.round((vd?.balance ?? 0) * 100);
-      short = have < cur.voucherCents; // used up meanwhile: Jirel sorts it out
-      if (vd) t.update(vRef, { balance: Math.max(0, have - cur.voucherCents) / 100, redemptions: FieldValue.arrayUnion({ bookingId: id, hostSlug: cur.slug, amount: cur.voucherCents / 100, at: Date.now(), status: 'redeemed' }) });
+      taken = takeVoucher(t, vRef, vd, cur.voucherHold || id, cur.voucherCents, { bookingId: id, hostSlug: cur.slug });
+      short = taken < cur.voucherCents; // used up meanwhile: only what was left is taken, Jirel hears
     }
-    t.update(ref, { status: 'paid', paidAt: FieldValue.serverTimestamp(), paymentIntent: String(s.payment_intent ?? ''), ...(short ? { voucherShort: true } : {}), ...(billOf(s) ? { billTo: billOf(s) } : {}) });
+    t.update(ref, { status: 'paid', paidAt: FieldValue.serverTimestamp(), paymentIntent: String(s.payment_intent ?? ''), ...(short ? { voucherShort: true, voucherTaken: taken } : {}), ...(billOf(s) ? { billTo: billOf(s) } : {}) });
     return true;
   });
   bk = { ...bk, status: 'paid', ...(billOf(s) ? { billTo: billOf(s) } : {}) };
   if (!first) return res.status(200).json(out());
   await sendBookingMails(id, bk);
-  if (bk.voucherHash && bk.voucherCents) { try { await voucherPayout(bk.voucherHash, bk.slug, bk.voucherCents, id, `${bk.title}, ${bk.date}, ${bk.name}`); } catch (err) { console.error('voucherPayout confirm', id, err?.message); } }
+  if (bk.voucherHash && taken) { try { await voucherPayout(bk.voucherHash, bk.slug, taken, id, `${bk.title}, ${bk.date}, ${bk.name}`, bk.voucherCents); } catch (err) { console.error('voucherPayout confirm', id, err?.message); } }
+  if (bk.voucherHash && bk.voucherCents && taken < bk.voucherCents) await voucherShortMail(id, bk.slug, bk.voucherCents, taken);
   await requestPaid(bk, id);
   // This booking may be the one that reached a date's minimum: charge the others now.
   try { await chargeReserved(bk.eventId, bk.date); } catch (err) { console.error('chargeReserved', err?.message); }
@@ -5849,19 +5901,21 @@ const chargeReserved = async (eventId, date) => {
         continue;
       }
     }
+    let taken = 0;
     await db.runTransaction(async (t) => {
+      taken = 0;
       let short = false;
       if (bk.voucherHash && bk.voucherCents) {
         const vRef = db.doc(`voucherCodes/${bk.voucherHash}`);
         const vd = (await t.get(vRef)).data();
-        const have = Math.round((vd?.balance ?? 0) * 100);
-        short = have < bk.voucherCents;
-        if (vd) t.update(vRef, { balance: Math.max(0, have - bk.voucherCents) / 100, redemptions: FieldValue.arrayUnion({ bookingId: d.id, hostSlug: bk.slug, amount: bk.voucherCents / 100, at: Date.now(), status: 'redeemed' }) });
+        taken = takeVoucher(t, vRef, vd, bk.voucherHold || d.id, bk.voucherCents, { bookingId: d.id, hostSlug: bk.slug });
+        short = taken < bk.voucherCents;
       }
-      t.update(d.ref, { status: 'paid', paidAt: FieldValue.serverTimestamp(), paymentIntent: String(pi?.id ?? ''), paidBy: charge > 0 ? 'reserve' : 'voucher', ...(short ? { voucherShort: true } : {}) });
+      t.update(d.ref, { status: 'paid', paidAt: FieldValue.serverTimestamp(), paymentIntent: String(pi?.id ?? ''), paidBy: charge > 0 ? 'reserve' : 'voucher', ...(short ? { voucherShort: true, voucherTaken: taken } : {}) });
     });
     await sendBookingMails(d.id, { ...bk, status: 'paid' });
-    if (bk.voucherHash && bk.voucherCents) { try { await voucherPayout(bk.voucherHash, bk.slug, bk.voucherCents, d.id, `${bk.title}, ${bk.date}, ${bk.name}`); } catch (err) { console.error('voucherPayout reserve', d.id, err?.message); } }
+    if (bk.voucherHash && taken) { try { await voucherPayout(bk.voucherHash, bk.slug, taken, d.id, `${bk.title}, ${bk.date}, ${bk.name}`, bk.voucherCents); } catch (err) { console.error('voucherPayout reserve', d.id, err?.message); } }
+    if (bk.voucherHash && bk.voucherCents && taken < bk.voucherCents) await voucherShortMail(d.id, bk.slug, bk.voucherCents, taken);
   }
 };
 
