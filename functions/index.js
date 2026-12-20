@@ -40,6 +40,7 @@ import { simpleParser } from 'mailparser';
 import { serveMcp, buildPublic, buildAdmin } from './mcp.js';
 import { newVoucherCode, voucherMail, voucherPdf } from './voucher.js';
 import { holdLive, heldCents, freeCents, takeCents } from './voucherLedger.js';
+import { htmlText, replyOnly } from './replyText.js';
 import { optionPrice } from './bookingOption.js';
 import { TWIGGLI_LEGAL, reportData, reportMail, reportRange, berlinToday, dayStart } from './earningsReport.js';
 
@@ -1621,32 +1622,6 @@ const mailHostFromGuest = async (ref, x, message) => {
   await relaySend(ref, { to: who.emails, subject: `${T[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<\/td>/g, ' ').replace(/<[^>]+>/g, '') + btnText });
 };
 
-/** The text of a reply without the quoted email below it. */
-const replyOnly = (t) => {
-  const lines = String(t ?? '').replace(/\r/g, '').split('\n');
-  const out = [];
-  for (const l of lines) {
-    if (/^\s*>/.test(l)) break;
-    if (/^\s*(On|Am|Le|El|Il|Op)\s.+(wrote|schrieb|écrit|escribió|scritto|geschreven)\s*:?\s*$/i.test(l)) break;
-    if (/\b(schrieb am|a écrit|wrote)\b.*:\s*$/i.test(l)) break; // "Twiggli <…> schrieb am So., 29. Nov. 2026, 14:05:"
-    if (/^-{2,}\s*(Original|Ursprüngliche)/i.test(l) || /^_{5,}/.test(l)) break;
-    if (/^(From|Von|De):\s/i.test(l) && out.length) break;
-    // The signature stays with Twiggli (Jirel 02.12.26: Marie's company, address, logos and
-    // register details reached the host): stop at a signature mark or an image placeholder,
-    // and after a sign-off keep only the next line (the first name).
-    if (/^--\s*$/.test(l) || /^\s*\[(cid:|image|bild|logo|banner)/i.test(l) || /^\s*\[[^\]]{1,40}\]\s*$/.test(l)) break;
-    if (/^(Sent from|Gesendet von|Envoyé de) my/i.test(l)) break;
-    out.push(l);
-    if (/^\s*(viele|liebe|herzliche|beste|freundliche|schöne|sonnige)\s+grüße|^\s*(mit\s+)?(freundlichen|besten|herzlichen|lieben)\s+grüßen|^\s*(lg|vg|best|kind|warm)\s+(regards|wishes)|^\s*(best|cheers|thanks|thank you|bises|cordialement|bien à (toi|vous)|grazie|saluti)[,!.]?\s*$/i.test(l)) {
-      const i = lines.indexOf(l);
-      const next = lines.slice(i + 1).find((x) => x.trim());
-      if (next && next.trim().length <= 40 && !/@|\d{3}|\[/.test(next)) out.push(next.trim());
-      break;
-    }
-  }
-  return out.join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 4000);
-};
-
 /** Every 2 minutes: replies to "#REF" emails in the Twiggli inbox are filed
  *  under their request and passed on (guest → host, host → guest). Reads
  *  only, marks nothing as read; each email is handled once (relayIn). */
@@ -1675,7 +1650,7 @@ export const inboxRelay = onCron({ schedule: 'every 2 minutes', timeZone: 'Europ
       const ref = q.docs[0].ref;
       const x = q.docs[0].data();
       const parsed = await simpleParser(msg.source);
-      const body = replyOnly(parsed.text || String(parsed.html ?? '').replace(/<[^>]+>/g, ' '));
+      const body = replyOnly(String(parsed.text ?? '').trim() ? parsed.text : htmlText(parsed.html));
       await seenRef.set({ at: Date.now(), request: ref.id, from });
       if (!body) { await mailJirel({ subject: `NOT passed on (empty text): ${from} on #${code}: ${x.subject}`, text: 'The reply had no readable text after the quote was cut off. Please look at it in the inbox and forward it yourself.' }).catch(() => {}); continue; }
       // Pass on ONLY answers to Twiggli's own automatic emails (Jirel 29.11.26:
