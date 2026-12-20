@@ -3199,12 +3199,23 @@ export const hostJoin = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_
   // Built after the link it carries (01.12.26: built before it, every approval failed with 500).
   const html = `<div style="font-family:Tahoma,Verdana,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="44" height="44" style="border-radius:10px"><p>${T.h}</p><p>${T.p1}</p><p>${T.p2}</p><p><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${T.btn}</a></p><p>${T.p3}</p><p>${T.sig}</p></div>`;
   let sent = false;
-  if (b.sendEmail === true || b.sendEmail === 'on') try {
-    const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
-    await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, to: email, bcc: INBOX, replyTo: SENDER, subject: T.subject, html, text: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() + `\n\n${link}` });
-    sent = true;
-  } catch (err) { console.error('hostJoin mail', err?.message); }
-  return res.status(200).json({ slug, sent, link });
+  let already = false;
+  if (b.sendEmail === true || b.sendEmail === 'on') {
+    // One welcome email per host within 10 minutes, even when Approve is
+    // clicked twice (Jirel 20.12.26: Caroline got it twice, 9 s apart).
+    const jRef = db.doc(`joinedHosts/${slug}`);
+    const fresh = await db.runTransaction(async (t) => {
+      if (Date.now() - ((await t.get(jRef)).data()?.welcomeAt ?? 0) < 10 * 60 * 1000) return false;
+      t.update(jRef, { welcomeAt: Date.now() });
+      return true;
+    });
+    if (!fresh) { sent = true; already = true; } else try {
+      const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+      await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, to: email, bcc: INBOX, replyTo: SENDER, subject: T.subject, html, text: html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() + `\n\n${link}` });
+      sent = true;
+    } catch (err) { console.error('hostJoin mail', err?.message); await jRef.update({ welcomeAt: 0 }).catch(() => {}); }
+  }
+  return res.status(200).json({ slug, sent, already, link });
 });
 
 export const hostClaim = onRequest(

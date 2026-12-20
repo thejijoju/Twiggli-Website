@@ -8023,7 +8023,7 @@ const fields = [
       const joinBox = $<HTMLDialogElement>('[data-ha-join]');
       const joinForm = $<HTMLFormElement>('[data-ha-join-form]');
       const joinMsg = $('[data-ha-join-msg]');
-      $('[data-ha-join-open]').addEventListener('click', (e) => { e.stopPropagation(); joinMsg.textContent = ''; joinForm.reset(); $('[data-ha-join-link]').hidden = true; $('[data-ha-join-cancel]').textContent = TL('Abbrechen', 'Cancel', 'Annuler'); $<HTMLButtonElement>('[data-ha-join-copy]').textContent = TL('Link kopieren', 'Copy link', 'Copier le lien'); joinBox.showModal(); });
+      $('[data-ha-join-open]').addEventListener('click', (e) => { e.stopPropagation(); joinMsg.textContent = ''; joinForm.reset(); $('[data-ha-join-link]').hidden = true; $<HTMLButtonElement>('[data-ha-join-send]').disabled = false; $('[data-ha-join-cancel]').textContent = TL('Abbrechen', 'Cancel', 'Annuler'); $<HTMLButtonElement>('[data-ha-join-copy]').textContent = TL('Link kopieren', 'Copy link', 'Copier le lien'); joinBox.showModal(); });
       $('[data-ha-join-cancel]').addEventListener('click', () => joinBox.close());
       $('[data-ha-join-x]').addEventListener('click', () => joinBox.close());
       // Every window in the dashboard closes the way people expect (Jirel 01.12.26): with its ×,
@@ -8044,20 +8044,25 @@ const fields = [
         e.preventDefault();
         const f = new FormData(joinForm);
         const send = $<HTMLButtonElement>('[data-ha-join-send]');
+        if (send.disabled) return; // already sending or sent (Enter in a field, a second click)
         send.disabled = true; joinMsg.textContent = t.saving;
         try {
           const r = await api('hostJoin', Object.fromEntries(f.entries()));
           const wanted = f.get('sendEmail') === 'on';
-          joinMsg.textContent = wanted && r.sent
+          joinMsg.textContent = wanted && r.already
+            ? TL(`Die Willkommens-E-Mail an ${f.get('email')} ging gerade schon raus, sie wurde nicht noch einmal gesendet. Der Link:`, `The welcome email to ${f.get('email')} already went out a moment ago, so it was not sent again. Their link:`, `L’e-mail à ${f.get('email')} est déjà parti il y a un instant, il n’a pas été renvoyé. Son lien :`)
+            : wanted && r.sent
             ? TL(`Freigegeben! ${f.get('email')} hat die Willkommens-E-Mail bekommen. Der Link:`, `Approved! ${f.get('email')} got the welcome email. Their link:`, `Validé ! ${f.get('email')} a reçu l’e-mail. Son lien :`)
             : wanted ? TL('Freigegeben, aber die E-Mail ging nicht raus. Schick den Link selbst:', 'Approved, but the email did not go out. Send the link yourself:', 'Validé, mais l’e-mail n’est pas parti. Envoie le lien toi-même :')
             : TL('Freigegeben! Kopiere den Link und schick ihn in deiner E-Mail:', 'Approved! Copy the link and send it in your email:', 'Validé ! Copie le lien et envoie-le dans ton e-mail :');
           $('[data-ha-join-url]').textContent = r.link;
           $('[data-ha-join-link]').hidden = false;
-          // Done: the way out reads as such.
+          // Done: the way out reads as such. The window stays open for the
+          // link, but Approve can't be clicked again (Jirel 20.12.26: it sent
+          // Caroline's welcome email twice); opening the window again resets it.
           $('[data-ha-join-cancel]').textContent = TL('Fertig', 'Done', 'Terminé');
-        } catch (err) { joinMsg.textContent = `${t.cal.inviteFail} (${err instanceof Error ? err.message : err})`; }
-        send.disabled = false;
+          send.textContent = wanted ? TL('Gesendet ✓', 'Sent ✓', 'Envoyé ✓') : TL('Freigegeben ✓', 'Approved ✓', 'Validé ✓');
+        } catch (err) { joinMsg.textContent = `${t.cal.inviteFail} (${err instanceof Error ? err.message : err})`; send.disabled = false; }
       });
       const inviteMsg = $('[data-ha-invite-msg]');
       $('[data-ha-invite-copy]').addEventListener('click', async (e) => {
