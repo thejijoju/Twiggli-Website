@@ -1166,7 +1166,7 @@ export const formRequest = onRequest(
 
 /** Hosts who have left Twiggli (site/src/data/hosts/archived.ts): their
  *  requests go to Jirel only. */
-const ARCHIVED_HOSTS = new Set(['sabine', 'celia', 'mampe', 'dirt', 'munio', 'loam', 'tufttuft', 'drawingwalks', 'lama', 'pausify']);
+const ARCHIVED_HOSTS = new Set(['sabine', 'celia', 'mampe', 'dirt', 'munio', 'loam', 'tufttuft', 'drawingwalks', 'lama', 'pausify', 'lomu']);
 
 /** "New booking request": the request goes straight to the host the moment
  *  the guest sends it (Jirel, 09.11.26), in the designed layout of the
