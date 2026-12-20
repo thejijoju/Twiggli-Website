@@ -9,4 +9,5 @@ export const archivedSlugs = new Set<string>([
   'dirt', // Empire of Dirt (Julia & Kerstin): paused 14.11.26, starting again Jan/Feb 2027 and will get in touch; copy, pictures and reel kept
   'drawingwalks', // Ditte Østergaard, Drawing Walks: deleted from the site 13.12.26 (Jirel); listed here so the daily feed update skips her Acuity walks
   'marija', // Marija (upcycling, Lichtenberg): asked to be archived so her page is off Google, 10.12.26 (Jirel)
+  'lama', // Dani (Daniela Roa), LAMA Leather Goods: listed without a written yes; archived 20.12.26 (Jirel) before asking her to join, copy and pictures kept
 ]);
