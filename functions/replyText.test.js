@@ -25,6 +25,12 @@ test('a reply squashed onto one line is still cut at "On … wrote:"', () => {
   assert.equal(replyOnly(flat), 'Thank you confirmed. Please let us know what to bring? Regards Kim Stokes');
 });
 
+test('codes in a plain-text reply are decoded too', () => {
+  const flat = 'Thank you confirmed. Please let us know what to bring?&nbsp;    Regards&nbsp;  Kim Stokes&nbsp;    On 18 Dec 2026, at 16:28, Twiggli &lt;hello@twiggli.com&gt; wrote:      \ufeff Hallo Kim';
+  assert.equal(replyOnly(flat), 'Thank you confirmed. Please let us know what to bring? Regards Kim Stokes');
+  assert.equal(replyOnly('Tom &amp; Jerry kommen,&nbsp;danke!'), 'Tom & Jerry kommen, danke!');
+});
+
 test('plain-text replies work as before', () => {
   assert.equal(replyOnly('Super, danke!\n\nLiebe Grüße\nAnna\nAnna Muster GmbH\nMusterstr. 1\n\nAm So., 20. Dez. 2026 um 10:00 Uhr schrieb Twiggli <hello@twiggli.com>:\n> Hallo'), 'Super, danke!\n\nLiebe Grüße\nAnna');
   assert.equal(replyOnly('Le dim. 20 déc. 2026 à 10:00, Twiggli a écrit :\n> Bonjour'), '');

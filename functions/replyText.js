@@ -27,7 +27,8 @@ export const htmlText = (h) => decodeEntities(String(h ?? '')
 export const replyOnly = (t) => {
   // A whole reply on one line (an HTML-only email, Kim 20.12.26) still loses
   // its quote: cut at "On 18 Dec 2026, at 16:28, Twiggli <…> wrote:".
-  const flat = String(t ?? '').replace(/\r/g, '').replace(/[\u00a0\u200b\ufeff]/g, ' ')
+  // Codes like "&nbsp;" can sit in a plain-text part too: decoded first.
+  const flat = decodeEntities(t).replace(/\r/g, '').replace(/[\u00a0\u200b\ufeff]/g, ' ').replace(/[ \t]{2,}/g, ' ')
     .replace(/\s*\b(On|Am|Le|El|Il|Op)\s[^\n]{0,120}\d[^\n]{0,120}?\b(wrote|schrieb|a écrit|escribió|ha scritto|schreef)\s*:[\s\S]*$/, ''); // mail clients capitalise "On", "Am", "Le": case-sensitive, so "am 23.12." in a sentence stays
   const lines = flat.split('\n');
   const out = [];
