@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14T20:34:12.339Z",
+  "updated": "2026-12-21T11:39:10.052Z",
   "sources": [
     {
       "slug": "landsinn",
@@ -23,7 +23,7 @@
       "slug": "pausify",
       "url": "https://www.pausify.org/event",
       "status": "ok",
-      "count": 3
+      "count": 10
     },
     {
       "slug": "lama",
@@ -71,7 +71,7 @@
       "slug": "lama",
       "url": "https://lamaleathergoods.com/design-and-make-your-own-leather-harness/",
       "status": "ok",
-      "count": 1
+      "count": 2
     },
     {
       "slug": "lama",
@@ -89,7 +89,7 @@
       "slug": "qian",
       "url": "https://www.claygarden.studio/pottery-classes",
       "status": "ok",
-      "count": 15
+      "count": 14
     },
     {
       "slug": "nina",
@@ -137,19 +137,19 @@
       "slug": "galleria-lucia",
       "url": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
       "status": "ok",
-      "count": 13
+      "count": 90
     },
     {
       "slug": "kohfink",
       "url": "https://imkerei-kohfink.de/BACK-KURSE/",
-      "status": "ok",
-      "count": 1
+      "status": "failed: no upcoming events parsed",
+      "count": 0
     },
     {
       "slug": "pastamadre",
       "url": "https://www.pastamadre.de/calendar-kurstermine",
       "status": "ok",
-      "count": 22
+      "count": 24
     },
     {
       "slug": "angelo",
@@ -167,31 +167,31 @@
       "slug": "ceramic-kingdom",
       "url": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "status": "ok",
-      "count": 65
+      "count": 66
     },
     {
       "slug": "ceramic-kingdom",
       "url": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "status": "ok",
-      "count": 29
+      "count": 27
     },
     {
       "slug": "petitejungle",
       "url": "https://www.petitejungle.de/products.json?limit=250",
       "status": "ok",
-      "count": 7
+      "count": 6
     },
     {
       "slug": "aria",
       "url": "https://gokonfetti.com/de-de/p/atelier-aria-hart-xley9w/",
       "status": "ok",
-      "count": 38
+      "count": 41
     },
     {
       "slug": "schmiede",
       "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "status": "ok",
-      "count": 11
+      "count": 10
     },
     {
       "slug": "schmiede",
@@ -209,7 +209,7 @@
       "slug": "schmiede",
       "url": "https://www.schmiedekurse-berlin.de/sch%C3%A4rfkurse-messersch%C3%A4rfkurse/",
       "status": "ok",
-      "count": 1
+      "count": 2
     },
     {
       "slug": "daisuki",
@@ -221,7 +221,7 @@
       "slug": "druckrausch",
       "url": "https://www.druckrausch.com/termine",
       "status": "ok",
-      "count": 21
+      "count": 19
     },
     {
       "slug": "bumerang",
@@ -275,19 +275,19 @@
       "slug": "beat-etage",
       "url": "https://beat-etage.de/workshops/",
       "status": "failed: HTTP 404",
-      "count": 3
+      "count": 2
     },
     {
       "slug": "faye",
       "url": "https://www.senle.studio/scheduling",
       "status": "ok",
-      "count": 13
+      "count": 11
     },
     {
       "slug": "celina",
       "url": "https://www.gestaltwandel.com/booking",
       "status": "ok",
-      "count": 27
+      "count": 26
     },
     {
       "slug": "kohfink",
@@ -317,7 +317,7 @@
       "slug": "whittle",
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES",
       "status": "failed: HTTP 403",
-      "count": 22
+      "count": 21
     },
     {
       "slug": "loom-lab",
@@ -347,7 +347,7 @@
       "slug": "mampe",
       "url": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "status": "ok",
-      "count": 76
+      "count": 81
     },
     {
       "slug": "drawingwalks",
@@ -407,13 +407,13 @@
       "slug": "sina",
       "url": "https://www.eventbrite.de/o/sinamaker-99895128061",
       "status": "ok",
-      "count": 5
+      "count": 7
     },
     {
       "slug": "studio32",
       "url": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
       "status": "ok",
-      "count": 6
+      "count": 4
     },
     {
       "slug": "olivia",
@@ -425,7 +425,7 @@
       "slug": "helka",
       "url": "https://www.helkaceramics.com/pottery-classes-workshops",
       "status": "ok",
-      "count": 9
+      "count": 10
     },
     {
       "slug": "maximiliana",
@@ -454,8 +454,8 @@
     {
       "slug": "rebeca",
       "url": "https://www.tickettailor.com/events/learnlino",
-      "status": "ok",
-      "count": 6
+      "status": "failed: no upcoming events parsed",
+      "count": 5
     },
     {
       "slug": "techno",
@@ -798,489 +798,6 @@
       "slug": "galleria-lucia",
       "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
       "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-15",
-      "time": "14:00",
-      "price": "€54",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "kohfink",
-      "sourceUrl": "https://imkerei-kohfink.de/BACK-KURSE/",
-      "title": "Honiglebkuchen backen",
-      "date": "2026-12-15",
-      "time": "18:00",
-      "duration": "4 h",
-      "price": "€55",
-      "url": "https://eventfrog.de/de/p/essen-trinken/workshop-honiglebkuchen-backen-7490386458009677346.html",
-      "district": "Kaulsdorf",
-      "image": "https://res.eventfrog.net/production_res_public/pxl-20250918-182040536-ZMAZVFBY.webp"
-    },
-    {
-      "slug": "sina",
-      "sourceUrl": "https://www.eventbrite.de/o/sinamaker-99895128061",
-      "title": "Improv Quilting Workshop – Play with Color, Fabric & Creativity",
-      "date": "2026-12-15",
-      "time": "18:15",
-      "price": "€48",
-      "district": "Friedrichshain",
-      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1141036523%2F2441551045951%2F1%2Foriginal.20251001-073234?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.621&fp-y=0.247&s=9303584889904279002dfc46abced29b",
-      "url": "https://www.eventbrite.de/e/improv-quilting-workshop-play-with-color-fabric-creativity-tickets-2004818850149",
-      "duration": "2.25 h"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GROßE SCHNAPSGESCHICHTEN",
-      "date": "2026-12-16",
-      "time": "16:00",
-      "duration": "1.5 h",
-      "price": "€24",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/2_59ba0dc9-d886-4665-b74a-9320e41479d6.png?v=1700519954",
-      "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Strawstar Binding",
-      "date": "2026-12-16",
-      "time": "17:00",
-      "spots": 20,
-      "duration": "2 h",
-      "price": "€59",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-85335443.jpg?1764245598",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85335443/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "petitejungle",
-      "sourceUrl": "https://www.petitejungle.de/products.json?limit=250",
-      "title": "Terrarium Workshop Size M",
-      "titleEn": "Terrarium Workshop Size M",
-      "date": "2026-12-16",
-      "time": "18:00",
-      "duration": "2 h",
-      "price": "€85",
-      "district": "Mitte",
-      "image": "https://cdn.shopify.com/s/files/1/0385/1091/9811/products/jungle-sept9_11_b47cc7a2-46dd-440b-b2df-e1723a20eb9f.jpg?v=1769516839",
-      "url": "https://www.petitejungle.de/products/terrarium-workshop-size-m-16-12-2026"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-16",
-      "time": "18:30",
-      "price": "€54",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "druckrausch",
-      "sourceUrl": "https://www.druckrausch.com/termine",
-      "title": "Basis-Siebdruckworkshop",
-      "date": "2026-12-16",
-      "time": "18:30",
-      "duration": "2 h",
-      "price": "€60",
-      "url": "https://www.druckrausch.com/booking-calendar/16-12-basis-siebdruckworkshop",
-      "image": "https://static.wixstatic.com/media/daf795_4e63d180fe004c46ab21e3e405c4a9d4~mv2.jpg/v1/fit/w_1772,h_1181,al_c,q_90/daf795_4e63d180fe004c46ab21e3e405c4a9d4~mv2.jpg",
-      "district": "Friedenau"
-    },
-    {
-      "slug": "qian",
-      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
-      "title": "Try The Wheel- Taster",
-      "date": "2026-12-16",
-      "time": "19:00",
-      "spots": 2,
-      "duration": "2 h",
-      "price": "€85",
-      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Design your own scented candle with crystals, Workshop in Berlin",
-      "date": "2026-12-17",
-      "time": "18:30",
-      "duration": "1.5–2 h",
-      "price": "€61",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
-      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-18",
-      "time": "14:00",
-      "price": "€54",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "pastamadre",
-      "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
-      "title": "\"Orecchiette\" Pasta Workshop",
-      "date": "2026-12-18",
-      "time": "17:30",
-      "duration": "3.5 h",
-      "price": "€76–100",
-      "url": "https://www.pastamadre.de/contact",
-      "district": "Wedding",
-      "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
-      "date": "2026-12-18",
-      "time": "18:30",
-      "duration": "1.5–2 h",
-      "price": "€65",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
-      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "rebeca",
-      "sourceUrl": "https://www.tickettailor.com/events/learnlino",
-      "title": "Make Your Xmas Cards - Linocut Evening",
-      "date": "2026-12-18",
-      "time": "19:00",
-      "duration": "3 h",
-      "district": "Prenzlauer Berg",
-      "image": "https://uploads.tickettailorassets.com/c_crop,dpr_1.0,h_1000,q_100,w_1000,x_0,y_0/c_scale,h_250,q_85,w_250/v1/production/userfiles/vfholkipjayknd2owspf.jpg?_a=BAAAEvGY",
-      "url": "https://www.tickettailor.com/events/learnlino/2420430"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Mosaic Tile Making",
-      "date": "2026-12-19",
-      "time": "09:30",
-      "spots": 6,
-      "duration": "4.5 h",
-      "price": "€89",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-95116740.jpg?1782735863",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/95116740/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-19",
-      "time": "10:00",
-      "price": "€54",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "schmiede",
-      "sourceUrl": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
-      "title": "Zusatzkurs Kompaktkurs Messerschmieden",
-      "date": "2026-12-19",
-      "time": "10:00",
-      "duration": "7 h",
-      "price": "€225",
-      "spots": 1,
-      "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
-      "request": true,
-      "district": "Blankenburg",
-      "image": "https://image.jimcdn.com/app/cms/image/transf/dimension=2000x1500:format=jpg/path/s670a799786839477/backgroundarea/i6038267879300c95/version/1507885810/image.jpg"
-    },
-    {
-      "slug": "pausify",
-      "sourceUrl": "https://www.pausify.org/event",
-      "title": "Lese- & Fokus-Session",
-      "titleEn": "Co-reading & focus session",
-      "date": "2026-12-19",
-      "time": "11:00",
-      "duration": "2.5 h",
-      "price": "€9.90",
-      "url": "https://www.pausify.org/event/saturday-event-dec-19-208",
-      "district": "Moabit",
-      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
-    },
-    {
-      "slug": "whittle",
-      "sourceUrl": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES",
-      "title": "Schnitzkurs Whittle",
-      "titleEn": "Whittling Day Course",
-      "date": "2026-12-19",
-      "time": "11:00",
-      "duration": "5 h",
-      "price": "€165",
-      "district": "Charlottenburg",
-      "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=e6e6c91e-77c0-4b86-992a-ec9bb8417b2e&c_type=OCCURRING_SERVICES"
-    },
-    {
-      "slug": "studio32",
-      "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
-      "title": "Plätzchen-Klassiker backen lernen – Weihnachtsbäckerei Backkurs",
-      "date": "2026-12-19",
-      "time": "11:00",
-      "price": "€119",
-      "district": "Schöneberg",
-      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1194492697%2F1615024444013%2F1%2Foriginal.20260928-063848?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=948e47d3213fc67b689fe320f58e9577",
-      "url": "https://www.eventbrite.de/e/platzchen-klassiker-backen-lernen-weihnachtsbackerei-backkurs-tickets-2002411220865"
-    },
-    {
-      "slug": "druckrausch",
-      "sourceUrl": "https://www.druckrausch.com/termine",
-      "title": "Express-Siebdruck-Kurs",
-      "date": "2026-12-19",
-      "time": "11:30",
-      "duration": "1.5 h",
-      "price": "€45",
-      "url": "https://www.druckrausch.com/booking-calendar/19-12-express-siebdruck-kurs",
-      "image": "https://static.wixstatic.com/media/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg/v1/fit/w_1299,h_866,al_c,q_85/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg",
-      "district": "Friedenau"
-    },
-    {
-      "slug": "beat-etage",
-      "sourceUrl": "https://beat-etage.de/workshops/",
-      "title": "Djembe & Dundun Workshop",
-      "date": "2026-12-19",
-      "time": "13:00",
-      "duration": "2 h",
-      "price": "€49",
-      "url": "https://www.eversports.de/org/activity/93760373-1bae-43fe-a000-8bffeee016b6",
-      "district": "Treptow",
-      "image": "https://beat-etage.de/wp-content/uploads/2026/04/Logo-black-blocks-transp-back-250x103x72.png"
-    },
-    {
-      "slug": "qian",
-      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
-      "title": "Try The Wheel- Taster",
-      "date": "2026-12-19",
-      "time": "14:00",
-      "spots": 3,
-      "duration": "2 h",
-      "price": "€85",
-      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Design your own scented candle with crystals, Workshop in Berlin",
-      "date": "2026-12-19",
-      "time": "14:00",
-      "duration": "1.5–2 h",
-      "price": "€61",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
-      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "faye",
-      "sourceUrl": "https://www.senle.studio/scheduling",
-      "title": "Incense Lab I: Grundlagen des Dufts (DE)",
-      "date": "2026-12-19",
-      "time": "17:00",
-      "spots": 12,
-      "duration": "2.5 h",
-      "price": "€68",
-      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85769426/calendar/13025469",
-      "district": "Friedrichshain",
-      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Strawstar Binding",
-      "date": "2026-12-19",
-      "time": "18:00",
-      "spots": 20,
-      "duration": "2 h",
-      "price": "€59",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-85335443.jpg?1764245598",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85335443/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "mampe",
-      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
-      "title": "GIN TASTING & GIN SEMINAR mit eigener GIN HERSTELLUNG auf Deutsch",
-      "date": "2026-12-19",
-      "time": "18:00",
-      "duration": "2 h",
-      "price": "€77",
-      "district": "Kreuzberg",
-      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/03GT.jpg?v=1713779097",
-      "url": "https://mampe.berlin/de-engl/products/mampe-gin-tasting-mit-eigener-gin-herstellung"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
-      "date": "2026-12-19",
-      "time": "18:30",
-      "duration": "1.5–2 h",
-      "price": "€65",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
-      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
-      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
-      "date": "2026-12-19",
-      "time": "19:15",
-      "duration": "2 h",
-      "price": "€65",
-      "soldOut": true,
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
-      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "studio32",
-      "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
-      "title": "Cocktailkurs in Berlin: Klassiker & Neues",
-      "date": "2026-12-19",
-      "time": "20:00",
-      "price": "€65",
-      "district": "Kreuzberg",
-      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1170866000%2F1615024444013%2F1%2Foriginal.20251113-112148?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.434&s=59d073291ac14c71743dc761ae3f5660",
-      "url": "https://www.eventbrite.de/e/cocktailkurs-in-berlin-klassiker-neues-tickets-1969157961471"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Design your own scented candle with crystals, Workshop in Berlin",
-      "date": "2026-12-20",
-      "time": "10:00",
-      "duration": "1.5–2 h",
-      "price": "€61",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
-      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "celina",
-      "sourceUrl": "https://www.gestaltwandel.com/booking",
-      "title": "Notebook Binding",
-      "date": "2026-12-20",
-      "time": "10:00",
-      "spots": 18,
-      "duration": "3.5 h",
-      "price": "€69",
-      "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-85334520.jpg?1763198865",
-      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334520/calendar/12995646",
-      "district": "Gesundbrunnen"
-    },
-    {
-      "slug": "pausify",
-      "sourceUrl": "https://www.pausify.org/event",
-      "title": "Lese- & Fokus-Session",
-      "titleEn": "Co-reading & focus session",
-      "date": "2026-12-20",
-      "time": "11:00",
-      "duration": "2.5 h",
-      "price": "€9.90",
-      "url": "https://www.pausify.org/event/sunday-event-christmas-potluck-lunch-dec-20-209",
-      "district": "Moabit",
-      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
-    },
-    {
-      "slug": "angelo",
-      "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
-      "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
-      "date": "2026-12-20",
-      "time": "11:00",
-      "duration": "2 h",
-      "price": "€49",
-      "spots": 8,
-      "request": true,
-      "url": "https://www.coffeeandbananas.com/",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "studio32",
-      "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
-      "title": "Pralinen Workshop",
-      "date": "2026-12-20",
-      "time": "11:00",
-      "price": "€119",
-      "district": "Schöneberg",
-      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1188062065%2F1615024444013%2F1%2Foriginal.20260702-071645?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=96046b0e9131d3b8b414cfb0fcdf2d49",
-      "url": "https://www.eventbrite.de/e/pralinen-workshop-tickets-1992988381900"
-    },
-    {
-      "slug": "qian",
-      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
-      "title": "Tea & Pottery Workshop",
-      "date": "2026-12-20",
-      "time": "13:00",
-      "spots": 3,
-      "duration": "2 h",
-      "price": "€85",
-      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410052/calendar/11221316",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "faye",
-      "sourceUrl": "https://www.senle.studio/scheduling",
-      "title": "Incense Lab I: Foundations of Scent (EN)",
-      "date": "2026-12-20",
-      "time": "13:00",
-      "spots": 12,
-      "duration": "2.5 h",
-      "price": "€68",
-      "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85541570/calendar/13025469",
-      "district": "Friedrichshain",
-      "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-20",
-      "time": "14:00",
-      "price": "€54",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
-      "date": "2026-12-20",
-      "time": "18:30",
-      "duration": "1.5–2 h",
-      "price": "€65",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
-      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
-    },
-    {
-      "slug": "drawingwalks",
-      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
-      "title": "Draw away the darkness",
-      "date": "2026-12-21",
-      "time": "18:00",
-      "spots": 10,
-      "duration": "2 h",
-      "price": "€35",
-      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
       "date": "2026-12-22",
       "time": "14:00",
       "price": "€54",
@@ -1289,15 +806,16 @@
       "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
-      "slug": "drawingwalks",
-      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
-      "title": "Draw away the darkness",
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
       "date": "2026-12-22",
-      "time": "18:00",
-      "spots": 10,
-      "duration": "2 h",
-      "price": "€35",
-      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -1323,17 +841,6 @@
       "url": "https://www.druckrausch.com/booking-calendar/23-12-express-siebdruck-kurs",
       "image": "https://static.wixstatic.com/media/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg/v1/fit/w_1299,h_866,al_c,q_85/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg",
       "district": "Friedenau"
-    },
-    {
-      "slug": "galleria-lucia",
-      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
-      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
-      "date": "2026-12-23",
-      "time": "18:30",
-      "price": "€54",
-      "district": "Prenzlauer Berg",
-      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
-      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "qian",
@@ -1374,6 +881,53 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2026-12-26",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2026-12-26",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2026-12-26",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2026-12-27",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "pausify",
       "sourceUrl": "https://www.pausify.org/event",
       "title": "Lese- & Fokus-Session",
@@ -1400,15 +954,38 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2026-12-27",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "drawingwalks",
       "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
       "title": "Draw away the darkness",
       "date": "2026-12-27",
       "time": "18:00",
       "spots": 10,
-      "duration": "2 h",
+      "duration": "2.5 h",
       "price": "€35",
       "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2026-12-27",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "drawingwalks",
@@ -1417,9 +994,20 @@
       "date": "2026-12-28",
       "time": "18:00",
       "spots": 10,
-      "duration": "2 h",
+      "duration": "2.5 h",
       "price": "€35",
       "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
+    },
+    {
+      "slug": "studio32",
+      "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
+      "title": "Cocktailkurs in Berlin: Klassiker & Neues",
+      "date": "2026-12-28",
+      "time": "20:00",
+      "price": "€65",
+      "district": "Kreuzberg",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1170866000%2F1615024444013%2F1%2Foriginal.20251113-112148?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.434&s=59d073291ac14c71743dc761ae3f5660",
+      "url": "https://www.eventbrite.de/e/cocktailkurs-in-berlin-klassiker-neues-tickets-1969157961471"
     },
     {
       "slug": "drawingwalks",
@@ -1428,7 +1016,7 @@
       "date": "2026-12-29",
       "time": "18:00",
       "spots": 10,
-      "duration": "2 h",
+      "duration": "2.5 h",
       "price": "€35",
       "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
     },
@@ -1445,27 +1033,26 @@
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2026-12-30",
+      "time": "18:30",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "qian",
       "sourceUrl": "https://www.claygarden.studio/pottery-classes",
       "title": "Try The Wheel- Taster",
       "date": "2026-12-30",
       "time": "19:00",
-      "spots": 3,
+      "spots": 1,
       "duration": "2 h",
       "price": "€85",
       "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
-      "district": "Prenzlauer Berg"
-    },
-    {
-      "slug": "qian",
-      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
-      "title": "Baby Bowl- Your Baby Bump in Ceramic",
-      "date": "2026-12-30",
-      "time": "20:00",
-      "spots": 8,
-      "duration": "1 h",
-      "price": "€90",
-      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/94064612/calendar/11221316",
       "district": "Prenzlauer Berg"
     },
     {
@@ -1493,6 +1080,29 @@
       "request": true,
       "url": "https://www.coffeeandbananas.com/",
       "district": "Prenzlauer Berg"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-01",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-02",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "aria",
@@ -1534,6 +1144,18 @@
       "district": "Friedrichshagen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-02",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "studio32",
       "sourceUrl": "https://www.eventbrite.de/o/studio32-berlin-kochkurse-und-events-67481012503",
       "title": "Alkoholfreier Cocktailkurs",
@@ -1558,6 +1180,30 @@
       "district": "Gesundbrunnen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-02",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-03",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "celina",
       "sourceUrl": "https://www.gestaltwandel.com/booking",
       "title": "Notebook Binding",
@@ -1569,6 +1215,19 @@
       "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-85334520.jpg?1763198865",
       "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334520/calendar/12995646",
       "district": "Gesundbrunnen"
+    },
+    {
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
+      "date": "2027-01-03",
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/sunday-event-jan-3-211",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
     },
     {
       "slug": "angelo",
@@ -1584,6 +1243,17 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-03",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "celina",
       "sourceUrl": "https://www.gestaltwandel.com/booking",
       "title": "Bookbinding: Softcover",
@@ -1597,17 +1267,40 @@
       "district": "Gesundbrunnen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-03",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Intro to Handbuilding + 2 hour glazing session (Week 1)",
       "date": "2027-01-04",
       "time": "18:00",
-      "spots": 6,
+      "spots": 5,
       "duration": "4 h",
       "price": "€121",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635658/calendar/10335256",
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
       "district": "Neukölln"
+    },
+    {
+      "slug": "drawingwalks",
+      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
+      "title": "Draw away the darkness",
+      "date": "2027-01-04",
+      "time": "18:30",
+      "spots": 10,
+      "duration": "2.5 h",
+      "price": "€35",
+      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
     },
     {
       "slug": "celina",
@@ -1621,6 +1314,17 @@
       "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-101270481.png?1796597482",
       "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/101270481/calendar/12995646",
       "district": "Gesundbrunnen"
+    },
+    {
+      "slug": "drawingwalks",
+      "sourceUrl": "https://www.drawingwalks.art/join-a-walk",
+      "title": "Draw away the darkness",
+      "date": "2027-01-05",
+      "time": "18:30",
+      "spots": 10,
+      "duration": "2.5 h",
+      "price": "€35",
+      "url": "https://app.acuityscheduling.com/schedule/cbc24dcd/appointment/70300735/calendar/10021038"
     },
     {
       "slug": "mampe",
@@ -1699,8 +1403,7 @@
       "district": "Prenzlauer Berg",
       "request": true,
       "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2026/12/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled-1.jpg"
     },
     {
       "slug": "schmiede",
@@ -1709,7 +1412,7 @@
       "date": "2027-01-08",
       "time": "10:00",
       "price": "€250",
-      "spots": 1,
+      "soldOut": true,
       "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "request": true,
       "district": "Blankenburg",
@@ -1736,8 +1439,7 @@
       "district": "Prenzlauer Berg",
       "request": true,
       "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2026/12/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled-1.jpg"
     },
     {
       "slug": "ceramic-kingdom",
@@ -1747,7 +1449,7 @@
       "time": "19:15",
       "duration": "2 h",
       "price": "€65",
-      "spots": 6,
+      "spots": 3,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -1777,19 +1479,6 @@
       "district": "Gesundbrunnen"
     },
     {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
-      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
-      "date": "2027-01-09",
-      "time": "10:00",
-      "duration": "2 h",
-      "price": "€65",
-      "spots": 8,
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
-      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
-      "district": "Neukölln"
-    },
-    {
       "slug": "schmiede",
       "sourceUrl": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "title": "Kompaktkurs Messerschmieden – 1 Tag",
@@ -1801,6 +1490,19 @@
       "request": true,
       "district": "Blankenburg",
       "image": "https://image.jimcdn.com/app/cms/image/transf/dimension=2000x1500:format=jpg/path/s670a799786839477/backgroundarea/i6038267879300c95/version/1507885810/image.jpg"
+    },
+    {
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
+      "date": "2027-01-09",
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/saturday-event-jan-9-212",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
     },
     {
       "slug": "whittle",
@@ -1900,28 +1602,25 @@
     {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
-      "title": "Try Handbuilding",
-      "date": "2027-01-09",
-      "time": "19:00",
-      "duration": "2 h",
-      "price": "€59",
-      "spots": 7,
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/67e926d9cd3cec2c4def782b/1580394425498/IMG_0177.jpg?format=1500w",
-      "url": "https://www.ceramickingdomberlin.com/try-handbuilding",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
       "date": "2027-01-09",
       "time": "19:15",
       "duration": "2 h",
       "price": "€65",
-      "spots": 2,
+      "spots": 1,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
+    },
+    {
+      "slug": "alessia",
+      "sourceUrl": "https://alessiasinopoli.it/portrait-workshop/",
+      "title": "Realistic Portrait Drawing with Pencil",
+      "date": "2027-01-10",
+      "district": "Prenzlauer Berg",
+      "request": true,
+      "url": "https://alessiasinopoli.it/portrait-workshop/",
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2026/12/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled-1.jpg"
     },
     {
       "slug": "ceramic-kingdom",
@@ -1931,7 +1630,7 @@
       "time": "10:00",
       "duration": "2 h",
       "price": "€65",
-      "spots": 8,
+      "spots": 5,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -1973,6 +1672,19 @@
       "url": "https://www.thetinkery.at/deutsch/kunstkurse-auf-deutsch/"
     },
     {
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
+      "date": "2027-01-10",
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/sunday-event-jan-10-213",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
+    },
+    {
       "slug": "angelo",
       "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
       "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
@@ -2011,19 +1723,6 @@
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
     },
     {
-      "slug": "alessia",
-      "sourceUrl": "https://alessiasinopoli.it/portrait-workshop/",
-      "title": "Realistic Portrait Drawing with Pencil",
-      "date": "2027-01-10",
-      "time": "14:00",
-      "duration": "4 h",
-      "district": "Prenzlauer Berg",
-      "request": true,
-      "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
-    },
-    {
       "slug": "pastamadre",
       "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
       "title": "\"Orecchiette\" Pasta Workshop",
@@ -2031,7 +1730,8 @@
       "time": "15:00",
       "duration": "4 h",
       "price": "€76–100",
-      "url": "https://www.pastamadre.de/contact",
+      "soldOut": true,
+      "url": "https://www.pastamadre.de/calendar-kurstermine",
       "district": "Wedding",
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
@@ -2041,7 +1741,7 @@
       "title": "Wheel Throwing — Beginner Course (4 Sessions)",
       "date": "2027-01-11",
       "time": "18:00",
-      "spots": 3,
+      "spots": 1,
       "duration": "2 h",
       "price": "€250",
       "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410642/calendar/11221316",
@@ -2053,7 +1753,7 @@
       "title": "Intro to Handbuilding + 2 hour glazing session (Week 1)",
       "date": "2027-01-11",
       "time": "18:00",
-      "spots": 6,
+      "spots": 5,
       "duration": "4 h",
       "price": "€121",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635658/calendar/10335256",
@@ -2068,7 +1768,7 @@
       "date": "2027-01-11",
       "time": "19:00",
       "duration": "4 × 3 h",
-      "spots": 6,
+      "spots": 2,
       "price": "€295",
       "district": "Kreuzberg",
       "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/402fabcd-7fc0-422b-9bbb-4765f204ed67/Daniel%2BFar%25C3%25B2_Helka%2BCeramics_050_0Q1A3067_compressed.jpg",
@@ -2086,19 +1786,6 @@
       "district": "Kreuzberg",
       "image": "https://cdn.shopify.com/s/files/1/0880/6072/3529/files/IMG_6962.jpg?v=1745264657",
       "url": "https://empireofdirt.studio/products/five-week-pottery-class"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Wheel Throwing | Evening Course (WEEK 2)",
-      "date": "2027-01-11",
-      "time": "19:30",
-      "spots": 4,
-      "duration": "8 h",
-      "price": "€246",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635430/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
     },
     {
       "slug": "helka",
@@ -2128,6 +1815,18 @@
       "district": "Gesundbrunnen"
     },
     {
+      "slug": "sina",
+      "sourceUrl": "https://www.eventbrite.de/o/sinamaker-99895128061",
+      "title": "Visible Mending- Weave Darning Workshop",
+      "date": "2027-01-12",
+      "time": "11:00",
+      "price": "€35",
+      "district": "Friedrichshain",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F948422053%2F2441551045951%2F1%2Foriginal.20250130-115320?w=640&auto=format%2Ccompress&q=75&sharp=10&s=5c3ead55f1655bb13dfd550961769fe3",
+      "url": "https://www.eventbrite.de/e/visible-mending-weave-darning-workshop-tickets-2006822017677",
+      "duration": "2.5 h"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Plaster Mold-Making Class",
@@ -2151,19 +1850,6 @@
       "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F948422053%2F2441551045951%2F1%2Foriginal.20250130-115320?w=640&auto=format%2Ccompress&q=75&sharp=10&s=5c3ead55f1655bb13dfd550961769fe3",
       "url": "https://www.eventbrite.de/e/visible-mending-weave-darning-workshop-tickets-2006342823394",
       "duration": "1.75 h"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Wheel Throwing | Evening Course (WEEK 2)",
-      "date": "2027-01-12",
-      "time": "19:30",
-      "spots": 4,
-      "duration": "8 h",
-      "price": "€246",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635430/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
     },
     {
       "slug": "mampe",
@@ -2197,6 +1883,18 @@
       "district": "Kreuzberg",
       "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
+    },
+    {
+      "slug": "qian",
+      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
+      "title": "Try The Wheel- Taster",
+      "date": "2027-01-13",
+      "time": "18:00",
+      "spots": 3,
+      "duration": "2 h",
+      "price": "€85",
+      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
+      "district": "Prenzlauer Berg"
     },
     {
       "slug": "violaine",
@@ -2237,6 +1935,17 @@
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-13",
+      "time": "18:30",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "druckrausch",
       "sourceUrl": "https://www.druckrausch.com/termine",
       "title": "Basis-Siebdruckworkshop",
@@ -2274,17 +1983,27 @@
       "district": "Prenzlauer Berg"
     },
     {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Wheel Throwing | Evening Course (WEEK 2)",
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
       "date": "2027-01-14",
-      "time": "19:30",
-      "spots": 4,
-      "duration": "8 h",
-      "price": "€246",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635430/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-15",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "mampe",
@@ -2296,18 +2015,6 @@
       "district": "Kreuzberg",
       "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
-    },
-    {
-      "slug": "jem",
-      "sourceUrl": "https://www.fischtal-foodlab.com/event-pages-sitemap.xml",
-      "title": "Sushi workshop: roll your own sushi in Berlin",
-      "date": "2027-01-15",
-      "time": "17:00",
-      "duration": "3.5 h",
-      "price": "€75",
-      "image": "https://static.wixstatic.com/media/d918f6_7a65a0ee4bb646a592a5dbca549f680b~mv2.jpg/v1/fill/w_3371,h_2528,al_c,q_90/d918f6_7a65a0ee4bb646a592a5dbca549f680b~mv2.jpg",
-      "url": "https://www.fischtal-foodlab.com/event-details-registration/sushi-workshop-roll-your-own-sushi-in-berlin-3",
-      "district": "Zehlendorf"
     },
     {
       "slug": "qian",
@@ -2322,6 +2029,18 @@
       "district": "Prenzlauer Berg"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-15",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -2329,7 +2048,7 @@
       "time": "19:15",
       "duration": "2 h",
       "price": "€65",
-      "spots": 2,
+      "spots": 1,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -2346,6 +2065,17 @@
       "languages": "EN · FR · ES",
       "url": "https://lamaleathergoods.com/make-one-of-our-emblematic-beltbags/",
       "image": "https://lamaleathergoods.com/wp-content/uploads/2024/03/IMG_2904.jpg"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-16",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -2385,13 +2115,26 @@
       "district": "Friedenau"
     },
     {
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
+      "date": "2027-01-16",
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/saturday-event-jan-16-214",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
+    },
+    {
       "slug": "ana",
       "sourceUrl": "https://www.eversports.de/e/workshop/GZDF_GR",
       "title": "1. Lab: Written in the body",
       "date": "2027-01-16",
       "time": "11:00",
       "duration": "2 Tage",
-      "price": "€145",
+      "price": "€170",
       "district": "Kreuzberg",
       "url": "https://www.eversports.de/e/workshop/GZDF_GR",
       "image": "https://files.eversports.com/f2ef832b-41b7-417b-bdea-c63705128c75/1png-large.webp"
@@ -2436,6 +2179,30 @@
       "district": "Friedrichshagen"
     },
     {
+      "slug": "qian",
+      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
+      "title": "Try The Wheel- Taster",
+      "date": "2027-01-16",
+      "time": "14:00",
+      "spots": 3,
+      "duration": "2 h",
+      "price": "€85",
+      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410415/calendar/11221316",
+      "district": "Prenzlauer Berg"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-16",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "KLEINE SCHNAPSGESCHICHTEN",
@@ -2470,6 +2237,18 @@
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-16",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try Handbuilding",
@@ -2490,7 +2269,7 @@
       "time": "19:15",
       "duration": "2 h",
       "price": "€65",
-      "spots": 8,
+      "spots": 6,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -2506,6 +2285,18 @@
       "price": "€69",
       "url": "https://berlindaisuki.de/produkt/online-kochkurs-bento-box/",
       "image": "https://berlindaisuki.de/wp-content/uploads/2024/02/Bento_Produkt.png"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-17",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -2533,6 +2324,19 @@
       "request": true,
       "district": "Blankenburg",
       "image": "https://image.jimcdn.com/app/cms/image/transf/dimension=2000x1500:format=jpg/path/s670a799786839477/backgroundarea/i6038267879300c95/version/1507885810/image.jpg"
+    },
+    {
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
+      "date": "2027-01-17",
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/sunday-event-jan-17-215",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
     },
     {
       "slug": "angelo",
@@ -2573,6 +2377,30 @@
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-17",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "jem",
+      "sourceUrl": "https://www.fischtal-foodlab.com/event-pages-sitemap.xml",
+      "title": "Sauerteigbrot leicht gemacht: Backkurs in Berlin",
+      "date": "2027-01-17",
+      "time": "14:30",
+      "duration": "3 h",
+      "price": "€65",
+      "soldOut": true,
+      "image": "https://static.wixstatic.com/media/d918f6_562ad157d3584b4ea2af1e234cc750c9~mv2.jpg/v1/fill/w_2812,h_2116,al_c,q_90/d918f6_562ad157d3584b4ea2af1e234cc750c9~mv2.jpg",
+      "url": "https://www.fischtal-foodlab.com/event-details-registration/sauerteigbrot-leicht-gemacht-backkurs-in-berlin-9",
+      "district": "Zehlendorf"
+    },
+    {
       "slug": "pastamadre",
       "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
       "title": "\"Tortelli\" Gefüllte Pasta Workshop",
@@ -2580,9 +2408,45 @@
       "time": "15:00",
       "duration": "4.5 h",
       "price": "€76–100",
-      "url": "https://www.pastamadre.de/contact",
+      "soldOut": true,
+      "url": "https://www.pastamadre.de/calendar-kurstermine",
       "district": "Wedding",
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-17",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "sina",
+      "sourceUrl": "https://www.eventbrite.de/o/sinamaker-99895128061",
+      "title": "Intro to Patchwork Quilting",
+      "date": "2027-01-19",
+      "time": "10:00",
+      "price": "€65",
+      "district": "Friedrichshain",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1010756053%2F2441551045951%2F1%2Foriginal.20250416-205651?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.622200367814&fp-y=0.45799209206&s=f3173b8651282ed90bbd737a793e89f5",
+      "url": "https://www.eventbrite.de/e/intro-to-patchwork-quilting-tickets-2006822053785",
+      "duration": "3.5 h"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-19",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "sina",
@@ -2643,6 +2507,17 @@
       "url": "https://www.petitejungle.de/products/terrarium-workshop-size-m-20-01-2028"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-20",
+      "time": "18:30",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "druckrausch",
       "sourceUrl": "https://www.druckrausch.com/termine",
       "title": "Express-Siebdruck-Kurs",
@@ -2679,6 +2554,18 @@
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-21",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "faye",
       "sourceUrl": "https://www.senle.studio/scheduling",
       "title": "Special TCM Ritual Session - January: Tired but Wide Awake? Winter rituals for deeper rest.",
@@ -2692,17 +2579,15 @@
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
     },
     {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Wheel Throwing | Evening Course (WEEK 2)",
-      "date": "2027-01-21",
-      "time": "19:30",
-      "spots": 4,
-      "duration": "8 h",
-      "price": "€246",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635430/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-22",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "lama",
@@ -2743,6 +2628,18 @@
       "district": "Neukölln"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-22",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -2754,6 +2651,17 @@
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-23",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -2778,19 +2686,6 @@
       "duration": "3 h",
       "price": "€163",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/65358096/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
-    },
-    {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Intermediate Wheel | Plates &amp; Bottles (WEEK 3)",
-      "date": "2027-01-23",
-      "time": "10:00",
-      "spots": 4,
-      "duration": "7.5 h",
-      "price": "€170",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635873/calendar/10335256",
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
       "district": "Neukölln"
     },
@@ -2831,6 +2726,19 @@
       "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1010756053%2F2441551045951%2F1%2Foriginal.20250416-205651?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.622200367814&fp-y=0.45799209206&s=f3173b8651282ed90bbd737a793e89f5",
       "url": "https://www.eventbrite.de/e/intro-to-patchwork-quilting-tickets-2004700795043",
       "duration": "3.5 h"
+    },
+    {
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
+      "date": "2027-01-23",
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/saturday-event-jan-23-216",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
     },
     {
       "slug": "whittle",
@@ -2884,6 +2792,18 @@
       "district": "Friedrichshagen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-23",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "KLEINE SCHNAPSGESCHICHTEN",
@@ -2917,17 +2837,16 @@
       "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
     },
     {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
-      "title": "Try Handbuilding",
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
       "date": "2027-01-23",
-      "time": "19:00",
-      "duration": "2 h",
-      "price": "€59",
-      "spots": 7,
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/67e926d9cd3cec2c4def782b/1580394425498/IMG_0177.jpg?format=1500w",
-      "url": "https://www.ceramickingdomberlin.com/try-handbuilding",
-      "district": "Neukölln"
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -2943,6 +2862,18 @@
       "district": "Neukölln"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-24",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -2950,23 +2881,23 @@
       "time": "10:00",
       "duration": "2 h",
       "price": "€65",
-      "spots": 8,
+      "spots": 4,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
     },
     {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Intermediate Wheel | Plates &amp; Bottles (WEEK 3)",
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
       "date": "2027-01-24",
-      "time": "10:00",
-      "spots": 4,
-      "duration": "7.5 h",
-      "price": "€170",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635873/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/sunday-event-jan-24-217",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
     },
     {
       "slug": "angelo",
@@ -3011,12 +2942,23 @@
       "title": "Incense Lab I: Foundations of Scent (EN)",
       "date": "2027-01-24",
       "time": "13:00",
-      "spots": 15,
+      "spots": 8,
       "duration": "2.5 h",
       "price": "€68",
       "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85541570/calendar/13025469",
       "district": "Friedrichshain",
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-24",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "pastamadre",
@@ -3026,9 +2968,22 @@
       "time": "15:00",
       "duration": "5 h",
       "price": "€76–100",
-      "url": "https://www.pastamadre.de/contact",
+      "soldOut": true,
+      "url": "https://www.pastamadre.de/calendar-kurstermine",
       "district": "Wedding",
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-24",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -3055,6 +3010,17 @@
       "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-101270481.png?1796597482",
       "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/101270481/calendar/12995646",
       "district": "Gesundbrunnen"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-26",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "mampe",
@@ -3091,6 +3057,65 @@
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-27",
+      "time": "18:30",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "helka",
+      "sourceUrl": "https://www.helkaceramics.com/pottery-classes-workshops",
+      "title": "Evening pottery workshop",
+      "date": "2027-01-27",
+      "time": "19:00",
+      "duration": "2.5 h",
+      "spots": 8,
+      "price": "€95",
+      "district": "Kreuzberg",
+      "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/a4dc9bcb-0365-4a7f-b03d-ee0bf0242894/20-04-Lisa-Kosak-0282_compressed.jpg",
+      "url": "https://www.helkaceramics.com/pottery-classes-workshops/p/evening-workshop"
+    },
+    {
+      "slug": "qian",
+      "sourceUrl": "https://www.claygarden.studio/pottery-classes",
+      "title": "Baby Bowl- Your Baby Bump in Ceramic",
+      "date": "2027-01-27",
+      "time": "20:00",
+      "spots": 8,
+      "duration": "1 h",
+      "price": "€90",
+      "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/94064612/calendar/11221316",
+      "district": "Prenzlauer Berg"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-28",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-29",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "druckrausch",
       "sourceUrl": "https://www.druckrausch.com/termine",
       "title": "Express-Siebdruck-Kurs",
@@ -3101,6 +3126,18 @@
       "url": "https://www.druckrausch.com/booking-calendar/29-01-express-siebdruck-kurs",
       "image": "https://static.wixstatic.com/media/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg/v1/fit/w_1299,h_866,al_c,q_85/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg",
       "district": "Friedenau"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-29",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -3155,6 +3192,17 @@
       "image": "https://lamaleathergoods.com/wp-content/uploads/2018/11/COLLAR_CHOCOLATE_0_2.jpg"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-30",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -3168,17 +3216,17 @@
       "district": "Neukölln"
     },
     {
-      "slug": "ceramic-kingdom",
-      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Intermediate Wheel | Plates &amp; Bottles (WEEK 3)",
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
       "date": "2027-01-30",
-      "time": "10:00",
-      "spots": 4,
-      "duration": "7.5 h",
-      "price": "€170",
-      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635873/calendar/10335256",
-      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
-      "district": "Neukölln"
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/saturday-event-jan-30-218",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
     },
     {
       "slug": "druckrausch",
@@ -3232,6 +3280,18 @@
       "district": "Friedrichshagen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-30",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "KLEINE SCHNAPSGESCHICHTEN",
@@ -3250,7 +3310,8 @@
       "time": "15:00",
       "duration": "4.5 h",
       "price": "€76–100",
-      "url": "https://www.pastamadre.de/contact",
+      "soldOut": true,
+      "url": "https://www.pastamadre.de/calendar-kurstermine",
       "district": "Wedding",
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
@@ -3279,6 +3340,18 @@
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-30",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try Handbuilding",
@@ -3303,6 +3376,18 @@
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-01-31",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -3331,6 +3416,19 @@
       "district": "Gesundbrunnen"
     },
     {
+      "slug": "pausify",
+      "sourceUrl": "https://www.pausify.org/event",
+      "title": "Lese- & Fokus-Session",
+      "titleEn": "Co-reading & focus session",
+      "date": "2027-01-31",
+      "time": "11:00",
+      "duration": "2.5 h",
+      "price": "€9.90",
+      "url": "https://www.pausify.org/event/sunday-event-jan-31-219",
+      "district": "Moabit",
+      "image": "https://www.pausify.org/web/image/6114-bed3a576/Event%20%27Sunday%20Event%20-%20August%2017%27%20cover%20image.webp"
+    },
+    {
       "slug": "angelo",
       "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
       "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
@@ -3349,7 +3447,7 @@
       "title": "Tea & Pottery Workshop",
       "date": "2027-01-31",
       "time": "13:00",
-      "spots": 6,
+      "spots": 5,
       "duration": "2 h",
       "price": "€85",
       "url": "https://app.acuityscheduling.com/schedule/d340338d/appointment/89410052/calendar/11221316",
@@ -3361,12 +3459,23 @@
       "title": "Incense Lab I: Grundlagen des Dufts (DE)",
       "date": "2027-01-31",
       "time": "13:00",
-      "spots": 8,
+      "spots": 2,
       "duration": "2.5 h",
       "price": "€68",
       "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/85769426/calendar/13025469",
       "district": "Friedrichshain",
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-01-31",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "pastamadre",
@@ -3392,6 +3501,18 @@
       "image": "https://cdn-s.acuityscheduling.com/appointmentType-85334903.jpg?1764245500",
       "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334903/calendar/12995646",
       "district": "Gesundbrunnen"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-01-31",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -3420,6 +3541,17 @@
       "district": "Gesundbrunnen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-02",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "KLEINE SCHNAPSGESCHICHTEN",
@@ -3442,6 +3574,40 @@
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-03",
+      "time": "18:30",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-04",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-05",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "SMALL SCHNAPPS STORIES",
@@ -3462,8 +3628,19 @@
       "district": "Prenzlauer Berg",
       "request": true,
       "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2026/12/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled-1.jpg"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-05",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -3490,6 +3667,17 @@
       "languages": "EN · FR · ES",
       "url": "https://lamaleathergoods.com/make-one-of-our-emblematic-beltbags/",
       "image": "https://lamaleathergoods.com/wp-content/uploads/2024/03/IMG_2904.jpg"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-06",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -3524,7 +3712,7 @@
       "date": "2027-02-06",
       "time": "10:00",
       "price": "€250",
-      "soldOut": true,
+      "spots": 2,
       "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "request": true,
       "district": "Blankenburg",
@@ -3592,6 +3780,18 @@
       "url": "https://www.eversports.de/org/activity/8490990a-7a27-4cdf-b341-91ec78b70e97",
       "district": "Treptow",
       "image": "https://beat-etage.de/wp-content/uploads/2026/04/Logo-black-blocks-transp-back-250x103x72.png"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-06",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "mampe",
@@ -3678,6 +3878,18 @@
       "district": "Neukölln"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-07",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -3710,7 +3922,7 @@
       "date": "2027-02-07",
       "time": "10:00",
       "price": "€250",
-      "spots": 4,
+      "soldOut": true,
       "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "request": true,
       "district": "Blankenburg",
@@ -3755,6 +3967,17 @@
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-07",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "alessia",
       "sourceUrl": "https://alessiasinopoli.it/portrait-workshop/",
       "title": "Realistic Portrait Drawing with Pencil",
@@ -3764,8 +3987,7 @@
       "district": "Prenzlauer Berg",
       "request": true,
       "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2026/12/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled-1.jpg"
     },
     {
       "slug": "pastamadre",
@@ -3801,8 +4023,7 @@
       "district": "Prenzlauer Berg",
       "request": true,
       "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2026/12/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled-1.jpg"
     },
     {
       "slug": "celina",
@@ -3816,6 +4037,17 @@
       "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-101270481.png?1796597482",
       "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/101270481/calendar/12995646",
       "district": "Gesundbrunnen"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-09",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "helka",
@@ -3890,6 +4122,17 @@
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-10",
+      "time": "18:30",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "druckrausch",
       "sourceUrl": "https://www.druckrausch.com/termine",
       "title": "Basis-Siebdruckworkshop",
@@ -3902,6 +4145,29 @@
       "district": "Friedenau"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-11",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-12",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "SMALL SCHNAPPS STORIES",
@@ -3911,6 +4177,18 @@
       "district": "Kreuzberg",
       "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
       "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-12",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -3952,6 +4230,17 @@
       "image": "https://lamaleathergoods.com/wp-content/uploads/2022/01/DSCF5625-e1700689114504.webp"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-13",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -3970,7 +4259,7 @@
       "title": "Nerikomi | February (Week 6)",
       "date": "2027-02-13",
       "time": "10:00",
-      "spots": 9,
+      "spots": 8,
       "duration": "5 h",
       "price": "€132",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635785/calendar/10335256",
@@ -3985,7 +4274,7 @@
       "time": "10:00",
       "duration": "2 Tage",
       "price": "€450",
-      "spots": 5,
+      "spots": 3,
       "url": "https://www.schmiedekurse-berlin.de/schmiedekurse-kurstermine/",
       "request": true,
       "district": "Blankenburg",
@@ -4018,6 +4307,18 @@
       "district": "Friedrichshagen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-13",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "KLEINE SCHNAPSGESCHICHTEN",
@@ -4027,6 +4328,18 @@
       "district": "Kreuzberg",
       "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
       "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
+    },
+    {
+      "slug": "pastamadre",
+      "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
+      "title": "Sourdough Bread Workshop",
+      "date": "2027-02-13",
+      "time": "15:00",
+      "duration": "5 h",
+      "price": "€76–100",
+      "url": "https://en.pastamadre.de/contact",
+      "district": "Wedding",
+      "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
     {
       "slug": "celina",
@@ -4051,6 +4364,30 @@
       "district": "Kreuzberg",
       "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
+    },
+    {
+      "slug": "sina",
+      "sourceUrl": "https://www.eventbrite.de/o/sinamaker-99895128061",
+      "title": "Silly Hearts Embroidery Workshop",
+      "date": "2027-02-13",
+      "time": "16:00",
+      "price": "€30",
+      "district": "Friedrichshain",
+      "image": "https://img.evbuc.com/https%3A%2F%2Fcdn.evbuc.com%2Fimages%2F1174394487%2F2441551045951%2F1%2Foriginal.20260109-092931?crop=focalpoint&fit=crop&w=640&auto=format%2Ccompress&q=75&sharp=10&fp-x=0.5&fp-y=0.5&s=65e86b8ae348423033c4c1a8a4eeebb4",
+      "url": "https://www.eventbrite.de/e/silly-hearts-embroidery-workshop-tickets-2006822108950",
+      "duration": "2 h"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-13",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -4117,6 +4454,18 @@
       "image": "https://lamaleathergoods.com/wp-content/uploads/2018/11/COLLAR_CHOCOLATE_0_2.jpg"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-14",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -4135,7 +4484,7 @@
       "title": "Nerikomi | February (Week 6)",
       "date": "2027-02-14",
       "time": "10:00",
-      "spots": 9,
+      "spots": 8,
       "duration": "5 h",
       "price": "€132",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635785/calendar/10335256",
@@ -4181,6 +4530,17 @@
       "image": "https://sarahniklowitz.de/wp-content/uploads/2026/05/sarah-niklowitz-6a08c423d00f9.png"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-14",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "faye",
       "sourceUrl": "https://www.senle.studio/scheduling",
       "title": "Valentine’s Special Event: A Winter Tasting of Wine, Incense with Wein Bunny",
@@ -4192,18 +4552,6 @@
       "url": "https://app.acuityscheduling.com/schedule/e106b6b2/appointment/101035242/calendar/13025469",
       "district": "Friedrichshain",
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
-    },
-    {
-      "slug": "jem",
-      "sourceUrl": "https://www.fischtal-foodlab.com/event-pages-sitemap.xml",
-      "title": "Sauerteigbrot leicht gemacht: Backkurs in Berlin",
-      "date": "2027-02-14",
-      "time": "14:30",
-      "duration": "3 h",
-      "price": "€65",
-      "image": "https://static.wixstatic.com/media/d918f6_562ad157d3584b4ea2af1e234cc750c9~mv2.jpg/v1/fill/w_2812,h_2116,al_c,q_90/d918f6_562ad157d3584b4ea2af1e234cc750c9~mv2.jpg",
-      "url": "https://www.fischtal-foodlab.com/event-details-registration/sauerteigbrot-leicht-gemacht-backkurs-in-berlin-10",
-      "district": "Zehlendorf"
     },
     {
       "slug": "pastamadre",
@@ -4242,6 +4590,18 @@
       "url": "https://www.tickettailor.com/events/learnlino/2558472"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-14",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Intro to Handbuilding + 2 hour glazing session (Week 7)",
@@ -4260,7 +4620,7 @@
       "title": "Wheel Throwing | Evening Course (WEEK 7)",
       "date": "2027-02-15",
       "time": "19:30",
-      "spots": 5,
+      "spots": 4,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635536/calendar/10335256",
@@ -4268,12 +4628,23 @@
       "district": "Neukölln"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-16",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Wheel Throwing | Evening Course (WEEK 7)",
       "date": "2027-02-16",
       "time": "19:30",
-      "spots": 5,
+      "spots": 4,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635536/calendar/10335256",
@@ -4316,6 +4687,17 @@
       "url": "https://www.petitejungle.de/products/terrarium-workshop-size-m-20-01-2027"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-17",
+      "time": "18:30",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "faye",
       "sourceUrl": "https://www.senle.studio/scheduling",
       "title": "February: Where Do We Hold Our Emotions? Spring rituals for releasing tension.",
@@ -4335,7 +4717,7 @@
       "date": "2027-02-17",
       "time": "19:00",
       "duration": "2.5 h",
-      "spots": 6,
+      "spots": 4,
       "price": "€95",
       "district": "Kreuzberg",
       "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/a4dc9bcb-0365-4a7f-b03d-ee0bf0242894/20-04-Lisa-Kosak-0282_compressed.jpg",
@@ -4354,17 +4736,40 @@
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-18",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Wheel Throwing | Evening Course (WEEK 7)",
       "date": "2027-02-18",
       "time": "19:30",
-      "spots": 5,
+      "spots": 4,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635536/calendar/10335256",
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
       "district": "Neukölln"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-19",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "druckrausch",
@@ -4379,6 +4784,18 @@
       "district": "Friedenau"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-19",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -4386,10 +4803,21 @@
       "time": "19:15",
       "duration": "2 h",
       "price": "€65",
-      "spots": 8,
+      "spots": 4,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-20",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -4399,7 +4827,7 @@
       "time": "10:00",
       "duration": "2 h",
       "price": "€65",
-      "spots": 8,
+      "spots": 6,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
@@ -4407,7 +4835,7 @@
     {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Teapots, Lids, Handles, &amp;amp;amp; Spouts (Week 7)",
+      "title": "Teapots, Lids, Handles, and Spouts (Week 7)",
       "date": "2027-02-20",
       "time": "10:00",
       "spots": 4,
@@ -4493,6 +4921,18 @@
       "district": "Friedrichshagen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-20",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "KLEINE SCHNAPSGESCHICHTEN",
@@ -4538,6 +4978,18 @@
       "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-20",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try Handbuilding",
@@ -4576,6 +5028,18 @@
       "image": "https://berlindaisuki.de/wp-content/uploads/2024/02/Bento_Produkt.png"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-21",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -4591,7 +5055,7 @@
     {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Teapots, Lids, Handles, &amp;amp;amp; Spouts (Week 7)",
+      "title": "Teapots, Lids, Handles, and Spouts (Week 7)",
       "date": "2027-02-21",
       "time": "10:00",
       "spots": 4,
@@ -4640,6 +5104,29 @@
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-21",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-21",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Intro to Handbuilding + 2 hour glazing session (Week 7)",
@@ -4651,6 +5138,17 @@
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635730/calendar/10335256",
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
       "district": "Neukölln"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-23",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "rebeca",
@@ -4721,17 +5219,51 @@
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-24",
+      "time": "18:30",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-25",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
       "title": "Wheel Throwing | Evening Course (WEEK 7)",
       "date": "2027-02-25",
       "time": "19:30",
-      "spots": 5,
+      "spots": 4,
       "duration": "8 h",
       "price": "€246",
       "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/100635536/calendar/10335256",
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
       "district": "Neukölln"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-26",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
     },
     {
       "slug": "mampe",
@@ -4755,6 +5287,18 @@
       "url": "https://www.druckrausch.com/booking-calendar/26-02-express-siebdruck-kurs",
       "image": "https://static.wixstatic.com/media/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg/v1/fit/w_1299,h_866,al_c,q_85/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg",
       "district": "Friedenau"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-26",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -4783,6 +5327,17 @@
       "district": "Gesundbrunnen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-27",
+      "time": "10:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -4798,7 +5353,7 @@
     {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
-      "title": "Teapots, Lids, Handles, &amp;amp;amp; Spouts (Week 7)",
+      "title": "Teapots, Lids, Handles, and Spouts (Week 7)",
       "date": "2027-02-27",
       "time": "10:00",
       "spots": 4,
@@ -4862,6 +5417,18 @@
       "district": "Friedrichshagen"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-27",
+      "time": "14:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "KLEINE SCHNAPSGESCHICHTEN",
@@ -4886,6 +5453,19 @@
       "district": "Gesundbrunnen"
     },
     {
+      "slug": "jem",
+      "sourceUrl": "https://www.fischtal-foodlab.com/event-pages-sitemap.xml",
+      "title": "Fermenting Vegetables: A Hands-On Workshop in Berlin",
+      "date": "2027-02-27",
+      "time": "15:00",
+      "duration": "3.5 h",
+      "price": "€65",
+      "soldOut": true,
+      "image": "https://static.wixstatic.com/media/d918f6_52d94077d93b4db885bb03e140df2e32~mv2.jpeg/v1/fill/w_3526,h_2644,al_c,q_90/d918f6_52d94077d93b4db885bb03e140df2e32~mv2.jpeg",
+      "url": "https://www.fischtal-foodlab.com/event-details-registration/fermenting-vegetables-a-hands-on-workshop-in-berlin-3",
+      "district": "Zehlendorf"
+    },
+    {
       "slug": "mampe",
       "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
       "title": "GROSSE SCHNAPSGESCHICHTEN",
@@ -4895,6 +5475,18 @@
       "district": "Kreuzberg",
       "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
       "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-27",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "ceramic-kingdom",
@@ -4923,6 +5515,18 @@
       "district": "Neukölln"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Design your own scented candle with crystals, Workshop in Berlin",
+      "date": "2027-02-28",
+      "time": "10:00",
+      "duration": "1.5–2 h",
+      "price": "€61",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Scented-candle-workshop.jpg?v=1790080457",
+      "url": "https://www.gallerialucia.com/products/premium-scented-candle-workshop-in-berlin"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -4934,6 +5538,19 @@
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
       "district": "Neukölln"
+    },
+    {
+      "slug": "celina",
+      "sourceUrl": "https://www.gestaltwandel.com/booking",
+      "title": "Notebook Binding",
+      "date": "2027-02-28",
+      "time": "10:00",
+      "spots": 20,
+      "duration": "3.5 h",
+      "price": "€69",
+      "image": "https://cdn-s.acuityscheduling.com/appointmentType-thumb-85334520.jpg?1763198865",
+      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334520/calendar/12995646",
+      "district": "Gesundbrunnen"
     },
     {
       "slug": "tinkery",
@@ -4984,6 +5601,17 @@
       "image": "https://static1.squarespace.com/static/69137ad9b2540232654c7fd7/t/69adc7ab3f194d3ad4ef9843/1772996523694/3.jpg?format=1500w"
     },
     {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Dip-Dye & Design - Taper Candle Workshop in Berlin",
+      "date": "2027-02-28",
+      "time": "14:00",
+      "price": "€54",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/dip-dye_candle_workshop.jpg?v=1773246443",
+      "url": "https://www.gallerialucia.com/products/dip-dye-design-taper-candle-workshop-in-berlin"
+    },
+    {
       "slug": "pastamadre",
       "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
       "title": "\"Cappelletti\" Gefüllte Pasta Workshop",
@@ -5007,6 +5635,18 @@
       "image": "https://cdn-s.acuityscheduling.com/appointmentType-85334903.jpg?1764245500",
       "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334903/calendar/12995646",
       "district": "Gesundbrunnen"
+    },
+    {
+      "slug": "galleria-lucia",
+      "sourceUrl": "https://www.gallerialucia.com/collections/workshops/products.json?limit=250",
+      "title": "Candles & Prosecco: Scented Candle Workshop in Berlin",
+      "date": "2027-02-28",
+      "time": "18:30",
+      "duration": "1.5–2 h",
+      "price": "€65",
+      "district": "Prenzlauer Berg",
+      "image": "https://cdn.shopify.com/s/files/1/0954/0671/9311/files/Candles_and_prosecco_workshop.jpg?v=1789741486",
+      "url": "https://www.gallerialucia.com/products/candles-and-prosecco-scented-candle-workshop-in-berlin"
     },
     {
       "slug": "mampe",
@@ -5126,6 +5766,19 @@
       "spots": 6,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
+      "title": "Intermediate Wheel | Plates and Bottles (WEEK 9)",
+      "date": "2027-03-06",
+      "time": "10:00",
+      "spots": 4,
+      "duration": "7.5 h",
+      "price": "€170",
+      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/101660677/calendar/10335256",
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
       "district": "Neukölln"
     },
     {
@@ -5264,6 +5917,19 @@
       "district": "Neukölln"
     },
     {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
+      "title": "Intermediate Wheel | Plates and Bottles (WEEK 9)",
+      "date": "2027-03-07",
+      "time": "10:00",
+      "spots": 4,
+      "duration": "7.5 h",
+      "price": "€170",
+      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/101660677/calendar/10335256",
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
+      "district": "Neukölln"
+    },
+    {
       "slug": "tinkery",
       "sourceUrl": "https://www.thetinkery.at/deutsch/kunstkurse-auf-deutsch/",
       "title": "Wie hat Oma das nochmal gemacht?",
@@ -5392,7 +6058,7 @@
       "date": "2027-03-09",
       "time": "19:00",
       "duration": "4 × 3 h",
-      "spots": 8,
+      "spots": 7,
       "price": "€295",
       "district": "Kreuzberg",
       "image": "https://images.squarespace-cdn.com/content/v1/5f9830493072fd086f78f444/402fabcd-7fc0-422b-9bbb-4765f204ed67/Daniel%2BFar%25C3%25B2_Helka%2BCeramics_050_0Q1A3067_compressed.jpg",
@@ -5476,8 +6142,7 @@
       "district": "Prenzlauer Berg",
       "request": true,
       "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2026/12/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled-1.jpg"
     },
     {
       "slug": "mampe",
@@ -5530,6 +6195,19 @@
       "district": "Neukölln"
     },
     {
+      "slug": "celina",
+      "sourceUrl": "https://www.gestaltwandel.com/booking",
+      "title": "Mosaic Tile Making",
+      "date": "2027-03-13",
+      "time": "09:30",
+      "spots": 6,
+      "duration": "4.5 h",
+      "price": "€89",
+      "image": "https://cdn-s.acuityscheduling.com/appointmentType-95116740.jpg?1782735863",
+      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/95116740/calendar/12995646",
+      "district": "Gesundbrunnen"
+    },
+    {
       "slug": "ceramic-kingdom",
       "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
       "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
@@ -5540,6 +6218,19 @@
       "spots": 8,
       "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
       "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
+      "title": "Intermediate Wheel | Plates and Bottles (WEEK 9)",
+      "date": "2027-03-13",
+      "time": "10:00",
+      "spots": 4,
+      "duration": "7.5 h",
+      "price": "€170",
+      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/101660677/calendar/10335256",
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
       "district": "Neukölln"
     },
     {
@@ -5680,6 +6371,19 @@
       "district": "Neukölln"
     },
     {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
+      "title": "3D Printing in Clay - Intro & Production",
+      "date": "2027-03-14",
+      "time": "10:00",
+      "spots": 6,
+      "duration": "3 h",
+      "price": "€163",
+      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/65358096/calendar/10335256",
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
+      "district": "Neukölln"
+    },
+    {
       "slug": "angelo",
       "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
       "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
@@ -5714,8 +6418,7 @@
       "district": "Prenzlauer Berg",
       "request": true,
       "url": "https://alessiasinopoli.it/portrait-workshop/",
-      "price": "€55",
-      "image": "https://alessiasinopoli.it/wp-content/uploads/2025/10/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled.jpg"
+      "image": "https://alessiasinopoli.it/wp-content/uploads/2026/12/AlessiaSinopoli-PortraitDrawingWorkshop-3-scaled-1.jpg"
     },
     {
       "slug": "pastamadre",
@@ -5728,6 +6431,32 @@
       "url": "https://www.pastamadre.de/contact",
       "district": "Wedding",
       "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
+    },
+    {
+      "slug": "celina",
+      "sourceUrl": "https://www.gestaltwandel.com/booking",
+      "title": "Bookbinding: Softcover",
+      "date": "2027-03-14",
+      "time": "15:00",
+      "spots": 8,
+      "duration": "3 h",
+      "price": "€59",
+      "image": "https://cdn-s.acuityscheduling.com/appointmentType-85334903.jpg?1764245500",
+      "url": "https://app.acuityscheduling.com/schedule/eadb79a4/appointment/85334903/calendar/12995646",
+      "district": "Gesundbrunnen"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml#acuity",
+      "title": "Plaster Mold-Making Class",
+      "date": "2027-03-16",
+      "time": "16:00",
+      "spots": 3,
+      "duration": "4.5 h",
+      "price": "€114",
+      "url": "https://app.acuityscheduling.com/schedule/03d6f9da/appointment/98463025/calendar/10335256",
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/5e32e7f9f8043d075010e386/1580394479998/_DSC8033.jpg?format=1500w",
+      "district": "Neukölln"
     },
     {
       "slug": "mampe",
@@ -5832,7 +6561,6 @@
       "duration": "1.5 h",
       "price": "€45",
       "url": "https://www.druckrausch.com/booking-calendar/19-03-express-siebdruck-kurs",
-      "image": "https://static.wixstatic.com/media/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg/v1/fit/w_1299,h_866,al_c,q_85/daf795_7f125c2be98046efae9ee5809603177a~mv2.jpg",
       "district": "Friedenau"
     },
     {
@@ -5880,7 +6608,7 @@
       "date": "2027-03-20",
       "time": "11:00",
       "duration": "2 Tage",
-      "price": "€195",
+      "price": "€230",
       "district": "Pankow",
       "url": "https://www.eversports.de/e/workshop/GZDF_GR",
       "image": "https://files.eversports.com/f2ef832b-41b7-417b-bdea-c63705128c75/1png-large.webp"
@@ -6430,6 +7158,90 @@
       "district": "Neukölln"
     },
     {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
+      "date": "2027-04-04",
+      "time": "10:00",
+      "duration": "2 h",
+      "price": "€65",
+      "spots": 8,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "angelo",
+      "sourceUrl": "https://gokonfetti.com/de-de/p/ten-farmers-and-bananas-wj84jx/",
+      "title": "Kaffeekurs: Kaffee selber rösten in Berlin",
+      "date": "2027-04-04",
+      "time": "11:00",
+      "duration": "2 h",
+      "price": "€49",
+      "spots": 8,
+      "request": true,
+      "url": "https://www.coffeeandbananas.com/",
+      "district": "Prenzlauer Berg"
+    },
+    {
+      "slug": "pastamadre",
+      "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
+      "title": "\"Cappelletti\" Gefüllte Pasta Workshop",
+      "date": "2027-04-04",
+      "time": "15:00",
+      "duration": "4.5 h",
+      "price": "€76–100",
+      "url": "https://www.pastamadre.de/contact",
+      "district": "Wedding",
+      "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
+      "date": "2027-04-07",
+      "time": "14:00",
+      "price": "€12",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
+      "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "SMALL SCHNAPPS STORIES",
+      "date": "2027-04-07",
+      "time": "15:00",
+      "price": "€12",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
+      "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
+      "date": "2027-04-07",
+      "time": "16:00",
+      "price": "€24",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
+      "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
+    },
+    {
+      "slug": "schmiede",
+      "sourceUrl": "https://www.schmiedekurse-berlin.de/sch%C3%A4rfkurse-messersch%C3%A4rfkurse/",
+      "title": "Messerschärfkurs – Abendkurs",
+      "date": "2027-04-07",
+      "time": "17:00",
+      "duration": "2 h",
+      "spots": 5,
+      "url": "https://www.schmiedekurse-berlin.de/sch%C3%A4rfkurse-messersch%C3%A4rfkurse/",
+      "request": true,
+      "district": "Blankenburg",
+      "image": "https://image.jimcdn.com/app/cms/image/transf/dimension=2000x1500:format=jpg/path/s670a799786839477/backgroundarea/i6038267879300c95/version/1507885810/image.jpg"
+    },
+    {
       "slug": "whittle",
       "sourceUrl": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES",
       "title": "Schnitzkurs Basis",
@@ -6440,6 +7252,166 @@
       "price": "€99",
       "district": "Charlottenburg",
       "url": "https://www.anybodycanwhittle.com/booking-checkout/?c_id=0627c12f-893a-4ee8-999e-1f225e507395&c_type=OCCURRING_SERVICES"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "SMALL SCHNAPPS STORIES",
+      "date": "2027-04-09",
+      "time": "14:00",
+      "price": "€12",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/SS.png?v=1796822504",
+      "url": "https://mampe.berlin/de-engl/products/small-schnapps-stories-45-60min-in-english-1"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
+      "date": "2027-04-09",
+      "time": "19:15",
+      "duration": "2 h",
+      "price": "€65",
+      "spots": 8,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "lama",
+      "sourceUrl": "https://lamaleathergoods.com/design-and-make-your-own-leather-harness/",
+      "title": "Design and make your own leather harness",
+      "date": "2027-04-10",
+      "time": "10:00",
+      "duration": "6 h",
+      "price": "€220",
+      "district": "Kreuzberg",
+      "languages": "EN · FR · ES",
+      "url": "https://lamaleathergoods.com/design-and-make-your-own-leather-harness/",
+      "image": "https://lamaleathergoods.com/wp-content/uploads/2022/01/DSCF5625-e1700689114504.webp"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
+      "date": "2027-04-10",
+      "time": "10:00",
+      "duration": "2 h",
+      "price": "€65",
+      "spots": 8,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "aria",
+      "sourceUrl": "https://gokonfetti.com/de-de/p/atelier-aria-hart-xley9w/",
+      "title": "Anfänger-Malkurs: Abstrakte Malerei in Berlin",
+      "date": "2027-04-10",
+      "time": "12:00",
+      "duration": "2.5 h",
+      "price": "€49",
+      "spots": 10,
+      "request": true,
+      "url": "https://www.ariahart.de/",
+      "district": "Friedrichshagen"
+    },
+    {
+      "slug": "aria",
+      "sourceUrl": "https://gokonfetti.com/de-de/p/atelier-aria-hart-xley9w/",
+      "title": "Intuitives Paint & Drink für Anfänger in Berlin",
+      "date": "2027-04-10",
+      "time": "12:00",
+      "duration": "2.5 h",
+      "price": "€55",
+      "spots": 10,
+      "request": true,
+      "url": "https://www.ariahart.de/",
+      "district": "Friedrichshagen"
+    },
+    {
+      "slug": "aria",
+      "sourceUrl": "https://gokonfetti.com/de-de/p/atelier-aria-hart-xley9w/",
+      "title": "Acrylpouring für Anfänger (incl. Getränke) in Berlin",
+      "date": "2027-04-10",
+      "time": "13:00",
+      "duration": "2.5 h",
+      "price": "€59",
+      "spots": 10,
+      "request": true,
+      "url": "https://www.ariahart.de/",
+      "district": "Friedrichshagen"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "KLEINE SCHNAPSGESCHICHTEN",
+      "date": "2027-04-10",
+      "time": "14:00",
+      "price": "€12",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/KG.png?v=1796822254",
+      "url": "https://mampe.berlin/de-engl/products/kleine-schnapsgeschichten-45-60min"
+    },
+    {
+      "slug": "pastamadre",
+      "sourceUrl": "https://www.pastamadre.de/calendar-kurstermine",
+      "title": "\"Orecchiette\" Pasta Workshop",
+      "date": "2027-04-10",
+      "time": "15:00",
+      "duration": "4 h",
+      "price": "€76–100",
+      "url": "https://www.pastamadre.de/contact",
+      "district": "Wedding",
+      "image": "https://static.wixstatic.com/media/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg/v1/fit/w_2500,h_1330,al_c/6195de_f5da5f81231b46a8adce2d3c5aa28091.jpg"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "GROSSE SCHNAPSGESCHICHTEN",
+      "date": "2027-04-10",
+      "time": "16:00",
+      "price": "€24",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GG.png?v=1796822387",
+      "url": "https://mampe.berlin/de-engl/products/grosse-schnapsgeschichten-1"
+    },
+    {
+      "slug": "mampe",
+      "sourceUrl": "https://mampe.berlin/de-engl/collections/events/products.json?limit=250",
+      "title": "GIN TASTING MIT EIGENER GIN HERSTELLUNG",
+      "date": "2027-04-10",
+      "time": "18:00",
+      "price": "€77",
+      "district": "Kreuzberg",
+      "image": "https://cdn.shopify.com/s/files/1/0478/0290/8823/files/GT.png?v=1796822616",
+      "url": "https://mampe.berlin/de-engl/products/gin-tasting-mit-eigener-gin-herstellung"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try Handbuilding",
+      "date": "2027-04-10",
+      "time": "19:00",
+      "duration": "2 h",
+      "price": "€59",
+      "spots": 7,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/67e926d9cd3cec2c4def782b/1580394425498/IMG_0177.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/try-handbuilding",
+      "district": "Neukölln"
+    },
+    {
+      "slug": "ceramic-kingdom",
+      "sourceUrl": "https://www.ceramickingdomberlin.com/sitemap.xml",
+      "title": "Try the wheel: Experience workshop in Wheel-throwing clay",
+      "date": "2027-04-10",
+      "time": "19:15",
+      "duration": "2 h",
+      "price": "€65",
+      "spots": 8,
+      "image": "https://static1.squarespace.com/static/596ce7eea5790aaa89e37cf0/t/65e6db58ba5e2700193ca8c4/1580394479998/_DSC8033.jpg?format=1500w",
+      "url": "https://www.ceramickingdomberlin.com/en/class-try-the-wheel",
+      "district": "Neukölln"
     },
     {
       "slug": "whittle",
