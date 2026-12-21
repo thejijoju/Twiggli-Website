@@ -40,7 +40,7 @@ import { simpleParser } from 'mailparser';
 import { serveMcp, buildPublic, buildAdmin } from './mcp.js';
 import { newVoucherCode, voucherMail, voucherPdf } from './voucher.js';
 import { holdLive, heldCents, freeCents, takeCents } from './voucherLedger.js';
-import { htmlText, replyOnly } from './replyText.js';
+import { decodeEntities, htmlText, replyOnly } from './replyText.js';
 import { optionPrice } from './bookingOption.js';
 import { TWIGGLI_LEGAL, reportData, reportMail, reportRange, berlinToday, dayStart } from './earningsReport.js';
 
@@ -1537,7 +1537,8 @@ const relaySend = async (ref, { to, subject, html, text: body, inReplyTo }) => {
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
   const r = await relayRef(ref);
   const sent = await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, replyTo: SENDER, to, ...(INBOX ? { bcc: INBOX } : {}),
-    subject: `${subject} · #${r}`, html, text: body, ...(inReplyTo ? { inReplyTo, references: inReplyTo } : {}) });
+    // Its text part is made from the HTML: codes like "&lt;" are decoded (Kim 21.12.26).
+    subject: `${subject} · #${r}`, html, text: decodeEntities(body ?? ''), ...(inReplyTo ? { inReplyTo, references: inReplyTo } : {}) });
   if (sent?.messageId) await ref.update({ relayIds: FieldValue.arrayUnion(sent.messageId) }).catch(() => {});
 };
 const quoteBox = (m) => `<p style="margin:0 0 14px;padding:10px 14px;border-left:3px solid #6A3EEC;background:#f6f2ff;white-space:pre-wrap">${esc(m)}</p>`;
@@ -1589,7 +1590,7 @@ const mailGuestFromHost = async (ref, x, entry, pay = null, confirm = null) => {
   const cancel = a === 'decline' || x.status === 'paid' ? '' : cancelLine(await cancelLink(ref.id), de);
   const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${payBox}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>${cancel ? `<br><br>${cancel}` : ''}`);
   const subject = de ? `${host}: ${a === 'accept' ? 'Zusage' : a === 'decline' ? 'Absage' : a === 'offer' || a === 'suggest' ? 'anderer Termin' : 'Nachricht'} zu ${ws}` : `${host}: ${a === 'accept' ? 'confirmed' : a === 'decline' ? 'declined' : a === 'offer' || a === 'suggest' ? 'another time' : 'message'} about ${ws}`;
-  await relaySend(ref, { to: x.email, subject, html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
+  await relaySend(ref, { to: x.email, subject, html, text: html.replace(/<br>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<[^>]+>/g, '') });
 };
 
 /** The guest's reply, to the host (from Twiggli, in the host's language). */
@@ -1619,7 +1620,7 @@ const mailHostFromGuest = async (ref, x, message) => {
     btnText = `\n\n${B[0]}: ${link.accept}\n${B[1]}: ${link.offer}\n${B[2]}: ${link.decline}`;
   }
   const html = mailText(`${lang === 'de' ? 'Hallo' : lang === 'fr' ? 'Coucou' : 'Hi'} ${esc(who.firstName || '')},<br><br>${T[1]}<br><br>${quoteBox(maskContact(message, lang))}${btns}${T[2]}.<br><br>${T[3]} 💛<br>Jirel, ${T[4]} @ <b>Twiggli</b>`);
-  await relaySend(ref, { to: who.emails, subject: `${T[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<\/td>/g, ' ').replace(/<[^>]+>/g, '') + btnText });
+  await relaySend(ref, { to: who.emails, subject: `${T[0]}: ${ws}`, html, text: html.replace(/<br>/g, '\n').replace(/<\/p>/g, '\n\n').replace(/<\/td>/g, ' ').replace(/<[^>]+>/g, '') + btnText });
 };
 
 /** Every 2 minutes: replies to "#REF" emails in the Twiggli inbox are filed

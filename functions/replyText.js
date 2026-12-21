@@ -29,7 +29,7 @@ export const replyOnly = (t) => {
   // its quote: cut at "On 18 Dec 2026, at 16:28, Twiggli <…> wrote:".
   // Codes like "&nbsp;" can sit in a plain-text part too: decoded first.
   const flat = decodeEntities(t).replace(/\r/g, '').replace(/[\u00a0\u200b\ufeff]/g, ' ').replace(/[ \t]{2,}/g, ' ')
-    .replace(/\s*\b(On|Am|Le|El|Il|Op)\s[^\n]{0,120}\d[^\n]{0,120}?\b(wrote|schrieb|a écrit|escribió|ha scritto|schreef)\s*:[\s\S]*$/, ''); // mail clients capitalise "On", "Am", "Le": case-sensitive, so "am 23.12." in a sentence stays
+    .replace(/\s*\b(On|Am|Le|El|Il|Op)\s[^\n]{0,120}\d[^\n]{0,120}?\b(wrote|schrieb|a écrit|escribió|ha scritto|schreef)(?:\s[^\n:]{0,80})?\s*:[\s\S]*$/, ''); // German puts the name after: "… schrieb Twiggli <…>:" // mail clients capitalise "On", "Am", "Le": case-sensitive, so "am 23.12." in a sentence stays
   const lines = flat.split('\n');
   const out = [];
   for (const l of lines) {
@@ -43,6 +43,10 @@ export const replyOnly = (t) => {
     // and after a sign-off keep only the next line (the first name).
     if (/^--\s*$/.test(l) || /^\s*\[(cid:|image|bild|logo|banner)/i.test(l) || /^\s*\[[^\]]{1,40}\]\s*$/.test(l)) break;
     if (/^(Sent from|Gesendet von|Envoyé de) my/i.test(l)) break;
+    // "LG, Deborah" / "Best, Kim": sign-off and name on one line, then the signature (Deborah 21.12.26).
+    const [, word, name] = l.match(/^\s*([^,]{2,20}),\s*(.+?)\s*$/) ?? [];
+    if (word && /^(lg|vg|liebe grü(ß|ss)e|viele grü(ß|ss)e|beste grü(ß|ss)e|herzliche grü(ß|ss)e|best|cheers|thanks|regards|best regards|kind regards|warm regards|bises|cordialement)$/i.test(word.trim())
+      && /^\p{Lu}[\p{L}'-]*(\s\p{Lu}[\p{L}'-]*){0,2}[.!]?$/u.test(name)) { out.push(l); break; }
     out.push(l);
     if (/^\s*(viele|liebe|herzliche|beste|freundliche|schöne|sonnige)\s+grüße|^\s*(mit\s+)?(freundlichen|besten|herzlichen|lieben)\s+grüßen|^\s*(lg|vg|best|kind|warm)\s+(regards|wishes)|^\s*(best|cheers|thanks|thank you|bises|cordialement|bien à (toi|vous)|grazie|saluti)[,!.]?\s*$/i.test(l)) {
       const i = lines.indexOf(l);

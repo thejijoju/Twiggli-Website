@@ -39,3 +39,13 @@ test('plain-text replies work as before', () => {
 test('a date in a sentence is not mistaken for a quote', () => {
   assert.equal(replyOnly('Wir kommen am 23.12. zu zweit, Paul schrieb: passt.'), 'Wir kommen am 23.12. zu zweit, Paul schrieb: passt.');
 });
+
+test('German quote with the name after "schrieb" on the same line, and "LG, Name" ends the reply', () => {
+  const t = 'Hallo Kim,\n\nihr müsst nichts weiter mitbringen. Im Preis enthalten sind eine Karte und\nein Beutel.\n\nLG, Deborah\n\nHackerstr. 6\n12161 Berlin\nwww.druckrausch.com\n\nTel: 030 1234567\n\nAm So., 20. Dez. 2026 um 20:20 Uhr schrieb Twiggli <hello@twiggli.com>:Antworte einfach auf diese E-Mail';
+  assert.equal(replyOnly(t), 'Hallo Kim,\n\nihr müsst nichts weiter mitbringen. Im Preis enthalten sind eine Karte und\nein Beutel.\n\nLG, Deborah');
+  assert.equal(replyOnly('Danke! Am So., 20. Dez. 2026 um 20:20 Uhr schrieb Twiggli <hello@twiggli.com>:Antworte einfach'), 'Danke!');
+});
+
+test('"Thanks, that works" is not a sign-off', () => {
+  assert.equal(replyOnly('Thanks, that works for Saturday.\nSee you then!\n\nBest, Kim Stokes\nKim Stokes Design\nMain St 1'), 'Thanks, that works for Saturday.\nSee you then!\n\nBest, Kim Stokes');
+});
