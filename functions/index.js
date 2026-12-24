@@ -6774,11 +6774,13 @@ const reviewMail = ({ lang, first, workshop, hostLabel, hostFirst, studio, slug,
   const link = `${SITE}${de ? '/de' : ''}/review/?${new URLSearchParams(base)}`;
   // Five stars to tap right in the email (Jirel 23.11.26): one click saves them.
   const starUrl = (n) => `${SITE}${de ? '/de' : ''}/review/?${new URLSearchParams({ ...base, s: String(n) })}`;
-  // Star emoji ⭐ (Jirel 24.12.26: "mehr wie das Stern-Emoji"), faded so they
-  // read as "tap me"; in mail apps that allow it the stars up to the one under
-  // the mouse light up. Apps without opacity (Outlook) show them full.
-  const starRow = `<style>.tw-stars:hover .tw-s{opacity:1 !important}.tw-stars td:hover ~ td .tw-s{opacity:.4 !important}</style>
-<table class="tw-stars" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 4px"><tr>${[1, 2, 3, 4, 5].map((n) => `<td style="padding:0 4px 0 0"><a class="tw-s" href="${esc(starUrl(n))}" style="display:inline-block;font-size:32px;line-height:40px;opacity:.4;text-decoration:none" title="${n}">⭐</a></td>`).join('')}</tr></table>
+  // Rounded stars shaped like the ⭐ emoji, without its white shine, in gold
+  // (Jirel 24.12.26, colour "A"): pale until the mouse is over them, then the
+  // stars up to that one turn gold, in mail apps that allow it. Two images per
+  // star (pale shown, gold hidden), swapped by the <style> rules.
+  const img = (on) => `<img class="${on ? 'tw-on' : 'tw-off'}" src="${SITE}/img/email/star-${on ? 'on' : 'off'}.png" width="34" height="34" alt="★" style="${on ? 'display:none;' : 'display:inline-block;'}width:34px;height:34px;border:0;vertical-align:middle">`;
+  const starRow = `<style>.tw-stars:hover .tw-on{display:inline-block !important}.tw-stars:hover .tw-off{display:none !important}.tw-stars td:hover ~ td .tw-on{display:none !important}.tw-stars td:hover ~ td .tw-off{display:inline-block !important}</style>
+<table class="tw-stars" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 4px"><tr>${[1, 2, 3, 4, 5].map((n) => `<td style="padding:0 6px 0 0"><a href="${esc(starUrl(n))}" style="display:inline-block;text-decoration:none;color:#e3b505;font-size:30px;line-height:36px" title="${n}">${img(false)}${img(true)}</a></td>`).join('')}</tr></table>
 <p style="margin:0 0 14px;font-size:12px;color:#8a8d96">${de ? 'Tipp einfach auf einen Stern: 1 = naja, 5 = großartig.' : 'Just tap a star: 1 = meh, 5 = wonderful.'}</p>`;
   const a = (t) => `<a href="${esc(link)}" style="color:#6A3EEC;font-weight:bold;text-decoration:none">${t}</a>`;
   const at = hostFirst && studio && studio !== hostFirst ? (de ? ` mit ${esc(hostFirst)} bei ${esc(studio)}` : ` with ${esc(hostFirst)} at ${esc(studio)}`) : hostFirst ? (de ? ` mit ${esc(hostFirst)}` : ` with ${esc(hostFirst)}`) : '';
