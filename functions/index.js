@@ -6774,7 +6774,11 @@ const reviewMail = ({ lang, first, workshop, hostLabel, hostFirst, studio, slug,
   const link = `${SITE}${de ? '/de' : ''}/review/?${new URLSearchParams(base)}`;
   // Five stars to tap right in the email (Jirel 23.11.26): one click saves them.
   const starUrl = (n) => `${SITE}${de ? '/de' : ''}/review/?${new URLSearchParams({ ...base, s: String(n) })}`;
-  const starRow = `<table cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 4px"><tr>${[1, 2, 3, 4, 5].map((n) => `<td style="padding:0 4px 0 0"><a href="${esc(starUrl(n))}" style="display:inline-block;font-size:34px;line-height:40px;color:#ffb72b;text-decoration:none" title="${n}">★</a></td>`).join('')}</tr></table>
+  // Lighter stars (about a third see-through) so they read as "tap me", and in
+  // mail apps that allow it the stars up to the one under the mouse light up
+  // (Jirel 24.12.26). A light solid colour, not opacity, so Outlook shows it too.
+  const starRow = `<style>.tw-stars:hover .tw-s{color:#ffb72b !important}.tw-stars td:hover ~ td .tw-s{color:#ffd595 !important}</style>
+<table class="tw-stars" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 4px"><tr>${[1, 2, 3, 4, 5].map((n) => `<td style="padding:0 4px 0 0"><a class="tw-s" href="${esc(starUrl(n))}" style="display:inline-block;font-size:34px;line-height:40px;color:#ffd595;text-decoration:none" title="${n}">★</a></td>`).join('')}</tr></table>
 <p style="margin:0 0 14px;font-size:12px;color:#8a8d96">${de ? 'Tipp einfach auf einen Stern: 1 = naja, 5 = großartig.' : 'Just tap a star: 1 = meh, 5 = wonderful.'}</p>`;
   const a = (t) => `<a href="${esc(link)}" style="color:#6A3EEC;font-weight:bold;text-decoration:none">${t}</a>`;
   const at = hostFirst && studio && studio !== hostFirst ? (de ? ` mit ${esc(hostFirst)} bei ${esc(studio)}` : ` with ${esc(hostFirst)} at ${esc(studio)}`) : hostFirst ? (de ? ` mit ${esc(hostFirst)}` : ` with ${esc(hostFirst)}`) : '';
@@ -6789,7 +6793,7 @@ ${starRow}
 <p>${de ? 'Danke dir und liebe Grüße 💛<br>Jirel, Gründerin @ <b>Twiggli</b>' : 'Thank you and warm regards 💛<br>Jirel, Founder @ <b>Twiggli</b>'}</p>
 <p style="font-size:12px;color:#8a8d96">${de ? 'Falls es doch nicht geklappt hat, antworte einfach kurz auf diese E-Mail, dann finden wir einen neuen Termin.' : "If it didn't work out in the end, just reply to this email and we'll find you a new date."}</p>
 </div>`;
-  const text = `${de ? 'Hallo' : 'Hi'} ${first},\n\n${html.replace(/<li>/g, '- ').replace(/<br>/g, '\n').replace(/<\/p>|<\/li>/g, '\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').split('\n').slice(2).join('\n').trim()}\n\n${link}`;
+  const text = `${de ? 'Hallo' : 'Hi'} ${first},\n\n${html.replace(/<style>[^<]*<\/style>/g, '').replace(/<li>/g, '- ').replace(/<br>/g, '\n').replace(/<\/p>|<\/li>/g, '\n').replace(/<[^>]+>/g, '').replace(/\n{3,}/g, '\n\n').split('\n').slice(2).join('\n').trim()}\n\n${link}`;
   return { subject, html, text };
 };
 // Dates with a minimum (Jirel 23.11.26): charge the waiting cards once it is
