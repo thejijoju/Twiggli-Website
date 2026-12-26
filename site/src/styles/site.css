@@ -6688,3 +6688,24 @@ body:has(.legal-soft) { background-color: #fffdfb; background-image: linear-grad
 
 /* What guests can rent in a space (Celina 01.12.26): whole studio, one room, a desk. */
 .space-opts ul { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; }
+
+/* ── Phones (Jirel 26.12.26): a lighter ground that turns white towards
+   the right, a smaller reel on a host's page, and no rules between parts:
+   space and soft white cards keep them apart instead. ── */
+@media (max-width: 720px) {
+  .page { background-image: linear-gradient(105deg, #fffcf8 0%, #fffdfb 45%, #ffffff 100%); }
+  .host-media { aspect-ratio: 3 / 2; }
+  main:has(.host-head) .rule { height: 0; background: none; margin: 8px 0; }
+  main:has(.host-head) .section { padding: 36px 0; }
+  main:has(.host-head) .activity-links { gap: 10px; }
+  main:has(.host-head) .activity-links li { border-bottom: 0; }
+  main:has(.host-head) .activity-links a {
+    padding: 14px 16px; border-radius: 16px; background: #fff;
+    box-shadow: 0 6px 18px -10px rgba(36, 39, 46, 0.25);
+  }
+  main:has(.host-head) .dates { border-top: 0; display: grid; gap: 12px; }
+  main:has(.host-head) .date-row {
+    border-bottom: 0; padding: 16px; border-radius: 18px; background: #fff;
+    box-shadow: 0 6px 18px -10px rgba(36, 39, 46, 0.25);
+  }
+}

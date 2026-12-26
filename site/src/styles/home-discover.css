@@ -354,3 +354,34 @@
   .hd-block-pics .hd-polaroid { width: 120px; }
   .hd-btn { width: 100%; box-sizing: border-box; }
 }
+
+/* ── Phone feed (Jirel 26.12.26, after Page Six): in each row one big
+   reel with its title underneath, then the next three as small rows,
+   picture on the left and the lines on the right. No rules between. ── */
+@media (max-width: 720px) {
+  .hd-row .hd-track { grid-template-columns: minmax(0, 1fr); gap: 18px; padding-top: 8px; }
+  .hd-row .hd-track > li:first-child { margin-bottom: 8px; }
+  .hd-row .hd-track > li:first-child .hd-frame { padding: 0; border-radius: 18px; background: none; }
+  .hd-row .hd-track > li:first-child .maker-media { aspect-ratio: 3 / 2; border-radius: 18px; }
+  .hd-row .hd-track > li:first-child .hd-card-when { margin-top: 12px; font-size: 21px; }
+  .hd-row .hd-track > li:first-child .maker-title {
+    white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    font-size: 20px; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em;
+  }
+  .hd-row .hd-track > li:first-child .maker-sub { font-size: 14px; }
+
+  .hd-row .hd-track > li:not(:first-child) .hd-tile {
+    display: grid; grid-template-columns: 42% minmax(0, 1fr); column-gap: 14px; align-content: center;
+  }
+  .hd-row .hd-track > li:not(:first-child) .hd-frame { grid-column: 1; grid-row: 1 / span 6; align-self: center; padding: 0; background: none; border-radius: 14px; }
+  .hd-row .hd-track > li:not(:first-child) .maker-media { aspect-ratio: 4 / 3; border-radius: 14px; }
+  .hd-row .hd-track > li:not(:first-child) .hd-tile > :not(.hd-frame) { grid-column: 2; }
+  .hd-row .hd-track > li:not(:first-child) .hd-card-when { margin-top: 0; font-size: 17px; }
+  .hd-row .hd-track > li:not(:first-child) .maker-title {
+    white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    font-size: 15px; line-height: 1.25;
+  }
+  .hd-row .hd-track > li:not(:first-child) .maker-price { margin-top: 4px; }
+  .hd-row .hd-track > li:not(:first-child) > :not(.hd-tile) { margin-left: calc(42% + 14px); }
+  .hd-row .hd-track .hd-frame { box-shadow: 0 8px 22px -10px rgba(43, 33, 24, 0.35); }
+}
