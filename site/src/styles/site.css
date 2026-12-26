@@ -6728,7 +6728,7 @@ body:has(.legal-soft) { background-color: #fffdfb; background-image: linear-grad
   }
   .tabbar-item {
     justify-content: center; gap: 2px; padding: 0;
-    border-radius: 999px;
+    border-radius: 18px;
     font-size: clamp(11px, 3.1vw, 12.5px);
     color: #3d4048;
     transition: background-color 0.2s, color 0.2s;
