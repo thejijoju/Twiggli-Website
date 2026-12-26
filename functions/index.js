@@ -1386,7 +1386,7 @@ const notifyHostRequest = async (doc, email, f) => {
   const thumbRow = pics.thumb ? `<tr><td style="padding:6px 48px 4px">${thumbTitle(pics.thumb, `${esc(what)} ${emojiFor(what)}`)}</td></tr>` : '';
   const actRow = buttons ? `<tr><td style="padding:18px 48px 0"><table cellpadding="0" cellspacing="0"><tr>
 <td bgcolor="#6a3eec" style="border-radius:10px;background:#6a3eec;background-color:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#ffffff;background-color:#6a3eec;text-decoration:none;border-radius:10px">${yesTxt}</a></td>
-<td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Anderen Termin vorschlagen', fr: 'Proposer un autre horaire' }[lang] ?? 'Suggest another time'}</a></td>
+<td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Anderer Termin / Preis', fr: 'Autre horaire / prix' }[lang] ?? 'Other time / price'}</a></td>
 <td style="width:10px"></td>
 <td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('decline')}" style="display:inline-block;padding:11px 24px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${T.no}</a></td>
 </tr></table><p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#6b7076">${direct || ch ? ({ de: 'Ein Klick genügt, ohne Anmeldung. Die Antwort geht an Twiggli, wir sagen dem Gast Bescheid.', fr: 'Un clic suffit, sans connexion. La réponse arrive chez Twiggli, on prévient la personne.' }[lang] ?? 'One click is enough, no login needed. Your answer goes to Twiggli, and we let the guest know.') : T.act}</p></td></tr>` : '';
@@ -1650,7 +1650,7 @@ const mailHostFromGuest = async (ref, x, message) => {
     const id = ref.id;
     const hold = x.hold?.card && x.hold.chargeCents;
     const link = { accept: hold ? await decideLink(id, 'accept') : await answerLink(id, 'accept'), offer: await answerLink(id, 'offer'), decline: hold ? await decideLink(id, 'decline') : await answerLink(id, 'decline') };
-    const B = { de: ['Annehmen', 'Anderen Termin vorschlagen', 'Ablehnen', 'Ein Klick genügt, ohne Anmeldung.'], fr: ['Accepter', 'Proposer un autre horaire', 'Refuser', 'Un clic suffit, sans connexion.'], en: ['Accept', 'Suggest another time', 'Decline', 'One click is enough, no login needed.'] }[lang] ?? ['Accept', 'Suggest another time', 'Decline', 'One click is enough, no login needed.'];
+    const B = { de: ['Annehmen', 'Anderer Termin / Preis', 'Ablehnen', 'Ein Klick genügt, ohne Anmeldung.'], fr: ['Accepter', 'Autre horaire / prix', 'Refuser', 'Un clic suffit, sans connexion.'], en: ['Accept', 'Other time / price', 'Decline', 'One click is enough, no login needed.'] }[lang] ?? ['Accept', 'Other time / price', 'Decline', 'One click is enough, no login needed.'];
     // Nothing held yet: the host invites the guest to book (Jirel 14.12.26).
     if (!x.hold) B[0] = { de: 'Zum Buchen einladen', fr: 'Inviter à réserver' }[lang] ?? 'Invite to book';
     const out = (href, label) => `<td style="border-radius:10px;border:1px solid #6a3eec"><a href="${href}" style="display:inline-block;padding:9px 16px;font-size:14px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${label}</a></td>`;
@@ -2264,7 +2264,7 @@ export const hostAnswer = onRequest({ region: 'europe-west3', secrets: [GMAIL_AP
 ${date || time0 ? `<section class="rq-card rq-two"><div><p class="rq-k">${L('Datum', 'Date', 'Date')}</p><p class="rq-v">${date ? esc(dayTxt(date)) : '–'}</p></div><div><p class="rq-k">${L('Uhrzeit', 'Time', 'Heure')}</p><p class="rq-v">${time0 || '–'}</p></div></section>` : ''}
 ${msg ? `<section class="rq-card"><p class="rq-msg">„${msg}“</p></section>` : ''}${earn}`;
     const yes = x.hold ? L('Annehmen', 'Accept', 'Accepter') : L('Zum Buchen einladen', 'Invite to book', 'Inviter à réserver');
-    const bar = `<a class="rq-no" href="${await stepLink('decline')}">${L('Ablehnen', 'Decline', 'Refuser')}</a><a class="rq-alt" href="${await stepLink('offer')}">${L('Anderer Termin', 'Other time', 'Autre horaire')}</a><a class="rq-yes" href="${await stepLink('accept')}">${yes}</a>`;
+    const bar = `<a class="rq-no" href="${await stepLink('decline')}">${L('Ablehnen', 'Decline', 'Refuser')}</a><a class="rq-alt" href="${await stepLink('offer')}">${L('Anderer Termin / Preis', 'Other time / price', 'Autre horaire / prix')}</a><a class="rq-yes" href="${await stepLink('accept')}">${yes}</a>`;
     return page(body, bar);
   }
   // No date asked for (a date request): accepting means naming one.
@@ -2283,7 +2283,7 @@ ${msg ? `<section class="rq-card"><p class="rq-msg">„${msg}“</p></section>` 
   if (act === 'offer') {
     if (req.method !== 'POST') {
       const fixed = !!(x.hold?.card && x.hold.chargeCents);
-      return page(`<h2 style="margin:0 0 6px;font-size:20px">${L(`Schlag ${guest} einen anderen Termin vor`, `Suggest another time to ${guest}`, `Proposer un autre horaire à ${guest}`)}</h2>
+      return page(`<h2 style="margin:0 0 6px;font-size:20px">${L(`Schlag ${guest} einen anderen Termin oder Preis vor`, `Suggest another time or price to ${guest}`, `Proposer un autre horaire ou prix à ${guest}`)}</h2>
 <p style="font-size:14px;color:#454a50">${L('Angefragt', 'Requested', 'Demandé')}: ${what}</p>
 <form method="post">${hidden}
 <div class="row"><div><label>${L('Datum', 'Date', 'Date')}</label><input type="date" name="date" required min="${today}" value="${iso && iso >= today ? iso : ''}"></div><div><label>${L('Uhrzeit', 'Time', 'Heure')}</label><input type="time" name="time" required value="${time0}"></div></div>
@@ -2316,7 +2316,7 @@ ${voucher ? `<p class="box">${L('Schon über <b>Twiggli</b> bezahlt (Gutschein).
     : `<label>${L('Gesamtpreis für den Gast (€, brutto)', 'Total for the guest (€, gross)', 'Total pour la personne (€, TTC)')}</label><input type="number" name="total" min="5" step="0.01" required value="${total0 || ''}">
 <p class="box">${L(`${guest} bekommt sofort einen Zahlungslink und hat ${prepayWindow(x, 'de')} Zeit zu bezahlen${isGroupReq(x) ? ' (höchstens bis zum Workshoptag), per Karte oder auf Rechnung' : ''}. Sobald bezahlt ist, steht die Buchung und du bekommst eine E-Mail.`, `${guest} gets a payment link straight away and has ${prepayWindow(x, 'en')} to pay${isGroupReq(x) ? ' (at most until the workshop day), by card or by invoice' : ''}. Once paid, the booking is confirmed and you get an email.`, `${guest} reçoit tout de suite un lien de paiement et a ${prepayWindow(x, 'fr')} pour payer${isGroupReq(x) ? ' (au plus tard jusqu’au jour de l’atelier), par carte ou sur facture' : ''}. Une fois payé, la réservation est confirmée et tu reçois un e-mail.`)}</p>`}
 <button>${voucher ? L('Ja, annehmen', 'Yes, accept', 'Oui, accepter') : L('Zum Buchen einladen', 'Invite to book', 'Inviter à réserver')}</button></form>
-<p style="font-size:14px"><a href="${await stepLink('offer')}" style="color:#6a3eec">${L('Passt nicht ganz? Anderen Termin vorschlagen', 'Not quite? Suggest another time', 'Pas tout à fait ? Proposer un autre horaire')}</a></p>`);
+<p style="font-size:14px"><a href="${await stepLink('offer')}" style="color:#6a3eec">${L('Passt nicht ganz? Anderen Termin oder Preis vorschlagen', 'Not quite? Suggest another time or price', 'Pas tout à fait ? Proposer un autre horaire ou prix')}</a></p>`);
     }
     const body = x.hold ? {} : { prepay: true, total: Number(q.total) || 0 };
     if (!x.hold && !(body.total >= 5)) return fail({ error: 'price' });
