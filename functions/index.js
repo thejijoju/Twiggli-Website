@@ -383,7 +383,7 @@ const EMOJI = [
 ];
 const emojiFor = (title) => EMOJI.find(([re]) => re.test(String(title ?? '')))?.[1] ?? '✨';
 
-const confirmGuest = async (to, f, ref = '', cancelUrl = '') => {
+const confirmGuest = async (to, f, ref = '', cancelUrl = '', pics = {}) => {
   const de = String(f.Language ?? '').startsWith('de');
   const name = String(f.Name ?? '').trim().split(/\s+/)[0];
   const what = /any space|beliebiges Studio|tout atelier/i.test(String(f.Studio ?? '')) ? (de ? 'Raum in Berlin' : 'Studio space in Berlin') : (f.Workshop || f.Studio || f.Type);
@@ -473,26 +473,26 @@ const confirmGuest = async (to, f, ref = '', cancelUrl = '') => {
       next: 'We’ll get back to you within 1–2 days with the hosts who fit. There is nothing else you need to do.',
     } : {}),
   };
-  const cell = 'padding:9px 0;border-bottom:1px solid #efe9e2;font-size:14px';
-  const table = rows.map(([k, v]) => `<tr><td style="${cell};color:#6b7076">${esc(k)}</td><td align="right" style="${cell};font-weight:bold">${esc(v)}</td></tr>`).join('');
+  const cell = 'padding:6px 0;font-size:14px'; // no lines, label and value close together, more room at the sides (Jirel 26.12.26)
+  const table = rows.map(([k, v]) => `<tr><td width="130" style="${cell};width:130px;color:#6b7076;vertical-align:middle">${esc(k)}</td><td style="${cell};font-weight:bold">${host && v === host ? faceName(pics.face, esc(v)) : esc(v)}</td></tr>`).join('');
   const html = `<div style="padding:24px 0;font-family:Tahoma,Arial,sans-serif;color:#24272e">
 <table width="600" align="center" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;border-radius:14px;overflow:hidden">
-<tr><td style="padding:22px 30px 4px"><table cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle"><img src="${SITE}/img/logo.png" width="34" height="34" alt="" style="display:block"></td><td style="padding-left:10px;vertical-align:middle;font-weight:bold;font-size:20px">Twiggli</td></tr></table></td></tr>
-<tr><td style="padding:18px 30px 0">
+<tr><td style="padding:22px 48px 4px"><table cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle"><img src="${SITE}/img/logo.png" width="34" height="34" alt="" style="display:block"></td><td style="padding-left:10px;vertical-align:middle;font-weight:bold;font-size:20px">Twiggli</td></tr></table></td></tr>
+<tr><td style="padding:18px 48px 0">
 <p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6a3eec;font-weight:bold">${t.kicker}</p>
 <h1 style="margin:0 0 10px;font-size:24px;line-height:1.25">${t.head}</h1>
 <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#454a50">${t.intro}</p>
 </td></tr>
-<tr><td style="padding:14px 30px 0"><table width="100%" cellpadding="0" cellspacing="0" style="border-radius:12px"><tr><td style="padding:16px 18px">
-<p style="margin:0 0 4px;font-size:17px;font-weight:bold">${esc(what)}</p>
-<table width="100%" cellpadding="0" cellspacing="0">${table}</table>
+<tr><td style="padding:14px 48px 0"><table width="100%" cellpadding="0" cellspacing="0" style="border-radius:12px"><tr><td style="padding:4px 0">
+${thumbTitle(pics.thumb, esc(what))}
+<table cellpadding="0" cellspacing="0">${table}</table>
 </td></tr></table></td></tr>
-<tr><td style="padding:18px 30px 0">
+<tr><td style="padding:18px 48px 0">
 <p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${t.nextHead}</p>
 <p style="margin:0;font-size:14px;line-height:1.6;color:#454a50">${cardHeld ? '' : t.next}${runsNote ? `<br><br>${runsNote}` : ''}${voucherNote ? `${cardHeld ? '' : '<br><br>'}${voucherNote}` : ''}</p>
 <p style="margin:18px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${t.q}<br><br>${t.bye} 💛<br>${t.sig}</p>${cancelLine(cancelUrl, de)}
 </td></tr>
-<tr><td style="padding:14px 30px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
+<tr><td style="padding:14px 48px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
 </table></div>`;
   const text = `${t.head.replace(/<[^>]+>/g, '')}\n\n${t.intro.replace(/<[^>]+>/g, '')}\n\n${what}\n${rows.map(([k, v]) => `${k}: ${v}`).join('\n')}\n\n${cardHeld ? '' : t.next}${runsNote ? `\n\n${runsNote}` : ''}${voucherNote ? `\n\n${voucherNote.replace(/<[^>]+>/g, '')}` : ''}\n\n${t.q}\n\n${t.bye}\n${t.sig.replace(/<[^>]+>/g, '')}`;
   const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
@@ -812,6 +812,40 @@ const workshopPhotoUrls = async (slug, workshop) => {
     return (Array.isArray(edit?.media) ? edit.media : []).filter((m) => m?.type === 'photo' && typeof m.url === 'string').map((m) => m.url);
   } catch (err) { console.error('workshop photos', slug, err?.message); return []; }
 };
+
+/** Small pictures for the request emails (Jirel 26.12.26, like Airbnb, but
+ *  small): the workshop's own first photo (else the host's page photo) and
+ *  the host's round profile photo (their account picture, else their page
+ *  photo). Only pictures the host put on Twiggli themselves; a URL only if
+ *  it really answers with an image, so a mail never shows a broken one. */
+const imgOk = async (u) => {
+  try {
+    const r = await fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
+    return r.ok && /^image\//.test(r.headers.get('content-type') ?? '') ? u : '';
+  } catch { return ''; }
+};
+const mailPics = async (slug, workshop = '') => {
+  if (!SLUG.test(String(slug ?? ''))) return { thumb: '', face: '' };
+  const firstOk = async (list) => { for (const u of list) { if (u && await imgOk(u)) return u; } return ''; };
+  let own = [];
+  try { own = (await workshopPhotoUrls(slug, workshop)).slice(0, 2); } catch { own = []; }
+  let accountPic = '';
+  try {
+    const m = await getFirestore().collection('hostMembers').where('slugs', 'array-contains', slug).limit(3).get();
+    for (const d of m.docs) { try { accountPic = (await getAuth().getUserByEmail(d.id)).photoURL ?? ''; } catch { /* no account */ } if (accountPic) break; }
+  } catch { /* none */ }
+  const page = `${SITE}/img/hosts/${slug}.jpg`;
+  const [thumb, face] = await Promise.all([firstOk([...own, `${SITE}/img/hosts/${slug}-1.jpg`, page]), firstOk([accountPic, page])]);
+  return { thumb, face };
+};
+/** The small square workshop photo left of the title, or the title alone. */
+const thumbTitle = (thumb, titleHtml) => thumb
+  ? `<table cellpadding="0" cellspacing="0" style="margin:0 0 6px"><tr><td style="vertical-align:middle;width:64px"><img src="${esc(thumb)}" width="64" height="64" alt="" style="display:block;width:64px;height:64px;border-radius:10px;object-fit:cover"></td><td style="padding-left:14px;vertical-align:middle;font-size:17px;font-weight:bold">${titleHtml}</td></tr></table>`
+  : `<p style="margin:0 0 4px;font-size:17px;font-weight:bold">${titleHtml}</p>`;
+/** A round 24px photo in front of a name. */
+const faceName = (face, nameHtml) => face ? `<img src="${esc(face)}" width="24" height="24" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px">${nameHtml}` : nameHtml;
+/** A guest has no photo: a round circle with their first letter, as Airbnb. */
+const initialDot = (name) => { const c = String(name ?? '').trim().charAt(0).toUpperCase(); return c ? `<td style="width:40px;vertical-align:middle"><table cellpadding="0" cellspacing="0"><tr><td align="center" valign="middle" width="40" height="40" style="width:40px;height:40px;border-radius:50%;background:#6a3eec;background-color:#6a3eec;color:#ffffff;font-size:18px;font-weight:bold;line-height:40px;text-align:center">${esc(c)}</td></tr></table></td><td style="width:12px"></td>` : ''; };
 
 /** Up to three photos for a host voucher (Jirel 19.11.26: "pictures that
  *  fit the voucher"): the bought workshop's own first, else the host's page
@@ -1338,8 +1372,8 @@ const notifyHostRequest = async (doc, email, f) => {
   const feeAmt = Math.round(gross * pct) / 100;
   const sumLabel = !quote && one && people ? `${people} × ${eur(one)}` : T.sum;
   const earnRows = gross ? [[sumLabel, eur(gross)], [`${T.fee}${pct ? '' : ` · ${T.free}`}`, feeAmt ? `-${eur(feeAmt)}` : eur(0)], [T.you, eur(gross - feeAmt)]] : [];
-  const cell = 'padding:9px 0;border-bottom:1px solid #f7f4f1;font-size:14px';
-  const table = T.rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="${cell};color:#6b7076">${esc(k)}</td><td align="right" style="${cell};font-weight:bold">${esc(v)}</td></tr>`).join('');
+  const cell = 'padding:6px 0;font-size:14px'; // no lines, label and value close together (Jirel 26.12.26)
+  const table = T.rows.filter(([, v]) => v).map(([k, v]) => `<tr><td width="150" style="${cell};width:150px;color:#6b7076;vertical-align:top">${esc(k)}</td><td style="${cell};font-weight:bold">${esc(v)}</td></tr>`).join('');
   const rawMsg = String((studio ? f['Special notes'] : f.Message) ?? '').trim();
   const message = studio ? rawMsg : maskContact(rawMsg, lang); // a room request is direct anyway
   // No email or phone for the host (Jirel 27.11.26): everything goes through
@@ -1348,7 +1382,9 @@ const notifyHostRequest = async (doc, email, f) => {
   // Nothing paid yet (no voucher, no card held): "Zum Buchen einladen" (Jirel 14.12.26), the guest then gets the payment link.
   const yesTxt = direct && !data.hold ? ({ de: 'Zum Buchen einladen', fr: 'Inviter à réserver' }[lang] ?? 'Invite to book') : T.yes;
   const answerUrl = (act) => holdLinks?.[act] ?? directLinks?.[act] ?? `${SITE}${lang === 'en' ? '' : `/${lang}`}/host/account/messages/?req=${encodeURIComponent(doc.id)}&act=${act}`;
-  const actRow = buttons ? `<tr><td style="padding:18px 30px 0"><table cellpadding="0" cellspacing="0"><tr>
+  const pics = await mailPics(slug, studio ? '' : what).catch(() => ({}));
+  const thumbRow = pics.thumb ? `<tr><td style="padding:6px 48px 4px">${thumbTitle(pics.thumb, `${esc(what)} ${emojiFor(what)}`)}</td></tr>` : '';
+  const actRow = buttons ? `<tr><td style="padding:18px 48px 0"><table cellpadding="0" cellspacing="0"><tr>
 <td bgcolor="#6a3eec" style="border-radius:10px;background:#6a3eec;background-color:#6a3eec"><a href="${answerUrl('accept')}" style="display:inline-block;padding:12px 26px;font-size:15px;font-weight:bold;color:#ffffff;background-color:#6a3eec;text-decoration:none;border-radius:10px">${yesTxt}</a></td>
 <td style="width:10px"></td><td style="border-radius:10px;border:1px solid #6a3eec"><a href="${answerUrl('offer')}" style="display:inline-block;padding:11px 20px;font-size:15px;font-weight:bold;color:#6a3eec;text-decoration:none;border-radius:10px">${{ de: 'Anderen Termin vorschlagen', fr: 'Proposer un autre horaire' }[lang] ?? 'Suggest another time'}</a></td>
 <td style="width:10px"></td>
@@ -1356,22 +1392,23 @@ const notifyHostRequest = async (doc, email, f) => {
 </tr></table><p style="margin:10px 0 0;font-size:13px;line-height:1.5;color:#6b7076">${direct || ch ? ({ de: 'Ein Klick genügt, ohne Anmeldung. Die Antwort geht an Twiggli, wir sagen dem Gast Bescheid.', fr: 'Un clic suffit, sans connexion. La réponse arrive chez Twiggli, on prévient la personne.' }[lang] ?? 'One click is enough, no login needed. Your answer goes to Twiggli, and we let the guest know.') : T.act}</p></td></tr>` : '';
   const html = `<div style="padding:24px 0;font-family:Tahoma,Arial,sans-serif;color:#24272e">
 <table width="600" align="center" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;border-radius:14px;overflow:hidden">
-<tr><td style="padding:22px 30px 4px"><table cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle"><img src="${SITE}/img/logo.png" width="34" height="34" alt="" style="display:block"></td><td style="padding-left:10px;vertical-align:middle;font-weight:bold;font-size:20px">Twiggli</td></tr></table></td></tr>
-<tr><td style="padding:18px 30px 0">
+<tr><td style="padding:22px 48px 4px"><table cellpadding="0" cellspacing="0"><tr><td style="vertical-align:middle"><img src="${SITE}/img/logo.png" width="34" height="34" alt="" style="display:block"></td><td style="padding-left:10px;vertical-align:middle;font-weight:bold;font-size:20px">Twiggli</td></tr></table></td></tr>
+<tr><td style="padding:18px 48px 0">
 <p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6a3eec;font-weight:bold">${T.kicker} ${emojiFor(what)}</p>
-<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25">${T.head}</h1>
+${gName ? `<table cellpadding="0" cellspacing="0" style="margin:0 0 12px"><tr>${initialDot(gName)}<td style="vertical-align:middle"><h1 style="margin:0;font-size:24px;line-height:1.25">${T.head}</h1></td></tr></table>` : `<h1 style="margin:0 0 12px;font-size:24px;line-height:1.25">${T.head}</h1>`}
 <p style="margin:0 0 6px;font-size:14px;line-height:1.6;color:#454a50">${T.hi}</p>
 <p style="margin:0 0 ${T.date ? 6 : 16}px;font-size:14px;line-height:1.6;color:#454a50">${T.intro}</p>
 ${T.date ? `<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#454a50">${T.date}</p>` : ''}
 ${vNote ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:10px;background:#f3eefe;font-size:14px;line-height:1.6;color:#24272e">${vNote}</p>` : ''}
 </td></tr>
-<tr><td style="padding:6px 30px 0"><table width="100%" cellpadding="0" cellspacing="0">${table}</table></td></tr>
-<tr><td style="padding:16px 30px 0"><p style="margin:0;padding:10px 14px;border-radius:10px;background:#f3eefe;font-size:14px;line-height:1.6;color:#24272e">${T.quick}</p></td></tr>
+${thumbRow}
+<tr><td style="padding:6px 48px 0"><table cellpadding="0" cellspacing="0">${table}</table></td></tr>
+<tr><td style="padding:16px 48px 0"><p style="margin:0;padding:10px 14px;border-radius:10px;background:#f3eefe;font-size:14px;line-height:1.6;color:#24272e">${T.quick}</p></td></tr>
 ${actRow}
-${message ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.msg}</p><p style="margin:0;padding:10px 14px;border-left:3px solid #6a3eec;font-size:14px;line-height:1.6;color:#454a50;white-space:pre-wrap">${esc(message)}</p></td></tr>` : ''}
-${gross ? `<tr><td style="padding:16px 30px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.earn}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="padding:4px 0;font-size:14px;color:#2b2f33">${esc(earnRows[0][0])}</td><td align="right" style="padding:4px 0;font-size:14px;color:#2b2f33">${earnRows[0][1]}</td></tr><tr><td style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${esc(earnRows[1][0])}</td><td align="right" style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${earnRows[1][1]}</td></tr><tr><td style="padding:8px 0 0;border-top:1px solid #f7f4f1;font-size:15px;color:#24272e;font-weight:bold">${esc(earnRows[2][0])}</td><td align="right" style="padding:8px 0 0;border-top:1px solid #f7f4f1;font-size:15px;color:#24272e;font-weight:bold">${earnRows[2][1]}</td></tr></table></td></tr>` : ''}
-<tr><td style="padding:16px 30px 0"><p style="margin:20px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${T.bye} 💛<br>${T.sig}</p></td></tr>
-<tr><td style="padding:14px 30px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
+${message ? `<tr><td style="padding:16px 48px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.msg}</p><p style="margin:0;padding:10px 14px;border-left:3px solid #6a3eec;font-size:14px;line-height:1.6;color:#454a50;white-space:pre-wrap">${esc(message)}</p></td></tr>` : ''}
+${gross ? `<tr><td style="padding:16px 48px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.earn}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="padding:4px 0;font-size:14px;color:#2b2f33">${esc(earnRows[0][0])}</td><td align="right" style="padding:4px 0;font-size:14px;color:#2b2f33">${earnRows[0][1]}</td></tr><tr><td style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${esc(earnRows[1][0])}</td><td align="right" style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${earnRows[1][1]}</td></tr><tr><td style="padding:8px 0 0;border-top:1px solid #f7f4f1;font-size:15px;color:#24272e;font-weight:bold">${esc(earnRows[2][0])}</td><td align="right" style="padding:8px 0 0;border-top:1px solid #f7f4f1;font-size:15px;color:#24272e;font-weight:bold">${earnRows[2][1]}</td></tr></table></td></tr>` : ''}
+<tr><td style="padding:16px 48px 0"><p style="margin:20px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${T.bye} 💛<br>${T.sig}</p></td></tr>
+<tr><td style="padding:14px 48px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
 </table></div>`;
   const strip = (h) => String(h).replace(/<[^>]+>/g, '');
   const text = [T.hi, strip(T.intro), strip(T.date), vNote ? strip(vNote) : '', strip(T.quick), '', ...T.rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`), buttons ? `\n${T.yes}: ${answerUrl('accept')}\n${T.no}: ${answerUrl('decline')}` : '', message ? `\n${T.msg}: ${message}` : '', gross ? `\n${T.earn}:\n${earnRows.map(([k, v]) => `${k}: ${v}`).join('\n')}` : '', `\n${T.bye}\n${strip(T.sig)}`].filter((x) => x !== '').join('\n');
@@ -1392,8 +1429,9 @@ const deliverRequest = async (doc, subject, email, fields) => {
   // don't send it twice. Only for requests, not for notes like vouchers.
   if (isEmail(email) && /request/i.test(String(fields.Type ?? '')) && !/voucher/i.test(String(fields.Type ?? ''))) {
     let ref = '';
-    try { if ((await doc.get()).data()?.hostSlug) ref = await relayRef(doc); } catch { /* no ref: replies go to Jirel */ }
-    try { await confirmGuest(email, fields, ref, await cancelLink(doc.id).catch(() => '')); } catch (err) { console.error('guest confirmation failed', doc.id, err?.message); }
+    let pics = {};
+    try { const hs = (await doc.get()).data()?.hostSlug; if (hs) { ref = await relayRef(doc); pics = await mailPics(hs, fields.Workshop || ''); } } catch { /* no ref: replies go to Jirel */ }
+    try { await confirmGuest(email, fields, ref, await cancelLink(doc.id).catch(() => ''), pics); } catch (err) { console.error('guest confirmation failed', doc.id, err?.message); }
   }
   // The host hears about it straight away (Jirel, 09.11.26); the note to
   // Jirel below says whether it went out.
