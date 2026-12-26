@@ -6720,10 +6720,10 @@ body:has(.legal-soft) { background-color: #fffdfb; background-image: linear-grad
     height: 70px; padding: 6px;
     align-items: stretch;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.42);
-    -webkit-backdrop-filter: blur(22px) saturate(1.8);
-    backdrop-filter: blur(22px) saturate(1.8);
-    border: 1px solid rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.2);
+    -webkit-backdrop-filter: blur(18px) saturate(1.8);
+    backdrop-filter: blur(18px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, 0.55);
     box-shadow: 0 10px 30px rgba(36, 39, 46, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.6);
   }
   .tabbar-item {
