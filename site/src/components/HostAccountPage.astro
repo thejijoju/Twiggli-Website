@@ -7253,6 +7253,7 @@ const fields = [
           yes.addEventListener('click', () => askAccept(r, note, all, true));
           no.addEventListener('click', () => askDecline(r, note, all));
           offerB.addEventListener('click', () => openOffer(r, note, all));
+          yes.classList.add('rq-yes'); offerB.classList.add('rq-alt'); no.classList.add('rq-no'); acts.classList.add('rq-bar');
           acts.append(yes, offerB, no);
         } else if (r.status === 'pending') {
           const yes = mk(inviteTxt(), 'cal-btn'); const no = mk(t.ib.decline); const offerB = mk(t.ib.offer);
@@ -7262,6 +7263,7 @@ const fields = [
           yes.addEventListener('click', () => askPrepay(r, note, all));
           no.addEventListener('click', () => askDecline(r, note, all));
           offerB.addEventListener('click', () => openOffer(r, note, all));
+          yes.classList.add('rq-yes'); offerB.classList.add('rq-alt'); no.classList.add('rq-no'); acts.classList.add('rq-bar');
           acts.append(yes, offerB, no);
         } else if (r.status === 'offered' || r.status === 'suggested') {
           const offerB = mk(t.cal.mNewOffer); const no = mk(t.ib.decline);
@@ -7605,14 +7607,27 @@ const fields = [
         const det = el('aside', 'mx-det');
         // Paid (or card taken on accept): "Booking confirmed" and the guest's email right under it (Jirel 15.12.26).
         const done = (!!c.bk && !c.bk.reserved) || (!!c.req && (c.req.status === 'paid' || (c.req.status === 'accepted' && holdOf(c.req)?.settled === 'taken')));
-        det.append(el('h3', 'mx-det-h', done ? TL('✓ Buchung bestätigt', '✓ Booking confirmed', '✓ Réservation confirmée') : c.bk ? TL('Reservierung', 'Reservation', 'Réservation') : TL('Anfrage', 'Request', 'Demande')));
+        const asking = !!c.req && !c.past && ['pending', 'offered', 'suggested'].includes(c.req.status);
+        if (asking) {
+          // An open request looks like the page the email buttons open (functions hostAnswer,
+          // Jirel 26.12.26): the guest's initial, one line, the workshop with its photo.
+          const n = Number(c.people) || peopleOf(c.req!);
+          const head = el('div', 'rq-head');
+          head.append(el('span', 'rq-av', (c.name || '?').charAt(0).toUpperCase()),
+            el('h3', 'rq-title', c.date ? TL(`${c.name} möchte ${n === 1 ? '1 Platz' : `${n} Plätze`} buchen`, `${c.name} would like to book ${n === 1 ? '1 spot' : `${n} spots`}`, `${c.name} aimerait réserver ${n === 1 ? '1 place' : `${n} places`}`) : TL(`${c.name} sucht einen Termin`, `${c.name} is looking for a date`, `${c.name} cherche une date`)));
+          const ws = el('div', 'rq-ws');
+          const pic = document.createElement('img'); pic.alt = ''; pic.loading = 'lazy'; pic.src = `/img/hosts/${slug}-1.jpg`;
+          pic.addEventListener('error', () => { if (!pic.dataset.alt) { pic.dataset.alt = '1'; pic.src = `/img/hosts/${slug}.jpg`; } else pic.remove(); });
+          ws.append(pic, el('b', '', c.title));
+          det.append(head, ws);
+        } else det.append(el('h3', 'mx-det-h', done ? TL('✓ Buchung bestätigt', '✓ Booking confirmed', '✓ Réservation confirmée') : c.bk ? TL('Reservierung', 'Reservation', 'Réservation') : TL('Anfrage', 'Request', 'Demande')));
         {
           const em = c.bk?.email || (c.req as (Req & { guest?: { email?: string } }) | undefined)?.guest?.email;
           if (done && em) { const m = el('a', 'mx-det-mail', `✉️ ${em}`) as HTMLAnchorElement; m.href = `mailto:${em}`; det.append(m); }
         }
         const dl = el('dl', 'mx-dl');
         const dd = (k: string, v: string) => { if (!v) return; dl.append(el('dt', '', k), el('dd', '', v)); };
-        dd(TL('Workshop', 'Workshop', 'Atelier'), c.title);
+        if (!asking) dd(TL('Workshop', 'Workshop', 'Atelier'), c.title);
         if (c.bk?.option) dd(TL('Option', 'Option', 'Option'), c.bk.option);
         dd(TL('Datum', 'Date', 'Date'), c.date ? new Date(`${c.date}T12:00:00`).toLocaleDateString(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '');
         dd(TL('Uhrzeit', 'Time', 'Heure'), c.time);
@@ -9607,6 +9622,31 @@ const fields = [
   .mx-ev { align-self: center; max-width: 85%; margin: 2px 0; padding: 6px 12px; border: 1px solid #ece6f8; border-radius: 12px; background: #f6f2ff; color: #5a3bc4; font-size: .78rem; font-weight: 600; text-align: center; }
   .mx-ev.is-off { background: #f4f4f6; border-color: #ececee; color: #777; }
   .msg .mx-comp { margin: 0; padding: 12px 16px; border-top: 1px solid #eee8f7; background: #fff; }
+  /* An open request = the page the email buttons open (functions hostAnswer, Jirel 26.12.26):
+     the guest's initial, the workshop with its photo, and the answers in a bar that stays
+     at the bottom, "Annehmen" standing out. Hover: lift, glow, fade. */
+  .mx-det .rq-head { text-align: center; padding: 4px 0 2px; }
+  .mx-det .rq-av { width: 72px; height: 72px; margin: 0 auto 10px; border-radius: 50%; background: #efe9ff; color: #6a3eec; font-size: 2rem; display: flex; align-items: center; justify-content: center; animation: rq-pop .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .mx-det .rq-title { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+  .mx-det .rq-ws { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px; box-shadow: 0 2px 12px rgba(36, 39, 46, 0.08); transition: box-shadow .2s, transform .2s; animation: rq-up .45s ease both; }
+  .mx-det .rq-ws:hover { box-shadow: 0 6px 20px rgba(36, 39, 46, 0.12); transform: translateY(-1px); }
+  .mx-det .rq-ws img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; flex: none; }
+  .mx-det .msg-acts.rq-bar { position: sticky; bottom: -18px; z-index: 2; margin: 4px -18px -18px; padding: 16px 18px 18px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px;
+    background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid rgba(36, 39, 46, 0.06); }
+  .mx-det .rq-bar button { cursor: pointer; font-family: inherit; transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease, opacity .18s ease, border-color .18s ease, color .18s ease; }
+  .mx-det .rq-bar .rq-yes { order: -1; width: 100%; padding: 15px 20px; font-size: 1.02rem; font-weight: 700; color: #fff; border: 0; border-radius: 999px;
+    background: #6a3eec linear-gradient(90deg, #6a3eec, #8a5cf5, #6a3eec); background-size: 200% 100%; box-shadow: 0 8px 24px rgba(106, 62, 236, 0.42); animation: rq-glow 2.6s ease-in-out 1s infinite; }
+  .mx-det .rq-bar .rq-yes:hover { background-position: 100% 0; transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 34px rgba(106, 62, 236, 0.55); }
+  .mx-det .rq-bar .rq-alt { padding: 9px 16px; font-size: 0.86rem; border: 1.5px solid #d9d3ea; background: #fff; }
+  .mx-det .rq-bar .rq-alt:hover { background: rgba(106, 62, 236, 0.08); border-color: #6a3eec; color: #6a3eec; transform: translateY(-2px); }
+  .mx-det .rq-bar .rq-no { padding: 9px 8px; font-size: 0.86rem; border: 0; background: none; color: var(--color-text-muted); text-decoration: underline; opacity: .85; }
+  .mx-det .rq-bar .rq-no:hover { opacity: .55; transform: translateY(-1px); }
+  .mx-det .rq-bar button:active { transform: scale(.96); }
+  .mx-det .rq-bar button:disabled { opacity: .5; cursor: wait; animation: none; }
+  @keyframes rq-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes rq-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  @keyframes rq-glow { 0%, 100% { box-shadow: 0 8px 24px rgba(106, 62, 236, 0.42); } 50% { box-shadow: 0 8px 32px rgba(106, 62, 236, 0.62); } }
+  @media (prefers-reduced-motion: reduce) { .mx-det .rq-av, .mx-det .rq-ws, .mx-det .rq-bar .rq-yes { animation: none; } }
   .mx-det { overflow-y: auto; display: grid; align-content: start; gap: 10px; padding: 18px; }
   .mx-det-h { margin: 0; font-size: 1rem; }
   .mx-det-mail { display: block; margin: 4px 0 2px; color: #1a62d6; font-weight: 600; text-decoration: none; word-break: break-all; }

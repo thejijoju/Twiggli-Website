@@ -2153,11 +2153,52 @@ const reqTotal = (x) => {
   const prices = String(x.fields?.Price ?? '').replace(/\./g, '').match(/\d+(?:,\d+)?/g)?.map((v) => Number(v.replace(',', '.'))) ?? [];
   return prices.length === 1 && prices[0] > 0 ? Math.round(prices[0] * reqPeople(x) * 100) / 100 : 0;
 };
+/** The page a host lands on from the Accept / Suggest / Decline buttons in the
+ *  request email (Jirel 26.12.26, like Airbnb's request page): white, the guest's
+ *  initial, the request in cards, and the three answers in a bar that stays at the
+ *  bottom while scrolling, "Annehmen" standing out. Hover: lift, glow, fade. */
+const REQ_CSS = `*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#24272e;background:#fff}
+.rq-top{display:flex;align-items:center;gap:10px;padding:16px 24px;border-bottom:1px solid #f0edf5;font-weight:bold;font-size:19px}.rq-top img{width:32px;height:32px;border-radius:8px}
+.rq{max-width:560px;margin:0 auto;padding:28px 20px 150px}
+.rq-av{width:96px;height:96px;border-radius:50%;background:#efe9ff;color:#6a3eec;font-size:44px;display:flex;align-items:center;justify-content:center;margin:6px auto 16px;animation:rqPop .45s cubic-bezier(.2,1.4,.4,1) both}
+.rq h1{text-align:center;font-size:28px;line-height:1.2;margin:0 0 6px}.rq-sub{text-align:center;color:#6b7076;font-size:17px;margin:0 0 24px}
+.rq-card{border-radius:16px;background:#fff;box-shadow:0 2px 14px rgba(36,39,46,.08);padding:18px 20px;margin:0 0 14px;animation:rqUp .5s ease both;transition:box-shadow .2s,transform .2s}
+.rq-card:hover{box-shadow:0 6px 22px rgba(36,39,46,.12);transform:translateY(-1px)}
+.rq-card:nth-of-type(2){animation-delay:.05s}.rq-card:nth-of-type(3){animation-delay:.1s}.rq-card:nth-of-type(4){animation-delay:.15s}.rq-card:nth-of-type(5){animation-delay:.2s}
+.rq-ws{display:flex;align-items:center;gap:14px}.rq-ws img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}.rq-ws b{font-size:17px}
+.rq-two{display:flex}.rq-two>div{flex:1}.rq-two>div+div{text-align:right;border-left:1px solid #f0edf5;padding-left:14px}
+.rq-k{font-weight:bold;margin:0 0 4px;font-size:15px}.rq-v{color:#6b7076;margin:0;line-height:1.5;font-size:15px}
+.rq-msg{font-size:16px;line-height:1.55;color:#454a50;margin:0;white-space:pre-wrap}
+.rq-earn{display:flex;justify-content:space-between;font-size:15px;color:#454a50;margin:4px 0}.rq-earn.rq-sum{font-weight:bold;color:#24272e;font-size:16px;margin-top:8px}
+.rq-note{background:#f3eefe;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin:0 0 14px}
+.rq-bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:10px;padding:18px 16px 22px;background:linear-gradient(rgba(255,255,255,0),#fff 38%);animation:rqUp .5s .25s ease both}
+.rq-bar a{display:inline-block;border-radius:999px;font-weight:bold;text-decoration:none;white-space:nowrap;transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,opacity .18s ease,border-color .18s ease,color .18s ease}
+.rq-no{padding:14px 12px;font-size:15px;color:#6b7076;text-decoration:underline!important;opacity:.85}.rq-no:hover{opacity:.55;transform:translateY(-1px)}
+.rq-alt{padding:14px 20px;font-size:15px;color:#24272e;background:#fff;border:1.5px solid #d9d3ea}.rq-alt:hover{background:rgba(106,62,236,.08);border-color:#6a3eec;color:#6a3eec;transform:translateY(-2px)}
+.rq-yes{padding:19px 46px;font-size:19px;color:#fff;background:#6a3eec;background-image:linear-gradient(90deg,#6a3eec,#8a5cf5,#6a3eec);background-size:200% 100%;box-shadow:0 8px 24px rgba(106,62,236,.42);animation:rqGlow 2.6s ease-in-out 1s infinite}
+.rq-yes:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 14px 34px rgba(106,62,236,.55);background-position:100% 0}
+.rq-bar a:active{transform:scale(.96)}
+.rq-step{max-width:460px;margin:0 auto;padding:28px 20px 60px;animation:rqUp .4s ease both}.rq-step h1{text-align:left;font-size:24px;margin:0 0 10px}
+.rq-step p{font-size:16px;line-height:1.55;color:#454a50;margin:0 0 14px}.rq-step label{display:block;margin:12px 0 4px;font-size:14px;color:#454a50}
+.rq-step input,.rq-step textarea{width:100%;padding:11px 12px;border:1px solid #d9d3ea;border-radius:10px;font:15px Arial,Helvetica,sans-serif;transition:border-color .15s,box-shadow .15s}
+.rq-step input:focus,.rq-step textarea:focus{outline:0;border-color:#6a3eec;box-shadow:0 0 0 3px rgba(106,62,236,.15)}
+.rq-step .row{display:flex;gap:10px}.rq-step .row>div{flex:1}.rq-step .box{margin:12px 0;padding:12px 14px;border-radius:10px;background:#f3eefe;font-size:14px}
+.rq-step button{margin-top:18px;width:100%;background:#6a3eec;color:#fff;border:0;padding:16px 20px;border-radius:999px;font:bold 17px Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(106,62,236,.35);transition:transform .18s,box-shadow .18s,opacity .18s}
+.rq-step button:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(106,62,236,.5)}.rq-step button:active{transform:scale(.97)}
+.rq-step button.out{background:#24272e;box-shadow:0 8px 22px rgba(36,39,46,.25)}
+.rq-step a{color:#6a3eec;transition:opacity .15s}.rq-step a:hover{opacity:.6}form{margin:0}
+@keyframes rqUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes rqPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes rqGlow{0%,100%{box-shadow:0 8px 24px rgba(106,62,236,.42)}50%{box-shadow:0 8px 32px rgba(106,62,236,.62)}}
+@media (max-width:560px){.rq-bar{flex-wrap:wrap;gap:6px 14px;padding:26px 16px 16px;background:linear-gradient(rgba(255,255,255,0),#fff 22%)}.rq-yes{order:-1;width:100%;text-align:center;padding:17px 20px;font-size:18px}.rq-alt{padding:11px 16px;font-size:14px}.rq-no{padding:11px 6px;font-size:14px}.rq h1{font-size:24px}.rq{padding-bottom:190px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
+const reqPageHtml = (lang, inner, bar = '') => `<!doctype html><html lang="${lang || 'de'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggli</title><style>${REQ_CSS}</style><body><div class="rq-top"><img src="${SITE}/img/logo.png" alt="">Twiggli</div>${bar ? `<main class="rq">${inner}</main><nav class="rq-bar">${bar}</nav>` : `<main class="rq-step">${inner}</main>`}</body></html>`;
+
 export const hostAnswer = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD, STRIPE_SECRET_KEY, STRIPE_CONNECT_KEY], maxInstances: 5 }, async (req, res) => {
   const q = req.method === 'POST' ? { ...req.query, ...(req.body ?? {}) } : req.query;
   const id = String(q.r ?? ''); const act = String(q.a ?? ''); const k = String(q.k ?? '');
   let pageLang = 'de'; let pageBg = '';
-  const page = (body) => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(modalHtml(pageLang, body.replace(/<h2 style="[^"]*">/g, '<h1>').replace(/<\/h2>/g, '</h1>'), pageBg));
+  const page = (body, bar = '') => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(reqPageHtml(pageLang, body.replace(/<h2 style="[^"]*">/g, '<h1>').replace(/<\/h2>/g, '</h1>'), bar));
   if (!/^[A-Za-z0-9]{10,40}$/.test(id) || !['accept', 'offer', 'decline'].includes(act) || !/^[0-9a-f]{64}$/.test(k)) return page('<p>This link is not valid.</p>');
   const a = Buffer.from(sign(await approveKey(), `answer-${act}`, id)); const b = Buffer.from(k);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return page('<p>This link is not valid.</p>');
@@ -2188,8 +2229,46 @@ export const hostAnswer = onRequest({ region: 'europe-west3', secrets: [GMAIL_AP
   if (act === 'accept' && (st === 'preapproved' || x.hold?.suggested)) {
     return page(`<p>${L(`Du hast schon geantwortet. Sobald ${guest} bestätigt und bezahlt, bekommst du Bescheid.`, `You already answered. As soon as ${guest} confirms and pays, you hear from us.`, `Tu as déjà répondu. Dès que ${guest} confirme et paie, on te prévient.`)}</p>${account}`);
   }
+  // First the whole request, whichever button was clicked (Jirel 26.12.26, as Airbnb):
+  // the three answers stay in a bar at the bottom; each opens its own step (&go=1).
+  const stepLink = async (a) => `${await answerLink(id, a)}&go=1`;
+  if (req.method !== 'POST' && String(q.go ?? '') !== '1') {
+    const initial = (String(x.fields?.Name ?? '').trim().charAt(0) || '?').toUpperCase();
+    const total = reqTotal(x);
+    const eurN = (n) => `${(Math.round(n * 100) / 100).toLocaleString(lang === 'en' ? 'en-GB' : 'de-DE', { minimumFractionDigits: Number.isInteger(Math.round(n * 100) / 100) ? 0 : 2, maximumFractionDigits: 2 })} €`;
+    const date = iso;
+    const title = date
+      ? L(`${guest} möchte ${people0 === 1 ? '1 Platz' : `${people0} Plätze`} buchen`, `${guest} would like to book ${people0 === 1 ? '1 spot' : `${people0} spots`}`, `${guest} aimerait réserver ${people0 === 1 ? '1 place' : `${people0} places`}`)
+      : L(`${guest} sucht einen Termin`, `${guest} is looking for a date`, `${guest} cherche une date`);
+    const sub = [date ? esc(dayTxt(date)) : '', total ? eurN(total) : ''].filter(Boolean).join(' · ');
+    const pics = await mailPics(x.hostSlug, String(x.fields?.Workshop ?? '')).catch(() => ({}));
+    const raw = String(x.fields?.Message ?? '').trim();
+    const msg = raw ? esc(maskContact(raw, lang)) : '';
+    let earn = '';
+    if (total) {
+      let pct = DEFAULT_COMMISSION;
+      try {
+        const m = await getFirestore().collection('hostMembers').where('slugs', 'array-contains', x.hostSlug).limit(5).get();
+        const md = m.docs.map((d) => d.data()).find((d) => Number.isFinite(d?.commissionPct)) ?? m.docs[0]?.data();
+        pct = await commissionFor(md?.slugs?.length ? md.slugs : [x.hostSlug], md, id);
+      } catch (err) { console.error('answer page fee', id, err?.message); }
+      const fee = Math.round(total * pct) / 100;
+      earn = `<section class="rq-card"><p class="rq-k">${L('Mögliche Einnahmen', 'Your earnings', 'Revenus possibles')}</p>
+<div class="rq-earn"><span>${L('Gesamt', 'Total', 'Total')}</span><span>${eurN(total)}</span></div>
+<div class="rq-earn"><span>${L('Servicegebühr (Host)', 'Service fee (host)', 'Frais de service (hôte)')}</span><span>${fee ? `−${eurN(fee)}` : eurN(0)}</span></div>
+<div class="rq-earn rq-sum"><span>${L('Für dich', 'You earn', 'Pour toi')}</span><span>${eurN(total - fee)}</span></div></section>`;
+    }
+    const paid = x.hold ? `<p class="rq-note">${L('<b>Schon über Twiggli bezahlt.</b> Abgebucht wird erst, wenn du annimmst. Lehnst du ab, wird nichts berechnet.', '<b>Already paid through Twiggli.</b> It is only charged once you accept. If you decline, nothing is charged.', '<b>Déjà payé via Twiggli.</b> Ce n’est débité que si tu acceptes. Si tu refuses, rien n’est débité.')}</p>` : '';
+    const body = `<div class="rq-av" aria-hidden="true">${initial}</div><h1>${title}</h1>${sub ? `<p class="rq-sub">${sub}</p>` : ''}${paid}
+<section class="rq-card"><div class="rq-ws">${pics.thumb ? `<img src="${esc(pics.thumb)}" alt="">` : ''}<b>${ws} ${emojiFor(ws)}</b></div></section>
+${date || time0 ? `<section class="rq-card rq-two"><div><p class="rq-k">${L('Datum', 'Date', 'Date')}</p><p class="rq-v">${date ? esc(dayTxt(date)) : '–'}</p></div><div><p class="rq-k">${L('Uhrzeit', 'Time', 'Heure')}</p><p class="rq-v">${time0 || '–'}</p></div></section>` : ''}
+${msg ? `<section class="rq-card"><p class="rq-msg">„${msg}“</p></section>` : ''}${earn}`;
+    const yes = x.hold ? L('Annehmen', 'Accept', 'Accepter') : L('Zum Buchen einladen', 'Invite to book', 'Inviter à réserver');
+    const bar = `<a class="rq-no" href="${await stepLink('decline')}">${L('Ablehnen', 'Decline', 'Refuser')}</a><a class="rq-alt" href="${await stepLink('offer')}">${L('Anderer Termin', 'Other time', 'Autre horaire')}</a><a class="rq-yes" href="${await stepLink('accept')}">${yes}</a>`;
+    return page(body, bar);
+  }
   // No date asked for (a date request): accepting means naming one.
-  if (act === 'accept' && (!iso || iso < today) && !x.hold) return res.redirect(303, await answerLink(id, 'offer'));
+  if (act === 'accept' && (!iso || iso < today) && !x.hold) return res.redirect(303, await stepLink('offer'));
   const by = `${x.hostSlug} (email link)`;
   const fail = (out) => {
     const e = String(out?.error ?? '');
@@ -2237,7 +2316,7 @@ ${voucher ? `<p class="box">${L('Schon über <b>Twiggli</b> bezahlt (Gutschein).
     : `<label>${L('Gesamtpreis für den Gast (€, brutto)', 'Total for the guest (€, gross)', 'Total pour la personne (€, TTC)')}</label><input type="number" name="total" min="5" step="0.01" required value="${total0 || ''}">
 <p class="box">${L(`${guest} bekommt sofort einen Zahlungslink und hat ${prepayWindow(x, 'de')} Zeit zu bezahlen${isGroupReq(x) ? ' (höchstens bis zum Workshoptag), per Karte oder auf Rechnung' : ''}. Sobald bezahlt ist, steht die Buchung und du bekommst eine E-Mail.`, `${guest} gets a payment link straight away and has ${prepayWindow(x, 'en')} to pay${isGroupReq(x) ? ' (at most until the workshop day), by card or by invoice' : ''}. Once paid, the booking is confirmed and you get an email.`, `${guest} reçoit tout de suite un lien de paiement et a ${prepayWindow(x, 'fr')} pour payer${isGroupReq(x) ? ' (au plus tard jusqu’au jour de l’atelier), par carte ou sur facture' : ''}. Une fois payé, la réservation est confirmée et tu reçois un e-mail.`)}</p>`}
 <button>${voucher ? L('Ja, annehmen', 'Yes, accept', 'Oui, accepter') : L('Zum Buchen einladen', 'Invite to book', 'Inviter à réserver')}</button></form>
-<p style="font-size:14px"><a href="${await answerLink(id, 'offer')}" style="color:#6a3eec">${L('Passt nicht ganz? Anderen Termin vorschlagen', 'Not quite? Suggest another time', 'Pas tout à fait ? Proposer un autre horaire')}</a></p>`);
+<p style="font-size:14px"><a href="${await stepLink('offer')}" style="color:#6a3eec">${L('Passt nicht ganz? Anderen Termin vorschlagen', 'Not quite? Suggest another time', 'Pas tout à fait ? Proposer un autre horaire')}</a></p>`);
     }
     const body = x.hold ? {} : { prepay: true, total: Number(q.total) || 0 };
     if (!x.hold && !(body.total >= 5)) return fail({ error: 'price' });
@@ -2255,7 +2334,7 @@ ${voucher ? `<p class="box">${L('Schon über <b>Twiggli</b> bezahlt (Gutschein).
 <form method="post">${hidden}
 ${msgField(L('z. B. Leider bin ich an dem Tag ausgebucht.', 'e.g. Sorry, I’m fully booked that day.', 'ex. Désolée, je suis complète ce jour-là.'))}
 <button class="out">${L('Ablehnen', 'Decline', 'Refuser')}</button></form>
-<p style="font-size:14px"><a href="${await answerLink(id, 'offer')}" style="color:#6a3eec">${L('Lieber einen anderen Termin vorschlagen?', 'Rather suggest another time?', 'Plutôt proposer un autre horaire ?')}</a></p>`);
+<p style="font-size:14px"><a href="${await stepLink('offer')}" style="color:#6a3eec">${L('Lieber einen anderen Termin vorschlagen?', 'Rather suggest another time?', 'Plutôt proposer un autre horaire ?')}</a></p>`);
   }
   const [code, out] = await answerRequest({ ref, x, id, email: by, action: 'decline', message: text(q.message, 2000) });
   if (code !== 200) return fail(out);
