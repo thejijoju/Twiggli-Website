@@ -1637,7 +1637,7 @@ const mailGuestFromHost = async (ref, x, entry, pay = null, confirm = null) => {
       : (de ? `Ein Klick genügt, ${esc(host)} bekommt sofort Bescheid.` : `One click is enough, ${esc(host)} hears straight away.`);
     payBox = `<table cellpadding="0" cellspacing="0" style="margin:4px 0 10px"><tr><td style="border-radius:999px;background:#6a3eec"><a href="${yesLink}" style="display:inline-block;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${yesTxt}</a></td><td style="width:10px"></td><td style="border-radius:999px;border:1px solid #6a3eec"><a href="${noLink}" style="display:inline-block;color:#6a3eec;padding:11px 20px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Passt nicht' : 'Doesn’t work'}</a></td></tr></table><p style="margin:0 0 18px;font-size:13px;color:#6b7076">${small}</p>${pay && isGroupReq(x) ? await invoiceBtn(ref.id, de) : ''}`;
   } else if (pay) {
-    payBox = `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'}</a></p>${isGroupReq(x) ? await invoiceBtn(ref.id, de) : ''}`;
+    payBox = `<p style="margin:4px 0 22px"><a href="${pay.link}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'}</a></p>${isGroupReq(x) ? await invoiceBtn(ref.id, de) : ''}`;
   }
   const cancel = a === 'decline' || x.status === 'paid' ? '' : cancelLine(await cancelLink(ref.id), de);
   const html = mailText(`${de ? 'Hallo' : 'Hi'} ${esc(first_)},<br><br>${lead}<br><br>${m ? quoteBox(m) : ''}${payBox}${where ? `<b>${de ? 'Wo' : 'Where'}:</b><br>${esc(where).replace(/\n/g, '<br>')}<br><br>` : ''}${tail}<br><br>${de ? 'Liebe Grüße' : 'Warm regards'} 💛<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b>${cancel ? `<br><br>${cancel}` : ''}`);
@@ -1871,7 +1871,7 @@ export const guestCancel = onRequest({ region: 'europe-west3', secrets: [STRIPE_
   if (x.status === 'paid' || x.hold?.settled === 'taken') return page(`<p>${de ? 'Diese Buchung ist schon bestätigt und bezahlt. Schreib uns bitte kurz an hello@twiggli.com, dann klären wir es mit dir.' : 'This booking is already confirmed and paid. Please write to hello@twiggli.com and we’ll sort it out with you.'}</p>`);
   if (req.method !== 'POST') {
     return page(`<p>${de ? `Deine Anfrage für <b>${ws}</b> absagen? Der Gastgeber bekommt Bescheid${x.hold ? ', und es wird nichts abgebucht' : ''}.` : `Cancel your request for <b>${ws}</b>? The host is told${x.hold ? ', and nothing is charged' : ''}.`}</p>`,
-      `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:#6a3eec;color:#fff;border:0;padding:12px 24px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${de ? 'Ja, absagen' : 'Yes, cancel'}</button></form>`);
+      `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:#6a3eec;background-color:#6a3eec;color:#fff;border:0;padding:12px 24px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${de ? 'Ja, absagen' : 'Yes, cancel'}</button></form>`);
   }
   try {
     await cancelByGuest(ref, 'guest');
@@ -1904,7 +1904,7 @@ const mailHostMakeBookable = async (ref, x) => {
     en: [`Make your suggestion bookable: ${ws}`, `we passed your message on to ${esc(g)}. Sounds like you suggested another time?<br><br>Send it as a suggestion with one click, so ${esc(g)} can <b>accept and pay</b> right away (or say it doesn’t work). Date, time, people and price are already filled in, you only change what’s different.`, 'Suggest another time', 'Hi', 'Warm regards', 'Founder'] };
   const t = T[lang] ?? T.en;
   if (member && who?.emails?.length) {
-    const html = mailText(`${t[3]},<br><br>${t[1]}<br><br><p style="margin:4px 0 22px"><a href="${url}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${t[2]}</a></p>${t[4]} 💛<br>Jirel, ${t[5]} @ <b>Twiggli</b>`);
+    const html = mailText(`${t[3]},<br><br>${t[1]}<br><br><p style="margin:4px 0 22px"><a href="${url}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${t[2]}</a></p>${t[4]} 💛<br>Jirel, ${t[5]} @ <b>Twiggli</b>`);
     try { await relaySend(ref, { to: who.emails, subject: t[0], html, text: html.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') }); } catch (err) { console.error('make bookable mail', ref.id, err?.message); }
   }
   try { await mailJirel({ subject: `Host suggested another time in words${member ? '' : ' (no account: NOT bookable)'}: ${x.subject}`, text: `${x.hostSlug} wrote what looks like another date or time. ${member ? 'They got an email with a button to send it as a bookable suggestion.' : 'They have no Twiggli account, so no button: send the guest a payment link by hand if they agree.'}\n\nSend it for them (as admin): ${url}` }); } catch {}
@@ -1928,7 +1928,7 @@ const mailHostOfferAnswer = async (ref, x, yes) => {
   const sug = lastSuggestion(x);
   const when = esc(sug?.when || [sug?.date, sug?.time].filter(Boolean).join(' ') || '');
   const url = hostAnswersUrl(x.hostSlug, ref.id, lang, yes ? '' : 'offer');
-  const btn = (label) => `<p style="margin:4px 0 22px"><a href="${url}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${label}</a></p>`;
+  const btn = (label) => `<p style="margin:4px 0 22px"><a href="${url}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${label}</a></p>`;
   const T = yes ? {
     de: [`${g} hat deinen Vorschlag angenommen 🎉`, `${esc(g)} hat deinen Vorschlag für <b>${esc(ws)}</b>${when ? ` (<b>${when}</b>)` : ''} angenommen. Schreib ${esc(g)} bitte kurz alle Details (Adresse, was mitbringen), einfach in deinen Nachrichten.`, 'Zur Anfrage', 'Liebe Grüße', 'Gründerin'],
     fr: [`${g} a accepté ta proposition 🎉`, `${esc(g)} a accepté ta proposition pour <b>${esc(ws)}</b>${when ? ` (<b>${when}</b>)` : ''}. Envoie-lui vite tous les détails (adresse, quoi apporter), simplement dans tes messages.`, 'Voir la demande', 'Bises', 'fondatrice'],
@@ -1975,7 +1975,7 @@ export const offerDecide = onRequest({ region: 'europe-west3', secrets: [GMAIL_A
       ? G(`Den Vorschlag von <b>${host}</b>${when ? ` (<b>${when}</b>)` : ''} annehmen?`, `Accept <b>${host}</b>’s suggestion${when ? ` (<b>${when}</b>)` : ''}?`)
       : G(`Passt dir der Vorschlag von <b>${host}</b>${when ? ` (${when})` : ''} nicht? ${host} bekommt Bescheid und kann dir einen anderen Termin vorschlagen.`, `Doesn’t <b>${host}</b>’s suggestion${when ? ` (${when})` : ''} work for you? ${host} is told and can suggest another time.`);
     const btn = act === 'yes' ? G('Ja, annehmen', 'Yes, accept') : G('Passt nicht', 'Doesn’t work');
-    return page(`<p>${qtxt}</p>`, `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="${act}"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:#6a3eec;color:#fff;border:0;padding:12px 24px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${btn}</button></form>`);
+    return page(`<p>${qtxt}</p>`, `<form method="post"><input type="hidden" name="r" value="${id}"><input type="hidden" name="a" value="${act}"><input type="hidden" name="k" value="${k}"><button style="margin-top:8px;background:#6a3eec;background-color:#6a3eec;color:#fff;border:0;padding:12px 24px;border-radius:999px;font:bold 15px Tahoma,Arial,sans-serif;cursor:pointer">${btn}</button></form>`);
   }
   try {
     if (act === 'yes') {
@@ -2189,7 +2189,7 @@ const REQ_CSS = `*{box-sizing:border-box}body{margin:0;font-family:Arial,Helveti
 .rq-bar a{display:inline-block;border-radius:999px;font-weight:bold;text-decoration:none;white-space:nowrap;transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,opacity .18s ease,border-color .18s ease,color .18s ease}
 .rq-no{padding:14px 12px;font-size:15px;color:#6b7076;text-decoration:underline!important;opacity:.85}.rq-no:hover{opacity:.55;transform:translateY(-1px)}
 .rq-alt{padding:14px 20px;font-size:15px;color:#24272e;background:#fff;border:1.5px solid #d9d3ea}.rq-alt:hover{background:rgba(106,62,236,.08);border-color:#6a3eec;color:#6a3eec;transform:translateY(-2px)}
-.rq-yes{padding:19px 46px;font-size:19px;color:#fff;background:#6a3eec;background-image:linear-gradient(90deg,#6a3eec,#8a5cf5,#6a3eec);background-size:200% 100%;box-shadow:0 8px 24px rgba(106,62,236,.42);animation:rqGlow 2.6s ease-in-out 1s infinite}
+.rq-yes{padding:19px 46px;font-size:19px;color:#fff;background:#6a3eec;background-color:#6a3eec;background-image:linear-gradient(90deg,#6a3eec,#8a5cf5,#6a3eec);background-size:200% 100%;box-shadow:0 8px 24px rgba(106,62,236,.42);animation:rqGlow 2.6s ease-in-out 1s infinite}
 .rq-yes:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 14px 34px rgba(106,62,236,.55);background-position:100% 0}
 .rq-bar a:active{transform:scale(.96)}
 .rq-step{max-width:460px;margin:0 auto;padding:28px 20px 60px;animation:rqUp .4s ease both}.rq-step h1{text-align:left;font-size:24px;margin:0 0 10px}
@@ -2197,7 +2197,7 @@ const REQ_CSS = `*{box-sizing:border-box}body{margin:0;font-family:Arial,Helveti
 .rq-step input,.rq-step textarea{width:100%;padding:11px 12px;border:1px solid #d9d3ea;border-radius:10px;font:15px Arial,Helvetica,sans-serif;transition:border-color .15s,box-shadow .15s}
 .rq-step input:focus,.rq-step textarea:focus{outline:0;border-color:#6a3eec;box-shadow:0 0 0 3px rgba(106,62,236,.15)}
 .rq-step .row{display:flex;gap:10px}.rq-step .row>div{flex:1}.rq-step .box{margin:12px 0;padding:12px 14px;border-radius:10px;background:#f3eefe;font-size:14px}
-.rq-step button{margin-top:18px;width:100%;background:#6a3eec;color:#fff;border:0;padding:16px 20px;border-radius:999px;font:bold 17px Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(106,62,236,.35);transition:transform .18s,box-shadow .18s,opacity .18s}
+.rq-step button{margin-top:18px;width:100%;background:#6a3eec;background-color:#6a3eec;color:#fff;border:0;padding:16px 20px;border-radius:999px;font:bold 17px Arial,Helvetica,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(106,62,236,.35);transition:transform .18s,box-shadow .18s,opacity .18s}
 .rq-step button:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(106,62,236,.5)}.rq-step button:active{transform:scale(.97)}
 .rq-step button.out{background:#24272e;box-shadow:0 8px 22px rgba(36,39,46,.25)}
 .rq-step a{color:#6a3eec;transition:opacity .15s}.rq-step a:hover{opacity:.6}form{margin:0}
@@ -2529,7 +2529,7 @@ export const holdCheck = onCron({ schedule: 'every 60 minutes', timeZone: 'Europ
           const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
           const guest = esc(String(x.fields?.Name ?? '').split(/\s+/)[0] || 'Gast');
           const ws = esc(String(x.fields?.Workshop ?? ''));
-          const btn = (href, label, solid) => `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 22px;border-radius:999px;font-weight:bold;text-decoration:none;${solid ? 'background:#6a3eec;color:#fff' : 'border:1px solid #6a3eec;color:#6a3eec'}">${label}</a>`;
+          const btn = (href, label, solid) => `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 22px;border-radius:999px;font-weight:bold;text-decoration:none;${solid ? 'background:#6a3eec;background-color:#6a3eec;color:#fff' : 'border:1px solid #6a3eec;color:#6a3eec'}">${label}</a>`;
           const de = (who.lang || HOST_LANG[x.hostSlug] || 'de') === 'de';
           await mail.sendMail({
             from: { name: 'Twiggli', address: SENDER }, replyTo: SENDER, to: who.emails, bcc: INBOX,
@@ -2604,7 +2604,7 @@ const nudgeOpenRequests = async (docs, today) => {
           const when = esc(String(x.fields?.Date ?? '').replace(/^(?:preferred: )?\d{4}-\d\d-\d\d \((.*?)\)$/, '$1').replace(/^flexible: /, ''));
           const L = { accept: await answerLink(d.id, 'accept'), offer: await answerLink(d.id, 'offer'), decline: await answerLink(d.id, 'decline') };
           const B = de ? ['Zum Buchen einladen', 'Anderer Termin / Preis', 'Ablehnen'] : fr ? ['Inviter à réserver', 'Autre horaire / prix', 'Refuser'] : ['Invite to book', 'Other date / price', 'Decline'];
-          const btn = (href, label, solid) => `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 22px;border-radius:10px;font-weight:bold;text-decoration:none;${solid ? 'background:#6a3eec;color:#fff' : 'border:1px solid #6a3eec;color:#6a3eec'}">${label}</a>`;
+          const btn = (href, label, solid) => `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 22px;border-radius:10px;font-weight:bold;text-decoration:none;${solid ? 'background:#6a3eec;background-color:#6a3eec;color:#fff' : 'border:1px solid #6a3eec;color:#6a3eec'}">${label}</a>`;
           const pic = (await mailPics(x.hostSlug, String(x.fields?.Workshop ?? '')).catch(() => ({}))).thumb;
           const card = pic ? `<br><br>${thumbTitle(pic, `${ws}${when ? `<br><span style="font-weight:normal;color:#6b7076;font-size:14px">${when}</span>` : ''}`)}` : '';
           const body = de
@@ -3142,7 +3142,7 @@ const REMIND = {
 const remindMail = (kind, lang, first, requests, link) => {
   const T = REMIND[kind][lang] ?? REMIND[kind].en;
   const hello = T.h(first || (lang === 'de' ? 'zusammen' : lang === 'fr' ? 'à toi' : 'there'));
-  const html = `<div style="font-family:Tahoma,Verdana,sans-serif;font-size:14px;line-height:1.6;color:#222;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="44" height="44" style="border-radius:10px"><p>${hello}</p><p>${T.p(requests)}</p><p><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${T.b}</a></p><p>${T.f}</p><p>${T.sig}</p></div>`;
+  const html = `<div style="font-family:Tahoma,Verdana,sans-serif;font-size:14px;line-height:1.6;color:#222;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="44" height="44" style="border-radius:10px"><p>${hello}</p><p>${T.p(requests)}</p><p><a href="${link}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${T.b}</a></p><p>${T.f}</p><p>${T.sig}</p></div>`;
   const text = `${hello}\n\n${T.p(requests).replace(/<[^>]+>/g, '')}\n\n${T.b}: ${link}\n\n${T.f}\n\n${T.sig.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '')}`;
   return { subject: T.s, html, text };
 };
@@ -3433,7 +3433,7 @@ export const hostJoin = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_
   // pages): she pastes it into her own email (Jirel 28.11.26: "fewer steps").
   const link = `${SITE}${path}?invite=${sign(await approveKey(), 'invite', slug)}&page=${slug}`;
   // Built after the link it carries (01.12.26: built before it, every approval failed with 500).
-  const html = `<div style="font-family:Tahoma,Verdana,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="44" height="44" style="border-radius:10px"><p>${T.h}</p><p>${T.p1}</p><p>${T.p2}</p><p><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${T.btn}</a></p><p>${T.p3}</p><p>${T.sig}</p></div>`;
+  const html = `<div style="font-family:Tahoma,Verdana,sans-serif;font-size:15px;line-height:1.6;color:#222;max-width:560px"><img src="${SITE}/img/logo.png" alt="Twiggli" width="44" height="44" style="border-radius:10px"><p>${T.h}</p><p>${T.p1}</p><p>${T.p2}</p><p><a href="${link}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:600">${T.btn}</a></p><p>${T.p3}</p><p>${T.sig}</p></div>`;
   let sent = false;
   let already = false;
   if (b.sendEmail === true || b.sendEmail === 'on') {
@@ -3869,7 +3869,7 @@ const INVOICE_HINT = { de: 'Für Firmen: Rechnung per E-Mail, zahlbar per Überw
 const payChoiceBtns = async (id, de, cents) => {
   const link = await payLink(id);
   const b = 'display:inline-block;box-sizing:border-box;width:250px;max-width:100%;margin:0 8px 10px 0;padding:11px 16px;border:2px solid #6a3eec;border-radius:999px;text-align:center;text-decoration:none;font-weight:bold;font-size:15px';
-  return `<div style="margin:22px 0 4px"><a href="${link}" style="${b};background:#6a3eec;color:#fff">${de ? 'Mit Karte bezahlen' : 'Pay by card'} · ${eurStr(cents)}</a><a href="${link}&inv=1" style="${b};background:#fff;color:#6a3eec">${de ? 'Auf Rechnung bezahlen' : 'Pay by invoice'}</a></div><p style="margin:0 0 22px;font-size:13px;color:#6b7076">${de ? INVOICE_HINT.de : INVOICE_HINT.en}</p>`;
+  return `<div style="margin:22px 0 4px"><a href="${link}" style="${b};background:#6a3eec;background-color:#6a3eec;color:#fff">${de ? 'Mit Karte bezahlen' : 'Pay by card'} · ${eurStr(cents)}</a><a href="${link}&inv=1" style="${b};background:#fff;color:#6a3eec">${de ? 'Auf Rechnung bezahlen' : 'Pay by invoice'}</a></div><p style="margin:0 0 22px;font-size:13px;color:#6b7076">${de ? INVOICE_HINT.de : INVOICE_HINT.en}</p>`;
 };
 
 /** Checks the request can be paid, keeps the amount and the host's Stripe
@@ -3917,7 +3917,7 @@ const mailPrepay = async (id, x, pre, reminder) => {
   const link = await payLink(id);
   const group = isGroupReq(x);
   const btn = group ? await payChoiceBtns(id, de, pre.cents)
-    : `<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'} · ${eurStr(pre.cents)}</a></p>`;
+    : `<p style="margin:22px 0"><a href="${link}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#fff;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">${de ? 'Jetzt bezahlen' : 'Pay now'} · ${eurStr(pre.cents)}</a></p>`;
   const how = group
     ? (de ? 'Mit Karte läuft die Zahlung sicher über Stripe, und du bekommst sofort deine Buchungsbestätigung mit der genauen Adresse. Auf Rechnung gibst du kurz die Rechnungsdaten an, dann steht der Termin und die Rechnung kommt per E-Mail. Ist bis dahin weder bezahlt noch auf Rechnung gebucht, verfällt die Zusage und der Termin wird wieder frei.'
       : 'By card, payment goes securely through Stripe and you get your booking confirmation with the exact address straight away. By invoice, you just fill in the billing details, the date is booked and the invoice comes by email. If it is neither paid nor booked on invoice by then, the pre-approval lapses and the date is freed up again.')
@@ -3958,7 +3958,7 @@ const invoiceFormPage = (o) => {
   const row = (k, val) => (val ? `<tr><td>${esc(k)}</td><td>${esc(val)}</td></tr>` : '');
   const field = ([name, max, req]) => `<label for="f-${name}">${esc(T[name])}${req ? '' : ` <span class="opt">(${T.opt})</span>`}</label><input id="f-${name}" name="${name}" type="${name === 'email' ? 'email' : 'text'}" maxlength="${max}"${req ? ' required' : ''} value="${esc(v[name] ?? '')}"${T.ph[name] ? ` placeholder="${esc(T.ph[name])}"` : ''}${{ company: ' autocomplete="organization"', contact: ' autocomplete="name"', street: ' autocomplete="street-address"', email: ' autocomplete="email"' }[name] ?? ''}>`;
   return `<!doctype html><html lang="${de ? 'de' : 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(T.title)} · Twiggli</title><meta name="robots" content="noindex">
-<style>*{box-sizing:border-box}body{margin:0;background:#f6f3fd;font-family:Arial,Helvetica,sans-serif;color:#24272e;font-size:16px;line-height:1.5}main{max-width:520px;margin:0 auto;padding:24px 16px 40px}.logo{font-size:22px;font-weight:bold;color:#6a3eec;margin:0 0 14px}.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(36,39,46,.08)}h1{font-size:22px;line-height:1.25;margin:0 0 6px}.lead{margin:0 0 16px;color:#454a50;font-size:15px}table{width:100%;border-collapse:collapse;margin:0 0 4px;background:#f3eefe;border-radius:12px;overflow:hidden}td{padding:8px 14px;font-size:15px;vertical-align:top}td:first-child{color:#6b7076;width:40%}td:last-child{font-weight:bold;text-align:right}tr.sum td{border-top:1px solid #ddd2fb;font-size:17px;color:#24272e}label{display:block;margin:14px 0 5px;font-size:14px;font-weight:bold;color:#454a50}.opt{font-weight:normal;color:#8b8f96}input{width:100%;padding:12px;border:1px solid #d9d3ea;border-radius:10px;font:16px Arial,Helvetica,sans-serif;color:#24272e;background:#fff}input:focus{outline:2px solid #6a3eec;outline-offset:0;border-color:#6a3eec}.two{display:flex;gap:12px}.two>div{flex:1;min-width:0}button{width:100%;margin-top:22px;background:#6a3eec;color:#fff;border:0;padding:15px 20px;border-radius:999px;font:bold 16px Arial,Helvetica,sans-serif;cursor:pointer}button:hover{background:#5a30d6}.err{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fdecec;color:#a3242a;font-size:14px}.fine{margin:12px 0 0;font-size:13px;color:#6b7076;text-align:center}.alt{margin:18px 0 0;text-align:center;font-size:14px}.alt a{color:#6a3eec}@media(max-width:420px){.two{display:block}}</style></head>
+<style>*{box-sizing:border-box}body{margin:0;background:#f6f3fd;font-family:Arial,Helvetica,sans-serif;color:#24272e;font-size:16px;line-height:1.5}main{max-width:520px;margin:0 auto;padding:24px 16px 40px}.logo{font-size:22px;font-weight:bold;color:#6a3eec;margin:0 0 14px}.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(36,39,46,.08)}h1{font-size:22px;line-height:1.25;margin:0 0 6px}.lead{margin:0 0 16px;color:#454a50;font-size:15px}table{width:100%;border-collapse:collapse;margin:0 0 4px;background:#f3eefe;border-radius:12px;overflow:hidden}td{padding:8px 14px;font-size:15px;vertical-align:top}td:first-child{color:#6b7076;width:40%}td:last-child{font-weight:bold;text-align:right}tr.sum td{border-top:1px solid #ddd2fb;font-size:17px;color:#24272e}label{display:block;margin:14px 0 5px;font-size:14px;font-weight:bold;color:#454a50}.opt{font-weight:normal;color:#8b8f96}input{width:100%;padding:12px;border:1px solid #d9d3ea;border-radius:10px;font:16px Arial,Helvetica,sans-serif;color:#24272e;background:#fff}input:focus{outline:2px solid #6a3eec;outline-offset:0;border-color:#6a3eec}.two{display:flex;gap:12px}.two>div{flex:1;min-width:0}button{width:100%;margin-top:22px;background:#6a3eec;background-color:#6a3eec;color:#fff;border:0;padding:15px 20px;border-radius:999px;font:bold 16px Arial,Helvetica,sans-serif;cursor:pointer}button:hover{background:#5a30d6}.err{margin:0 0 12px;padding:10px 14px;border-radius:10px;background:#fdecec;color:#a3242a;font-size:14px}.fine{margin:12px 0 0;font-size:13px;color:#6b7076;text-align:center}.alt{margin:18px 0 0;text-align:center;font-size:14px}.alt a{color:#6a3eec}@media(max-width:420px){.two{display:block}}</style></head>
 <body><main><p class="logo">Twiggli</p><div class="card"><h1>${esc(T.title)}</h1><p class="lead">${esc(T.lead)}</p>
 <table>${row(T.ws, o.ws)}${row(T.date, o.day)}${row(T.time, o.time)}${row(T.people, String(o.people ?? ''))}<tr class="sum"><td>${esc(T.total)}</td><td>${esc(o.total)}</td></tr></table>
 <form method="post">${o.hidden ?? ''}${o.err ? `<p class="err" role="alert" style="margin-top:16px">${esc(o.err)}</p>` : ''}
@@ -4577,7 +4577,7 @@ const whereBox = (a, de) => {
     + `<div style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#6a3eec;font-weight:bold;margin-bottom:4px">📍 ${de ? 'So findest du hin' : 'Where to go'}</div>`
     + `<div style="font-size:15px">${a.name ? `<b>${esc(a.name)}</b><br>` : ''}${esc(a.street)}<br>${esc(city)}</div>`
     + `${a.howTo ? `<div style="font-size:13px;color:#5b5f6b;margin-top:6px">${esc(a.howTo)}</div>` : ''}`
-    + `<div style="margin-top:10px"><a href="${maps}" style="display:inline-block;background:#6a3eec;color:#fff;text-decoration:none;padding:7px 14px;border-radius:999px;font-size:13px">${de ? 'In Karten öffnen' : 'Open in Maps'}</a></div>`
+    + `<div style="margin-top:10px"><a href="${maps}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#fff;text-decoration:none;padding:7px 14px;border-radius:999px;font-size:13px">${de ? 'In Karten öffnen' : 'Open in Maps'}</a></div>`
     + `<div style="font-size:12px;color:#8b87a0;margin-top:10px">${de ? 'Die Adresse ist nur für dich und deine Gruppe: bitte nicht öffentlich teilen.' : 'This address is just for you and your group: please don’t share it publicly.'}</div></div>`;
   return { html, text: `${de ? 'So findest du hin' : 'Where to go'}: ${[a.name, a.street, city].filter(Boolean).join(', ')}${a.howTo ? ` (${a.howTo})` : ''}\n${maps}` };
 };
