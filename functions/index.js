@@ -5550,7 +5550,9 @@ export const reviewSubmit = onRequest({ region: 'europe-west3', secrets: [GMAIL_
   const doc = await getFirestore().collection('guestReviews').add(review);
   // The review request it answers: no reminder for it any more.
   if (ask) await getFirestore().doc(`reviewAsks/${ask}`).set({ reviewedAt: FieldValue.serverTimestamp() }, { merge: true }).catch(() => {});
-  await mailReview(doc.id, review, quick && reviewText.length < 3);
+  // Stars tapped in the email alone: saved quietly, no email to Jirel yet (Jirel
+  // 27.12.26: only once the guest presses "Send review"; the edit branch above mails then).
+  if (!(quick && reviewText.length < 3)) await mailReview(doc.id, review, false);
   return res.status(200).json({ success: 'true', id: doc.id, edit: review.editKey });
 });
 
