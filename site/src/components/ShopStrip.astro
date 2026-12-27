@@ -1,0 +1,132 @@
+---
+/**
+ * "From the studio" on a host's page (Twiggli Shop, Jirel 27.12.26): handmade
+ * pieces the host sells, paid online, collected at the studio (no shipping).
+ * Products come live from functions publicShop (only those Jirel approved), so
+ * the section stays hidden until there is something to show. Buying goes
+ * through shopCheckout → Stripe → /shop/confirmed/.
+ */
+import { functionsBase } from '../data/firebase.ts';
+
+interface Props { slug: string; hostName: string; lang: string }
+const { slug, hostName, lang } = Astro.props;
+const L = (de: string, en: string) => (lang === 'de' ? de : en);
+---
+
+<section class="section shop-strip" data-shop={slug} data-shop-host={hostName} data-shop-lang={lang === 'de' ? 'de' : 'en'} data-shop-api={functionsBase} hidden>
+  <h2 class="section-title">{L('Aus dem Atelier', 'From the studio')}</h2>
+  <p class="shop-sub">{L(`Handgemacht von ${hostName}. Online bezahlen, im Studio abholen.`, `Handmade by ${hostName}. Pay online, collect at the studio.`)}</p>
+  <div class="shop-row" data-shop-row></div>
+</section>
+<hr class="rule shop-rule" hidden />
+
+<dialog class="shop-dlg" data-shop-dlg>
+  <form class="shop-f" data-shop-form novalidate>
+    <button type="button" class="shop-x" data-shop-x aria-label={L('Schließen', 'Close')}>×</button>
+    <div class="shop-gal" data-shop-gal></div>
+    <h3 data-shop-title></h3>
+    <p class="shop-price" data-shop-price></p>
+    <p class="shop-desc" data-shop-desc></p>
+    <p class="shop-made" data-shop-made></p>
+    <p class="shop-pick"><b>📍 {L('Abholung im Studio', 'Collect at the studio')}</b> · {L('kein Versand', 'no shipping')}<span data-shop-pickup></span></p>
+    <div class="shop-buy">
+      <label><span>{L('Anzahl', 'Quantity')}</span><select name="qty" data-shop-qty></select></label>
+      <label><span>{L('Name', 'Name')}</span><input name="name" required maxlength="120" autocomplete="name" /></label>
+      <label><span>E-Mail</span><input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+      <label><span>{L('Telefon (optional)', 'Phone (optional)')}</span><input name="phone" type="tel" maxlength="60" autocomplete="tel" /></label>
+      <label class="shop-chk"><input type="checkbox" name="terms" required /> {L(`Ich hole es im Studio ab. Verkäufer:in ist ${hostName}; ich kann innerhalb von 14 Tagen widerrufen (außer bei Einzelanfertigungen nach meinen Wünschen).`, `I'll collect it at the studio. The seller is ${hostName}; I can cancel within 14 days (except for pieces made to my own wishes).`)}</label>
+      <p class="shop-note" data-shop-note role="status"></p>
+      <button type="submit" class="btn btn-primary shop-pay" data-shop-pay>{L('Weiter zur Zahlung', 'Continue to payment')}</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  type Item = { id: string; title: string; desc: string; made: string; price: number; images: string[]; pickup: string; left: number | null };
+  const box = document.querySelector<HTMLElement>('[data-shop]');
+  const dlg = document.querySelector<HTMLDialogElement>('[data-shop-dlg]');
+  if (box && dlg) {
+    const de = box.dataset.shopLang === 'de';
+    const api = box.dataset.shopApi ?? '';
+    const host = box.dataset.shopHost ?? '';
+    const form = dlg.querySelector<HTMLFormElement>('[data-shop-form]')!;
+    const $ = (sel: string) => dlg.querySelector<HTMLElement>(sel)!;
+    const eur = (n: number) => `€${Number.isInteger(n) ? n : n.toFixed(2).replace('.', de ? ',' : '.')}`;
+    let cur: Item | null = null;
+    const open = (it: Item) => {
+      cur = it;
+      $('[data-shop-gal]').replaceChildren(...it.images.map((u) => { const i = document.createElement('img'); i.src = u; i.alt = it.title; return i; }));
+      $('[data-shop-title]').textContent = it.title;
+      $('[data-shop-price]').textContent = eur(it.price);
+      $('[data-shop-desc]').textContent = it.desc;
+      $('[data-shop-made]').textContent = it.made;
+      $('[data-shop-pickup]').textContent = it.pickup ? ` · ${it.pickup}` : '';
+      const max = Math.min(10, it.left ?? 10);
+      $('[data-shop-qty]').replaceChildren(...Array.from({ length: max }, (_, i) => { const o = document.createElement('option'); o.value = o.textContent = String(i + 1); return o; }));
+      $('[data-shop-note]').textContent = '';
+      dlg.showModal();
+    };
+    $('[data-shop-x]').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!cur) return;
+      const note = $('[data-shop-note]');
+      const v = (k: string) => form.elements.namedItem(k) as HTMLInputElement;
+      if (!v('name').value.trim() || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('email').value.trim())) { note.textContent = de ? 'Bitte Name und E-Mail angeben.' : 'Please enter your name and email.'; return; }
+      if (!v('terms').checked) { note.textContent = de ? 'Bitte bestätige die Abholung im Studio.' : 'Please confirm you’ll collect it at the studio.'; return; }
+      const btn = $('[data-shop-pay]') as HTMLButtonElement; btn.disabled = true;
+      try {
+        const r = await fetch(`${api}/shopCheckout`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: cur.id, qty: Number((form.elements.namedItem('qty') as HTMLSelectElement).value), name: v('name').value, email: v('email').value.trim(), phone: v('phone').value, terms: true, host, lang: de ? 'de' : 'en', back: location.href }) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.url) { location.href = j.url; return; }
+        note.textContent = j.error === 'stock' ? (de ? `Nur noch ${j.left} verfügbar.` : `Only ${j.left} left.`) : (de ? 'Das hat gerade nicht geklappt. Schreib uns an hello@twiggli.com.' : 'That didn’t work just now. Write to us at hello@twiggli.com.');
+      } catch { note.textContent = de ? 'Keine Verbindung. Bitte versuch es nochmal.' : 'No connection. Please try again.'; }
+      btn.disabled = false;
+    });
+    fetch(`${api}/publicShop?h=${encodeURIComponent(box.dataset.shop ?? '')}`).then((r) => r.json()).then((j: { items: Item[] }) => {
+      if (!j.items?.length) return;
+      box.querySelector('[data-shop-row]')!.replaceChildren(...j.items.map((it) => {
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'shop-card';
+        const img = document.createElement('img'); img.src = it.images[0] ?? ''; img.alt = it.title; img.loading = 'lazy';
+        const t = document.createElement('b'); t.textContent = it.title;
+        const p = document.createElement('span'); p.className = 'shop-card-price'; p.textContent = it.left === 0 ? (de ? 'Ausverkauft' : 'Sold out') : eur(it.price);
+        c.append(img, t, p);
+        if (it.left === 0) c.disabled = true; else c.addEventListener('click', () => open(it));
+        return c;
+      }));
+      box.hidden = false;
+      const rule = box.nextElementSibling as HTMLElement | null; if (rule) rule.hidden = false;
+    }).catch(() => { /* no shop shown */ });
+  }
+</script>
+
+<style is:global>
+  .shop-sub { color: var(--color-text-muted, #6a6480); margin: -4px 0 14px; }
+  .shop-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 210px); gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x mandatory; }
+  .shop-card { font: inherit; text-align: left; border: 0; background: #fff; border-radius: 18px; padding: 0 0 12px; overflow: hidden; cursor: pointer; display: grid; gap: 2px; scroll-snap-align: start; box-shadow: 0 2px 14px rgba(80, 40, 140, .08); transition: transform .15s ease, box-shadow .15s ease; }
+  .shop-card:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(80, 40, 140, .14); }
+  .shop-card:disabled { opacity: .55; cursor: default; }
+  .shop-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #f3eeff; margin-bottom: 8px; }
+  .shop-card b, .shop-card-price { padding: 0 12px; }
+  .shop-card-price { font-weight: 700; color: #6a3eec; }
+  .shop-dlg { border: 0; border-radius: 22px; padding: 0; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 32px); box-shadow: 0 24px 60px rgba(30, 20, 60, .25); }
+  .shop-dlg::backdrop { background: rgba(20, 16, 40, .4); }
+  .shop-f { position: relative; display: grid; gap: 6px; padding: 0 20px 20px; }
+  .shop-x { position: absolute; top: 10px; right: 10px; z-index: 1; width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .55); background: rgba(255, 255, 255, .7); backdrop-filter: blur(12px); font-size: 22px; cursor: pointer; }
+  .shop-gal { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px 6px; }
+  .shop-gal img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; scroll-snap-align: start; }
+  .shop-f h3 { margin: 4px 0 0; font-size: 1.3rem; }
+  .shop-price { margin: 0; font-weight: 700; font-size: 1.15rem; color: #6a3eec; }
+  .shop-desc { margin: 4px 0 0; white-space: pre-line; }
+  .shop-made { margin: 0; color: #6a6480; font-size: .9rem; }
+  .shop-made:empty { display: none; }
+  .shop-pick { margin: 6px 0; padding: 10px 12px; border-radius: 12px; background: #f6f3ff; font-size: .9rem; }
+  .shop-buy { display: grid; gap: 10px; margin-top: 6px; }
+  .shop-buy label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
+  .shop-buy input, .shop-buy select { font: inherit; font-weight: 400; padding: 10px 12px; border: 1.5px solid #e6dff2; border-radius: 12px; background: #fff; }
+  .shop-buy label.shop-chk { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; font-size: .82rem; color: #4a4558; }
+  .shop-chk input { margin-top: 3px; }
+  .shop-note { margin: 0; color: #b42318; font-size: .88rem; }
+  .shop-note:empty { display: none; }
+</style>

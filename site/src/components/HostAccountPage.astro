@@ -369,6 +369,7 @@ const fields = [
           <button type="button" role="tab" aria-selected="false" data-ha-tab="calendar"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>{t.tabCalendar}</button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="messages"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20 12z"/></svg>{t.tabMessages}<i class="ha-count" data-ha-count hidden></i></button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="listings"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.3 6.3a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/></svg>{t.tabListings}</button>
+          <button type="button" role="tab" aria-selected="false" data-ha-tab="shop" data-ha-hostonly><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span>Shop</span></button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="earnings"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-8M20 20V8"/></svg>{L('Einnahmen', 'Earnings', 'Revenus')}</button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="crm" data-ha-crm-tab hidden><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.2 3.2 0 0 1 0 6.3M18 14.3c1.8.8 3 2.6 3 4.7"/></svg>Hosts</button>
         </nav>
@@ -1161,6 +1162,39 @@ const fields = [
           </dialog>
         </section>
         {/* Angebote (Jirel 20.11.26): every workshop as a card; Bearbeiten opens the same editor as the Calendar. */}
+        {/* Twiggli Shop (Jirel 27.12.26): handmade pieces, paid online, collected at the studio. Functions hostShop/shopCheckout. */}
+        <section class="sh" data-ha-panel="shop" hidden>
+          <div class="sh-head">
+            <h1 class="er-t">Shop</h1>
+            <button type="button" class="sh-add" data-sh-add>+ {L('Produkt', 'Product', 'Produit')}</button>
+          </div>
+          <p class="sh-lede">{L('Verkauf deine handgemachten Stücke direkt auf deiner Twiggli-Seite. Gäste bezahlen online und holen sie bei dir im Studio ab: kein Versand, kein Verpacken. Twiggli behält 10 %, der Rest geht direkt auf dein Stripe-Konto.', 'Sell your handmade pieces right on your Twiggli page. Guests pay online and collect at your studio: no shipping, no packing. Twiggli keeps 10%; the rest goes straight to your Stripe account.', 'Vends tes pièces faites main directement sur ta page Twiggli. Les clients paient en ligne et viennent les chercher à ton atelier : pas d’envoi, pas d’emballage. Twiggli garde 10 %, le reste va directement sur ton compte Stripe.')}</p>
+          <p class="sh-warn" data-sh-warn hidden></p>
+          <div class="sh-grid" data-sh-list></div>
+          <h2 class="sh-h2">{L('Bestellungen', 'Orders', 'Commandes')}</h2>
+          <div class="sh-orders" data-sh-orders></div>
+        </section>
+        <dialog class="ha-join sh-dlg" data-sh-dlg>
+          <form method="dialog" class="ha-join-f" data-sh-form novalidate>
+            <div class="ha-join-head"><h2 data-sh-dlg-title>{L('Neues Produkt', 'New product', 'Nouveau produit')}</h2><button type="button" class="cal-x" data-sh-x aria-label={L('Schließen', 'Close', 'Fermer')}>×</button></div>
+            <p class="ha-lede">{L('Nur Stücke, die du selbst von Hand machst. Jirel schaut sich jedes neue Produkt kurz an, bevor es im Shop erscheint.', 'Only pieces you make by hand yourself. Jirel looks at each new product before it appears in the shop.', 'Uniquement des pièces que tu fais toi-même à la main. Jirel regarde chaque nouveau produit avant qu’il apparaisse dans la boutique.')}</p>
+            <div class="sh-pics" data-sh-pics></div>
+            <label class="sh-up"><input type="file" accept="image/*" multiple data-sh-up hidden /><span>+ {L('Fotos (bis zu 6)', 'Photos (up to 6)', 'Photos (jusqu’à 6)')}</span></label>
+            <p class="ha-adm-note" data-sh-up-note role="status"></p>
+            <label><span>{L('Name', 'Name', 'Nom')}</span><input name="title" required maxlength="80" placeholder={L('z. B. Handgedrehte Tasse, Seladon', 'e.g. Hand-thrown mug, celadon', 'p. ex. Tasse tournée main, céladon')} /></label>
+            <label><span>{L('Beschreibung', 'Description', 'Description')}</span><textarea name="desc" rows="4" required maxlength="1200"></textarea></label>
+            <label><span>{L('Material & wie es gemacht ist', 'Material & how it’s made', 'Matière et fabrication')}</span><input name="made" maxlength="160" placeholder={L('z. B. Steinzeug, auf der Scheibe gedreht, spülmaschinenfest', 'e.g. stoneware, wheel-thrown, dishwasher safe', 'p. ex. grès, tourné, lave-vaisselle')} /></label>
+            <div class="ha-join-row">
+              <label><span>{L('Preis (€, brutto)', 'Price (€, gross)', 'Prix (€, TTC)')}</span><input name="price" type="number" min="1" max="5000" step="0.5" required inputmode="decimal" /></label>
+              <label><span>{L('Wie viele? (leer = unbegrenzt)', 'How many? (empty = no limit)', 'Combien ? (vide = illimité)')}</span><input name="stock" type="number" min="0" max="9999" step="1" inputmode="numeric" /></label>
+            </div>
+            <label><span>{L('Abholung', 'Pickup', 'Retrait')}</span><input name="pickup" maxlength="200" placeholder={L('z. B. Di–Fr 10–18 Uhr oder bei deinem nächsten Workshop', 'e.g. Tue–Fri 10–18 or at your next workshop', 'p. ex. mar–ven 10h–18h ou à ton prochain atelier')} /></label>
+            <label class="ha-join-chk"><input type="checkbox" name="handmade" required /> {L('Ich mache dieses Stück selbst von Hand.', 'I make this piece by hand myself.', 'Je fabrique cette pièce moi-même à la main.')}</label>
+            <label class="ha-join-chk" data-sh-hide-wrap hidden><input type="checkbox" name="hidden" /> {L('Vorübergehend ausblenden', 'Hide for now', 'Masquer pour l’instant')}</label>
+            <p class="ha-adm-note" data-sh-note role="status"></p>
+            <div class="ha-join-acts"><button type="button" class="sh-del" data-sh-del hidden>{L('Löschen', 'Delete', 'Supprimer')}</button><button type="submit" class="ha-btn" data-sh-save>{L('Speichern', 'Save', 'Enregistrer')}</button></div>
+          </form>
+        </dialog>
         <section class="lst" data-ha-panel="listings" hidden>
           <div class="lst-top">
             <div><h2 class="cal-h">{t.tabListings}</h2><p class="ha-sub">{L('Deine Workshops, so wie Gäste sie auf Twiggli sehen. Tippe auf „Bearbeiten“, um alles zu ändern.', 'Your workshops as guests see them on Twiggli. Tap “Edit” to change anything.', 'Tes ateliers tels que les invités les voient sur Twiggli. Touche « Modifier » pour tout changer.')}</p></div>
@@ -2473,6 +2507,7 @@ const fields = [
       };
       let spWhere = '';
       let erStart: () => void = () => {}; // Einnahmen (set further down)
+      let shStart: () => void = () => {}; // Shop (set further down)
       let erMini: () => void = () => {}; // the Einnahmen card on Übersicht
       const showTab = (name: string) => {
         const was = root.querySelector<HTMLElement>('[data-ha-tab][aria-selected="true"]')?.dataset.haTab;
@@ -2487,6 +2522,7 @@ const fields = [
         if (name === 'profile') { renderProfile(); void pvDraw(); }
         if (name === 'crm') void crmLoad();
         if (name === 'earnings') erStart();
+        if (name === 'shop') shStart();
         setPath();
       };
       root.querySelectorAll<HTMLButtonElement>('[data-ha-tab]').forEach((tab) => tab.addEventListener('click', () => showTab(tab.dataset.haTab!)));
@@ -2494,7 +2530,7 @@ const fields = [
       //    etc. Changing tabs changes the address (no reload); back/forward and
       //    reloading open the same view. ──
       const VIEWS: Record<string, [string, string?]> = {
-        '': ['overview'], calendar: ['calendar'], messages: ['messages'], listings: ['listings'], profile: ['profile'],
+        '': ['overview'], calendar: ['calendar'], messages: ['messages'], listings: ['listings'], shop: ['shop'], profile: ['profile'],
         settings: ['settings', 'account'], 'settings/preferences': ['settings', 'prefs'], 'settings/payments': ['settings', 'pay'],
       };
       const subPath = () => location.pathname.replace(/^\/(?:(?:de|fr)\/)?host\/account\/?/, '').replace(/\/$/, '');
@@ -3555,6 +3591,142 @@ const fields = [
       };
       const dateOf = (r: Req) => (r.fields.Date || '').slice(0, 10);
       const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+      // ── Shop (Jirel 27.12.26) ──
+      type ShopItem = { id: string; title: string; desc: string; made: string; price: number; stock: number | null; images: string[]; pickup: string; status: string };
+      let shItems: ShopItem[] = [];
+      let shEdit: ShopItem | null = null;
+      let shPics: string[] = [];
+      const shDlg = $<HTMLDialogElement>('[data-sh-dlg]');
+      const shForm = $<HTMLFormElement>('[data-sh-form]');
+      const shEur = (n: number) => `€${n.toFixed(2).replace(/\.00$/, '').replace('.', document.documentElement.lang === 'en' ? '.' : ',')}`;
+      const shStatus: Record<string, [string, string]> = {
+        pending: [TL('Wird geprüft', 'Being checked', 'En vérification'), 'is-wait'],
+        live: [TL('Im Shop', 'In the shop', 'En boutique'), 'is-live'],
+        hidden: [TL('Ausgeblendet', 'Hidden', 'Masqué'), 'is-off'],
+        rejected: [TL('Nicht angezeigt – schreib uns', 'Not shown – write to us', 'Non affiché – écris-nous'), 'is-no'],
+      };
+      const shDrawPics = () => {
+        const box = $('[data-sh-pics]');
+        box.replaceChildren(...shPics.map((u, i) => {
+          const f = el('figure', 'sh-pic');
+          const img = document.createElement('img'); img.src = u; img.alt = '';
+          const x = el('button', 'sh-pic-x', '×') as HTMLButtonElement; x.type = 'button'; x.setAttribute('aria-label', TL('Foto entfernen', 'Remove photo', 'Retirer la photo'));
+          x.addEventListener('click', () => { shPics.splice(i, 1); shDrawPics(); });
+          f.append(img, x);
+          return f;
+        }));
+      };
+      const shOpen = (item: ShopItem | null) => {
+        shEdit = item; shPics = item ? [...item.images] : [];
+        shForm.reset();
+        $('[data-sh-dlg-title]').textContent = item ? TL('Produkt bearbeiten', 'Edit product', 'Modifier le produit') : TL('Neues Produkt', 'New product', 'Nouveau produit');
+        if (item) {
+          (shForm.elements.namedItem('title') as HTMLInputElement).value = item.title;
+          (shForm.elements.namedItem('desc') as HTMLTextAreaElement).value = item.desc;
+          (shForm.elements.namedItem('made') as HTMLInputElement).value = item.made;
+          (shForm.elements.namedItem('price') as HTMLInputElement).value = String(item.price);
+          (shForm.elements.namedItem('stock') as HTMLInputElement).value = item.stock === null ? '' : String(item.stock);
+          (shForm.elements.namedItem('pickup') as HTMLInputElement).value = item.pickup;
+          (shForm.elements.namedItem('handmade') as HTMLInputElement).checked = true;
+          (shForm.elements.namedItem('hidden') as HTMLInputElement).checked = item.status === 'hidden';
+        }
+        $('[data-sh-hide-wrap]').hidden = !item || !(item.status === 'live' || item.status === 'hidden');
+        $('[data-sh-del]').hidden = !item;
+        $('[data-sh-note]').textContent = ''; $('[data-sh-up-note]').textContent = '';
+        shDrawPics();
+        shDlg.showModal();
+      };
+      const shDraw = (data: { products: ShopItem[]; orders: Array<Record<string, any>>; ready: { stripe: boolean; address: boolean } }) => {
+        shItems = data.products;
+        const warn = $('[data-sh-warn]');
+        const miss = [!data.ready.stripe && TL('verbinde Stripe (Einstellungen → Zahlungen)', 'connect Stripe (Settings → Payments)', 'connecte Stripe (Réglages → Paiements)'), !data.ready.address && TL('trag deine Studio-Adresse ein (Profil)', 'add your studio address (Profile)', 'ajoute l’adresse de ton atelier (Profil)')].filter(Boolean);
+        warn.hidden = !miss.length;
+        warn.textContent = miss.length ? `${TL('Damit Gäste kaufen können:', 'So guests can buy:', 'Pour que les clients puissent acheter :')} ${miss.join(TL(' und ', ' and ', ' et '))}.` : '';
+        const list = $('[data-sh-list]');
+        if (!shItems.length) {
+          const e = el('button', 'sh-empty') as HTMLButtonElement; e.type = 'button';
+          e.append(el('b', '', TL('Dein erstes Produkt', 'Your first product', 'Ton premier produit')), el('span', '', TL('Tassen, Kerzen, Drucke, Schmuck… alles, was du selbst machst.', 'Mugs, candles, prints, jewellery… anything you make yourself.', 'Tasses, bougies, gravures, bijoux… tout ce que tu fabriques toi-même.')));
+          e.addEventListener('click', () => shOpen(null));
+          list.replaceChildren(e);
+        } else {
+          list.replaceChildren(...shItems.map((it) => {
+            const c = el('button', 'sh-card') as HTMLButtonElement; c.type = 'button';
+            const img = document.createElement('img'); img.src = it.images[0] ?? ''; img.alt = ''; img.loading = 'lazy';
+            const [lbl, cls] = shStatus[it.status] ?? [it.status, ''];
+            const meta = el('div', 'sh-meta');
+            meta.append(el('b', '', it.title), el('span', 'sh-price', shEur(it.price)), el('span', 'sh-stock', it.stock === null ? '' : it.stock === 0 ? TL('Ausverkauft', 'Sold out', 'Épuisé') : `${it.stock} ${TL('verfügbar', 'available', 'disponibles')}`), el('span', `sh-pill ${cls}`, lbl));
+            c.append(img, meta);
+            c.addEventListener('click', () => shOpen(it));
+            return c;
+          }));
+        }
+        const ob = $('[data-sh-orders]');
+        if (!data.orders.length) { ob.replaceChildren(el('p', 'sh-none', TL('Noch keine Bestellungen.', 'No orders yet.', 'Pas encore de commandes.'))); return; }
+        ob.replaceChildren(...data.orders.map((o) => {
+          const r = el('div', `sh-order${o.status === 'collected' ? ' is-done' : ''}`);
+          const when = o.paidAt ? new Date(o.paidAt).toLocaleDateString(document.documentElement.lang, { day: 'numeric', month: 'short' }) : '';
+          const left = el('div', 'sh-o-l');
+          left.append(el('b', '', `${o.qty}× ${o.title}`), el('span', '', `${o.name} · ${when} · ${shEur(o.amount)}`), el('span', 'sh-code', `${TL('Code', 'Code', 'Code')} ${o.code}`));
+          r.append(left);
+          if (o.status === 'paid') {
+            const btn = el('button', 'ha-btn sh-got', TL('Abgeholt', 'Collected', 'Récupéré')) as HTMLButtonElement; btn.type = 'button';
+            btn.addEventListener('click', async () => {
+              if (!confirm(TL(`Hat ${o.name} es abgeholt und den Code ${o.code} gezeigt?`, `Has ${o.name} collected it and shown code ${o.code}?`, `${o.name} l’a récupéré et a montré le code ${o.code} ?`))) return;
+              btn.disabled = true;
+              try { await api('hostShop', { action: 'collected', slug, id: o.id }); void shLoad(); } catch { btn.disabled = false; }
+            });
+            r.append(btn);
+          } else r.append(el('span', 'sh-pill is-live', TL('Abgeholt', 'Collected', 'Récupéré')));
+          return r;
+        }));
+      };
+      const shLoad = async () => {
+        try { shDraw(await api('hostShop', { action: 'list', slug })); }
+        catch { $('[data-sh-list]').replaceChildren(el('p', 'sh-none', TL('Konnte den Shop nicht laden.', 'Couldn’t load the shop.', 'Impossible de charger la boutique.'))); }
+      };
+      shStart = () => { void shLoad(); };
+      $('[data-sh-add]').addEventListener('click', () => shOpen(null));
+      $('[data-sh-x]').addEventListener('click', () => shDlg.close());
+      $<HTMLInputElement>('[data-sh-up]').addEventListener('change', async (e) => {
+        const inp = e.target as HTMLInputElement;
+        const n = $('[data-sh-up-note]');
+        if (!inp.files?.length) return;
+        n.textContent = t.uploading;
+        try {
+          if (DEMO || !cfg.firebase.storageBucket) throw new Error('no bucket');
+          const store = getStorage(app0);
+          for (const f of Array.from(inp.files).slice(0, 6 - shPics.length)) {
+            if (!f.type.startsWith('image/')) continue;
+            const r = storageRef(store, `hostMedia/${slug}/shop-${Date.now()}-${f.name.replace(/[^\w.-]/g, '_')}`);
+            await uploadBytes(r, f, { contentType: f.type });
+            shPics.push(await getDownloadURL(r));
+          }
+          n.textContent = t.uploadDone;
+          shDrawPics();
+        } catch { n.textContent = fill(t.uploadFail, cfg.contact); }
+        inp.value = '';
+      });
+      shForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const note = $('[data-sh-note]');
+        const v = (k: string) => (shForm.elements.namedItem(k) as HTMLInputElement);
+        if (!shPics.length) { note.textContent = TL('Bitte mindestens ein Foto hinzufügen.', 'Please add at least one photo.', 'Ajoute au moins une photo.'); return; }
+        if (!v('title').value.trim() || !v('desc').value.trim() || !(Number(v('price').value) >= 1)) { note.textContent = TL('Bitte Name, Beschreibung und Preis ausfüllen.', 'Please fill in name, description and price.', 'Remplis le nom, la description et le prix.'); return; }
+        if (!v('handmade').checked) { note.textContent = TL('Im Shop sind nur Stücke, die du selbst von Hand machst.', 'The shop is only for pieces you make by hand yourself.', 'La boutique est réservée aux pièces que tu fais toi-même à la main.'); return; }
+        const btn = $<HTMLButtonElement>('[data-sh-save]'); btn.disabled = true; btn.textContent = t.saving;
+        try {
+          const r = await api('hostShop', { action: 'save', slug, id: shEdit?.id ?? '', title: v('title').value, desc: v('desc').value, made: v('made').value, price: Number(v('price').value), stock: v('stock').value, pickup: v('pickup').value, images: shPics, handmade: true, hidden: v('hidden').checked });
+          shDlg.close();
+          if (r.status === 'pending') alert(TL('Gespeichert! Jirel schaut es sich kurz an, dann erscheint es auf deiner Seite.', 'Saved! Jirel will take a quick look, then it appears on your page.', 'Enregistré ! Jirel y jette un œil, puis il apparaît sur ta page.'));
+          void shLoad();
+        } catch (err) { note.textContent = String((err as Error).message).includes('too-many') ? TL('Höchstens 40 Produkte.', 'At most 40 products.', '40 produits maximum.') : fill(t.uploadFail, cfg.contact); }
+        btn.disabled = false; btn.textContent = TL('Speichern', 'Save', 'Enregistrer');
+      });
+      $('[data-sh-del]').addEventListener('click', async () => {
+        if (!shEdit || !confirm(TL('Dieses Produkt löschen?', 'Delete this product?', 'Supprimer ce produit ?'))) return;
+        try { await api('hostShop', { action: 'delete', slug, id: shEdit.id }); shDlg.close(); void shLoad(); } catch { /* stays open */ }
+      });
       // ── Videos go to Bunny Stream (functions hostVideo, Jirel 18.11.26): the
       //    function creates the video and signs one upload, the file goes from
       //    the browser straight to Bunny over TUS (tus-js-client), then Bunny
@@ -10139,4 +10311,36 @@ const fields = [
   .lst-empty { color: #777; }
   .lst-other { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; background: #f6f2ff; border: 1px solid #e6dcff; font-size: .86rem; color: #5b33d6; }
   @media (max-width: 720px) { .lst-card { grid-template-columns: 1fr; grid-template-rows: auto; } .lst-pic { grid-row: auto; width: 100%; height: 180px; } .lst-act { grid-column: 1; } }
+
+  /* ── Shop (Jirel 27.12.26) ── */
+  .sh { max-width: 920px; margin: 0 auto; }
+  .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .sh-add { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 18px; background: #6a3eec; color: #fff; cursor: pointer; }
+  .sh-lede { color: #4a4558; margin: 4px 0 16px; max-width: 640px; }
+  .sh-warn { background: #fff6e0; color: #7a5200; border-radius: 12px; padding: 10px 14px; font-size: .9rem; }
+  .sh-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 28px; }
+  .sh-card, .sh-empty { font: inherit; text-align: left; border: 0; background: #fff; border-radius: 18px; padding: 0; overflow: hidden; cursor: pointer; box-shadow: 0 2px 14px rgba(80, 40, 140, .07); transition: transform .15s ease, box-shadow .15s ease; }
+  .sh-card:hover, .sh-empty:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(80, 40, 140, .12); }
+  .sh-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #f3eeff; }
+  .sh-meta { display: grid; gap: 2px; padding: 10px 12px 12px; }
+  .sh-price { font-weight: 700; } .sh-stock { font-size: .82rem; color: #8b87a0; }
+  .sh-pill { justify-self: start; font-size: .75rem; font-weight: 700; border-radius: 999px; padding: 3px 9px; background: #f1eef8; color: #6a6480; margin-top: 4px; }
+  .sh-pill.is-live { background: #e6f6ec; color: #1f8a4c; } .sh-pill.is-wait { background: #fff4db; color: #a86a00; } .sh-pill.is-no { background: #fde8e8; color: #b42318; }
+  .sh-empty { display: grid; gap: 4px; padding: 26px 18px; border: 2px dashed #d9cff5; background: #faf8ff; box-shadow: none; }
+  .sh-empty b { color: #6a3eec; }
+  .sh-h2 { font-size: 1.2rem; margin: 0 0 10px; }
+  .sh-orders { display: grid; gap: 10px; }
+  .sh-order { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-radius: 14px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(80, 40, 140, .06); }
+  .sh-order.is-done { opacity: .65; }
+  .sh-o-l { display: grid; gap: 2px; font-size: .92rem; } .sh-o-l span { color: #6a6480; }
+  .sh-code { font-family: ui-monospace, monospace; letter-spacing: 1px; }
+  .sh-none { color: #8b87a0; }
+  .sh-dlg .ha-join-f textarea { font: inherit; font-weight: 400; padding: 9px 12px; border: 1.5px solid #e6dff2; border-radius: 12px; resize: vertical; }
+  .sh-dlg { max-height: calc(100vh - 40px); }
+  .sh-pics { display: flex; flex-wrap: wrap; gap: 8px; }
+  .sh-pic { position: relative; margin: 0; width: 76px; height: 76px; }
+  .sh-pic img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+  .sh-pic-x { position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: #24272e; color: #fff; cursor: pointer; line-height: 1; }
+  .ha-join-f label.sh-up { display: inline-flex; justify-self: start; cursor: pointer; color: #6a3eec; font-weight: 700; border: 1.5px dashed #cbbcf5; border-radius: 12px; padding: 9px 14px; }
+  .sh-del { font: inherit; border: 0; background: none; color: #b42318; cursor: pointer; margin-right: auto; }
 </style>

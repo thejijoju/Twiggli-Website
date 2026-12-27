@@ -7354,3 +7354,269 @@ export const adminMcp = onRequest({ region: 'europe-west3', maxInstances: 3, tim
     if (!res.headersSent) res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error' }, id: null });
   }
 });
+
+// ── Twiggli Shop: handmade pieces, collected at the studio (Jirel 27.12.26) ──
+// Hosts sell curated, handmade things they make themselves (ceramics, candles,
+// prints…). No shipping, ever: the guest pays online and collects at the
+// studio. The host is the seller; Twiggli takes 10 % (SHOP_PCT, lower than
+// bookings because product margins are thinner). Every new product, and every
+// change to its text or photos, is checked by Jirel first (shopDecide), so
+// the shop stays curated. Firestore: shopProducts/{id}, shopOrders/{id}.
+const SHOP_PCT = 10;
+const SHOP_MAX = 40; // products per page
+const shopId = () => randomBytes(10).toString('hex');
+const SHOP_ID = /^[0-9a-f]{20}$/;
+/** Only photos the host uploaded for this page (hostMedia/<slug>/…) or the page's own pictures. */
+const shopImages = (list, slug) => cleanMedia((Array.isArray(list) ? list : []).slice(0, 6).map((u) => ({ type: 'photo', url: String(u?.url ?? u ?? '') })), slug)
+  .filter((m) => m.type === 'photo').map((m) => m.url);
+const shopPublic = (id, p) => ({ id, title: p.title, desc: p.desc, price: p.price / 100, images: p.images, pickup: p.pickup, left: Number.isInteger(p.stock) ? Math.max(0, p.stock) : null, made: p.made ?? '' });
+const shopSig = async (id, action) => createHmac('sha256', await approveKey()).update(`shop\n${id}\n${action}`).digest('hex');
+const shopLink = async (id, action) => `${FUNCTIONS_URL}/shopDecide?id=${id}&a=${action}&sig=${await shopSig(id, action)}`;
+const pickupCode = () => Array.from(randomBytes(6)).map((b) => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[b % 31]).join('');
+
+/** Host side (Dashboard → Shop): list, save, delete products; see orders and mark one collected. */
+export const hostShop = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 5, cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email) return res.status(401).json({ error: 'Not signed in' });
+  const b = req.body ?? {};
+  const slug = String(b.slug ?? '');
+  if (!SLUG.test(slug) || !(await mayEdit(email, slug))) return res.status(403).json({ error: 'Not your page' });
+  const db = getFirestore();
+  const col = db.collection('shopProducts');
+  if (b.action === 'list') {
+    const [ps, os, member] = await Promise.all([
+      col.where('slug', '==', slug).get(),
+      db.collection('shopOrders').where('slug', '==', slug).get(),
+      pageOwner(slug, email).then((o) => db.doc(`hostMembers/${o}`).get()),
+    ]);
+    const products = ps.docs.filter((d) => d.data().status !== 'deleted').map((d) => { const p = d.data(); return { ...shopPublic(d.id, p), stock: Number.isInteger(p.stock) ? p.stock : null, status: p.status, note: p.note ?? '' }; });
+    const orders = os.docs.map((d) => ({ id: d.id, ...d.data() })).filter((o) => o.status === 'paid' || o.status === 'collected')
+      .sort((x, y) => (y.paidAt?.toMillis?.() ?? 0) - (x.paidAt?.toMillis?.() ?? 0)).slice(0, 100)
+      .map((o) => ({ id: o.id, title: o.title, qty: o.qty, amount: o.amount / 100, name: o.name, email: o.email, phone: o.phone ?? '', code: o.code, status: o.status, paidAt: o.paidAt?.toDate?.().toISOString() ?? '', collectedAt: o.collectedAt?.toDate?.().toISOString() ?? '' }));
+    const studio = await studioOf(slug);
+    const st = member.data()?.stripe;
+    return res.status(200).json({ products, orders, pct: SHOP_PCT, ready: { stripe: !!(st?.accountId && st?.chargesEnabled), address: !!studio?.street } });
+  }
+  if (b.action === 'save') {
+    const title = text(b.title, 80);
+    const desc = String(b.desc ?? '').replace(/\r/g, '').trim().slice(0, 1200);
+    const made = text(b.made, 160); // what it's made of / how
+    const pickup = text(b.pickup, 200);
+    const price = Math.round(Number(b.price) * 100);
+    const stock = b.stock === '' || b.stock === null || b.stock === undefined ? null : Math.round(Number(b.stock));
+    const images = shopImages(b.images, slug);
+    if (!title || !desc || !(price >= 100 && price <= 500000) || (stock !== null && !(stock >= 0 && stock <= 9999)) || !images.length) return res.status(400).json({ error: 'fields' });
+    if (b.handmade !== true) return res.status(400).json({ error: 'handmade' });
+    const id = SHOP_ID.test(String(b.id ?? '')) ? String(b.id) : '';
+    const ref = id ? col.doc(id) : col.doc(shopId());
+    let status = 'pending';
+    if (id) {
+      const cur = (await ref.get()).data();
+      if (!cur || cur.slug !== slug || cur.status === 'deleted') return res.status(404).json({ error: 'not-found' });
+      // Only the price, how many and the pickup note changed: it stays as it was. New words or photos: Jirel looks again.
+      const same = cur.title === title && cur.desc === desc && (cur.made ?? '') === made && JSON.stringify(cur.images) === JSON.stringify(images);
+      status = same && (cur.status === 'live' || cur.status === 'hidden') ? cur.status : 'pending';
+    } else if ((await col.where('slug', '==', slug).get()).docs.filter((d) => d.data().status !== 'deleted').length >= SHOP_MAX) {
+      return res.status(409).json({ error: 'too-many' });
+    }
+    if (b.hidden === true && status === 'live') status = 'hidden';
+    if (b.hidden === false && status === 'hidden') status = 'live';
+    // The seller is the page's own host, also when Jirel saves it for them (payments go to the host's Stripe).
+    const owner = id ? (await ref.get()).data()?.by ?? await pageOwner(slug, email) : await pageOwner(slug, email);
+    await ref.set({ slug, by: owner, editedBy: email, title, desc, made, pickup, price, stock, images, status, updatedAt: FieldValue.serverTimestamp(), ...(id ? {} : { createdAt: FieldValue.serverTimestamp() }) }, { merge: true });
+    if (status === 'pending') {
+      try {
+        await mailJirel({
+          subject: `Shop: check "${title}" (${slug})`,
+          text: `${email} ${id ? 'changed' : 'added'} a product for ${slug}.\n\n${title} · €${(price / 100).toFixed(2)}${stock !== null ? ` · ${stock} available` : ''}\n${made ? `Made: ${made}\n` : ''}\n${desc}\n\nPhotos:\n${images.join('\n')}\n\nShow it in the shop: ${await shopLink(ref.id, 'approve')}\nDon't show it: ${await shopLink(ref.id, 'reject')}`,
+        });
+      } catch (err) { console.error('shop check mail', ref.id, err?.message); }
+    }
+    return res.status(200).json({ ok: true, id: ref.id, status });
+  }
+  if (b.action === 'delete') {
+    const id = String(b.id ?? '');
+    if (!SHOP_ID.test(id)) return res.status(400).json({ error: 'bad-request' });
+    const ref = col.doc(id);
+    const cur = (await ref.get()).data();
+    if (!cur || cur.slug !== slug) return res.status(404).json({ error: 'not-found' });
+    await ref.update({ status: 'deleted', updatedAt: FieldValue.serverTimestamp() });
+    return res.status(200).json({ ok: true });
+  }
+  if (b.action === 'collected') {
+    const id = String(b.id ?? '');
+    if (!/^cs_(live|test)_\w{10,200}$/.test(id)) return res.status(400).json({ error: 'bad-request' });
+    const ref = db.doc(`shopOrders/${id}`);
+    const o = (await ref.get()).data();
+    if (!o || o.slug !== slug || o.status !== 'paid') return res.status(404).json({ error: 'not-found' });
+    await ref.update({ status: 'collected', collectedAt: FieldValue.serverTimestamp(), collectedBy: email });
+    return res.status(200).json({ ok: true });
+  }
+  return res.status(400).json({ error: 'bad-request' });
+});
+
+/** Jirel's one-click links from the "Shop: check …" email. */
+export const shopDecide = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 5 }, async (req, res) => {
+  const id = String(req.query.id ?? '');
+  const a = String(req.query.a ?? '');
+  const sig = String(req.query.sig ?? '');
+  const page = (title, body) => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:60px auto;padding:0 20px;color:#24272e"><h1 style="font-size:22px">${esc(title)}</h1>${body}</div>`);
+  if (!SHOP_ID.test(id) || !['approve', 'reject'].includes(a)) return page('Link not valid', '<p>This link is incomplete.</p>');
+  const want = Buffer.from(await shopSig(id, a));
+  if (want.length !== Buffer.from(sig).length || !timingSafeEqual(want, Buffer.from(sig))) return page('Link not valid', '<p>This link is not signed by Twiggli.</p>');
+  const ref = getFirestore().doc(`shopProducts/${id}`);
+  const p = (await ref.get()).data();
+  if (!p || p.status === 'deleted') return page('Already removed', '<p>The host removed this product.</p>');
+  await ref.update({ status: a === 'approve' ? 'live' : 'rejected', decidedAt: FieldValue.serverTimestamp() });
+  return page(a === 'approve' ? 'In the shop 🎉' : 'Not shown', `<p><b>${esc(p.title)}</b> (${esc(p.slug)}) ${a === 'approve' ? 'is now on the host’s page.' : 'will not be shown. The host sees “not shown” in their dashboard; write to them why.'}</p>`);
+});
+
+/** The products on a host's page (only those Jirel approved, and only while the host can take card payments). */
+export const publicShop = onRequest({ region: 'europe-west3', maxInstances: 5 }, async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  const host = String(req.query.h ?? '');
+  if (!SLUG.test(host)) return res.status(400).json({ items: [] });
+  const snap = await getFirestore().collection('shopProducts').where('slug', '==', host).where('status', '==', 'live').get();
+  const items = snap.docs.map((d) => shopPublic(d.id, d.data())).sort((x, y) => (x.left === 0) - (y.left === 0) || x.price - y.price);
+  return res.set('Cache-Control', 'public, max-age=60').status(200).json({ items });
+});
+
+export const shopCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY] }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const b = req.body ?? {};
+  const id = String(b.id ?? '');
+  const qty = Math.round(Number(b.qty));
+  const email = text(b.email, 200);
+  const name = text(b.name, 120);
+  const lang = b.lang === 'de' ? 'de' : 'en';
+  const de = lang === 'de';
+  if (!SHOP_ID.test(id) || !(qty >= 1 && qty <= 10) || !isEmail(email) || !name || b.terms !== true) return res.status(400).json({ error: 'bad-request' });
+  const db = getFirestore();
+  const p = (await db.doc(`shopProducts/${id}`).get()).data();
+  if (!p || p.status !== 'live') return res.status(404).json({ error: 'not-found' });
+  if (Number.isInteger(p.stock) && qty > p.stock) return res.status(409).json({ error: 'stock', left: Math.max(0, p.stock) });
+  const member = (await db.doc(`hostMembers/${p.by}`).get()).data() ?? {};
+  const account = member.stripe?.accountId;
+  if (!account || !member.stripe?.chargesEnabled) return res.status(409).json({ error: 'host-not-ready' });
+  const studio = await studioOf(p.slug);
+  if (!studio?.street) return res.status(409).json({ error: 'host-not-ready' });
+  const amount = p.price * qty;
+  const fee = Math.round(amount * SHOP_PCT / 100);
+  const hostName = text(b.host, 80);
+  const page = `${SITE}${de ? '/de' : ''}/shop/confirmed/`;
+  const back = typeof b.back === 'string' && b.back.startsWith(SITE) ? b.back.slice(0, 400) : `${SITE}${de ? '/de' : ''}/`;
+  const where = visibleAddress({ ...studio, vis: 'street' });
+  const q = new URLSearchParams();
+  q.set('mode', 'payment');
+  q.set('locale', lang);
+  q.set('customer_email', email);
+  q.set('success_url', `${page}?session_id={CHECKOUT_SESSION_ID}`);
+  q.set('cancel_url', back);
+  q.set('expires_at', String(Math.floor(Date.now() / 1000) + 30 * 60));
+  q.set('line_items[0][quantity]', String(qty));
+  q.set('line_items[0][price_data][currency]', 'eur');
+  q.set('line_items[0][price_data][unit_amount]', String(p.price));
+  q.set('line_items[0][price_data][product_data][name]', p.title);
+  q.set('line_items[0][price_data][product_data][description]', (de ? `Abholung im Studio: ${where}. Kein Versand.` : `Collect at the studio: ${where}. No shipping.`).slice(0, 500));
+  if (p.images?.[0]?.startsWith('https://')) q.set('line_items[0][price_data][product_data][images][0]', p.images[0]);
+  if (fee > 0) q.set('payment_intent_data[application_fee_amount]', String(fee));
+  q.set('custom_text[submit][message]', de
+    ? `Verkauft von ${hostName || p.slug}. Du holst es im Studio ab, den Abholcode bekommst du per E-Mail. Du kannst den Kauf innerhalb von 14 Tagen widerrufen (außer bei Einzelanfertigungen nach deinen Wünschen).`
+    : `Sold by ${hostName || p.slug}. You collect it at the studio; your pickup code comes by email. You can cancel the purchase within 14 days (except for pieces made to your own wishes).`);
+  q.set('payment_intent_data[description]', `Twiggli Shop: ${qty}× ${p.title} (${name})`);
+  const meta = { kind: 'twiggli shop', product_id: id, qty: String(qty), name, slug: p.slug, commission_pct: String(SHOP_PCT) };
+  for (const [k, v] of Object.entries(meta)) { q.set(`metadata[${k}]`, v); q.set(`payment_intent_data[metadata][${k}]`, v); }
+  const r = await stripeAs(STRIPE_CONNECT_KEY.value(), account, 'checkout/sessions', q);
+  const s = await r.json();
+  if (!r.ok) { console.error('shopCheckout', s?.error?.message); return res.status(502).json({ error: 'stripe' }); }
+  await db.doc(`shopOrders/${s.id}`).set({
+    productId: id, slug: p.slug, title: p.title, image: p.images?.[0] ?? '', qty, unit: p.price, amount, fee, commissionPct: SHOP_PCT,
+    name, email, phone: text(b.phone, 60), lang, hostName: hostName.split(' ')[0], hostEmail: p.by, account, pickup: p.pickup ?? '',
+    status: 'pending', createdAt: FieldValue.serverTimestamp(),
+  });
+  return res.status(200).json({ url: s.url });
+});
+
+/** The confirmation page asks this after Stripe: once paid, the order gets its pickup code and both emails go out (once). */
+export const shopConfirm = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY, GMAIL_APP_PASSWORD] }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const id = String(req.body?.session_id ?? '');
+  if (!/^cs_(live|test)_\w{10,200}$/.test(id)) return res.status(400).json({ error: 'bad-request' });
+  const db = getFirestore();
+  const ref = db.doc(`shopOrders/${id}`);
+  let o = (await ref.get()).data();
+  if (!o) return res.status(404).json({ error: 'not-found' });
+  const studio = await studioOf(o.slug);
+  const out = () => ({ status: o.status, title: o.title, qty: o.qty, amount: o.amount / 100, image: o.image, host: o.hostName, pickup: o.pickup, where: studio ? [studio.name, studio.street, [studio.zip, 'Berlin'].filter(Boolean).join(' ')].filter(Boolean).join(', ') : '', ...(o.status === 'paid' || o.status === 'collected' ? { code: o.code } : {}) });
+  if (o.status === 'paid' || o.status === 'collected') return res.status(200).json(out());
+  const s = await (await stripeAs(STRIPE_CONNECT_KEY.value(), o.account, `checkout/sessions/${id}`)).json();
+  if (s?.payment_status !== 'paid') return res.status(200).json({ ...out(), status: 'unpaid' });
+  const code = pickupCode();
+  let oversold = false;
+  const first = await db.runTransaction(async (t) => {
+    const cur = (await t.get(ref)).data();
+    if (cur.status !== 'pending') return false;
+    const pRef = db.doc(`shopProducts/${cur.productId}`);
+    const p = (await t.get(pRef)).data();
+    if (p && Number.isInteger(p.stock)) { oversold = p.stock - cur.qty < 0; t.update(pRef, { stock: Math.max(0, p.stock - cur.qty) }); }
+    t.update(ref, { status: 'paid', code, paidAt: FieldValue.serverTimestamp(), paymentIntent: String(s.payment_intent ?? '') });
+    return true;
+  });
+  o = (await ref.get()).data();
+  if (first) {
+    try { await sendShopMails(id, o, studio); } catch (err) { console.error('shop mails', id, err?.message); }
+    if (oversold) { try { await mailJirel({ subject: `Shop: sold more than in stock (${o.slug})`, text: `${o.name} paid for ${o.qty}× ${o.title}, but fewer were left (two people bought at the same moment). Ask the host whether they can make another, else refund (your decision).` }); } catch { /* logged above */ } }
+  }
+  return res.status(200).json(out());
+});
+
+const sendShopMails = async (id, o, studio) => {
+  const de = o.lang === 'de';
+  const eur = (c) => `€${(c / 100).toFixed(2).replace(/\.00$/, '').replace('.', de ? ',' : '.')}`;
+  const first_ = firstName(o.name);
+  const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+  const box = whereBox(studio?.street ? { name: studio.name || '', street: studio.street, zip: studio.zip, district: studio.district, howTo: studio.howTo || '' } : null, de);
+  const codeBox = `<div style="margin:18px 0;padding:16px;border-radius:14px;background:#f3eeff;text-align:center"><div style="font-size:13px;color:#6a3eec;font-weight:bold">${de ? 'Dein Abholcode' : 'Your pickup code'}</div><div style="font-size:28px;letter-spacing:4px;font-weight:bold;color:#24272e;font-family:Arial,Helvetica,sans-serif">${esc(o.code)}</div></div>`;
+  const rows = [[de ? 'Was' : 'What', `${o.qty}× ${o.title}`], [de ? 'Bezahlt' : 'Paid', eur(o.amount)], [de ? 'Verkauft von' : 'Sold by', o.hostName || o.slug], [de ? 'Abholung' : 'Pickup', o.pickup || (de ? 'Zu den Öffnungszeiten des Studios oder bei deinem nächsten Workshop' : 'During studio hours or at your next workshop')]]
+    .map(([k, v]) => `<tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${esc(k)}</td><td style="padding:5px 0"><b>${esc(v)}</b></td></tr>`).join('');
+  const sig = de ? 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' : 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>';
+  await mail.sendMail({
+    from: { name: 'Twiggli', address: SENDER }, replyTo: o.hostEmail || SENDER, to: o.email,
+    subject: de ? `Gekauft: ${o.title} – bereit zur Abholung 🛍️` : `Bought: ${o.title} – ready to collect 🛍️`,
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#24272e;max-width:520px">${de ? `Hallo ${esc(first_)},<br><br>danke für deinen Kauf! Zeig diesen Code bei der Abholung im Studio:` : `Hi ${esc(first_)},<br><br>thank you for your purchase! Show this code when you collect it at the studio:`}${codeBox}<table style="margin:8px 0 16px;font-size:14px">${rows}</table>${box.html}<p style="font-size:13px;color:#8b87a0">${de ? 'Kein Versand: bitte innerhalb von 30 Tagen abholen. Antworte auf diese E-Mail, um mit der Gastgeberin eine Zeit auszumachen. Du kannst den Kauf innerhalb von 14 Tagen widerrufen (außer bei Einzelanfertigungen nach deinen Wünschen); schreib dafür an hello@twiggli.com.' : 'No shipping: please collect within 30 days. Reply to this email to arrange a time with your host. You can cancel the purchase within 14 days (except for pieces made to your own wishes); write to hello@twiggli.com for that.'}</p><p>${sig}</p></div>`,
+  });
+  const hl = (await hostPrefs(o.slug)).lang || HOST_LANG[o.slug] || 'de';
+  const hde = hl === 'de';
+  const net = o.amount - o.fee;
+  await mail.sendMail({
+    from: { name: 'Twiggli', address: SENDER }, replyTo: o.email, to: o.hostEmail, cc: INBOX,
+    subject: hde ? `Verkauft über Twiggli: ${o.qty}× ${o.title} 🛍️` : `Sold through Twiggli: ${o.qty}× ${o.title} 🛍️`,
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#24272e;max-width:560px">${hde ? `Hallo,<br><br>gerade hat ${esc(first_)} in deinem <b>Twiggli</b>-Shop gekauft und bezahlt:` : `Hi,<br><br>${esc(first_)} just bought and paid in your <b>Twiggli</b> shop:`}<table style="margin:16px 0;font-size:14px"><tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${hde ? 'Was' : 'What'}</td><td><b>${esc(`${o.qty}× ${o.title}`)}</b></td></tr><tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${hde ? 'Käufer:in' : 'Buyer'}</td><td><b>${esc(o.name)}</b>, ${esc(o.email)}${o.phone ? `, ${esc(o.phone)}` : ''}</td></tr><tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${hde ? 'Abholcode' : 'Pickup code'}</td><td><b style="letter-spacing:2px">${esc(o.code)}</b></td></tr><tr><td style="padding:5px 16px 5px 0;color:#8b87a0">${hde ? 'Für dich' : 'For you'}</td><td><b style="color:#1f8a4c">${eur(net)}</b> (${eur(o.amount)} ${hde ? `minus ${o.commissionPct} % Twiggli, abzüglich Stripe-Gebühren; das Geld liegt schon auf deinem Stripe-Konto` : `minus ${o.commissionPct}% Twiggli, less Stripe fees; the money is already in your Stripe account`})</td></tr></table>${hde ? `Bitte leg es bereit. Wenn ${esc(first_)} kommt, prüf den Code und tippe in deinem Twiggli-Konto unter <b>Shop</b> auf „Abgeholt“. Antworte auf diese E-Mail, um ${esc(first_)} direkt zu schreiben.` : `Please set it aside. When ${esc(first_)} comes, check the code and tap “Collected” in your Twiggli account under <b>Shop</b>. Reply to this email to write to ${esc(first_)} directly.`}<p>${hde ? 'Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>' : 'Warm regards<br>Jirel, Founder @ <b>Twiggli</b>'}</p></div>`,
+  });
+};
+
+/** Not collected yet: a friendly reminder to the buyer after 7 and 14 days; after 30, Jirel hears (refunds are her call). */
+export const shopPickupCheck = onCron({ schedule: 'every day 10:15', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD] }, async () => {
+  const db = getFirestore();
+  const snap = await db.collection('shopOrders').where('status', '==', 'paid').get();
+  const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+  for (const d of snap.docs) {
+    const o = d.data();
+    const days = (Date.now() - (o.paidAt?.toMillis?.() ?? Date.now())) / 86400000;
+    const de = o.lang === 'de';
+    try {
+      if (days >= 30 && !o.jirel30) {
+        await mailJirel({ subject: `Shop: not collected after 30 days (${o.slug})`, text: `${o.name} (${o.email}) paid ${o.qty}× ${o.title} on ${o.paidAt?.toDate?.().toISOString().slice(0, 10)} and hasn't collected it (code ${o.code}). Ask the host and the buyer; a refund is your decision.` });
+        await d.ref.update({ jirel30: true });
+      } else if ((days >= 14 && !o.remind14) || (days >= 7 && days < 14 && !o.remind7)) {
+        await mail.sendMail({
+          from: { name: 'Twiggli', address: SENDER }, replyTo: o.hostEmail || SENDER, to: o.email,
+          subject: de ? `Erinnerung: ${o.title} wartet im Studio auf dich` : `Reminder: ${o.title} is waiting for you at the studio`,
+          html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#24272e;max-width:520px">${de ? `Hallo ${esc(firstName(o.name))},<br><br>dein <b>${esc(o.title)}</b> liegt im Studio für dich bereit. Dein Abholcode: <b style="letter-spacing:2px">${esc(o.code)}</b>.<br>Antworte einfach auf diese E-Mail, um eine Zeit auszumachen.<br><br>Liebe Grüße<br>Jirel, Gründerin @ <b>Twiggli</b>` : `Hi ${esc(firstName(o.name))},<br><br>your <b>${esc(o.title)}</b> is ready for you at the studio. Your pickup code: <b style="letter-spacing:2px">${esc(o.code)}</b>.<br>Just reply to this email to arrange a time.<br><br>Warm regards<br>Jirel, Founder @ <b>Twiggli</b>`}</div>`,
+        });
+        await d.ref.update(days >= 14 ? { remind14: true, remind7: true } : { remind7: true });
+      }
+    } catch (err) { console.error('shopPickupCheck', d.id, err?.message); }
+  }
+});

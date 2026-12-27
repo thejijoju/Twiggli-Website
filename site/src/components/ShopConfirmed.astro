@@ -1,0 +1,57 @@
+---
+/** Where Stripe sends a buyer after paying in a host's shop (functions shopCheckout → success_url).
+ *  Asks shopConfirm, which checks the payment, gives the pickup code and sends the emails once. */
+import Base from '../layouts/Base.astro';
+import { functionsBase } from '../data/firebase.ts';
+
+interface Props { lang: 'en' | 'de' }
+const { lang } = Astro.props;
+const t = {
+  en: { title: 'Bought!', checking: 'Checking your payment…', body: 'It’s waiting for you at the studio. Show this code when you collect it; it’s in your inbox too.', unpaid: 'Your payment hasn’t come through yet. If you were charged, write to us at hello@twiggli.com.', code: 'Pickup code', what: 'What', where: 'Where', pickup: 'When', more: 'Discover workshops' },
+  de: { title: 'Gekauft!', checking: 'Wir prüfen deine Zahlung…', body: 'Es wartet im Studio auf dich. Zeig diesen Code bei der Abholung; er ist auch in deinem Postfach.', unpaid: 'Deine Zahlung ist noch nicht angekommen. Falls schon abgebucht wurde, schreib uns an hello@twiggli.com.', code: 'Abholcode', what: 'Was', where: 'Wo', pickup: 'Wann', more: 'Workshops entdecken' },
+}[lang];
+---
+
+<Base title={`${t.title} · Twiggli`} description={t.body} lang={lang} noindex translations={['en', 'de']}>
+  <div class="container">
+    <section class="review-page booked-page" id="shopdone" data-endpoint={`${functionsBase}/shopConfirm`}>
+      <div class="review-done">
+        <div class="review-done-stars" aria-hidden="true">🛍️</div>
+        <h1 class="review-title" id="sd-title">{t.checking}</h1>
+        <p class="review-lede" id="sd-body"></p>
+        <p class="sd-code" id="sd-code" hidden></p>
+        <dl class="booked-facts" id="sd-facts" hidden></dl>
+        <a class="btn btn-primary" href={lang === 'de' ? '/de/workshops/' : '/workshops/'}>{t.more}</a>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script is:inline define:vars={{ t }}>
+  const box = document.getElementById('shopdone');
+  const id = new URLSearchParams(location.search).get('session_id') || '';
+  const set = (k, v) => { document.getElementById(k).textContent = v; };
+  const show = (o) => {
+    if (o.status !== 'paid' && o.status !== 'collected') { set('sd-title', t.title.replace('!', '?')); set('sd-body', t.unpaid); return; }
+    set('sd-title', t.title); set('sd-body', t.body);
+    const c = document.getElementById('sd-code'); c.hidden = false;
+    c.innerHTML = '';
+    const s = document.createElement('span'); s.textContent = t.code; const b = document.createElement('b'); b.textContent = o.code; c.append(s, b);
+    const f = document.getElementById('sd-facts'); f.hidden = false;
+    for (const [k, v] of [[t.what, `${o.qty}× ${o.title}`], [t.where, o.where], [t.pickup, o.pickup]]) {
+      if (!v) continue;
+      const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; f.append(dt, dd);
+    }
+  };
+  let tries = 0;
+  const ask = () => fetch(box.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session_id: id }) })
+    .then((r) => r.json()).then((o) => { if (o.status === 'unpaid' && ++tries < 5) setTimeout(ask, 2500); else show(o); })
+    .catch(() => show({ status: 'unpaid' }));
+  if (id) ask(); else show({ status: 'unpaid' });
+</script>
+
+<style is:global>
+  .sd-code { display: grid; gap: 4px; justify-items: center; margin: 14px auto; padding: 16px 26px; border-radius: 16px; background: #f3eeff; width: max-content; }
+  .sd-code span { font-size: .85rem; font-weight: 700; color: #6a3eec; }
+  .sd-code b { font-size: 2rem; letter-spacing: 5px; }
+</style>

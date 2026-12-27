@@ -13,6 +13,7 @@ import WorkshopSchema from './WorkshopSchema.astro';
 import { confirmedLine, reviewMonth, reviewsFor } from '../data/trust.ts';
 import LiveReviews from './LiveReviews.astro';
 import Voucher from './Voucher.astro';
+import ShopStrip from './ShopStrip.astro';
 import { hostWorkshops, hostWorkshopsCopy } from '../data/hostWorkshops.ts';
 import { getHosts, isPreviewHost, requestMin } from '../data/content.ts';
 import { hostAbout, hostLogos } from '../data/hostAbout.ts';
@@ -349,6 +350,8 @@ const inquireAttrs = (o: { title: string; price?: string; bookUrl: string; key?:
         <hr class="rule" />
       </>
     )}
+
+    {!preview && <ShopStrip slug={host.slug} hostName={host.name} lang={lang} />}
 
     {workshops.length > 1 && (
       <>
