@@ -155,7 +155,7 @@ const inquireAttrs = (o: { title: string; price?: string; bookUrl: string; key?:
     {isVoucherHost(host.slug) && <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,500&display=swap" />}
   </Fragment>
   <div class="container">
-    <nav class="crumbs" aria-label="Breadcrumb">
+    <nav class="crumbs" aria-label="Breadcrumb" data-glass-back>
       <a href={hubHref(lang)}>{t.crumbsRoot}</a>
       <span aria-hidden="true">›</span>
       <a href={activityHref(lang, host.activity)}>{activity.short}</a>

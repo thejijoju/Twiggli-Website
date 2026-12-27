@@ -180,6 +180,35 @@ const clubPopup = CLUB_POPUP_ON && !chromeless && !noindex && !/^\/(club|impress
     )}
     {clubPopup && <ClubPopup lang={lang} />}
     <script>
+      // A round glass back button floating top left on phones (Jirel 27.12.26,
+      // as Gmail on iPhone), only on pages that opt in (data-glass-back on the
+      // breadcrumb). It goes back in the browser when we came from Twiggli,
+      // else to the crumb before this page. Shown once the crumbs scroll away.
+      // A little pop when a Book button is tapped (Jirel 27.12.26).
+      document.addEventListener('pointerdown', (e) => {
+        const b = (e.target as HTMLElement)?.closest?.('.date-book');
+        if (!b) return;
+        b.classList.remove('is-pressed'); void (b as HTMLElement).offsetWidth; b.classList.add('is-pressed');
+      });
+      const crumbs = document.querySelector<HTMLElement>('nav.crumbs[data-glass-back]');
+      const up = crumbs ? [...crumbs.querySelectorAll<HTMLAnchorElement>('a')].pop() : null;
+      if (crumbs && up) {
+        const lang = document.documentElement.lang || 'en';
+        const b = document.createElement('a');
+        b.href = up.href;
+        b.className = 'glass-back glass-back-float';
+        b.setAttribute('aria-label', lang.startsWith('de') ? 'Zurück' : lang.startsWith('fr') ? 'Retour' : 'Back');
+        b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        b.addEventListener('click', (e) => {
+          let same = false;
+          try { same = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch { /* none */ }
+          if (same && history.length > 1) { e.preventDefault(); history.back(); }
+        });
+        document.body.appendChild(b);
+        new IntersectionObserver(([en]) => b.classList.toggle('is-on', !en.isIntersecting), { rootMargin: '-90px 0px 0px 0px' }).observe(crumbs);
+      }
+    </script>
+    <script>
       // Every outbound click, labelled with the card it came from. Runs
       // whether or not the analytics script loaded — track() is a no-op
       // until it does, and stays one if an ad blocker takes it.

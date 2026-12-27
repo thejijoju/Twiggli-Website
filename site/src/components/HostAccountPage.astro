@@ -8525,7 +8525,7 @@ const fields = [
   .ha-signin .ha-btn { width: 100%; min-height: 44px; font-size: 0.92rem; border-radius: 18px; background: linear-gradient(90deg, #6a3eec, #e64ab4); }
   /* The code step (Jirel 13.11.26, like Luma): same card, six boxes. */
   .ha-code { position: relative; }
-  .ha-code-back { position: absolute; top: 18px; left: 18px; width: 38px; height: 38px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(36, 39, 46, 0.06); color: var(--color-text); cursor: pointer; transition: background-color .15s ease, transform .15s ease; }
+  .ha-code-back { position: absolute; top: 18px; left: 18px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.22); -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 6px 20px rgba(36, 39, 46, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7); color: var(--color-text); cursor: pointer; transition: background-color .15s ease, transform .15s ease; }
   .ha-code-back:hover { background: rgba(106, 62, 236, 0.12); color: #6a3eec; transform: translateX(-1px); }
   /* A quiet line envelope (Jirel 13.11.26: the emoji tile looked childish). */
   .ha-code-icon { width: 52px; height: 52px; margin: 0 auto 2px; border-radius: 16px; display: grid; place-items: center; color: #6a3eec; background: #f1eaff; }
@@ -9610,8 +9610,8 @@ const fields = [
   .mx-ch-t { flex: 1; min-width: 0; display: grid; }
   .mx-ch-t b { font-size: 1rem; }
   .mx-ch-t small { font-size: .8rem; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .mx-back { display: none; flex: none; width: 36px; height: 36px; margin-left: -6px; border: 0; border-radius: 50%; background: none; font-size: 1.9rem; line-height: 1; color: #24272e; place-items: center; }
-  .mx-back:hover { background: #f4f1fa; }
+  .mx-back { display: none; flex: none; width: 40px; height: 40px; margin-left: -6px; border-radius: 50%; font-size: 1.9rem; line-height: 1; color: #24272e; place-items: center; background: rgba(255, 255, 255, 0.22); -webkit-backdrop-filter: blur(18px) saturate(1.8); backdrop-filter: blur(18px) saturate(1.8); border: 1px solid rgba(255, 255, 255, 0.55); box-shadow: 0 6px 20px rgba(36, 39, 46, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7); } /* glass (Jirel 27.12.26) */
+  .mx-back:hover { background: rgba(255, 255, 255, 0.45); }
   .mx-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
   .mx-thread { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #eee8f7; }
   .mx-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px; background: #fdfcff; }
