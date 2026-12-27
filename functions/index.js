@@ -1236,6 +1236,12 @@ const maskContact = (s, lang = 'en') => {
     .replace(/(^|[\s(])@[A-Za-z0-9_.]{3,30}\b/g, `$1${tag}`);
 };
 
+// Who to ask (Jirel 27.12.26, as Airbnb's "Customer support" block).
+const HELP_LINE = {
+  de: 'Fragen? Schreib uns einfach an <a href="mailto:hello@twiggli.com" style="color:#6a3eec">hello@twiggli.com</a>, wir helfen dir gern.',
+  en: 'Questions? Just write to <a href="mailto:hello@twiggli.com" style="color:#6a3eec">hello@twiggli.com</a>, we’re happy to help.',
+  fr: 'Une question ? Écris-nous à <a href="mailto:hello@twiggli.com" style="color:#6a3eec">hello@twiggli.com</a>, on t’aide volontiers.',
+};
 const notifyHostRequest = async (doc, email, f) => {
   const data = (await doc.get()).data() ?? {};
   const slug = String(data.hostSlug ?? '');
@@ -1401,12 +1407,14 @@ ${gName ? `<table cellpadding="0" cellspacing="0" style="margin:0 0 12px"><tr>${
 ${T.date ? `<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#454a50">${T.date}</p>` : ''}
 ${vNote ? `<p style="margin:0 0 16px;padding:12px 14px;border-radius:10px;background:#f3eefe;font-size:14px;line-height:1.6;color:#24272e">${vNote}</p>` : ''}
 </td></tr>
+${actRow}
 ${thumbRow}
 <tr><td style="padding:6px 48px 0"><table cellpadding="0" cellspacing="0">${table}</table></td></tr>
 <tr><td style="padding:16px 48px 0"><p style="margin:0;padding:10px 14px;border-radius:10px;background:#f3eefe;font-size:14px;line-height:1.6;color:#24272e">${T.quick}</p></td></tr>
 ${actRow}
 ${message ? `<tr><td style="padding:16px 48px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.msg}</p><p style="margin:0;padding:10px 14px;border-left:3px solid #6a3eec;font-size:14px;line-height:1.6;color:#454a50;white-space:pre-wrap">${esc(message)}</p></td></tr>` : ''}
 ${gross ? `<tr><td style="padding:16px 48px 0"><p style="margin:0 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6b7076;font-weight:bold">${T.earn}</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr><td style="padding:4px 0;font-size:14px;color:#2b2f33">${esc(earnRows[0][0])}</td><td align="right" style="padding:4px 0;font-size:14px;color:#2b2f33">${earnRows[0][1]}</td></tr><tr><td style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${esc(earnRows[1][0])}</td><td align="right" style="padding:4px 0 8px;font-size:14px;color:#2b2f33">${earnRows[1][1]}</td></tr><tr><td style="padding:8px 0 0;border-top:1px solid #f7f4f1;font-size:15px;color:#24272e;font-weight:bold">${esc(earnRows[2][0])}</td><td align="right" style="padding:8px 0 0;border-top:1px solid #f7f4f1;font-size:15px;color:#24272e;font-weight:bold">${earnRows[2][1]}</td></tr></table></td></tr>` : ''}
+<tr><td style="padding:16px 48px 0"><p style="margin:14px 0 0;font-size:13px;line-height:1.6;color:#6b7076">${HELP_LINE[lang] ?? HELP_LINE.en}</p></td></tr>
 <tr><td style="padding:16px 48px 0"><p style="margin:20px 0 22px;font-size:14px;line-height:1.6;color:#454a50">${T.bye} 💛<br>${T.sig}</p></td></tr>
 <tr><td style="padding:14px 48px;font-size:11px;color:#888;line-height:1.6"><a href="${SITE}" style="color:#888">www.twiggli.com</a></td></tr>
 </table></div>`;
@@ -2529,7 +2537,103 @@ export const holdCheck = onCron({ schedule: 'every 60 minutes', timeZone: 'Europ
       } catch (err) { console.error('holdCheck reminder', d.id, err?.message); }
     }
   }
+  try { await nudgeOpenRequests(snap.docs, today); } catch (err) { console.error('nudgeOpenRequests', err?.message); }
 });
+
+// ── Requests nobody answered (Jirel 27.12.26, as Airbnb's "Reminder:") ────
+// A booking, group or date request to one host with nothing held on a card
+// (holds have their own reminder above): if the host hasn't answered 12 h
+// after the request email, one reminder with the same buttons; after 48 h
+// the guest hears from us, kindly, with up to three similar workshops, and
+// Jirel gets a note. The request stays open: a late yes still goes through.
+// Only 8–21 Uhr Berlin, so nobody is woken up; never for a date passed.
+const NUDGE_TYPES = /^(Booking request|Group booking request|Date request)$/;
+// Only requests from the day this went live: older open ones are Jirel's to sort out, not a wave of reminders.
+const NUDGE_FROM = Date.parse('2026-12-27T12:00:00Z');
+const hostAnswered = (x) => String(x.status ?? 'pending') !== 'pending' || (x.thread ?? []).some((e) => e && e.from !== 'guest');
+const SIM_STOP = new Set(['berlin', 'workshop', 'workshops', 'kurs', 'kurse', 'course', 'class', 'with', 'mit', 'für', 'fuer', 'anfänger', 'beginners', 'einsteiger', 'your', 'dein', 'deine', 'eigene', 'eigenen', 'own', 'make', 'selbst', 'incl', 'inkl', 'getränke', 'drinks', 'abend', 'evening', 'intro', 'basics', 'grundlagen', 'hands']);
+const similarWorkshops = async (x, iso) => {
+  try {
+    const c = await (await fetch(`${SITE}/catalog.json`)).json();
+    const all = c.workshops ?? [];
+    const mine = all.find((w) => String(w.id).split('/')[0] === x.hostSlug && w.title === x.fields?.Workshop) ?? all.find((w) => String(w.id).split('/')[0] === x.hostSlug);
+    const cat = mine?.category ?? '';
+    const words = (t) => String(t ?? '').toLowerCase().split(/[^a-zäöüß]+/).filter((t) => t.length > 3 && !SIM_STOP.has(t));
+    const mineWords = new Set(words(`${x.fields?.Workshop ?? ''} ${mine?.title ?? ''} ${mine?.specialty ?? ''}`));
+    const day = (d) => String(d?.date ?? d ?? '').slice(0, 10);
+    const near = (w) => { const ds = (w.dates ?? []).map(day).filter((d) => d && (!iso || d >= iso)); return ds.length ? ds[0] : ''; };
+    return all
+      .filter((w) => String(w.id).split('/')[0] !== x.hostSlug && w.category === cat && (w.dates ?? []).length)
+      .map((w) => ({ w, next: near(w) }))
+      .filter((o) => o.next)
+      // Closest in kind first (shared words in title and specialty), then the soonest date.
+      .map((o) => ({ ...o, score: words(`${o.w.title} ${o.w.specialty ?? ''}`).filter((t) => mineWords.has(t)).length }))
+      .sort((a, b) => b.score - a.score || a.next.localeCompare(b.next))
+      .filter((o, i, arr) => arr.findIndex((p) => String(p.w.id).split('/')[0] === String(o.w.id).split('/')[0]) === i) // one per host
+      .slice(0, 3)
+      .map((o) => o.w);
+  } catch (err) { console.warn('similarWorkshops', err?.message); return []; }
+};
+const nudgeOpenRequests = async (docs, today) => {
+  const hour = Number(new Date().toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Berlin' }));
+  if (hour < 8 || hour >= 21) return;
+  for (const d of docs) {
+    const x = d.data();
+    if (x.hold?.card || x.duplicateOf || !SLUG.test(String(x.hostSlug ?? '')) || !NUDGE_TYPES.test(String(x.fields?.Type ?? ''))) continue;
+    const mailedAt = x.hostMailedAt?.toMillis?.() ?? 0;
+    if (!mailedAt || mailedAt < NUDGE_FROM || hostAnswered(x)) continue;
+    const iso = reqIso(x);
+    if (iso && iso < today) continue;
+    const age = Date.now() - mailedAt;
+    const lang = reqLang(x) === 'de' ? 'de' : 'en';
+    // 1. The host, once, after 12 hours.
+    if (age > 12 * 3600000 && !x.hostReminded) {
+      try {
+        const who = await hostContact(x.hostSlug);
+        if (who?.emails?.length) {
+          const hl = (await hostPrefs(x.hostSlug)).lang || who.lang || HOST_LANG[x.hostSlug] || 'de';
+          const de = hl === 'de', fr = hl === 'fr';
+          const guest = esc(shortName(x.fields?.Name) || (de ? 'Ein Gast' : fr ? 'Une personne' : 'A guest'));
+          const ws = esc(String(x.fields?.Workshop ?? ''));
+          const when = esc(String(x.fields?.Date ?? '').replace(/^(?:preferred: )?\d{4}-\d\d-\d\d \((.*?)\)$/, '$1').replace(/^flexible: /, ''));
+          const L = { accept: await answerLink(d.id, 'accept'), offer: await answerLink(d.id, 'offer'), decline: await answerLink(d.id, 'decline') };
+          const B = de ? ['Zum Buchen einladen', 'Anderer Termin / Preis', 'Ablehnen'] : fr ? ['Inviter à réserver', 'Autre horaire / prix', 'Refuser'] : ['Invite to book', 'Other date / price', 'Decline'];
+          const btn = (href, label, solid) => `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 22px;border-radius:10px;font-weight:bold;text-decoration:none;${solid ? 'background:#6a3eec;color:#fff' : 'border:1px solid #6a3eec;color:#6a3eec'}">${label}</a>`;
+          const body = de
+            ? `Hallo${who.firstName ? ` ${esc(who.firstName)}` : ''},<br><br>${guest} wartet noch auf deine Antwort zu <b>${ws}</b>${when ? ` (${when})` : ''}. Ein kurzes Ja, ein anderer Termin oder ein Nein reicht, ein Klick genügt, ohne Anmeldung:<br><br>${btn(L.accept, B[0], true)}${btn(L.offer, B[1])}${btn(L.decline, B[2])}<br>Schnelle Antworten bringen die meisten Buchungen, und der Gast bleibt nicht im Ungewissen.<br><br>${HELP_LINE.de}<br><br>Liebe Grüße 💛<br>Jirel, Gründerin @ <b>Twiggli</b>`
+            : fr
+              ? `Coucou${who.firstName ? ` ${esc(who.firstName)}` : ''},<br><br>${guest} attend encore ta réponse pour <b>${ws}</b>${when ? ` (${when})` : ''}. Un oui, un autre horaire ou un non suffit, en un clic, sans connexion :<br><br>${btn(L.accept, B[0], true)}${btn(L.offer, B[1])}${btn(L.decline, B[2])}<br>Les réponses rapides apportent le plus de réservations, et la personne n’est pas laissée dans l’attente.<br><br>${HELP_LINE.fr}<br><br>Bises 💛<br>Jirel, fondatrice @ <b>Twiggli</b>`
+              : `Hi${who.firstName ? ` ${esc(who.firstName)}` : ''},<br><br>${guest} is still waiting for your answer about <b>${ws}</b>${when ? ` (${when})` : ''}. A quick yes, another time or a no is all it takes, one click, no login:<br><br>${btn(L.accept, B[0], true)}${btn(L.offer, B[1])}${btn(L.decline, B[2])}<br>Quick answers bring the most bookings, and the guest isn’t left waiting.<br><br>${HELP_LINE.en}<br><br>Warm regards 💛<br>Jirel, Founder @ <b>Twiggli</b>`;
+          const subject = de ? `Erinnerung: ${shortName(x.fields?.Name) || 'Ein Gast'} wartet auf deine Antwort (${String(x.fields?.Workshop ?? '')})`
+            : fr ? `Rappel : ${shortName(x.fields?.Name) || 'une personne'} attend ta réponse (${String(x.fields?.Workshop ?? '')})`
+              : `Reminder: ${shortName(x.fields?.Name) || 'a guest'} is waiting for your answer (${String(x.fields?.Workshop ?? '')})`;
+          await relaySend(d.ref, { to: who.emails, subject, html: mailText(body), text: body.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
+        }
+        await d.ref.update({ hostReminded: Date.now() });
+      } catch (err) { console.error('request reminder', d.id, err?.message); }
+      continue;
+    }
+    // 2. The guest, once, after 48 hours (unless Jirel already wrote to them herself).
+    if (age > 48 * 3600000 && x.hostReminded && !x.guestNudged && isEmail(x.email)) {
+      try {
+        if (await twiggliAnswered(x)) { await d.ref.update({ guestNudged: 'answered by Twiggli' }); continue; }
+        const de = lang === 'de';
+        const first_ = esc(String(x.fields?.Name ?? '').split(/\s+/)[0] || (de ? 'du' : 'there'));
+        const host = esc(text(x.fields?.Host, 80) || (de ? 'Der Gastgeber' : 'The host'));
+        const ws = esc(String(x.fields?.Workshop ?? ''));
+        const alts = await similarWorkshops(x, iso && iso >= today ? iso : today);
+        const pick = (w) => { const u = de ? (w.url_de || w.url) : w.url; return `<li style="margin:0 0 6px"><a href="${esc(u)}" style="color:#6a3eec;font-weight:bold">${esc(w.title)}</a> · ${esc(w.studio || w.host || '')}${w.district ? `, ${esc(w.district)}` : ''}${w.price ? ` · ${esc(w.price)}` : ''}</li>`; };
+        const list = alts.length ? `<ul style="margin:6px 0 14px;padding-left:20px">${alts.map(pick).join('')}</ul>` : '';
+        const body = de
+          ? `Hallo ${first_},<br><br>danke nochmal für deine Anfrage für <b>${ws}</b>. ${host} hat sich leider noch nicht gemeldet. Sobald eine Antwort kommt, sagen wir dir sofort Bescheid.<br><br>${list ? `Falls du nicht warten magst, diese Workshops sind ähnlich und haben bald freie Termine:${list}` : ''}Bei Fragen antworte einfach auf diese E-Mail.<br><br>Liebe Grüße 💛<br>Jirel, Gründerin @ <b>Twiggli</b>`
+          : `Hi ${first_},<br><br>thanks again for your request for <b>${ws}</b>. ${host} hasn’t answered yet, unfortunately. As soon as they do, we’ll let you know right away.<br><br>${list ? `If you’d rather not wait, these workshops are similar and have dates coming up:${list}` : ''}Any questions? Just reply to this email.<br><br>Warm regards 💛<br>Jirel, Founder @ <b>Twiggli</b>`;
+        await relaySend(d.ref, { to: x.email, subject: de ? `Deine Anfrage bei Twiggli: ${String(x.fields?.Workshop ?? '')}` : `Your Twiggli request: ${String(x.fields?.Workshop ?? '')}`, html: mailText(body), text: body.replace(/<br>/g, '\n').replace(/<[^>]+>/g, '') });
+        await d.ref.update({ guestNudged: Date.now() });
+        await mailJirel({ subject: `No answer in 48 h: ${x.hostSlug} · ${String(x.fields?.Workshop ?? '')}`, text: `${x.fields?.Name ?? ''} (${x.email}) asked ${x.hostSlug} for "${x.fields?.Workshop ?? ''}" (${x.fields?.Date ?? ''}). The host got the request and a reminder after 12 h, but hasn't answered. The guest was just told kindly, with ${alts.length} similar workshops. The request stays open.` }).catch(() => {});
+      } catch (err) { console.error('guest nudge', d.id, err?.message); }
+    }
+  }
+};
 
 /** The key that signs Approve links: made once, kept in Firestore
  *  (_config/hostAccess), which no browser can read (firestore.rules). */
