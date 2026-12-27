@@ -12,7 +12,7 @@
   --co-purple-deep: #542ebc;
   --co-line: rgba(43, 33, 24, 0.13);
   --co-soft: rgba(43, 33, 24, 0.08);
-  --co-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --co-serif: 'Figtree', Georgia, 'Times New Roman', serif;
   position: relative;
   flex: 1;
   display: flex; align-items: center; justify-content: center;

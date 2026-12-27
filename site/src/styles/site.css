@@ -24,8 +24,8 @@
    grey is a fixed colour rather than a transparent mix of the text ink,
    so it reads the same on every background. */
 :root {
-  --font-heading: "Poppins", system-ui, sans-serif;
-  --font-body: "Poppins", system-ui, sans-serif;
+  --font-heading: "Figtree", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, sans-serif;
   --font-heading-weight: 600;
   --color-text: #24272e;
   --color-text-muted: #575d64;
@@ -483,7 +483,7 @@ a:hover { color: var(--color-accent); }
   /* Sits in the left column on the copy's own measure, so it never runs
      across the video grid beside it. */
   max-width: 52ch;
-  font-family: "Source Sans Pro", system-ui, sans-serif;
+  font-family: "Figtree", system-ui, sans-serif;
   font-weight: 700;
   font-size: clamp(38px, 4.36vw, 62.752px);
   line-height: 1.07527; /* 67.4709 / 62.752 */
@@ -1013,7 +1013,7 @@ a:hover { color: var(--color-accent); }
 .newsletter-inner { max-width: 560px; margin: 0 auto; }
 .newsletter-title {
   margin: 0;
-  font-family: 'Caveat', 'Poppins', cursive;
+  font-family: 'Caveat', 'Figtree', cursive;
   font-weight: 600;
   font-size: clamp(42px, 6vw, 64px);
   line-height: 1.05;
@@ -4201,7 +4201,7 @@ html.sheet-locked { overflow: hidden; }
 .dir-head { position: relative; text-align: center; margin: 48px auto 24px; max-width: 760px; }
 .dir-head > :not(.sparkles) { position: relative; z-index: 1; }
 .dir-title {
-  font-family: "Fraunces", Georgia, "Times New Roman", serif;
+  font-family: "Figtree", Georgia, "Times New Roman", serif;
   font-weight: 500;
   font-size: clamp(36px, 4.6vw, 60px);
   line-height: 1.05;
@@ -4391,7 +4391,7 @@ html.sheet-locked { overflow: hidden; }
 }
 .qv-title {
   margin: 8px 0 4px;
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Figtree", Georgia, serif;
   font-weight: 500;
   font-size: 32px;
   line-height: 1.1;

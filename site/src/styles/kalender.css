@@ -14,8 +14,8 @@
   --hd-soft: #f3edff;
   --hd-line: rgba(43, 33, 24, 0.1);
   --hd-shadow: 0 14px 28px -14px rgba(43, 33, 24, 0.42);
-  --hd-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --hd-hand: 'Caveat', cursive;
+  --hd-serif: 'Figtree', Georgia, 'Times New Roman', serif;
+  --hd-hand: 'Figtree', system-ui, sans-serif;
   color: var(--hd-ink);
 }
 .kal-page main { overflow-x: clip; }
@@ -85,7 +85,7 @@
 .kal-page .kal-2 .daychip[data-month]::before {
   content: attr(data-month);
   position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%);
-  font: 700 19px/1 var(--hd-hand); color: var(--hd-purple);
+  font: 600 14px/1.2 var(--hd-hand); color: var(--hd-purple);
 }
 
 /* — tiles: the picture in an even white frame, the lines under it — */
@@ -122,7 +122,7 @@
 }
 .kal-page .kal .kal-card .session-thumb .session-availbadge.session-soldout { color: #b45309; }
 .kal-page .kal .kal-card .kal-when { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; }
-.kal-page .kal .kal-time { font: 700 22px/1 var(--hd-hand); color: var(--hd-purple); white-space: nowrap; }
+.kal-page .kal .kal-time { font: 600 16px/1.2 var(--hd-hand); color: var(--hd-purple); white-space: nowrap; }
 .kal-page .kal .kal-dur { font-size: 12.5px; color: var(--hd-muted); white-space: nowrap; }
 .kal-page .kal .kal-card .session-main { display: block; margin-top: 3px; }
 .kal-page .kal .kal-card .session-title {
@@ -327,7 +327,7 @@
 .kal-page .kal-3 .daychip[data-month] { margin-left: 40px; position: relative; }
 .kal-page .kal-3 .daychip[data-month]::before {
   content: attr(data-month); position: absolute; right: calc(100% + 9px); top: 50%; transform: translateY(-50%);
-  font: 700 19px/1 var(--hd-hand); color: var(--hd-purple);
+  font: 600 14px/1.2 var(--hd-hand); color: var(--hd-purple);
 }
 .kal-page .kal-3 .kal-filterrow { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
 .kal-page .kal-3 .kal-chips {

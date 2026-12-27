@@ -15,8 +15,8 @@
   --hd-page: #fdf8f2;
   --hd-line: rgba(43, 33, 24, 0.1);
   --hd-shadow: 0 14px 28px -14px rgba(43, 33, 24, 0.42);
-  --hd-serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --hd-hand: 'Caveat', cursive;
+  --hd-serif: 'Figtree', Georgia, 'Times New Roman', serif;
+  --hd-hand: 'Figtree', system-ui, sans-serif;
   /* The ground is the site's own (.page in site.css), the same on every
      page: cream, with cream into lavender across the head. */
   color: var(--hd-ink);
@@ -49,7 +49,7 @@
 }
 .hd-hand {
   display: inline-block;
-  font-family: var(--hd-hand); font-weight: 700; font-size: 1.14em; line-height: 0.95;
+  font-family: var(--hd-hand); font-weight: 700; font-size: 1em; line-height: 1;
   letter-spacing: 0; color: var(--hd-purple);
   transform: rotate(-2deg);
 }
@@ -185,7 +185,7 @@
 }
 .hd-card-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hd-card-body { display: flex; flex-direction: column; gap: 3px; padding: 10px 4px 0; }
-.hd-card-when { font: 700 21px/1 var(--hd-hand); color: var(--hd-purple); }
+.hd-card-when { font: 600 15px/1.2 var(--hd-hand); color: var(--hd-purple); }
 .hd-card-title {
   font: 600 16px/1.3 var(--font-body);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -203,7 +203,7 @@
 .hd-polaroid img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
 .hd-polaroid figcaption {
   display: block; padding: 6px 4px 9px; text-align: center;
-  font: 700 22px/1.1 var(--hd-hand); color: var(--hd-ink);
+  font: 600 16px/1.2 var(--hd-hand); color: var(--hd-ink);
 }
 
 /* — activities: round photos of the makers — */
@@ -234,7 +234,7 @@
 }
 .hd-maker:hover { transform: translateY(-4px); }
 .hd-maker img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
-.hd-maker-name { margin-top: 6px; font: 700 26px/1 var(--hd-hand); }
+.hd-maker-name { margin-top: 6px; font: 700 18px/1.15 var(--hd-hand); }
 .hd-maker-craft {
   font-size: 12.5px; line-height: 1.35; color: var(--hd-muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -363,7 +363,7 @@
   .hd-row .hd-track > li:first-child { margin-bottom: 8px; }
   .hd-row .hd-track > li:first-child .hd-frame { padding: 0; border-radius: 18px; background: none; }
   .hd-row .hd-track > li:first-child .maker-media { aspect-ratio: 3 / 2; border-radius: 18px; }
-  .hd-row .hd-track > li:first-child .hd-card-when { margin-top: 12px; font-size: 21px; }
+  .hd-row .hd-track > li:first-child .hd-card-when { margin-top: 12px; font-size: 16px; }
   .hd-row .hd-track > li:first-child .maker-title {
     white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     font-size: 20px; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em;
@@ -376,7 +376,7 @@
   .hd-row .hd-track > li:not(:first-child) .hd-frame { grid-column: 1; grid-row: 1 / span 6; align-self: center; padding: 0; background: none; border-radius: 14px; }
   .hd-row .hd-track > li:not(:first-child) .maker-media { aspect-ratio: 4 / 3; border-radius: 14px; }
   .hd-row .hd-track > li:not(:first-child) .hd-tile > :not(.hd-frame) { grid-column: 2; }
-  .hd-row .hd-track > li:not(:first-child) .hd-card-when { margin-top: 0; font-size: 17px; }
+  .hd-row .hd-track > li:not(:first-child) .hd-card-when { margin-top: 0; font-size: 14px; }
   .hd-row .hd-track > li:not(:first-child) .maker-title {
     white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
     font-size: 15px; line-height: 1.25;
@@ -385,3 +385,30 @@
   .hd-row .hd-track > li:not(:first-child) > :not(.hd-tile) { margin-left: calc(42% + 14px); }
   .hd-row .hd-track .hd-frame { box-shadow: 0 8px 22px -10px rgba(43, 33, 24, 0.35); }
 }
+
+/* ── "Evenings, after work" as a dark brown block (Jirel 27.12.26, after
+   Page Six): the one dark section on a light page, white text, the date
+   line in rosa so it stands apart from the title. ── */
+#evenings .container { background: #221702; border-radius: 26px; padding: 30px 28px 26px; color: #ffffff; }
+#evenings .hd-h2, #evenings .hd-h2 em { color: #ffffff; }
+#evenings .hd-more { color: #ffffff; }
+#evenings .maker-sub { color: rgba(255,255,255,0.72); }
+#evenings .hd-card-when { color: #f7a8c8; font-weight: 600; }
+#evenings .maker-price { color: #ffffff; }
+#evenings .vc-tile-link { color: #ffffff; }
+#evenings .hd-frame { background: none; box-shadow: none; }
+@media (max-width: 720px) {
+  #evenings { padding-left: 0; padding-right: 0; }
+  #evenings .container { margin: 0 12px; padding: 24px 18px 20px; }
+  #evenings .hd-track > li:first-child { margin-bottom: 0; }
+  #evenings .hd-track > li .hd-tile { display: grid; grid-template-columns: 46% minmax(0, 1fr); column-gap: 14px; align-content: center; }
+  #evenings .hd-track > li .hd-frame { grid-column: 1; grid-row: 1 / span 6; align-self: center; padding: 0; border-radius: 10px; }
+  #evenings .hd-track > li .maker-media { aspect-ratio: 3 / 2; border-radius: 10px; }
+  #evenings .hd-track > li .hd-tile > :not(.hd-frame) { grid-column: 2; }
+  #evenings .hd-track > li .hd-card-when { margin-top: 0; font-size: 14px; }
+  #evenings .hd-track > li .maker-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; font-size: 17px; line-height: 1.22; hyphens: auto; overflow-wrap: anywhere; }
+  #evenings .hd-track > li > :not(.hd-tile) { margin-left: calc(46% + 14px); }
+  #evenings .hd-track { gap: 22px; }
+}
+#evenings .maker-price strong, #evenings .maker-price span { color: #ffffff; }
+#evenings .maker-title { color: #ffffff; }
