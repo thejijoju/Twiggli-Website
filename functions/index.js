@@ -7364,6 +7364,8 @@ export const adminMcp = onRequest({ region: 'europe-west3', maxInstances: 3, tim
 // the shop stays curated. Firestore: shopProducts/{id}, shopOrders/{id}.
 const SHOP_PCT = 10;
 const SHOP_MAX = 40; // products per page
+// Pilot (Jirel 27.12.26: "roll it out to 5 hosts who would fit"); same list as site/src/data/shop.ts.
+const SHOP_HOSTS = new Set(['ceramic-kingdom', 'rtmis', 'thebequem', 'petitejungle', 'zoenoteka']);
 const shopId = () => randomBytes(10).toString('hex');
 const SHOP_ID = /^[0-9a-f]{20}$/;
 /** Only photos the host uploaded for this page (hostMedia/<slug>/…) or the page's own pictures. */
@@ -7382,6 +7384,7 @@ export const hostShop = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_
   const b = req.body ?? {};
   const slug = String(b.slug ?? '');
   if (!SLUG.test(slug) || !(await mayEdit(email, slug))) return res.status(403).json({ error: 'Not your page' });
+  if (!SHOP_HOSTS.has(slug)) return res.status(403).json({ error: 'not-yet' });
   const db = getFirestore();
   const col = db.collection('shopProducts');
   if (b.action === 'list') {
@@ -7477,6 +7480,7 @@ export const publicShop = onRequest({ region: 'europe-west3', maxInstances: 5 },
   res.set('Access-Control-Allow-Origin', '*');
   const host = String(req.query.h ?? '');
   if (!SLUG.test(host)) return res.status(400).json({ items: [] });
+  if (!SHOP_HOSTS.has(host)) return res.set('Cache-Control', 'public, max-age=300').status(200).json({ items: [] });
   const snap = await getFirestore().collection('shopProducts').where('slug', '==', host).where('status', '==', 'live').get();
   const items = snap.docs.map((d) => shopPublic(d.id, d.data())).sort((x, y) => (x.left === 0) - (y.left === 0) || x.price - y.price);
   return res.set('Cache-Control', 'public, max-age=60').status(200).json({ items });
@@ -7494,7 +7498,7 @@ export const shopCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY] }
   if (!SHOP_ID.test(id) || !(qty >= 1 && qty <= 10) || !isEmail(email) || !name || b.terms !== true) return res.status(400).json({ error: 'bad-request' });
   const db = getFirestore();
   const p = (await db.doc(`shopProducts/${id}`).get()).data();
-  if (!p || p.status !== 'live') return res.status(404).json({ error: 'not-found' });
+  if (!p || p.status !== 'live' || !SHOP_HOSTS.has(p.slug)) return res.status(404).json({ error: 'not-found' });
   if (Number.isInteger(p.stock) && qty > p.stock) return res.status(409).json({ error: 'stock', left: Math.max(0, p.stock) });
   const member = (await db.doc(`hostMembers/${p.by}`).get()).data() ?? {};
   const account = member.stripe?.accountId;
