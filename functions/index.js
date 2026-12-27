@@ -821,7 +821,13 @@ const workshopPhotoUrls = async (slug, workshop) => {
 const imgOk = async (u) => {
   try {
     const r = await fetch(u, { method: 'HEAD', signal: AbortSignal.timeout(4000) });
-    return r.ok && /^image\//.test(r.headers.get('content-type') ?? '') ? u : '';
+    if (!r.ok || !/^image\//.test(r.headers.get('content-type') ?? '')) return '';
+    // A tiny file is a plain placeholder (techno.jpg, an empty beige square: Jirel
+    // 27.12.26 "we can't share emails where there is an empty image placeholder").
+    const len = Number(r.headers.get('content-length') ?? 0);
+    if (len) return len > 8000 ? u : '';
+    const b = await (await fetch(u, { signal: AbortSignal.timeout(5000) })).arrayBuffer();
+    return b.byteLength > 8000 ? u : '';
   } catch { return ''; }
 };
 const mailPics = async (slug, workshop = '') => {
@@ -2570,7 +2576,7 @@ const similarWorkshops = async (x, iso) => {
       .map((o) => ({ ...o, score: words(`${o.w.title} ${o.w.specialty ?? ''}`).filter((t) => mineWords.has(t)).length }))
       .sort((a, b) => b.score - a.score || a.next.localeCompare(b.next))
       .filter((o, i, arr) => arr.findIndex((p) => String(p.w.id).split('/')[0] === String(o.w.id).split('/')[0]) === i) // one per host
-      .slice(0, 3)
+      .slice(0, 8)
       .map((o) => o.w);
   } catch (err) { console.warn('similarWorkshops', err?.message); return []; }
 };
@@ -2625,7 +2631,10 @@ const nudgeOpenRequests = async (docs, today) => {
         const ws = esc(String(x.fields?.Workshop ?? ''));
         const alts = await similarWorkshops(x, iso && iso >= today ? iso : today);
         // Each with its photo (Jirel 27.12.26: "mit Bildern"), as a small card.
-        const photos = await Promise.all(alts.map((w) => mailPics(String(w.id).split('/')[0], w.title).then((p) => p.thumb).catch(() => '')));
+        // Only workshops with a real photo, never an empty frame: up to three.
+        const withPic = (await Promise.all(alts.map(async (w) => ({ w, pic: await mailPics(String(w.id).split('/')[0], w.title).then((p) => p.thumb).catch(() => '') })))).filter((o) => o.pic).slice(0, 3);
+        alts.splice(0, alts.length, ...withPic.map((o) => o.w));
+        const photos = withPic.map((o) => o.pic);
         const pick = (w, i) => { const u = esc(de ? (w.url_de || w.url) : w.url); const meta = [w.studio || w.host, w.district].filter(Boolean).map(esc).join(', ');
           return `<tr><td style="padding:0 0 12px"><a href="${u}" style="text-decoration:none;color:#24272e"><table cellpadding="0" cellspacing="0"><tr>${photos[i] ? `<td style="vertical-align:top;width:96px"><img src="${esc(photos[i])}" width="96" height="72" alt="" style="display:block;width:96px;height:72px;border-radius:10px;object-fit:cover"></td><td style="width:14px"></td>` : ''}<td style="vertical-align:middle;font-size:14px;line-height:1.45"><b style="color:#6a3eec">${esc(w.title)}</b><br><span style="color:#6b7076">${meta}</span>${w.price ? `<br><b>${esc(w.price)}</b>` : ''}</td></tr></table></a></td></tr>`; };
         const list = alts.length ? `<table cellpadding="0" cellspacing="0" style="margin:10px 0 6px">${alts.map(pick).join('')}</table>` : '';
