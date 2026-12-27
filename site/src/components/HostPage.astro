@@ -14,6 +14,7 @@ import { confirmedLine, reviewMonth, reviewsFor } from '../data/trust.ts';
 import LiveReviews from './LiveReviews.astro';
 import Voucher from './Voucher.astro';
 import ShopStrip from './ShopStrip.astro';
+import ClubStrip from './ClubStrip.astro';
 import { SHOP_HOSTS } from '../data/shop.ts';
 import { hostWorkshops, hostWorkshopsCopy } from '../data/hostWorkshops.ts';
 import { getHosts, isPreviewHost, requestMin } from '../data/content.ts';
@@ -294,7 +295,7 @@ const inquireAttrs = (o: { title: string; price?: string; bookUrl: string; key?:
         {!cards && <Voucher kind="box" host={host} lang={lang} title={sessions[0]?.title} />}
         {/* Follow: an email when this host adds dates (data/follow.ts). The
             field is the button's first step; a remembered email is filled in. */}
-        <div class="host-follow" data-follow={host.slug} data-follow-name={host.name} hidden>
+        <div class="host-follow" data-follow={host.slug} data-follow-name={host.name} data-follow-check={f.check(host.name)} hidden>
           <form class="host-follow-form" data-follow-form data-inbox={requestEmail} data-sending={f.sending} data-send={f.send} novalidate>
             <label class="host-follow-prompt" for="follow-email">{f.prompt(host.name)}</label>
             <div class="subscribe-field">
@@ -352,6 +353,7 @@ const inquireAttrs = (o: { title: string; price?: string; bookUrl: string; key?:
       </>
     )}
 
+    {!preview && <ClubStrip slug={host.slug} hostName={host.name} lang={lang} />}
     {!preview && SHOP_HOSTS.includes(host.slug) && <ShopStrip slug={host.slug} hostName={host.name} lang={lang} />}
 
     {workshops.length > 1 && (
@@ -456,7 +458,7 @@ const inquireAttrs = (o: { title: string; price?: string; bookUrl: string; key?:
 </Base>
 
 <script>
-  import { formEndpoint } from '../data/firebase.ts';
+  import { functionsBase } from '../data/firebase.ts';
   // Follow (data/follow.ts): an email field with the button inside it. A
   // follow reaches our inbox as "Follow host"; this device keeps the email
   // (filled in next time) and the hosts it follows. Storage may be blocked —
@@ -488,22 +490,15 @@ const inquireAttrs = (o: { title: string; price?: string; bookUrl: string; key?:
       if (submit) { submit.disabled = true; submit.textContent = form.dataset.sending ?? ''; }
       if (error) error.hidden = true;
       try {
-        const res = await fetch(formEndpoint, {
+        // Host Club (Jirel 27.12.26): the follower confirms by email (double opt-in), Twiggli keeps the list.
+        const res = await fetch(`${functionsBase}/clubFollow`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            Type: 'Follow host',
-            Host: name,
-            email,
-            Language: document.documentElement.lang || 'en',
-            Page: location.href,
-            _subject: `Follow: ${name} — ${email}`,
-            _template: 'table',
-            _captcha: 'false',
-          }),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug, name, email, lang: (document.documentElement.lang || 'en').slice(0, 2) }),
         });
-        // FormSubmit can answer 200 and still refuse (success: "false").
-        if (!res.ok || String((await res.json().catch(() => ({}))).success) !== 'true') throw new Error(String(res.status));
+        if (!res.ok) throw new Error(String(res.status));
+        const state = (await res.json().catch(() => ({}))).state;
+        if (doneNote && state === 'pending') doneNote.lastChild!.textContent = ` ${box.dataset.followCheck ?? ''}`;
         const before = load();
         save({ email, hosts: [...new Set([...(before.hosts ?? []), slug])] });
         import('../lib/track.ts').then(({ track }) => track('follow', { host: slug })).catch(() => {});

@@ -3,7 +3,7 @@
    /host/account/settings/preferences opens Settings → Preferences. */
 import HostAccountPage from '../../../../components/HostAccountPage.astro';
 export function getStaticPaths() {
-  return ['calendar', 'messages', 'listings', 'shop', 'profile', 'settings', 'settings/preferences', 'settings/payments'].map((view) => ({ params: { view } }));
+  return ['calendar', 'messages', 'listings', 'shop', 'club', 'profile', 'settings', 'settings/preferences', 'settings/payments'].map((view) => ({ params: { view } }));
 }
 const { view } = Astro.params;
 ---

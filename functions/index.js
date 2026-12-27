@@ -7624,3 +7624,257 @@ export const shopPickupCheck = onCron({ schedule: 'every day 10:15', timeZone: '
     } catch (err) { console.error('shopPickupCheck', d.id, err?.message); }
   }
 });
+
+// ── Host Club: followers, letters, meetups, pop-ups, private invites (Jirel 27.12.26) ──
+// "If we enabled hosts to build their own communities with their own mail
+// clubs and meetups … emails, pop ups, their page that they personalize …
+// and private invites." Guests follow a host with double opt-in (they confirm
+// by email, as German law expects). Hosts never see followers' addresses:
+// Twiggli sends every letter, each with its own unsubscribe link. A host
+// writes a post in Dashboard → Club: news, a meetup or a pop-up, public on
+// their page or "followers only" (a private invite, never on the page), and
+// can email it to their followers. Jirel checks every post first (clubDecide),
+// like Shop products. Firestore: clubFollowers/{id}, clubPosts/{id},
+// clubPages/{slug} (pinned note + page colour).
+const CLUB_ID = /^[0-9a-f]{20}$/;
+const CLUB_KINDS = ['news', 'meetup', 'popup'];
+const CLUB_COLORS = ['', 'lilac', 'rose', 'sage', 'sky', 'sun', 'clay'];
+const CLUB_MAX_MAIL = 400;     // recipients per letter (the Gmail day limit is 500)
+const CLUB_MAIL_DAYS = 6;      // at most one emailed post per host per week
+const clubFollowerId = (slug, email) => createHmac('sha256', 'club-follower').update(`${slug}\n${email.toLowerCase()}`).digest('hex').slice(0, 20);
+const clubSig = async (kind, id, action) => createHmac('sha256', await approveKey()).update(`club\n${kind}\n${id}\n${action}`).digest('hex');
+const clubLink = async (fn, kind, id, action) => `${FUNCTIONS_URL}/${fn}?id=${id}&a=${action}&sig=${await clubSig(kind, id, action)}`;
+const clubOk = async (kind, id, action, sig) => {
+  const want = Buffer.from(await clubSig(kind, id, action));
+  const got = Buffer.from(String(sig ?? ''));
+  return want.length === got.length && timingSafeEqual(want, got);
+};
+const clubPage = (res, title, body) => res.status(200).set('Content-Type', 'text/html; charset=utf-8').send(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:60px auto;padding:0 20px;color:#24272e;line-height:1.6"><p style="color:#6a3eec;font-weight:bold;margin:0 0 6px">Twiggli</p><h1 style="font-size:22px;margin:0 0 12px">${esc(title)}</h1>${body}</div>`);
+const clubText = (v, max) => String(v ?? '').replace(/\r/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
+const clubName = (v) => { const n = text(v, 60); return /https?:|www\.|\.[a-z]{2,}\//i.test(n) ? '' : n; };
+const clubWhen = (p, de) => {
+  if (!p.date) return '';
+  const d = new Date(`${p.date}T12:00:00Z`);
+  const day = d.toLocaleDateString(de ? 'de-DE' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  return `${day}${p.time ? `, ${p.time}${p.end ? `–${p.end}` : ''}${de ? ' Uhr' : ''}` : ''}`;
+};
+const clubPublic = (id, p) => ({ id, kind: p.kind, title: p.title, body: p.body, date: p.date || '', time: p.time || '', end: p.end || '', place: p.place || '', price: p.price ?? null, images: p.images ?? [], link: p.link || '' });
+
+/** Follow a host: stores the address as "pending" and sends the confirmation email. */
+export const clubFollow = onRequest({ ...OPTS, secrets: [GMAIL_APP_PASSWORD] }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const b = req.body ?? {};
+  const slug = String(b.slug ?? '');
+  const email = text(b.email, 200).toLowerCase();
+  const name = clubName(b.name) || slug;
+  const lang = ['de', 'fr'].includes(b.lang) ? b.lang : 'en';
+  if (!SLUG.test(slug) || !isEmail(email)) return res.status(400).json({ error: 'bad-request' });
+  const db = getFirestore();
+  const id = clubFollowerId(slug, email);
+  const ref = db.doc(`clubFollowers/${id}`);
+  const cur = (await ref.get()).data();
+  if (cur?.status === 'on') return res.status(200).json({ ok: true, state: 'on' });
+  // One confirmation email per address and host per 12 hours, and at most 3 a day per address in all (no mail bombing).
+  const now = Date.now();
+  if (cur?.askedAt && now - cur.askedAt.toMillis() < 12 * 3600e3) return res.status(200).json({ ok: true, state: 'pending' });
+  const today = (await db.collection('clubFollowers').where('email', '==', email).get()).docs.filter((d) => (d.data().askedAt?.toMillis?.() ?? 0) > now - 86400e3).length;
+  if (today >= 3) return res.status(429).json({ error: 'later' });
+  await ref.set({ slug, email, hostName: name, lang, status: cur?.status === 'off' ? 'off' : 'pending', askedAt: FieldValue.serverTimestamp(), ...(cur ? {} : { createdAt: FieldValue.serverTimestamp() }) }, { merge: true });
+  const de = lang === 'de';
+  const fr = lang === 'fr';
+  const go = await clubLink('clubConfirm', 'follow', id, 'on');
+  const btn = `<a href="${go}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">${de ? 'Ja, ich möchte folgen' : fr ? 'Oui, je veux suivre' : 'Yes, follow'}</a>`;
+  try {
+    const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+    await mail.sendMail({
+      from: { name: 'Twiggli', address: SENDER }, to: email,
+      subject: de ? `Bitte bestätigen: du folgst ${name}` : fr ? `Merci de confirmer : vous suivez ${name}` : `Please confirm: follow ${name}`,
+      html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#24272e;max-width:520px">${de
+        ? `Hallo,<br><br>du möchtest <b>${esc(name)}</b> auf <b>Twiggli</b> folgen. Dann bekommst du Post, wenn es neue Termine, Treffen, Pop-ups oder Neuigkeiten gibt. Bitte bestätige kurz:`
+        : fr ? `Bonjour,<br><br>vous souhaitez suivre <b>${esc(name)}</b> sur <b>Twiggli</b> : nouvelles dates, rencontres, pop-ups et nouvelles. Merci de confirmer :`
+        : `Hi,<br><br>you'd like to follow <b>${esc(name)}</b> on <b>Twiggli</b>: new dates, meetups, pop-ups and news. Please confirm:`}<p style="margin:22px 0">${btn}</p><p style="font-size:13px;color:#8b87a0">${de
+        ? `Du warst das nicht? Dann ignoriere diese E-Mail einfach, du bekommst nichts weiter. ${esc(name)} sieht deine E-Mail-Adresse nie, und jede E-Mail hat einen Abmeldelink.`
+        : fr ? `Ce n'était pas vous ? Ignorez simplement cet e-mail. ${esc(name)} ne voit jamais votre adresse, et chaque e-mail contient un lien de désinscription.`
+        : `Wasn't you? Just ignore this email and nothing more will come. ${esc(name)} never sees your email address, and every email has an unsubscribe link.`}</p></div>`,
+    });
+  } catch (err) { console.error('club follow mail', err?.message); return res.status(502).json({ error: 'mail' }); }
+  try { await mailJirel({ subject: `Follow: ${name} — ${email}`, text: `${email} wants to follow ${name} (${slug}); the confirmation email went out (double opt-in).` }); } catch {}
+  return res.status(200).json({ ok: true, state: 'pending' });
+});
+
+/** The confirmation and unsubscribe links in the emails. */
+export const clubConfirm = onRequest({ region: 'europe-west3', maxInstances: 5 }, async (req, res) => {
+  const id = String(req.query.id ?? '');
+  const a = String(req.query.a ?? '');
+  if (!CLUB_ID.test(id) || !['on', 'off'].includes(a) || !(await clubOk('follow', id, a, req.query.sig))) return clubPage(res, 'Link not valid', '<p>This link is incomplete or not signed by Twiggli.</p>');
+  const ref = getFirestore().doc(`clubFollowers/${id}`);
+  const f = (await ref.get()).data();
+  if (!f) return clubPage(res, 'Link not valid', '<p>We don’t know this address.</p>');
+  const de = f.lang === 'de';
+  const fr = f.lang === 'fr';
+  await ref.update(a === 'on' ? { status: 'on', confirmedAt: FieldValue.serverTimestamp() } : { status: 'off', leftAt: FieldValue.serverTimestamp() });
+  const back = `<p><a href="${SITE}/${de ? 'de/' : fr ? 'fr/' : ''}host/${f.slug}/" style="color:#6a3eec;font-weight:bold">${de ? `Zur Seite von ${esc(f.hostName)}` : fr ? `Voir la page de ${esc(f.hostName)}` : `See ${esc(f.hostName)}’s page`}</a></p>`;
+  return a === 'on'
+    ? clubPage(res, de ? `Du folgst jetzt ${f.hostName} 💜` : fr ? `Vous suivez ${f.hostName} 💜` : `You’re following ${f.hostName} 💜`, `<p>${de ? 'Wir schreiben dir, wenn es Neues gibt.' : fr ? 'Nous vous écrirons quand il y aura du nouveau.' : 'We’ll write when there’s something new.'}</p>${back}`)
+    : clubPage(res, de ? 'Abgemeldet' : fr ? 'Désinscrit' : 'Unsubscribed', `<p>${de ? `Du bekommst keine Post mehr von ${esc(f.hostName)}.` : fr ? `Vous ne recevrez plus d’e-mails de ${esc(f.hostName)}.` : `You won’t get emails from ${esc(f.hostName)} any more.`}</p>${back}`);
+});
+
+/** Host side (Dashboard → Club): follower count, posts, the pinned note and the page colour. */
+export const hostClub = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 5, cors: false }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const email = await caller(req);
+  if (!email) return res.status(401).json({ error: 'Not signed in' });
+  const b = req.body ?? {};
+  const slug = String(b.slug ?? '');
+  if (!SLUG.test(slug) || !(await mayEdit(email, slug))) return res.status(403).json({ error: 'Not your page' });
+  const db = getFirestore();
+  const col = db.collection('clubPosts');
+  if (b.action === 'list') {
+    const [fs, ps, pg] = await Promise.all([
+      db.collection('clubFollowers').where('slug', '==', slug).where('status', '==', 'on').count().get(),
+      col.where('slug', '==', slug).get(),
+      db.doc(`clubPages/${slug}`).get(),
+    ]);
+    const posts = ps.docs.filter((d) => d.data().status !== 'deleted').map((d) => { const p = d.data(); return { ...clubPublic(d.id, p), audience: p.audience, mail: !!p.mail, status: p.status, sentTo: p.sentTo ?? null, createdAt: p.createdAt?.toDate?.().toISOString() ?? '' }; })
+      .sort((x, y) => (y.createdAt > x.createdAt) - (y.createdAt < x.createdAt));
+    const page = pg.data() ?? {};
+    return res.status(200).json({ followers: fs.data().count, posts, pinned: page.pinned ?? '', pinnedStatus: page.pinnedStatus ?? '', color: page.color ?? '' });
+  }
+  if (b.action === 'save') {
+    const kind = CLUB_KINDS.includes(b.kind) ? b.kind : 'news';
+    const title = text(b.title, 90);
+    const body = clubText(b.body, 2000);
+    const audience = b.audience === 'followers' ? 'followers' : 'public';
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date ?? '')) ? String(b.date) : '';
+    const time = /^\d{2}:\d{2}$/.test(String(b.time ?? '')) ? String(b.time) : '';
+    const end = /^\d{2}:\d{2}$/.test(String(b.end ?? '')) ? String(b.end) : '';
+    const place = text(b.place, 160);
+    const price = b.price === '' || b.price === null || b.price === undefined ? null : Math.round(Number(b.price) * 100) / 100;
+    const images = shopImages(b.images, slug).slice(0, 4);
+    const link = /^https:\/\/[^\s<>"]{4,300}$/.test(String(b.link ?? '')) ? String(b.link) : '';
+    const mail = b.mail === true;
+    if (!title || !body || (kind !== 'news' && !date) || (price !== null && !(price >= 0 && price <= 500))) return res.status(400).json({ error: 'fields' });
+    if (audience === 'followers' && !mail) return res.status(400).json({ error: 'private-needs-mail' });
+    const id = CLUB_ID.test(String(b.id ?? '')) ? String(b.id) : '';
+    const ref = id ? col.doc(id) : col.doc(shopId());
+    if (id) {
+      const cur = (await ref.get()).data();
+      if (!cur || cur.slug !== slug || cur.status === 'deleted') return res.status(404).json({ error: 'not-found' });
+      if (cur.sentTo || cur.status === 'sending') return res.status(409).json({ error: 'already-sent' });
+    } else if ((await col.where('slug', '==', slug).get()).docs.filter((d) => (d.data().createdAt?.toMillis?.() ?? 0) > Date.now() - 86400e3).length >= 5) {
+      return res.status(429).json({ error: 'too-many' });
+    }
+    if (mail) {
+      const last = (await col.where('slug', '==', slug).get()).docs.filter((d) => d.id !== ref.id && ((d.data().sentAt?.toMillis?.() ?? 0) > Date.now() - CLUB_MAIL_DAYS * 86400e3 || ['pending', 'sending'].includes(d.data().status) && d.data().mail));
+      if (last.length) return res.status(429).json({ error: 'week' });
+    }
+    await ref.set({ slug, by: email, kind, title, body, audience, date, time, end, place, price, images, link, mail, status: 'pending', updatedAt: FieldValue.serverTimestamp(), ...(id ? {} : { createdAt: FieldValue.serverTimestamp() }) }, { merge: true });
+    const followers = (await db.collection('clubFollowers').where('slug', '==', slug).where('status', '==', 'on').count().get()).data().count;
+    try {
+      await mailJirel({
+        subject: `Club: check "${title}" (${slug})`,
+        text: `${email} ${id ? 'changed' : 'wrote'} a ${kind} post for ${slug}${audience === 'followers' ? ' (private: followers only, not on the page)' : ''}${mail ? `, to be emailed to ${followers} follower(s)` : ''}.\n\n${title}\n${date ? `${date}${time ? ` ${time}${end ? `–${end}` : ''}` : ''}${place ? ` · ${place}` : ''}${price !== null ? ` · €${price}` : ''}\n` : ''}\n${body}${link ? `\n\nLink: ${link}` : ''}${images.length ? `\n\nPhotos:\n${images.join('\n')}` : ''}\n\nApprove${mail ? ' and send' : ''}: ${await clubLink('clubDecide', 'post', ref.id, 'approve')}\nDon't show it: ${await clubLink('clubDecide', 'post', ref.id, 'reject')}`,
+      });
+    } catch (err) { console.error('club check mail', ref.id, err?.message); }
+    return res.status(200).json({ ok: true, id: ref.id, status: 'pending' });
+  }
+  if (b.action === 'delete') {
+    const id = String(b.id ?? '');
+    if (!CLUB_ID.test(id)) return res.status(400).json({ error: 'bad-request' });
+    const ref = col.doc(id);
+    const cur = (await ref.get()).data();
+    if (!cur || cur.slug !== slug) return res.status(404).json({ error: 'not-found' });
+    await ref.update({ status: 'deleted', updatedAt: FieldValue.serverTimestamp() });
+    return res.status(200).json({ ok: true });
+  }
+  if (b.action === 'page') {
+    const pinned = clubText(b.pinned, 280);
+    const color = CLUB_COLORS.includes(b.color) ? b.color : '';
+    const ref = db.doc(`clubPages/${slug}`);
+    const cur = (await ref.get()).data() ?? {};
+    const changed = pinned !== (cur.pinned ?? '');
+    await ref.set({ slug, color, pinned, pinnedStatus: pinned ? (changed ? 'pending' : cur.pinnedStatus ?? 'pending') : '', updatedAt: FieldValue.serverTimestamp(), editedBy: email }, { merge: true });
+    if (pinned && changed) {
+      try { await mailJirel({ subject: `Club: check pinned note (${slug})`, text: `${email} pinned a note on ${slug}:\n\n${pinned}\n\nShow it: ${await clubLink('clubDecide', 'pin', slug, 'approve')}\nDon't show it: ${await clubLink('clubDecide', 'pin', slug, 'reject')}` }); } catch {}
+    }
+    return res.status(200).json({ ok: true, pinnedStatus: pinned ? (changed ? 'pending' : cur.pinnedStatus) : '' });
+  }
+  return res.status(400).json({ error: 'bad-request' });
+});
+
+/** One letter, in the follower's language where we have it, with its own unsubscribe link. */
+const clubLetter = async (p, f, hostName) => {
+  const de = f.lang === 'de';
+  const fr = f.lang === 'fr';
+  const off = await clubLink('clubConfirm', 'follow', clubFollowerId(p.slug, f.email), 'off');
+  const label = { news: de ? 'Neuigkeiten' : fr ? 'Nouvelles' : 'News', meetup: de ? 'Treffen' : fr ? 'Rencontre' : 'Meetup', popup: 'Pop-up' }[p.kind];
+  const when = clubWhen(p, de);
+  const facts = [when && [de ? 'Wann' : fr ? 'Quand' : 'When', when], p.place && [de ? 'Wo' : fr ? 'Où' : 'Where', p.place], p.price !== null && p.price !== undefined && [de ? 'Preis' : fr ? 'Prix' : 'Price', p.price ? `€${String(p.price).replace('.', de || fr ? ',' : '.')}` : (de ? 'kostenlos' : fr ? 'gratuit' : 'free')]].filter(Boolean)
+    .map(([k, v]) => `<tr><td style="padding:4px 16px 4px 0;color:#8b87a0">${esc(k)}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>`).join('');
+  const pics = (p.images ?? []).slice(0, 2).map((u) => `<img src="${esc(u.startsWith('http') ? u : SITE + u)}" alt="" width="520" style="display:block;width:100%;max-width:520px;border-radius:14px;margin:12px 0">`).join('');
+  const privateLine = p.audience === 'followers' ? `<p style="font-size:13px;color:#6a3eec;font-weight:bold;margin:0 0 6px">${de ? 'Nur für Follower:innen' : fr ? 'Réservé à ceux qui suivent' : 'For followers only'}</p>` : '';
+  return {
+    subject: `${hostName}: ${p.title}`,
+    html: `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#24272e;max-width:520px"><p style="color:#6a3eec;font-weight:bold;margin:0 0 4px">${esc(hostName)} · ${esc(label)}</p>${privateLine}<h1 style="font-size:22px;margin:0 0 10px">${esc(p.title)}</h1>${pics}<div>${esc(p.body).replace(/\n/g, '<br>')}</div>${facts ? `<table style="margin:16px 0;font-size:14px">${facts}</table>` : ''}${p.link ? `<p><a href="${esc(p.link)}" style="color:#6a3eec;font-weight:bold">${de ? 'Mehr erfahren' : fr ? 'En savoir plus' : 'Find out more'}</a></p>` : ''}<p style="margin-top:20px">${de ? 'Antworte einfach auf diese E-Mail, sie geht direkt an' : fr ? 'Répondez simplement à cet e-mail, il va directement à' : 'Just reply to this email, it goes straight to'} ${esc(hostName)}.</p><p style="font-size:12px;color:#8b87a0;margin-top:28px">${de ? `Du bekommst diese E-Mail, weil du ${esc(hostName)} auf <b>Twiggli</b> folgst.` : fr ? `Vous recevez cet e-mail parce que vous suivez ${esc(hostName)} sur <b>Twiggli</b>.` : `You get this email because you follow ${esc(hostName)} on <b>Twiggli</b>.`} <a href="${off}" style="color:#8b87a0">${de ? 'Abmelden' : fr ? 'Se désinscrire' : 'Unsubscribe'}</a></p></div>`,
+    off,
+  };
+};
+
+/** Jirel's one-click links from the "Club: check …" emails. Approving an emailed post sends it. */
+export const clubDecide = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 2, timeoutSeconds: 540 }, async (req, res) => {
+  const id = String(req.query.id ?? '');
+  const a = String(req.query.a ?? '');
+  const db = getFirestore();
+  if (!['approve', 'reject'].includes(a)) return clubPage(res, 'Link not valid', '<p>This link is incomplete.</p>');
+  if (SLUG.test(id) && !CLUB_ID.test(id) && await clubOk('pin', id, a, req.query.sig)) {
+    const ref = db.doc(`clubPages/${id}`);
+    if (!(await ref.get()).data()?.pinned) return clubPage(res, 'Already removed', '<p>The host removed the note.</p>');
+    await ref.update({ pinnedStatus: a === 'approve' ? 'live' : 'rejected' });
+    return clubPage(res, a === 'approve' ? 'Pinned 📌' : 'Not shown', `<p>The note on ${esc(id)} ${a === 'approve' ? 'is on the page now.' : 'will not be shown.'}</p>`);
+  }
+  if (!CLUB_ID.test(id) || !(await clubOk('post', id, a, req.query.sig))) return clubPage(res, 'Link not valid', '<p>This link is not signed by Twiggli.</p>');
+  const ref = db.doc(`clubPosts/${id}`);
+  // Claim it in a transaction, so a double click never sends twice.
+  const p = await db.runTransaction(async (t) => {
+    const cur = (await t.get(ref)).data();
+    if (!cur || cur.status === 'deleted' || cur.sentTo || cur.status === 'sending') return { skip: true, cur };
+    t.update(ref, { status: a === 'reject' ? 'rejected' : cur.mail ? 'sending' : 'live', decidedAt: FieldValue.serverTimestamp() });
+    return cur;
+  });
+  if (p.skip === true) return clubPage(res, 'Already done', `<p>${p.cur?.sentTo ? `This post already went to ${p.cur.sentTo} follower(s).` : 'The host removed this post, or it is being sent right now.'}</p>`);
+  if (a === 'reject') return clubPage(res, 'Not shown', `<p><b>${esc(p.title)}</b> (${esc(p.slug)}) will not be shown or sent. The host sees “not shown” in their dashboard; write to them why.</p>`);
+  if (!p.mail) return clubPage(res, 'On the page 🎉', `<p><b>${esc(p.title)}</b> is now on ${esc(p.slug)}’s page.</p>`);
+  const fs = (await db.collection('clubFollowers').where('slug', '==', p.slug).where('status', '==', 'on').get()).docs.slice(0, CLUB_MAX_MAIL);
+  const hostName = fs[0]?.data().hostName || p.slug;
+  const replyTo = (await pageOwner(p.slug, p.by).catch(() => '')) || p.by || SENDER;
+  const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+  let sent = 0;
+  for (const d of fs) {
+    const f = d.data();
+    try {
+      const l = await clubLetter(p, f, f.hostName || hostName);
+      await mail.sendMail({ from: { name: `${f.hostName || hostName} via Twiggli`, address: SENDER }, replyTo, to: f.email, subject: l.subject, html: l.html, headers: { 'List-Unsubscribe': `<${l.off}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
+      sent += 1;
+    } catch (err) { console.error('club letter', id, err?.message); }
+  }
+  await ref.update({ status: p.audience === 'followers' ? 'sent' : 'live', sentTo: sent, sentAt: FieldValue.serverTimestamp() });
+  return clubPage(res, 'Sent 💌', `<p><b>${esc(p.title)}</b> went to ${sent} follower(s) of ${esc(p.slug)}${p.audience === 'public' ? ' and is on the page now' : ' (followers only, not on the page)'}.</p>`);
+});
+
+/** What a host page shows: the pinned note, the colour, and public posts (upcoming meetups and pop-ups, recent news). */
+export const publicClub = onRequest({ region: 'europe-west3', maxInstances: 5 }, async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  const host = String(req.query.h ?? '');
+  if (!SLUG.test(host)) return res.status(400).json({ posts: [] });
+  const db = getFirestore();
+  const [ps, pg] = await Promise.all([
+    db.collection('clubPosts').where('slug', '==', host).where('status', '==', 'live').get(),
+    db.doc(`clubPages/${host}`).get(),
+  ]);
+  const today = new Date().toISOString().slice(0, 10);
+  const posts = ps.docs.map((d) => ({ ...d.data(), id: d.id })).filter((p) => p.audience === 'public' && (p.kind === 'news' || p.date >= today))
+    .sort((x, y) => (x.kind === 'news') - (y.kind === 'news') || (x.kind === 'news' ? (y.createdAt?.toMillis?.() ?? 0) - (x.createdAt?.toMillis?.() ?? 0) : x.date.localeCompare(y.date)))
+    .slice(0, 6).map((p) => clubPublic(p.id, p));
+  const page = pg.data() ?? {};
+  return res.set('Cache-Control', 'public, max-age=60').status(200).json({ posts, pinned: page.pinnedStatus === 'live' ? page.pinned : '', color: page.color ?? '' });
+});

@@ -370,6 +370,7 @@ const fields = [
           <button type="button" role="tab" aria-selected="false" data-ha-tab="messages"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a7.5 7.5 0 0 1-11 6.6L4 20l1.4-4.6A7.5 7.5 0 1 1 20 12z"/></svg>{t.tabMessages}<i class="ha-count" data-ha-count hidden></i></button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="listings"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.3 6.3a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/></svg>{t.tabListings}</button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="shop" hidden><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/></svg><span>Shop</span><span class="ha-new" data-sh-new hidden><svg class="ha-new-spark" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M9 6Q9 14 17 14Q9 14 9 22Q9 14 1 14Q9 14 9 6Z"/><path d="M19 0.5Q19 5 23.5 5Q19 5 19 9.5Q19 5 14.5 5Q19 5 19 0.5Z"/></svg>{L('Neu', 'New', 'Nouveau')}</span></button>
+          <button type="button" role="tab" aria-selected="false" data-ha-tab="club"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3"/><circle cx="17" cy="9.5" r="2.3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15 14.3c2.6-.4 4.8 1.1 5.5 4.2"/></svg><span>Club</span><span class="ha-new" data-cl-new hidden><svg class="ha-new-spark" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M9 6Q9 14 17 14Q9 14 9 22Q9 14 1 14Q9 14 9 6Z"/><path d="M19 0.5Q19 5 23.5 5Q19 5 19 9.5Q19 5 14.5 5Q19 5 19 0.5Z"/></svg>{L('Neu', 'New', 'Nouveau')}</span></button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="earnings"><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-8M20 20V8"/></svg>{L('Einnahmen', 'Earnings', 'Revenus')}</button>
           <button type="button" role="tab" aria-selected="false" data-ha-tab="crm" data-ha-crm-tab hidden><svg class="hd-i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 4.5a3.2 3.2 0 0 1 0 6.3M18 14.3c1.8.8 3 2.6 3 4.7"/></svg>Hosts</button>
         </nav>
@@ -1193,6 +1194,61 @@ const fields = [
             <label class="ha-join-chk" data-sh-hide-wrap hidden><input type="checkbox" name="hidden" /> {L('Vorübergehend ausblenden', 'Hide for now', 'Masquer pour l’instant')}</label>
             <p class="ha-adm-note" data-sh-note role="status"></p>
             <div class="ha-join-acts"><button type="button" class="sh-del" data-sh-del hidden>{L('Löschen', 'Delete', 'Supprimer')}</button><button type="submit" class="ha-btn" data-sh-save>{L('Speichern', 'Save', 'Enregistrer')}</button></div>
+          </form>
+        </dialog>
+        {/* Host Club (Jirel 27.12.26): followers, letters, meetups, pop-ups, private invites, pinned note, page colour. Functions hostClub/clubDecide/publicClub. */}
+        <section class="cl" data-ha-panel="club" hidden>
+          <div class="sh-head">
+            <h1 class="er-t">Club</h1>
+            <button type="button" class="sh-add" data-cl-add>+ {L('Beitrag', 'Post', 'Publication')}</button>
+          </div>
+          <p class="sh-lede">{L('Bau deine eigene Community auf: Schreib deinen Follower:innen, lade zu Treffen und Pop-ups ein oder verschick private Einladungen nur an sie. Twiggli verschickt alles für dich, du siehst nie fremde E-Mail-Adressen, und jede:r kann sich jederzeit abmelden.', 'Build your own community: write to your followers, invite them to meetups and pop-ups, or send private invites just to them. Twiggli sends everything for you; you never see anyone’s email address, and everyone can unsubscribe anytime.', 'Construis ta propre communauté : écris à ceux qui te suivent, invite-les à des rencontres et pop-ups, ou envoie des invitations privées rien qu’à eux. Twiggli envoie tout pour toi ; tu ne vois jamais les adresses, et chacun peut se désinscrire à tout moment.')}</p>
+          <div class="cl-stats"><div class="cl-stat"><b data-cl-count>–</b><span>{L('Follower:innen', 'Followers', 'Abonnés')}</span></div><p class="cl-tip">{L('Mehr Follower:innen: Teile deine Twiggli-Seite und bitte Gäste nach dem Workshop, auf „Folgen“ zu tippen.', 'More followers: share your Twiggli page and ask guests after the workshop to tap “Follow”.', 'Plus d’abonnés : partage ta page Twiggli et demande aux participants de toucher « Suivre » après l’atelier.')}</p></div>
+          <h2 class="sh-h2">{L('Deine Seite', 'Your page', 'Ta page')}</h2>
+          <form class="cl-page" data-cl-page novalidate>
+            <label><span>{L('Angepinnte Nachricht (oben in deiner Community)', 'Pinned message (top of your community)', 'Message épinglé (en haut de ta communauté)')}</span><textarea name="pinned" rows="2" maxlength="280" placeholder={L('z. B. Ab Januar jeden ersten Freitag offenes Atelier!', 'e.g. Open studio every first Friday from January!', 'p. ex. Atelier ouvert chaque premier vendredi dès janvier !')}></textarea></label>
+            <div class="cl-colors" role="radiogroup" aria-label={L('Farbe', 'Colour', 'Couleur')} data-cl-colors>
+              {['', 'lilac', 'rose', 'sage', 'sky', 'sun', 'clay'].map((c) => <button type="button" class={`cl-c cl-c-${c || 'none'}`} data-cl-color={c} aria-label={c || L('Standard', 'Default', 'Par défaut')}></button>)}
+            </div>
+            <p class="ha-adm-note" data-cl-page-note role="status"></p>
+            <button type="submit" class="ha-btn">{L('Speichern', 'Save', 'Enregistrer')}</button>
+          </form>
+          <h2 class="sh-h2">{L('Beiträge', 'Posts', 'Publications')}</h2>
+          <div class="cl-list" data-cl-list></div>
+        </section>
+        <dialog class="ha-join sh-dlg" data-cl-dlg>
+          <form method="dialog" class="ha-join-f" data-cl-form novalidate>
+            <div class="ha-join-head"><h2 data-cl-dlg-title>{L('Neuer Beitrag', 'New post', 'Nouvelle publication')}</h2><button type="button" class="cal-x" data-cl-x aria-label={L('Schließen', 'Close', 'Fermer')}>×</button></div>
+            <div class="cl-kinds" role="radiogroup">
+              <label><input type="radio" name="kind" value="news" checked /><span>📣 {L('Neuigkeiten', 'News', 'Nouvelles')}</span></label>
+              <label><input type="radio" name="kind" value="meetup" /><span>☕ {L('Treffen', 'Meetup', 'Rencontre')}</span></label>
+              <label><input type="radio" name="kind" value="popup" /><span>🛍️ Pop-up</span></label>
+            </div>
+            <label><span>{L('Titel', 'Title', 'Titre')}</span><input name="title" required maxlength="90" placeholder={L('z. B. Offenes Atelier mit Glühwein', 'e.g. Open studio with mulled wine', 'p. ex. Atelier ouvert avec vin chaud')} /></label>
+            <label><span>{L('Text', 'Text', 'Texte')}</span><textarea name="body" rows="5" required maxlength="2000"></textarea></label>
+            <div data-cl-when>
+              <div class="ha-join-row">
+                <label><span>{L('Datum', 'Date', 'Date')}</span><input name="date" type="date" /></label>
+                <label><span>{L('Von', 'From', 'De')}</span><input name="time" type="time" /></label>
+                <label><span>{L('Bis', 'To', 'À')}</span><input name="end" type="time" /></label>
+              </div>
+              <div class="ha-join-row">
+                <label><span>{L('Ort', 'Place', 'Lieu')}</span><input name="place" maxlength="160" placeholder={L('z. B. In meinem Studio', 'e.g. At my studio', 'p. ex. À mon atelier')} /></label>
+                <label><span>{L('Preis (€, leer = keiner, 0 = kostenlos)', 'Price (€, empty = none, 0 = free)', 'Prix (€, vide = aucun, 0 = gratuit)')}</span><input name="price" type="number" min="0" max="500" step="0.5" inputmode="decimal" /></label>
+              </div>
+            </div>
+            <label><span>{L('Link (optional, https://…)', 'Link (optional, https://…)', 'Lien (facultatif, https://…)')}</span><input name="link" type="url" maxlength="300" /></label>
+            <div class="sh-pics" data-cl-pics></div>
+            <label class="sh-up"><input type="file" accept="image/*" multiple data-cl-up hidden /><span>+ {L('Fotos (bis zu 4)', 'Photos (up to 4)', 'Photos (jusqu’à 4)')}</span></label>
+            <p class="ha-adm-note" data-cl-up-note role="status"></p>
+            <fieldset class="cl-aud">
+              <label class="ha-join-chk"><input type="radio" name="audience" value="public" checked /> {L('Öffentlich: auf deiner Seite', 'Public: on your page', 'Public : sur ta page')}</label>
+              <label class="ha-join-chk"><input type="radio" name="audience" value="followers" /> {L('Private Einladung: nur per E-Mail an deine Follower:innen, nicht auf der Seite', 'Private invite: only by email to your followers, not on your page', 'Invitation privée : seulement par e-mail à tes abonnés, pas sur ta page')}</label>
+              <label class="ha-join-chk"><input type="checkbox" name="mail" /> <span data-cl-mail-lbl>{L('Auch per E-Mail an meine Follower:innen schicken (max. einmal pro Woche)', 'Also email it to my followers (once a week at most)', 'L’envoyer aussi par e-mail à mes abonnés (une fois par semaine max.)')}</span></label>
+            </fieldset>
+            <p class="cl-hint">{L('Jirel schaut sich jeden Beitrag kurz an, bevor er erscheint oder verschickt wird.', 'Jirel looks at each post before it appears or goes out.', 'Jirel regarde chaque publication avant qu’elle apparaisse ou parte.')}</p>
+            <p class="ha-adm-note" data-cl-note role="status"></p>
+            <div class="ha-join-acts"><button type="button" class="sh-del" data-cl-del hidden>{L('Löschen', 'Delete', 'Supprimer')}</button><button type="submit" class="ha-btn" data-cl-save>{L('Zur Prüfung senden', 'Send for review', 'Envoyer pour vérification')}</button></div>
           </form>
         </dialog>
         <section class="lst" data-ha-panel="listings" hidden>
@@ -2509,6 +2565,7 @@ const fields = [
       let spWhere = '';
       let erStart: () => void = () => {}; // Einnahmen (set further down)
       let shStart: () => void = () => {}; // Shop (set further down)
+      let clStart: () => void = () => {}; // Club (set further down)
       let erMini: () => void = () => {}; // the Einnahmen card on Übersicht
       const showTab = (name: string) => {
         const was = root.querySelector<HTMLElement>('[data-ha-tab][aria-selected="true"]')?.dataset.haTab;
@@ -2523,6 +2580,7 @@ const fields = [
         if (name === 'profile') { renderProfile(); void pvDraw(); }
         if (name === 'crm') void crmLoad();
         if (name === 'earnings') erStart();
+        if (name === 'club') { clStart(); $('[data-cl-new]').hidden = true; try { localStorage.setItem('twiggli-club-seen', '1'); } catch { /* private mode */ } }
         if (name === 'shop') { shStart(); $('[data-sh-new]').hidden = true; try { localStorage.setItem(`twiggli-shop-seen-${slug}`, '1'); } catch { /* private mode */ } }
         setPath();
       };
@@ -2531,7 +2589,7 @@ const fields = [
       //    etc. Changing tabs changes the address (no reload); back/forward and
       //    reloading open the same view. ──
       const VIEWS: Record<string, [string, string?]> = {
-        '': ['overview'], calendar: ['calendar'], messages: ['messages'], listings: ['listings'], shop: ['shop'], profile: ['profile'],
+        '': ['overview'], calendar: ['calendar'], messages: ['messages'], listings: ['listings'], shop: ['shop'], club: ['club'], profile: ['profile'],
         settings: ['settings', 'account'], 'settings/preferences': ['settings', 'prefs'], 'settings/payments': ['settings', 'pay'],
       };
       const subPath = () => location.pathname.replace(/^\/(?:(?:de|fr)\/)?host\/account\/?/, '').replace(/\/$/, '');
@@ -2992,6 +3050,7 @@ const fields = [
         $('[data-ha-tab="shop"]').hidden = !SHOP_HOSTS.includes(s);
         // "Neu" until they've opened the Shop once on this device (Jirel 27.12.26).
         try { $('[data-sh-new]').hidden = !!localStorage.getItem(`twiggli-shop-seen-${s}`); } catch { $('[data-sh-new]').hidden = false; }
+        try { $('[data-cl-new]').hidden = !!localStorage.getItem('twiggli-club-seen'); } catch { $('[data-cl-new]').hidden = false; }
         // Admin: Profile and Settings show this host's own account, not Jirel's.
         if (isAdmin) void loadSettings();
         const h = hosts[s];
@@ -3596,6 +3655,152 @@ const fields = [
       };
       const dateOf = (r: Req) => (r.fields.Date || '').slice(0, 10);
       const el = (tag: string, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+
+      // ── Club (Jirel 27.12.26) ──
+      type ClubPost = { id: string; kind: 'news' | 'meetup' | 'popup'; title: string; body: string; date: string; time: string; end: string; place: string; price: number | null; images: string[]; link: string; audience: 'public' | 'followers'; mail: boolean; status: string; sentTo: number | null; createdAt: string };
+      let clEdit: ClubPost | null = null;
+      let clPics: string[] = [];
+      let clColor = '';
+      const clDlg = $<HTMLDialogElement>('[data-cl-dlg]');
+      const clForm = $<HTMLFormElement>('[data-cl-form]');
+      const clF = (k: string) => clForm.elements.namedItem(k) as HTMLInputElement;
+      const clKind = { news: TL('Neuigkeiten', 'News', 'Nouvelles'), meetup: TL('Treffen', 'Meetup', 'Rencontre'), popup: 'Pop-up' };
+      const clStatus: Record<string, [string, string]> = {
+        pending: [TL('Wird geprüft', 'Being checked', 'En vérification'), 'is-wait'],
+        sending: [TL('Wird verschickt', 'Sending', 'Envoi en cours'), 'is-wait'],
+        live: [TL('Auf deiner Seite', 'On your page', 'Sur ta page'), 'is-live'],
+        sent: [TL('Verschickt', 'Sent', 'Envoyé'), 'is-live'],
+        rejected: [TL('Nicht angezeigt – schreib uns', 'Not shown – write to us', 'Non affiché – écris-nous'), 'is-no'],
+      };
+      const clSync = () => {
+        const kind = (clForm.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.value ?? 'news');
+        $('[data-cl-when]').hidden = kind === 'news';
+        clF('date').required = kind !== 'news';
+        const priv = clForm.querySelector<HTMLInputElement>('input[name="audience"]:checked')?.value === 'followers';
+        if (priv) clF('mail').checked = true;
+        clF('mail').disabled = priv;
+      };
+      clForm.querySelectorAll('input[name="kind"], input[name="audience"]').forEach((i) => i.addEventListener('change', clSync));
+      const clDrawPics = () => {
+        $('[data-cl-pics]').replaceChildren(...clPics.map((u, i) => {
+          const f = el('figure', 'sh-pic');
+          const img = document.createElement('img'); img.src = u; img.alt = '';
+          const x = el('button', 'sh-pic-x', '×') as HTMLButtonElement; x.type = 'button'; x.setAttribute('aria-label', TL('Foto entfernen', 'Remove photo', 'Retirer la photo'));
+          x.addEventListener('click', () => { clPics.splice(i, 1); clDrawPics(); });
+          f.append(img, x);
+          return f;
+        }));
+      };
+      const clOpen = (p: ClubPost | null) => {
+        clEdit = p; clPics = p ? [...p.images] : [];
+        clForm.reset();
+        $('[data-cl-dlg-title]').textContent = p ? TL('Beitrag bearbeiten', 'Edit post', 'Modifier la publication') : TL('Neuer Beitrag', 'New post', 'Nouvelle publication');
+        if (p) {
+          clForm.querySelector<HTMLInputElement>(`input[name="kind"][value="${p.kind}"]`)!.checked = true;
+          clForm.querySelector<HTMLInputElement>(`input[name="audience"][value="${p.audience}"]`)!.checked = true;
+          for (const k of ['title', 'body', 'date', 'time', 'end', 'place', 'link'] as const) clF(k).value = String(p[k] ?? '');
+          clF('price').value = p.price === null ? '' : String(p.price);
+          clF('mail').checked = p.mail;
+        }
+        const done = !!p && (!!p.sentTo || p.status === 'sending');
+        clForm.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea').forEach((i) => { i.disabled = done; });
+        $<HTMLButtonElement>('[data-cl-save]').hidden = done;
+        $('[data-cl-del]').hidden = !p;
+        $('[data-cl-note]').textContent = done ? TL('Schon verschickt: dieser Beitrag kann nicht mehr geändert werden.', 'Already sent: this post can’t be changed any more.', 'Déjà envoyé : cette publication ne peut plus être modifiée.') : '';
+        $('[data-cl-up-note]').textContent = '';
+        clDrawPics(); if (!done) clSync();
+        clDlg.showModal();
+      };
+      const clDraw = (data: { followers: number; posts: ClubPost[]; pinned: string; pinnedStatus: string; color: string }) => {
+        $('[data-cl-count]').textContent = String(data.followers);
+        (($('[data-cl-page]') as HTMLFormElement).elements.namedItem('pinned') as HTMLTextAreaElement).value = data.pinned;
+        clColor = data.color;
+        root.querySelectorAll<HTMLButtonElement>('[data-cl-color]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.clColor === clColor)));
+        $('[data-cl-page-note]').textContent = data.pinned && data.pinnedStatus === 'pending' ? TL('Die angepinnte Nachricht wird gerade geprüft.', 'Your pinned message is being checked.', 'Ton message épinglé est en vérification.') : data.pinnedStatus === 'rejected' ? TL('Die angepinnte Nachricht wird nicht angezeigt – schreib uns.', 'Your pinned message isn’t shown – write to us.', 'Ton message épinglé n’est pas affiché – écris-nous.') : '';
+        const list = $('[data-cl-list]');
+        if (!data.posts.length) {
+          const e = el('button', 'sh-empty') as HTMLButtonElement; e.type = 'button';
+          e.append(el('b', '', TL('Dein erster Beitrag', 'Your first post', 'Ta première publication')), el('span', '', TL('Ein offenes Atelier, ein Pop-up-Verkauf, ein Blick hinter die Kulissen…', 'An open studio, a pop-up sale, a look behind the scenes…', 'Un atelier ouvert, une vente pop-up, les coulisses…')));
+          e.addEventListener('click', () => clOpen(null));
+          list.replaceChildren(e); return;
+        }
+        list.replaceChildren(...data.posts.map((p) => {
+          const c = el('button', 'cl-card') as HTMLButtonElement; c.type = 'button';
+          const [lbl, cls] = clStatus[p.status] ?? [p.status, ''];
+          const top = el('div', 'cl-top');
+          top.append(el('span', 'cl-kind', clKind[p.kind] ?? ''), el('span', `sh-pill ${cls}`, lbl));
+          if (p.audience === 'followers') top.append(el('span', 'sh-pill is-off', TL('Privat', 'Private', 'Privé')));
+          const when = p.date ? new Date(`${p.date}T12:00:00Z`).toLocaleDateString(document.documentElement.lang, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (p.time ? ` · ${p.time}` : '') : '';
+          c.append(top, el('b', '', p.title));
+          if (when) c.append(el('span', 'cl-when', when));
+          if (p.sentTo !== null) c.append(el('span', 'cl-sent', TL(`An ${p.sentTo} verschickt`, `Sent to ${p.sentTo}`, `Envoyé à ${p.sentTo}`)));
+          c.addEventListener('click', () => clOpen(p));
+          return c;
+        }));
+      };
+      const clLoad = async () => {
+        try { clDraw(await api('hostClub', { action: 'list', slug })); }
+        catch { $('[data-cl-list]').replaceChildren(el('p', 'sh-none', TL('Konnte den Club nicht laden.', 'Couldn’t load the club.', 'Impossible de charger le club.'))); }
+      };
+      clStart = () => { void clLoad(); };
+      $('[data-cl-add]').addEventListener('click', () => clOpen(null));
+      $('[data-cl-x]').addEventListener('click', () => clDlg.close());
+      root.querySelectorAll<HTMLButtonElement>('[data-cl-color]').forEach((b) => b.addEventListener('click', () => {
+        clColor = b.dataset.clColor ?? '';
+        root.querySelectorAll<HTMLButtonElement>('[data-cl-color]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      }));
+      $<HTMLFormElement>('[data-cl-page]').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const n = $('[data-cl-page-note]');
+        const pinned = (($('[data-cl-page]') as HTMLFormElement).elements.namedItem('pinned') as HTMLTextAreaElement).value;
+        try {
+          const r = await api('hostClub', { action: 'page', slug, pinned, color: clColor });
+          n.textContent = r.pinnedStatus === 'pending' ? TL('Gespeichert. Die Nachricht erscheint, sobald Jirel sie gesehen hat.', 'Saved. The message appears once Jirel has seen it.', 'Enregistré. Le message apparaît dès que Jirel l’a vu.') : TL('Gespeichert.', 'Saved.', 'Enregistré.');
+        } catch { n.textContent = TL('Das hat nicht geklappt. Bitte nochmal versuchen.', 'That didn’t work. Please try again.', 'Ça n’a pas marché. Réessaie.'); }
+      });
+      $<HTMLInputElement>('[data-cl-up]').addEventListener('change', async (e) => {
+        const inp = e.target as HTMLInputElement;
+        const n = $('[data-cl-up-note]');
+        if (!inp.files?.length) return;
+        n.textContent = t.uploading;
+        try {
+          if (DEMO || !cfg.firebase.storageBucket) throw new Error('no bucket');
+          const store = getStorage(app0);
+          for (const f of Array.from(inp.files).slice(0, 4 - clPics.length)) {
+            if (!f.type.startsWith('image/')) continue;
+            const r = storageRef(store, `hostMedia/${slug}/club-${Date.now()}-${f.name.replace(/[^\w.-]/g, '_')}`);
+            await uploadBytes(r, f, { contentType: f.type });
+            clPics.push(await getDownloadURL(r));
+          }
+          n.textContent = t.uploadDone;
+          clDrawPics();
+        } catch { n.textContent = fill(t.uploadFail, cfg.contact); }
+        inp.value = '';
+      });
+      clForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const note = $('[data-cl-note]');
+        const kind = clForm.querySelector<HTMLInputElement>('input[name="kind"]:checked')?.value ?? 'news';
+        const audience = clForm.querySelector<HTMLInputElement>('input[name="audience"]:checked')?.value ?? 'public';
+        if (!clF('title').value.trim() || !clF('body').value.trim()) { note.textContent = TL('Bitte Titel und Text ausfüllen.', 'Please fill in a title and text.', 'Remplis le titre et le texte.'); return; }
+        if (kind !== 'news' && !clF('date').value) { note.textContent = TL('Bitte ein Datum angeben.', 'Please add a date.', 'Ajoute une date.'); return; }
+        if (clF('link').value && !/^https:\/\//.test(clF('link').value)) { note.textContent = TL('Der Link muss mit https:// beginnen.', 'The link must start with https://.', 'Le lien doit commencer par https://.'); return; }
+        const btn = $<HTMLButtonElement>('[data-cl-save]'); btn.disabled = true;
+        try {
+          await api('hostClub', { action: 'save', slug, id: clEdit?.id ?? '', kind, audience, mail: audience === 'followers' || clF('mail').checked, title: clF('title').value, body: clF('body').value, date: kind === 'news' ? '' : clF('date').value, time: clF('time').value, end: clF('end').value, place: clF('place').value, price: clF('price').value, link: clF('link').value, images: clPics });
+          clDlg.close(); void clLoad();
+        } catch (err) {
+          const code = (err as { code?: string; message?: string })?.code ?? String((err as Error)?.message ?? '');
+          note.textContent = /week/.test(code) ? TL('Du kannst einmal pro Woche eine E-Mail verschicken. Speichere ihn ohne E-Mail oder warte ein paar Tage.', 'You can send one email a week. Save it without email or wait a few days.', 'Tu peux envoyer un e-mail par semaine. Enregistre-la sans e-mail ou attends quelques jours.')
+            : /too-many/.test(code) ? TL('Heute sind es schon viele Beiträge. Morgen geht es weiter.', 'That’s a lot of posts for today. Try again tomorrow.', 'Beaucoup de publications aujourd’hui. Réessaie demain.')
+            : TL('Das hat nicht geklappt. Bitte nochmal versuchen.', 'That didn’t work. Please try again.', 'Ça n’a pas marché. Réessaie.');
+        }
+        btn.disabled = false;
+      });
+      $('[data-cl-del]').addEventListener('click', async () => {
+        if (!clEdit || !confirm(TL('Diesen Beitrag löschen?', 'Delete this post?', 'Supprimer cette publication ?'))) return;
+        try { await api('hostClub', { action: 'delete', slug, id: clEdit.id }); clDlg.close(); void clLoad(); } catch { /* stays */ }
+      });
 
       // ── Shop (Jirel 27.12.26) ──
       type ShopItem = { id: string; title: string; desc: string; made: string; price: number; stock: number | null; images: string[]; pickup: string; status: string };
@@ -10318,6 +10523,36 @@ const fields = [
   @media (max-width: 720px) { .lst-card { grid-template-columns: 1fr; grid-template-rows: auto; } .lst-pic { grid-row: auto; width: 100%; height: 180px; } .lst-act { grid-column: 1; } }
 
   /* ── Shop (Jirel 27.12.26) ── */
+  .cl { max-width: 920px; margin: 0 auto; }
+  .cl-stats { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; }
+  .cl-stat { background: #f3eeff; border-radius: 16px; padding: 12px 18px; display: grid; }
+  .cl-stat b { font-size: 1.6rem; color: #6a3eec; line-height: 1.1; }
+  .cl-stat span { font-size: .82rem; color: #6a6480; }
+  .cl-tip { flex: 1 1 260px; margin: 0; font-size: .88rem; color: #6a6480; }
+  .cl-page { display: grid; gap: 10px; max-width: 640px; }
+  .cl-page label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
+  .cl-page textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1.5px solid #e6dff2; border-radius: 12px; }
+  .cl-page .ha-btn { justify-self: start; }
+  .cl-colors { display: flex; gap: 8px; }
+  .cl-c { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #ddd6ea; cursor: pointer; padding: 0; }
+  .cl-c[aria-checked='true'] { box-shadow: 0 0 0 2.5px #6a3eec; }
+  .cl-c-none { background: linear-gradient(135deg, #fff 45%, #f6f3ff 55%); }
+  .cl-c-lilac { background: #e4d9ff; } .cl-c-rose { background: #fbd0e0; } .cl-c-sage { background: #cfe8cd; }
+  .cl-c-sky { background: #cbe1fb; } .cl-c-sun { background: #fbe4a8; } .cl-c-clay { background: #f3cdb9; }
+  .cl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+  .cl-card { font: inherit; text-align: left; border: 0; background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 4px; cursor: pointer; box-shadow: 0 2px 14px rgba(80, 40, 140, .08); }
+  .cl-top { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .cl-kind { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6a3eec; }
+  .cl-when { color: #6a3eec; font-weight: 600; font-size: .88rem; }
+  .cl-sent { font-size: .82rem; color: #1f8a4c; }
+  .cl-kinds { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cl-kinds label { cursor: pointer; }
+  .cl-kinds input { position: absolute; opacity: 0; pointer-events: none; }
+  .cl-kinds span { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #e6dff2; font-weight: 600; font-size: .9rem; }
+  .cl-kinds input:checked + span { border-color: #6a3eec; background: #f3eeff; color: #6a3eec; }
+  .cl-kinds input:focus-visible + span { outline: 2px solid #6a3eec; outline-offset: 2px; }
+  .cl-aud { border: 0; padding: 0; margin: 4px 0 0; display: grid; gap: 6px; }
+  .cl-hint { margin: 0; font-size: .82rem; color: #6a6480; }
   .sh { max-width: 920px; margin: 0 auto; }
   .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .sh-add { font: inherit; font-weight: 700; border: 0; border-radius: 999px; padding: 10px 18px; background: #6a3eec; color: #fff; cursor: pointer; }

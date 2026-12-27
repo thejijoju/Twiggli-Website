@@ -1,0 +1,84 @@
+---
+/**
+ * "Community" on a host's page (Host Club, Jirel 27.12.26): the host's pinned
+ * note and their public posts (upcoming meetups and pop-ups, recent news),
+ * live from functions publicClub (only what Jirel approved). Private invites
+ * ("followers only") never appear here: they only go out by email. Hidden
+ * until there is something to show. The host's page colour tints this section.
+ */
+import { functionsBase } from '../data/firebase.ts';
+
+interface Props { slug: string; hostName: string; lang: string }
+const { slug, hostName, lang } = Astro.props;
+const l = lang === 'de' ? 'de' : lang === 'fr' ? 'fr' : 'en';
+const L = (de: string, en: string, fr: string) => (l === 'de' ? de : l === 'fr' ? fr : en);
+---
+
+<section class="section hcl-strip" data-club={slug} data-hcl-lang={l} data-hcl-api={functionsBase} hidden>
+  <h2 class="section-title">{L(`Community bei ${hostName}`, `${hostName}’s community`, `La communauté de ${hostName}`)}</h2>
+  <p class="hcl-pin" data-hcl-pin hidden></p>
+  <div class="hcl-row" data-hcl-row></div>
+  <p class="hcl-follow-hint" data-hcl-hint hidden>{L('Folge, um Treffen, Pop-ups und private Einladungen per E-Mail zu bekommen.', 'Follow to get meetups, pop-ups and private invites by email.', 'Suivez pour recevoir rencontres, pop-ups et invitations privées par e-mail.')} <a href="#follow-email">{L('Folgen', 'Follow', 'Suivre')}</a></p>
+</section>
+<hr class="rule hcl-rule" hidden />
+
+<script>
+  type Post = { id: string; kind: 'news' | 'meetup' | 'popup'; title: string; body: string; date: string; time: string; end: string; place: string; price: number | null; images: string[]; link: string };
+  const box = document.querySelector<HTMLElement>('[data-club]');
+  if (box) {
+    const l = box.dataset.clubLang ?? 'en';
+    const T = (de: string, en: string, fr: string) => (l === 'de' ? de : l === 'fr' ? fr : en);
+    const label = { news: T('Neuigkeiten', 'News', 'Nouvelles'), meetup: T('Treffen', 'Meetup', 'Rencontre'), popup: 'Pop-up' };
+    const when = (p: Post) => {
+      if (!p.date) return '';
+      const d = new Date(`${p.date}T12:00:00Z`).toLocaleDateString(l === 'de' ? 'de-DE' : l === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
+      return `${d}${p.time ? ` · ${p.time}${p.end ? `–${p.end}` : ''}` : ''}`;
+    };
+    const el = (tag: string, cls: string, txt?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+    fetch(`${box.dataset.clubApi}/publicClub?h=${encodeURIComponent(box.dataset.club ?? '')}`).then((r) => r.json()).then((j: { posts: Post[]; pinned: string; color: string }) => {
+      if (j.color) box.dataset.tint = j.color;
+      const pin = box.querySelector<HTMLElement>('[data-hcl-pin]')!;
+      if (j.pinned) { pin.textContent = `📌 ${j.pinned}`; pin.hidden = false; }
+      if (!j.posts?.length && !j.pinned) return;
+      box.querySelector('[data-hcl-row]')!.replaceChildren(...(j.posts ?? []).map((p) => {
+        const c = el('article', `hcl-card hcl-${p.kind}`);
+        if (p.images[0]) { const i = document.createElement('img'); i.src = p.images[0]; i.alt = ''; i.loading = 'lazy'; c.append(i); }
+        const inner = el('div', 'hcl-in');
+        inner.append(el('span', 'hcl-kind', label[p.kind] ?? ''));
+        if (p.date) inner.append(el('span', 'hcl-when', when(p)));
+        inner.append(el('b', 'hcl-title', p.title), el('p', 'hcl-body', p.body));
+        const meta = [p.place, p.price === null ? '' : p.price ? `€${p.price}` : T('kostenlos', 'free', 'gratuit')].filter(Boolean).join(' · ');
+        if (meta) inner.append(el('span', 'hcl-meta', meta));
+        if (p.link) { const a = el('a', 'hcl-link', T('Mehr erfahren', 'Find out more', 'En savoir plus')) as HTMLAnchorElement; a.href = p.link; a.target = '_blank'; a.rel = 'noopener nofollow'; inner.append(a); }
+        c.append(inner);
+        return c;
+      }));
+      if (document.getElementById('follow-email')) box.querySelector<HTMLElement>('[data-hcl-hint]')!.hidden = false;
+      box.hidden = false;
+      const rule = box.nextElementSibling as HTMLElement | null; if (rule) rule.hidden = false;
+    }).catch(() => { /* nothing shown */ });
+  }
+</script>
+
+<style is:global>
+  .hcl-strip { --tint: #f6f3ff; --tint-ink: #6a3eec; border-radius: 26px; background: linear-gradient(180deg, var(--tint), transparent 85%); padding: 22px 18px 8px; }
+  .hcl-strip[data-tint='lilac'] { --tint: #efe8ff; --tint-ink: #6a3eec; }
+  .hcl-strip[data-tint='rose'] { --tint: #fde6ef; --tint-ink: #c0306f; }
+  .hcl-strip[data-tint='sage'] { --tint: #e5f2e4; --tint-ink: #3c7a46; }
+  .hcl-strip[data-tint='sky'] { --tint: #e2effd; --tint-ink: #2f6fb8; }
+  .hcl-strip[data-tint='sun'] { --tint: #fdf1d6; --tint-ink: #a86a00; }
+  .hcl-strip[data-tint='clay'] { --tint: #f8e4da; --tint-ink: #a4502b; }
+  .hcl-pin { margin: -2px 0 14px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: 0 2px 12px rgba(80, 40, 140, .07); white-space: pre-line; }
+  .hcl-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 280px); gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x mandatory; }
+  .hcl-card { background: #fff; border-radius: 18px; overflow: hidden; scroll-snap-align: start; box-shadow: 0 2px 14px rgba(80, 40, 140, .08); display: flex; flex-direction: column; }
+  .hcl-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+  .hcl-in { display: grid; gap: 4px; padding: 12px 14px 14px; }
+  .hcl-kind { justify-self: start; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tint-ink); background: var(--tint); padding: 3px 9px; border-radius: 999px; }
+  .hcl-when { font-weight: 700; color: var(--tint-ink); font-size: .92rem; }
+  .hcl-title { font-size: 1.05rem; }
+  .hcl-body { margin: 0; font-size: .9rem; color: #4a4558; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+  .hcl-meta { font-size: .85rem; color: #6a6480; }
+  .hcl-link { font-weight: 700; color: var(--tint-ink); font-size: .9rem; }
+  .hcl-follow-hint { font-size: .9rem; color: #6a6480; margin: 2px 0 10px; }
+  .hcl-follow-hint a { color: var(--tint-ink); font-weight: 700; }
+</style>
