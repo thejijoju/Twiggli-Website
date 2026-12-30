@@ -5925,7 +5925,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
   const back = typeof b.back === 'string' && b.back.startsWith(SITE) ? b.back.slice(0, 400) : `${SITE}${de ? '/de' : ''}/`;
   const when = `${new Date(`${date}T12:00:00Z`).toLocaleDateString(de ? 'de-DE' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'long', timeZone: 'UTC' })}, ${ev.start}`;
   const booking = {
-    eventId, date, start: ev.start, slug: ev.slug, title: ev.title, location: (await placeLine(ev)).location ?? ev.location ?? '', cancel: ev.cancel ?? '7d',
+    eventId, date, start: ev.start, ...(HHMM.test(String(ev.end ?? '')) ? { end: ev.end } : {}), slug: ev.slug, title: ev.title, location: (await placeLine(ev)).location ?? ev.location ?? '', cancel: ev.cancel ?? '7d',
     people, name, email, phone: text(b.phone, 60), message: String(b.message ?? '').replace(/\r/g, '').trim().slice(0, 1000), lang,
     // The host's first name as the page showed it, for "Your message to Evelyn: …".
     hostName: text(b.host, 80).split(' ')[0],
@@ -6939,11 +6939,13 @@ ${gone.length ? `- Add ${gone.join(', ')} to site/src/data/hosts/archived.ts and
 });
 
 
-// ── "How was it?": the review email, 24 hours after a workshop (Jirel
-// 05.11.26, automated on the website 17.11.26 so its link goes straight
-// to twiggli.com; Gmail's own sending turned links into redirects).
-// Every hour from 9 to 20 o'clock: paid bookings, and requests a host got
-// for one date, whose start is 24 h to 10 days past. Skipped: requests the
+// ── "How was it?": the review email, 2 hours after a workshop ends (Jirel
+// 30.12.26; before that 24 hours after the start; automated on the website
+// 17.11.26 so its link goes straight to twiggli.com).
+// Every hour from 9 to 21 o'clock: paid bookings, and requests a host got
+// for one date, that ended 2 h to 10 days ago (the end from the date, else
+// from "18:00–20:00", else 3 hours after the start); a workshop ending late
+// in the evening gets it the next morning. Skipped: requests the
 // host declined, duplicates, spam, tests, and anyone the 'booking requests'
 // sheet marks as lost, cancelled, ill or on the waiting list. One ask per
 // guest and host (reviewAsks), never more than two per guest in all.
@@ -7020,15 +7022,16 @@ const reviewMail = ({ lang, first, workshop, hostLabel, hostFirst, studio, slug,
 <table class="tw-stars" cellpadding="0" cellspacing="0" border="0" style="margin:6px 0 4px"><tr>${[1, 2, 3, 4, 5].map((n) => `<td style="padding:0 6px 0 0"><a href="${esc(starUrl(n))}" style="display:inline-block;text-decoration:none;color:#e3b505;font-size:30px;line-height:36px" title="${n}">${img(false)}${img(true)}</a></td>`).join('')}</tr></table>
 <p style="margin:0 0 14px;font-size:12px;color:#8a8d96">${de ? 'Tipp einfach auf einen Stern: 1 = naja, 5 = großartig.' : 'Just tap a star: 1 = meh, 5 = wonderful.'}</p>`;
   const a = (t) => `<a href="${esc(link)}" style="color:#6A3EEC;font-weight:bold;text-decoration:none">${t}</a>`;
+  const who = hostFirst || hostLabel;
   const at = hostFirst && studio && studio !== hostFirst ? (de ? ` mit ${esc(hostFirst)} bei ${esc(studio)}` : ` with ${esc(hostFirst)} at ${esc(studio)}`) : hostFirst ? (de ? ` mit ${esc(hostFirst)}` : ` with ${esc(hostFirst)}`) : '';
   const subject = reminder ? (de ? `Kurze Erinnerung: Wie war's bei ${hostLabel}? ⭐` : `Quick reminder: how was it at ${hostLabel}? ⭐`) : de ? `Wie war's bei ${hostLabel}? ⭐` : `How was it at ${hostLabel}? ⭐`;
   const html = `<div style="font-family:Tahoma,Arial,sans-serif;font-size:14px;line-height:1.6;color:#24272e;max-width:560px">
 <p>${de ? 'Hallo' : 'Hi'} ${esc(first)},</p>
 <p>${de ? `ich hoffe, es war schön bei <b>${esc(workshop)}</b>${at}!` : `I hope you had a lovely time at <b>${esc(workshop)}</b>${at}!`}</p>
-<p>${reminder ? (de ? 'Hast du kurz einen Moment? Wie viele Sterne gibst du?' : 'Do you have a quick moment? How many stars would you give?') : (de ? 'Wie viele Sterne gibst du?' : 'How many stars would you give?')}</p>
+<p>${de ? `Darf ich dich um einen kleinen Gefallen bitten? Für ${esc(who)} ist deine Bewertung wirklich wichtig: Kleine Studios haben kein Werbebudget, und ein paar ehrliche Sterne sind oft genau das, was neue Gäste überzeugt, auch zu kommen.` : `Could I ask you a small favour? Your review really matters to ${esc(who)}: small studios have no advertising budget, and a few honest stars are often exactly what convinces new guests to come too.`}</p>
+<p><b>${reminder ? (de ? 'Hast du kurz 10 Sekunden? Wie viele Sterne gibst du?' : 'Do you have 10 seconds? How many stars would you give?') : (de ? 'Es dauert nur 10 Sekunden: Wie viele Sterne gibst du?' : 'It only takes 10 seconds: how many stars would you give?')}</b></p>
 ${starRow}
-<p>${de ? `Wenn du magst, schreib danach noch ein, zwei Sätze dazu, die wir auf ${esc(hostLabel)}s Profil zeigen dürfen. Oder antworte einfach auf diese E-Mail. ${a('Hier geht es auch direkt zur Bewertung.')}` : `If you like, add a sentence or two afterwards that we may show on ${esc(hostLabel)}'s profile. Or just reply to this email. ${a('You can also go straight to the review here.')}`}</p>
-<p>${de ? 'Bewertungen sind Gold für kleine Studios und helfen ihnen, gefunden zu werden.' : 'Reviews are gold for small studios and help them get found.'}</p>
+<p>${de ? `Wenn du magst, schreib danach noch ein, zwei Sätze dazu, die wir auf ${esc(hostLabel)}s Profil zeigen dürfen. Das freut ${esc(who)} ganz besonders. Oder antworte einfach auf diese E-Mail. ${a('Hier geht es auch direkt zur Bewertung.')}` : `If you like, add a sentence or two afterwards that we may show on ${esc(hostLabel)}'s profile; ${esc(who)} will be especially happy about that. Or just reply to this email. ${a('You can also go straight to the review here.')}`}</p>
 <p>${de ? 'Danke dir und liebe Grüße 💛<br>Jirel, Gründerin @ <b>Twiggli</b>' : 'Thank you and warm regards 💛<br>Jirel, Founder @ <b>Twiggli</b>'}</p>
 <p style="font-size:12px;color:#8a8d96">${de ? 'Falls es doch nicht geklappt hat, antworte einfach kurz auf diese E-Mail, dann finden wir einen neuen Termin.' : "If it didn't work out in the end, just reply to this email and we'll find you a new date."}</p>
 </div>`;
@@ -7081,11 +7084,16 @@ export const minGuestsCheck = onCron({ schedule: 'every 30 minutes', timeZone: '
 
 export const reviewAsk = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 1 }, async () => {
   const hour = Number(new Date().toLocaleString('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', hour12: false }));
-  if (hour < 9 || hour > 20) return;
+  if (hour < 9 || hour > 21) return;
   const db = getFirestore();
   const now = Date.now();
   const startOf = (iso, hm) => new Date(`${iso}T${/^\d\d:\d\d$/.test(hm ?? '') ? hm : '12:00'}:00+01:00`).getTime();
-  const due = (t) => t <= now - 24 * 3600e3 && t >= now - 10 * 24 * 3600e3;
+  const endOf = (iso, start, end) => {
+    const s = startOf(iso, start);
+    const e = /^\d\d:\d\d$/.test(end ?? '') ? startOf(iso, end) : 0;
+    return e > s ? e : s + 3 * 3600e3; // past midnight or unknown: 3 hours
+  };
+  const due = (t) => t <= now - 2 * 3600e3 && t >= now - 10 * 24 * 3600e3;
   const isTest = (e, n) => /(^|[^a-z])test([^a-z]|$)/i.test(`${n} ${e}`) || /jirel|twiggli\.com$/i.test(e);
   const todo = [];
   // Requests one host got (booking, group or date request)
@@ -7097,14 +7105,21 @@ export const reviewAsk = onCron({ schedule: 'every 60 minutes', timeZone: 'Europ
     const f = x.fields ?? {};
     if (!/^(Booking request|Group booking request|Date request)$/.test(String(f.Type ?? ''))) continue;
     const iso = String(f.Date ?? '').match(/^(\d{4}-\d\d-\d\d)/)?.[1];
-    if (!iso || iso < REVIEW_FROM || !due(startOf(iso, f.Time)) || !isEmail(x.email) || isTest(x.email, f.Name)) continue;
+    const [tStart, tEnd] = String(f.Time ?? '').match(/\d\d:\d\d/g) ?? [];
+    if (!iso || iso < REVIEW_FROM || !due(endOf(iso, tStart, tEnd)) || !isEmail(x.email) || isTest(x.email, f.Name)) continue;
     todo.push({ ref: d.ref, email: String(x.email).toLowerCase(), slug: x.hostSlug, name: String(f.Name ?? '').trim(), workshop: String(f.Workshop ?? '').trim(), hostLabel: String(f.Host ?? '').trim(), lang: String(f.Language ?? '').startsWith('de') ? 'de' : 'en' });
   }
   // Paid bookings
   const paid = await db.collection('bookings').where('status', '==', 'paid').get();
   for (const d of paid.docs) {
     const b = d.data();
-    if (b.reviewAskedAt || !(String(b.date ?? '') >= REVIEW_FROM) || !due(startOf(b.date, b.start)) || !isEmail(b.email) || isTest(b.email, b.name)) continue;
+    if (b.reviewAskedAt || !(String(b.date ?? '') >= REVIEW_FROM) || !isEmail(b.email) || isTest(b.email, b.name)) continue;
+    // Bookings from before 30.12.26 carry no end: it comes from the date itself.
+    const s = startOf(b.date, b.start);
+    if (s > now - 2 * 3600e3 || s < now - 11 * 24 * 3600e3) continue;
+    let end = b.end;
+    if (!end && b.eventId) end = (await db.doc(`hostEvents/${b.eventId}`).get().catch(() => null))?.data()?.end;
+    if (!due(endOf(b.date, b.start, end))) continue;
     todo.push({ ref: d.ref, email: String(b.email).toLowerCase(), slug: b.slug, name: String(b.name ?? '').trim(), workshop: String(b.title ?? '').trim(), hostLabel: '', lang: b.lang === 'de' ? 'de' : 'en' });
   }
   // A reminder, once, 3 days after the request when no review came (Jirel 23.11.26).
