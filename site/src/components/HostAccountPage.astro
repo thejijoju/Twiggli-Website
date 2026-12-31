@@ -1198,23 +1198,52 @@ const fields = [
         </dialog>
         {/* Host Club (Jirel 27.12.26): followers, letters, meetups, pop-ups, private invites, pinned note, page colour. Functions hostClub/clubDecide/publicClub. */}
         <section class="cl" data-ha-panel="club" hidden>
-          <div class="sh-head">
-            <h1 class="er-t">Club</h1>
-            <button type="button" class="sh-add" data-cl-add>+ {L('Beitrag', 'Post', 'Publication')}</button>
-          </div>
-          <p class="sh-lede">{L('Bau deine eigene Community auf: Schreib deinen Follower:innen, lade zu Treffen und Pop-ups ein oder verschick private Einladungen nur an sie. Twiggli verschickt alles für dich, du siehst nie fremde E-Mail-Adressen, und jede:r kann sich jederzeit abmelden.', 'Build your own community: write to your followers, invite them to meetups and pop-ups, or send private invites just to them. Twiggli sends everything for you; you never see anyone’s email address, and everyone can unsubscribe anytime.', 'Construis ta propre communauté : écris à ceux qui te suivent, invite-les à des rencontres et pop-ups, ou envoie des invitations privées rien qu’à eux. Twiggli envoie tout pour toi ; tu ne vois jamais les adresses, et chacun peut se désinscrire à tout moment.')}</p>
-          <div class="cl-stats"><div class="cl-stat"><b data-cl-count>–</b><span>{L('Follower:innen', 'Followers', 'Abonnés')}</span></div><p class="cl-tip">{L('Mehr Follower:innen: Teile deine Twiggli-Seite und bitte Gäste nach dem Workshop, auf „Folgen“ zu tippen.', 'More followers: share your Twiggli page and ask guests after the workshop to tap “Follow”.', 'Plus d’abonnés : partage ta page Twiggli et demande aux participants de toucher « Suivre » après l’atelier.')}</p></div>
-          <h2 class="sh-h2">{L('Deine Seite', 'Your page', 'Ta page')}</h2>
-          <form class="cl-page" data-cl-page novalidate>
-            <label><span>{L('Angepinnte Nachricht (oben in deiner Community)', 'Pinned message (top of your community)', 'Message épinglé (en haut de ta communauté)')}</span><textarea name="pinned" rows="2" maxlength="280" placeholder={L('z. B. Ab Januar jeden ersten Freitag offenes Atelier!', 'e.g. Open studio every first Friday from January!', 'p. ex. Atelier ouvert chaque premier vendredi dès janvier !')}></textarea></label>
-            <div class="cl-colors" role="radiogroup" aria-label={L('Farbe', 'Colour', 'Couleur')} data-cl-colors>
-              {['', 'lilac', 'rose', 'sage', 'sky', 'sun', 'clay'].map((c) => <button type="button" class={`cl-c cl-c-${c || 'none'}`} data-cl-color={c} aria-label={c || L('Standard', 'Default', 'Par défaut')}></button>)}
+          <div class="cl-head">
+            <div>
+              <h1 class="er-t">{L('Dein Club', 'Your club', 'Ton club')}</h1>
+              <p class="cl-lede">{L('Deine Stammgäste an einem Ort. Twiggli verschickt alles für dich.', 'Your regulars in one place. Twiggli sends everything for you.', 'Tes habitués au même endroit. Twiggli envoie tout pour toi.')}</p>
             </div>
-            <p class="ha-adm-note" data-cl-page-note role="status"></p>
-            <button type="submit" class="ha-btn">{L('Speichern', 'Save', 'Enregistrer')}</button>
-          </form>
-          <h2 class="sh-h2">{L('Beiträge', 'Posts', 'Publications')}</h2>
-          <div class="cl-list" data-cl-list></div>
+            <button type="button" class="ha-btn cl-new" data-cl-add>+ {L('Neuer Beitrag', 'New post', 'Nouvelle publication')}</button>
+          </div>
+          <div class="cl-stats">
+            <div class="cl-stat"><b data-cl-count>–</b><span>{L('Follower:innen', 'Followers', 'Abonnés')}</span><small data-cl-month hidden></small></div>
+            <div class="cl-stat"><b data-cl-live>–</b><span>{L('Beiträge auf deiner Seite', 'Posts on your page', 'Publications sur ta page')}</span></div>
+            <div class="cl-stat cl-share">
+              <b>{L('Mehr Follower:innen', 'More followers', 'Plus d’abonnés')}</b>
+              <span>{L('Teile deine Seite und bitte Gäste nach dem Workshop, auf „Folgen“ zu tippen.', 'Share your page and ask guests after the workshop to tap “Follow”.', 'Partage ta page et demande aux participants de toucher « Suivre » après l’atelier.')}</span>
+              <div class="cl-share-acts">
+                <button type="button" data-cl-copy data-done={L('Kopiert ✓', 'Copied ✓', 'Copié ✓')}>{L('Link kopieren', 'Copy link', 'Copier le lien')}</button>
+                <button type="button" data-cl-view>{L('Seite ansehen ↗', 'View page ↗', 'Voir la page ↗')}</button>
+              </div>
+            </div>
+          </div>
+          <div class="cl-cols">
+            <div class="cl-main">
+              <h2 class="sh-h2">{L('Schnell starten', 'Quick start', 'Démarrer vite')}</h2>
+              <div class="cl-tpls">
+                <button type="button" class="cl-tpl" data-cl-tpl="meetup"><i aria-hidden="true">☕</i><b>{L('Offenes Atelier', 'Open studio', 'Atelier ouvert')}</b><span>{L('Lade zu einem lockeren Abend ein', 'Invite people to a relaxed evening', 'Invite à une soirée détendue')}</span></button>
+                <button type="button" class="cl-tpl" data-cl-tpl="popup"><i aria-hidden="true">🛍️</i><b>{L('Pop-up-Verkauf', 'Pop-up sale', 'Vente pop-up')}</b><span>{L('Zeig, was du gerade machst', 'Show what you’re making', 'Montre ce que tu fais')}</span></button>
+                <button type="button" class="cl-tpl" data-cl-tpl="private"><i aria-hidden="true">🔒</i><b>{L('Private Einladung', 'Private invite', 'Invitation privée')}</b><span>{L('Nur per E-Mail an deine Follower:innen', 'Only by email to your followers', 'Seulement par e-mail à tes abonnés')}</span></button>
+              </div>
+              <h2 class="sh-h2">{L('Deine Beiträge', 'Your posts', 'Tes publications')}</h2>
+              <div class="cl-list" data-cl-list></div>
+            </div>
+            <aside class="cl-side">
+              <h2 class="sh-h2">{L('Deine Community-Box', 'Your community box', 'Ta boîte communauté')}</h2>
+              <p class="cl-side-sub">{L('Steht oben auf deiner Twiggli-Seite.', 'Sits at the top of your Twiggli page.', 'En haut de ta page Twiggli.')}</p>
+              <form class="cl-page" data-cl-page novalidate>
+                <label><span>{L('Angepinnte Nachricht', 'Pinned message', 'Message épinglé')}</span><textarea name="pinned" rows="3" maxlength="280" placeholder={L('z. B. Ab Januar jeden ersten Freitag offenes Atelier!', 'e.g. Open studio every first Friday from January!', 'p. ex. Atelier ouvert chaque premier vendredi dès janvier !')}></textarea></label>
+                <span class="cl-lbl">{L('Farbe', 'Colour', 'Couleur')}</span>
+                <div class="cl-colors" role="radiogroup" aria-label={L('Farbe', 'Colour', 'Couleur')} data-cl-colors>
+                  {([['', L('Standard', 'Default', 'Standard')], ['lilac', L('Lila', 'Lilac', 'Lilas')], ['rose', L('Rosa', 'Rose', 'Rose')], ['sage', L('Salbei', 'Sage', 'Sauge')], ['sky', L('Himmel', 'Sky', 'Ciel')], ['sun', L('Sonne', 'Sun', 'Soleil')], ['clay', L('Ton', 'Clay', 'Argile')]] as const).map(([c, n]) => <button type="button" role="radio" class="cl-c" data-cl-color={c} aria-label={n}><i class={`cl-c-${c || 'none'}`}></i><span>{n}</span></button>)}
+                </div>
+                <div class="cl-prev" data-cl-prev><span class="cl-prev-k">{L('Vorschau', 'Preview', 'Aperçu')}</span><p data-cl-prev-pin>{L('Deine angepinnte Nachricht erscheint hier.', 'Your pinned message shows here.', 'Ton message épinglé apparaît ici.')}</p></div>
+                <p class="ha-adm-note" data-cl-page-note role="status"></p>
+                <button type="submit" class="ha-btn">{L('Speichern', 'Save', 'Enregistrer')}</button>
+              </form>
+            </aside>
+          </div>
+          <details class="lst-info cl-how"><summary>{L('So funktioniert’s', 'How it works', 'Comment ça marche')}</summary><p>{L('Schreib deinen Follower:innen, lade zu Treffen und Pop-ups ein oder verschick private Einladungen nur an sie. Öffentliche Beiträge stehen oben auf deiner Seite, private gehen nur per E-Mail raus. Jirel schaut sich jeden Beitrag kurz an, bevor er erscheint oder verschickt wird. Du siehst nie fremde E-Mail-Adressen, und jede:r kann sich jederzeit abmelden. Antworten auf die E-Mails kommen direkt bei dir an.', 'Write to your followers, invite them to meetups and pop-ups, or send private invites just to them. Public posts sit at the top of your page; private ones only go out by email. Jirel looks at each post before it appears or goes out. You never see anyone’s email address, and everyone can unsubscribe anytime. Replies to the emails come straight to you.', 'Écris à tes abonnés, invite-les à des rencontres et pop-ups, ou envoie des invitations privées rien qu’à eux. Les publications publiques sont en haut de ta page ; les privées partent seulement par e-mail. Jirel regarde chaque publication avant qu’elle apparaisse ou parte. Tu ne vois jamais les adresses, et chacun peut se désinscrire à tout moment. Les réponses aux e-mails t’arrivent directement.')}</p></details>
         </section>
         <dialog class="ha-join sh-dlg" data-cl-dlg>
           <form method="dialog" class="ha-join-f" data-cl-form novalidate>
@@ -1656,6 +1685,7 @@ const fields = [
 <script>
   import { formEndpoint, functionsBase } from '../data/firebase.ts';
   import { SHOP_HOSTS } from '../data/shop.ts';
+  import { CLUB_HOSTS } from '../data/club.ts';
   import { rememberSignedIn, sessionLeft } from '../lib/auth.ts';
   import { initializeApp } from 'firebase/app';
   import {
@@ -2567,7 +2597,9 @@ const fields = [
       let shStart: () => void = () => {}; // Shop (set further down)
       let clStart: () => void = () => {}; // Club (set further down)
       let erMini: () => void = () => {}; // the Einnahmen card on Übersicht
-      const showTab = (name: string) => {
+      const showTab = (want: string) => {
+        // A pilot tab (Club, Shop) that this page doesn't have yet: the Overview instead.
+        const name = root.querySelector<HTMLElement>(`[data-ha-tab="${want}"]`)?.hidden ? 'overview' : want;
         const was = root.querySelector<HTMLElement>('[data-ha-tab][aria-selected="true"]')?.dataset.haTab;
         if (name === 'messages' && was && was !== 'messages') spWhere = was;
         root.querySelectorAll<HTMLButtonElement>('[data-ha-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.haTab === name)));
@@ -3048,6 +3080,8 @@ const fields = [
         slug = s;
         // Shop pilot (Jirel 27.12.26): the tab only for the pages in SHOP_HOSTS.
         $('[data-ha-tab="shop"]').hidden = !SHOP_HOSTS.includes(s);
+        // Club pilot (Jirel 31.12.26): the tab only for the pages in CLUB_HOSTS.
+        $('[data-ha-tab="club"]').hidden = !CLUB_HOSTS.includes(s);
         // "Neu" until they've opened the Shop once on this device (Jirel 27.12.26).
         try { $('[data-sh-new]').hidden = !!localStorage.getItem(`twiggli-shop-seen-${s}`); } catch { $('[data-sh-new]').hidden = false; }
         try { $('[data-cl-new]').hidden = !!localStorage.getItem('twiggli-club-seen'); } catch { $('[data-cl-new]').hidden = false; }
@@ -3711,11 +3745,21 @@ const fields = [
         clDrawPics(); if (!done) clSync();
         clDlg.showModal();
       };
-      const clDraw = (data: { followers: number; posts: ClubPost[]; pinned: string; pinnedStatus: string; color: string }) => {
+      const clPreview = () => {
+        const v = (($('[data-cl-page]') as HTMLFormElement).elements.namedItem('pinned') as HTMLTextAreaElement).value.trim();
+        $('[data-cl-prev-pin]').textContent = v ? `📌 ${v}` : TL('Deine angepinnte Nachricht erscheint hier.', 'Your pinned message shows here.', 'Ton message épinglé apparaît ici.');
+        $('[data-cl-prev]').dataset.tint = clColor;
+      };
+      const clDraw = (data: { followers: number; newMonth?: number; posts: ClubPost[]; pinned: string; pinnedStatus: string; color: string }) => {
         $('[data-cl-count]').textContent = String(data.followers);
+        const m = $('[data-cl-month]');
+        m.hidden = !data.newMonth;
+        m.textContent = TL(`+${data.newMonth} in den letzten 30 Tagen`, `+${data.newMonth} in the last 30 days`, `+${data.newMonth} ces 30 derniers jours`);
+        $('[data-cl-live]').textContent = String(data.posts.filter((p) => p.status === 'live' && p.audience === 'public').length);
         (($('[data-cl-page]') as HTMLFormElement).elements.namedItem('pinned') as HTMLTextAreaElement).value = data.pinned;
         clColor = data.color;
         root.querySelectorAll<HTMLButtonElement>('[data-cl-color]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.clColor === clColor)));
+        clPreview();
         $('[data-cl-page-note]').textContent = data.pinned && data.pinnedStatus === 'pending' ? TL('Die angepinnte Nachricht wird gerade geprüft.', 'Your pinned message is being checked.', 'Ton message épinglé est en vérification.') : data.pinnedStatus === 'rejected' ? TL('Die angepinnte Nachricht wird nicht angezeigt – schreib uns.', 'Your pinned message isn’t shown – write to us.', 'Ton message épinglé n’est pas affiché – écris-nous.') : '';
         const list = $('[data-cl-list]');
         if (!data.posts.length) {
@@ -3726,14 +3770,18 @@ const fields = [
         }
         list.replaceChildren(...data.posts.map((p) => {
           const c = el('button', 'cl-card') as HTMLButtonElement; c.type = 'button';
+          const thumb = el('span', `cl-thumb cl-thumb-${p.kind}`, p.images[0] ? '' : p.kind === 'meetup' ? '☕' : p.kind === 'popup' ? '🛍️' : '📣');
+          if (p.images[0]) thumb.style.backgroundImage = `url("${p.images[0].replace(/"/g, '%22')}")`;
+          const body = el('span', 'cl-card-in');
           const [lbl, cls] = clStatus[p.status] ?? [p.status, ''];
           const top = el('div', 'cl-top');
           top.append(el('span', 'cl-kind', clKind[p.kind] ?? ''), el('span', `sh-pill ${cls}`, lbl));
           if (p.audience === 'followers') top.append(el('span', 'sh-pill is-off', TL('Privat', 'Private', 'Privé')));
           const when = p.date ? new Date(`${p.date}T12:00:00Z`).toLocaleDateString(document.documentElement.lang, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + (p.time ? ` · ${p.time}` : '') : '';
-          c.append(top, el('b', '', p.title));
-          if (when) c.append(el('span', 'cl-when', when));
-          if (p.sentTo !== null) c.append(el('span', 'cl-sent', TL(`An ${p.sentTo} verschickt`, `Sent to ${p.sentTo}`, `Envoyé à ${p.sentTo}`)));
+          body.append(top, el('b', '', p.title));
+          if (when) body.append(el('span', 'cl-when', when));
+          if (p.sentTo !== null) body.append(el('span', 'cl-sent', TL(`An ${p.sentTo} verschickt`, `Sent to ${p.sentTo}`, `Envoyé à ${p.sentTo}`)));
+          c.append(thumb, body);
           c.addEventListener('click', () => clOpen(p));
           return c;
         }));
@@ -3744,10 +3792,32 @@ const fields = [
       };
       clStart = () => { void clLoad(); };
       $('[data-cl-add]').addEventListener('click', () => clOpen(null));
+      // Quick start: the post dialog, already set to the kind (and audience) chosen.
+      root.querySelectorAll<HTMLButtonElement>('[data-cl-tpl]').forEach((b) => b.addEventListener('click', () => {
+        clOpen(null);
+        const tpl = b.dataset.clTpl ?? '';
+        const set = (name: string, v: string) => { const i = clForm.querySelector<HTMLInputElement>(`input[name="${name}"][value="${v}"]`); if (i) i.checked = true; };
+        set('kind', tpl === 'popup' ? 'popup' : 'meetup');
+        set('audience', tpl === 'private' ? 'followers' : 'public');
+        clF('title').placeholder = tpl === 'popup' ? TL('z. B. Winter-Verkauf: Tassen & Schalen', 'e.g. Winter sale: mugs & bowls', 'p. ex. Vente d’hiver : tasses et bols')
+          : tpl === 'private' ? TL('z. B. Glasur-Abend nur für Follower:innen', 'e.g. Glaze evening for followers only', 'p. ex. Soirée émaillage réservée aux abonnés')
+          : TL('z. B. Offenes Atelier mit Glühwein', 'e.g. Open studio with mulled wine', 'p. ex. Atelier ouvert avec vin chaud');
+        clSync();
+      }));
+      // Share: the page link (the same one Profile shows).
+      $('[data-cl-copy]').addEventListener('click', async (e) => {
+        const b = e.currentTarget as HTMLButtonElement;
+        const was = b.textContent;
+        try { await navigator.clipboard.writeText($<HTMLAnchorElement>('[data-hs-page-url]').href); b.textContent = b.dataset.done ?? '✓'; } catch { b.textContent = '–'; }
+        setTimeout(() => { b.textContent = was; }, 1800);
+      });
+      $('[data-cl-view]').addEventListener('click', () => { const u = $<HTMLAnchorElement>('[data-hs-page-url]').href; if (u) window.open(u, '_blank', 'noopener'); });
+      (($('[data-cl-page]') as HTMLFormElement).elements.namedItem('pinned') as HTMLTextAreaElement).addEventListener('input', clPreview);
       $('[data-cl-x]').addEventListener('click', () => clDlg.close());
       root.querySelectorAll<HTMLButtonElement>('[data-cl-color]').forEach((b) => b.addEventListener('click', () => {
         clColor = b.dataset.clColor ?? '';
         root.querySelectorAll<HTMLButtonElement>('[data-cl-color]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+        clPreview();
       }));
       $<HTMLFormElement>('[data-cl-page]').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -10523,28 +10593,71 @@ const fields = [
   @media (max-width: 720px) { .lst-card { grid-template-columns: 1fr; grid-template-rows: auto; } .lst-pic { grid-row: auto; width: 100%; height: 180px; } .lst-act { grid-column: 1; } }
 
   /* ── Shop (Jirel 27.12.26) ── */
-  .cl { max-width: 920px; margin: 0 auto; }
-  .cl-stats { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; }
-  .cl-stat { background: #f3eeff; border-radius: 16px; padding: 12px 18px; display: grid; }
-  .cl-stat b { font-size: 1.6rem; color: #6a3eec; line-height: 1.1; }
-  .cl-stat span { font-size: .82rem; color: #6a6480; }
-  .cl-tip { flex: 1 1 260px; margin: 0; font-size: .88rem; color: #6a6480; }
-  .cl-page { display: grid; gap: 10px; max-width: 640px; }
-  .cl-page label { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
-  .cl-page textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1.5px solid #e6dff2; border-radius: 12px; }
-  .cl-page .ha-btn { justify-self: start; }
-  .cl-colors { display: flex; gap: 8px; }
-  .cl-c { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #ddd6ea; cursor: pointer; padding: 0; }
-  .cl-c[aria-checked='true'] { box-shadow: 0 0 0 2.5px #6a3eec; }
+  .cl { max-width: 1040px; margin: 0 auto; }
+  .cl-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 18px; }
+  .cl-head .er-t { margin: 0; }
+  .cl-lede { margin: 4px 0 0; color: #6a6480; font-size: .95rem; }
+  .cl-new { flex: none; }
+  .cl-stats { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 12px; margin: 0 0 26px; }
+  .cl-stat { background: #fff; border-radius: 18px; padding: 14px 18px; display: grid; align-content: center; gap: 2px; box-shadow: 0 2px 12px rgba(80, 40, 140, .06); }
+  .cl-stat > b { font-size: 1.8rem; color: #6a3eec; line-height: 1.1; }
+  .cl-stat > span { font-size: .84rem; color: #6a6480; }
+  .cl-stat small { font-size: .78rem; font-weight: 700; color: #1f8a4c; margin-top: 2px; }
+  .cl-share { background: linear-gradient(135deg, #6a3eec, #9b6bff); }
+  .cl-share > b { font-size: 1.02rem; color: #fff; }
+  .cl-share > span { color: #efe8ff; }
+  .cl-share-acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .cl-share-acts button { font: inherit; font-size: .84rem; font-weight: 700; border: 0; border-radius: 999px; padding: 7px 14px; cursor: pointer; background: #fff; color: #6a3eec; }
+  .cl-share-acts button + button { background: rgba(255, 255, 255, .18); color: #fff; }
+  .cl-cols { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+  .cl-tpls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+  .cl-tpl { font: inherit; text-align: left; cursor: pointer; background: #fff; border: 1.5px dashed #d9ccfb; border-radius: 16px; padding: 12px 14px; display: grid; gap: 2px; }
+  .cl-tpl:hover { border-color: #6a3eec; background: #faf8ff; }
+  .cl-tpl i { font-style: normal; font-size: 1.3rem; }
+  .cl-tpl b { font-size: .92rem; margin-top: 4px; }
+  .cl-tpl span { font-size: .8rem; color: #6a6480; }
+  .cl-side { background: #fff; border-radius: 18px; padding: 16px 16px 18px; box-shadow: 0 2px 12px rgba(80, 40, 140, .06); position: sticky; top: 84px; }
+  .cl-side .sh-h2 { margin-top: 0; }
+  .cl-side-sub { margin: -4px 0 12px; font-size: .84rem; color: #6a6480; }
+  .cl-page { display: grid; gap: 10px; }
+  .cl-page label, .cl-lbl { display: grid; gap: 4px; font-size: .85rem; font-weight: 600; }
+  .cl-page textarea { font: inherit; font-weight: 400; padding: 10px 12px; border: 1.5px solid #e6dff2; border-radius: 12px; resize: vertical; }
+  .cl-page .ha-btn { width: 100%; }
+  .cl-colors { display: flex; gap: 4px; flex-wrap: wrap; }
+  .cl-c { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; display: grid; justify-items: center; gap: 3px; width: 35px; }
+  .cl-c i { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1.5px #ddd6ea; display: block; }
+  .cl-c span { font-size: .66rem; color: #6a6480; }
+  .cl-c[aria-checked='true'] i { box-shadow: 0 0 0 2.5px #6a3eec; }
+  .cl-c[aria-checked='true'] span { color: #6a3eec; font-weight: 700; }
+  .cl-c:focus-visible { outline: 2px solid #6a3eec; outline-offset: 2px; border-radius: 8px; }
   .cl-c-none { background: linear-gradient(135deg, #fff 45%, #f6f3ff 55%); }
   .cl-c-lilac { background: #e4d9ff; } .cl-c-rose { background: #fbd0e0; } .cl-c-sage { background: #cfe8cd; }
   .cl-c-sky { background: #cbe1fb; } .cl-c-sun { background: #fbe4a8; } .cl-c-clay { background: #f3cdb9; }
-  .cl-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
-  .cl-card { font: inherit; text-align: left; border: 0; background: #fff; border-radius: 16px; padding: 14px; display: grid; gap: 4px; cursor: pointer; box-shadow: 0 2px 14px rgba(80, 40, 140, .08); }
+  .cl-prev { --t: #f6f3ff; --d: #e4d9ff; --k: #6a3eec; border-radius: 14px; padding: 10px 12px; background: var(--t); }
+  .cl-prev[data-tint='lilac'] { --t: #f1ebff; --d: #e4d9ff; --k: #6a3eec; } .cl-prev[data-tint='rose'] { --t: #fdeef4; --d: #fbd0e0; --k: #c0306f; }
+  .cl-prev[data-tint='sage'] { --t: #edf6ec; --d: #cfe8cd; --k: #3c7a46; } .cl-prev[data-tint='sky'] { --t: #ebf3fd; --d: #cbe1fb; --k: #2f6fb8; }
+  .cl-prev[data-tint='sun'] { --t: #fdf5e2; --d: #fbe4a8; --k: #a86a00; } .cl-prev[data-tint='clay'] { --t: #fbeee7; --d: #f3cdb9; --k: #a4502b; }
+  .cl-prev-k { font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--k); }
+  .cl-prev p { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; background: var(--d); font-size: .86rem; font-weight: 600; white-space: pre-line; }
+  .cl-list { display: grid; gap: 10px; }
+  .cl-card { font: inherit; text-align: left; border: 0; background: #fff; border-radius: 16px; padding: 10px; display: flex; gap: 14px; align-items: center; cursor: pointer; box-shadow: 0 2px 12px rgba(80, 40, 140, .06); }
+  .cl-card:hover { box-shadow: 0 4px 18px rgba(80, 40, 140, .12); }
+  .cl-thumb { flex: none; width: 68px; height: 68px; border-radius: 12px; background: #f3eeff center / cover no-repeat; display: grid; place-items: center; font-size: 1.6rem; }
+  .cl-thumb-popup { background-color: #fde6ef; } .cl-thumb-meetup { background-color: #fdf1d6; }
+  .cl-card-in { display: grid; gap: 3px; min-width: 0; }
   .cl-top { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
   .cl-kind { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #6a3eec; }
   .cl-when { color: #6a3eec; font-weight: 600; font-size: .88rem; }
   .cl-sent { font-size: .82rem; color: #1f8a4c; }
+  .cl-how { margin-top: 22px; }
+  .cl-how p { font-size: .88rem; color: #4a4558; }
+  @media (max-width: 860px) {
+    .cl-cols { grid-template-columns: 1fr; }
+    .cl-side { position: static; }
+    .cl-stats { grid-template-columns: 1fr 1fr; }
+    .cl-share { grid-column: 1 / -1; }
+  }
+  @media (max-width: 560px) { .cl-tpls { grid-template-columns: 1fr; } .cl-new { width: 100%; } }
   .cl-kinds { display: flex; gap: 8px; flex-wrap: wrap; }
   .cl-kinds label { cursor: pointer; }
   .cl-kinds input { position: absolute; opacity: 0; pointer-events: none; }

@@ -121,3 +121,9 @@ export const clubCopy: Record<'en' | 'de', ClubCopy> = {
     },
   },
 };
+
+/** Host Club pilot (Jirel 31.12.26): the dashboard's Club tab and the
+ *  community box at the top of the host page only for these pages for now.
+ *  Following stays open on every page. Keep in step with CLUB_HOSTS in
+ *  functions/index.js. */
+export const CLUB_HOSTS = ['ceramic-kingdom', 'rtmis', 'thebequem', 'petitejungle', 'zoenoteka'];

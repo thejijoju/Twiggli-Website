@@ -1,0 +1,28 @@
+---
+/** The follow form on a host page (data/follow.ts; wired by the script in
+ *  HostPage.astro). In the facts column, or in the community box at the top
+ *  for the pages in CLUB_HOSTS. */
+import { followCopy } from '../data/follow.ts';
+import { requestEmail } from '../data/site.ts';
+import type { Lang } from '../lib/url.ts';
+
+interface Props { slug: string; name: string; lang: Lang }
+const { slug, name, lang } = Astro.props;
+const f = followCopy[lang];
+const host = { slug, name };
+---
+
+<div class="host-follow" data-follow={host.slug} data-follow-name={host.name} data-follow-check={f.check(host.name)} hidden>
+  <form class="host-follow-form" data-follow-form data-inbox={requestEmail} data-sending={f.sending} data-send={f.send} novalidate>
+    <label class="host-follow-prompt" for="follow-email">{f.prompt(host.name)}</label>
+    <div class="subscribe-field">
+      <input id="follow-email" type="email" name="email" autocomplete="email" placeholder={f.placeholder} required />
+      <button type="submit" class="subscribe-btn">{f.send}</button>
+    </div>
+    <p class="host-follow-note" data-follow-error hidden>{f.error}</p>
+  </form>
+  <p class="host-follow-done" data-follow-done hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+    {f.done(host.name)}
+  </p>
+</div>

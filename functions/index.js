@@ -7656,6 +7656,11 @@ const CLUB_KINDS = ['news', 'meetup', 'popup'];
 const CLUB_COLORS = ['', 'lilac', 'rose', 'sage', 'sky', 'sun', 'clay'];
 const CLUB_MAX_MAIL = 400;     // recipients per letter (the Gmail day limit is 500)
 const CLUB_MAIL_DAYS = 6;      // at most one emailed post per host per week
+// Club pilot (Jirel 31.12.26): the Club tab, posts and the community box on the page only for these
+// pages for now. Following stays open on every page. Keep in step with CLUB_HOSTS in site/src/data/club.ts.
+const CLUB_HOSTS = new Set(['ceramic-kingdom', 'rtmis', 'thebequem', 'petitejungle', 'zoenoteka']);
+// A follower's way back to the page they followed from (the confirmation page links to it).
+const CLUB_PAGE = /^\/(?:[a-z]{2}\/)?workshops\/[a-z0-9-]+\/[a-z0-9-]+\/$/;
 const clubFollowerId = (slug, email) => createHmac('sha256', 'club-follower').update(`${slug}\n${email.toLowerCase()}`).digest('hex').slice(0, 20);
 const clubSig = async (kind, id, action) => createHmac('sha256', await approveKey()).update(`club\n${kind}\n${id}\n${action}`).digest('hex');
 const clubLink = async (fn, kind, id, action) => `${FUNCTIONS_URL}/${fn}?id=${id}&a=${action}&sig=${await clubSig(kind, id, action)}`;
@@ -7683,6 +7688,7 @@ export const clubFollow = onRequest({ ...OPTS, secrets: [GMAIL_APP_PASSWORD] }, 
   const email = text(b.email, 200).toLowerCase();
   const name = clubName(b.name) || slug;
   const lang = ['de', 'fr'].includes(b.lang) ? b.lang : 'en';
+  const page = typeof b.page === 'string' && CLUB_PAGE.test(b.page) && b.page.split('/').at(-2) === slug ? b.page : '';
   if (!SLUG.test(slug) || !isEmail(email)) return res.status(400).json({ error: 'bad-request' });
   const db = getFirestore();
   const id = clubFollowerId(slug, email);
@@ -7694,7 +7700,7 @@ export const clubFollow = onRequest({ ...OPTS, secrets: [GMAIL_APP_PASSWORD] }, 
   if (cur?.askedAt && now - cur.askedAt.toMillis() < 12 * 3600e3) return res.status(200).json({ ok: true, state: 'pending' });
   const today = (await db.collection('clubFollowers').where('email', '==', email).get()).docs.filter((d) => (d.data().askedAt?.toMillis?.() ?? 0) > now - 86400e3).length;
   if (today >= 3) return res.status(429).json({ error: 'later' });
-  await ref.set({ slug, email, hostName: name, lang, status: cur?.status === 'off' ? 'off' : 'pending', askedAt: FieldValue.serverTimestamp(), ...(cur ? {} : { createdAt: FieldValue.serverTimestamp() }) }, { merge: true });
+  await ref.set({ slug, email, hostName: name, lang, ...(page ? { page } : {}), status: cur?.status === 'off' ? 'off' : 'pending', askedAt: FieldValue.serverTimestamp(), ...(cur ? {} : { createdAt: FieldValue.serverTimestamp() }) }, { merge: true });
   const de = lang === 'de';
   const fr = lang === 'fr';
   const go = await clubLink('clubConfirm', 'follow', id, 'on');
@@ -7728,7 +7734,7 @@ export const clubConfirm = onRequest({ region: 'europe-west3', maxInstances: 5 }
   const de = f.lang === 'de';
   const fr = f.lang === 'fr';
   await ref.update(a === 'on' ? { status: 'on', confirmedAt: FieldValue.serverTimestamp() } : { status: 'off', leftAt: FieldValue.serverTimestamp() });
-  const back = `<p><a href="${SITE}/${de ? 'de/' : fr ? 'fr/' : ''}host/${f.slug}/" style="color:#6a3eec;font-weight:bold">${de ? `Zur Seite von ${esc(f.hostName)}` : fr ? `Voir la page de ${esc(f.hostName)}` : `See ${esc(f.hostName)}’s page`}</a></p>`;
+  const back = `<p><a href="${SITE}${f.page && CLUB_PAGE.test(f.page) ? f.page : `/${de ? 'de/' : fr ? 'fr/' : ''}`}" style="color:#6a3eec;font-weight:bold">${de ? `Zur Seite von ${esc(f.hostName)}` : fr ? `Voir la page de ${esc(f.hostName)}` : `See ${esc(f.hostName)}’s page`}</a></p>`;
   return a === 'on'
     ? clubPage(res, de ? `Du folgst jetzt ${f.hostName} 💜` : fr ? `Vous suivez ${f.hostName} 💜` : `You’re following ${f.hostName} 💜`, `<p>${de ? 'Wir schreiben dir, wenn es Neues gibt.' : fr ? 'Nous vous écrirons quand il y aura du nouveau.' : 'We’ll write when there’s something new.'}</p>${back}`)
     : clubPage(res, de ? 'Abgemeldet' : fr ? 'Désinscrit' : 'Unsubscribed', `<p>${de ? `Du bekommst keine Post mehr von ${esc(f.hostName)}.` : fr ? `Vous ne recevrez plus d’e-mails de ${esc(f.hostName)}.` : `You won’t get emails from ${esc(f.hostName)} any more.`}</p>${back}`);
@@ -7742,18 +7748,22 @@ export const hostClub = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_
   const b = req.body ?? {};
   const slug = String(b.slug ?? '');
   if (!SLUG.test(slug) || !(await mayEdit(email, slug))) return res.status(403).json({ error: 'Not your page' });
+  if (!CLUB_HOSTS.has(slug)) return res.status(403).json({ error: 'not-yet' });
   const db = getFirestore();
   const col = db.collection('clubPosts');
   if (b.action === 'list') {
     const [fs, ps, pg] = await Promise.all([
-      db.collection('clubFollowers').where('slug', '==', slug).where('status', '==', 'on').count().get(),
+      db.collection('clubFollowers').where('slug', '==', slug).where('status', '==', 'on').get(),
       col.where('slug', '==', slug).get(),
       db.doc(`clubPages/${slug}`).get(),
     ]);
     const posts = ps.docs.filter((d) => d.data().status !== 'deleted').map((d) => { const p = d.data(); return { ...clubPublic(d.id, p), audience: p.audience, mail: !!p.mail, status: p.status, sentTo: p.sentTo ?? null, createdAt: p.createdAt?.toDate?.().toISOString() ?? '' }; })
       .sort((x, y) => (y.createdAt > x.createdAt) - (y.createdAt < x.createdAt));
     const page = pg.data() ?? {};
-    return res.status(200).json({ followers: fs.data().count, posts, pinned: page.pinned ?? '', pinnedStatus: page.pinnedStatus ?? '', color: page.color ?? '' });
+    // New this month: confirmed in the last 30 days (or followed, for older entries without a date).
+    const month = Date.now() - 30 * 86400e3;
+    const newMonth = fs.docs.filter((d) => ((d.data().confirmedAt ?? d.data().createdAt)?.toMillis?.() ?? 0) > month).length;
+    return res.status(200).json({ followers: fs.size, newMonth, posts, pinned: page.pinned ?? '', pinnedStatus: page.pinnedStatus ?? '', color: page.color ?? '' });
   }
   if (b.action === 'save') {
     const kind = CLUB_KINDS.includes(b.kind) ? b.kind : 'news';
@@ -7881,15 +7891,17 @@ export const publicClub = onRequest({ region: 'europe-west3', maxInstances: 5 },
   res.set('Access-Control-Allow-Origin', '*');
   const host = String(req.query.h ?? '');
   if (!SLUG.test(host)) return res.status(400).json({ posts: [] });
+  if (!CLUB_HOSTS.has(host)) return res.set('Cache-Control', 'public, max-age=300').status(200).json({ on: false, posts: [], pinned: '', color: '', followers: 0 });
   const db = getFirestore();
-  const [ps, pg] = await Promise.all([
+  const [ps, pg, fc] = await Promise.all([
     db.collection('clubPosts').where('slug', '==', host).where('status', '==', 'live').get(),
     db.doc(`clubPages/${host}`).get(),
+    db.collection('clubFollowers').where('slug', '==', host).where('status', '==', 'on').count().get(),
   ]);
   const today = new Date().toISOString().slice(0, 10);
   const posts = ps.docs.map((d) => ({ ...d.data(), id: d.id })).filter((p) => p.audience === 'public' && (p.kind === 'news' || p.date >= today))
     .sort((x, y) => (x.kind === 'news') - (y.kind === 'news') || (x.kind === 'news' ? (y.createdAt?.toMillis?.() ?? 0) - (x.createdAt?.toMillis?.() ?? 0) : x.date.localeCompare(y.date)))
     .slice(0, 6).map((p) => clubPublic(p.id, p));
   const page = pg.data() ?? {};
-  return res.set('Cache-Control', 'public, max-age=60').status(200).json({ posts, pinned: page.pinnedStatus === 'live' ? page.pinned : '', color: page.color ?? '' });
+  return res.set('Cache-Control', 'public, max-age=60').status(200).json({ on: true, posts, pinned: page.pinnedStatus === 'live' ? page.pinned : '', color: page.color ?? '', followers: fc.data().count });
 });

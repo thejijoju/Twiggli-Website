@@ -1,10 +1,12 @@
 ---
 /**
- * "Community" on a host's page (Host Club, Jirel 27.12.26): the host's pinned
- * note and their public posts (upcoming meetups and pop-ups, recent news),
- * live from functions publicClub (only what Jirel approved). Private invites
- * ("followers only") never appear here: they only go out by email. Hidden
- * until there is something to show. The host's page colour tints this section.
+ * The host's community box (Host Club, Jirel 27.12.26; at the top of the page
+ * since 31.12.26, for the pages in CLUB_HOSTS only). The follow form (passed in
+ * as the slot), how many people follow, the host's pinned note, what happens
+ * next (meetups and pop-ups as date cards, with "add to calendar"), recent
+ * news, and a word on private invites, which only followers get by email.
+ * Posts come live from functions publicClub (only what Jirel approved). The
+ * host's page colour tints the box.
  */
 import { functionsBase } from '../data/firebase.ts';
 
@@ -14,71 +16,153 @@ const l = lang === 'de' ? 'de' : lang === 'fr' ? 'fr' : 'en';
 const L = (de: string, en: string, fr: string) => (l === 'de' ? de : l === 'fr' ? fr : en);
 ---
 
-<section class="section hcl-strip" data-club={slug} data-hcl-lang={l} data-hcl-api={functionsBase} hidden>
-  <h2 class="section-title">{L(`Community bei ${hostName}`, `${hostName}’s community`, `La communauté de ${hostName}`)}</h2>
+<section class="hcl" data-club={slug} data-hcl-lang={l} data-hcl-name={hostName} data-hcl-api={functionsBase} aria-label={L(`Community bei ${hostName}`, `${hostName}’s community`, `La communauté de ${hostName}`)}>
+  <div class="hcl-head">
+    <div class="hcl-who">
+      <span class="hcl-kick">{L('Community', 'Community', 'Communauté')}</span>
+      <p class="hcl-count" data-hcl-count hidden></p>
+    </div>
+    <div class="hcl-follow"><slot /></div>
+  </div>
   <p class="hcl-pin" data-hcl-pin hidden></p>
-  <div class="hcl-row" data-hcl-row></div>
-  <p class="hcl-follow-hint" data-hcl-hint hidden>{L('Folge, um Treffen, Pop-ups und private Einladungen per E-Mail zu bekommen.', 'Follow to get meetups, pop-ups and private invites by email.', 'Suivez pour recevoir rencontres, pop-ups et invitations privées par e-mail.')} <a href="#follow-email">{L('Folgen', 'Follow', 'Suivre')}</a></p>
+  <div class="hcl-next" data-hcl-next hidden>
+    <h2 class="hcl-h">{L('Was als Nächstes passiert', 'Coming up', 'À venir')}</h2>
+    <div class="hcl-events" data-hcl-events></div>
+  </div>
+  <div class="hcl-news" data-hcl-news hidden>
+    <h2 class="hcl-h">{L(`Neues von ${hostName}`, `News from ${hostName}`, `Nouvelles de ${hostName}`)}</h2>
+    <div class="hcl-row" data-hcl-row></div>
+  </div>
+  <p class="hcl-lock">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
+    <span><b>{L('Private Einladungen', 'Private invites', 'Invitations privées')}</b> {L(`${hostName} lädt Follower:innen manchmal zu Abenden ein, die nirgends sonst stehen. Sie kommen nur per E-Mail.`, `${hostName} sometimes invites followers to evenings that aren’t listed anywhere else. They only come by email.`, `${hostName} invite parfois ceux qui suivent à des soirées annoncées nulle part ailleurs. Elles n’arrivent que par e-mail.`)}</span>
+  </p>
 </section>
-<hr class="rule hcl-rule" hidden />
 
 <script>
   type Post = { id: string; kind: 'news' | 'meetup' | 'popup'; title: string; body: string; date: string; time: string; end: string; place: string; price: number | null; images: string[]; link: string };
   const box = document.querySelector<HTMLElement>('[data-club]');
   if (box) {
-    const l = box.dataset.clubLang ?? 'en';
+    const l = box.dataset.hclLang ?? 'en';
+    const name = box.dataset.hclName ?? '';
+    const loc = l === 'de' ? 'de-DE' : l === 'fr' ? 'fr-FR' : 'en-GB';
     const T = (de: string, en: string, fr: string) => (l === 'de' ? de : l === 'fr' ? fr : en);
     const label = { news: T('Neuigkeiten', 'News', 'Nouvelles'), meetup: T('Treffen', 'Meetup', 'Rencontre'), popup: 'Pop-up' };
-    const when = (p: Post) => {
-      if (!p.date) return '';
-      const d = new Date(`${p.date}T12:00:00Z`).toLocaleDateString(l === 'de' ? 'de-DE' : l === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
-      return `${d}${p.time ? ` · ${p.time}${p.end ? `–${p.end}` : ''}` : ''}`;
-    };
     const el = (tag: string, cls: string, txt?: string) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
-    fetch(`${box.dataset.clubApi}/publicClub?h=${encodeURIComponent(box.dataset.club ?? '')}`).then((r) => r.json()).then((j: { posts: Post[]; pinned: string; color: string }) => {
+    const day = (p: Post, o: Intl.DateTimeFormatOptions) => new Date(`${p.date}T12:00:00Z`).toLocaleDateString(loc, { ...o, timeZone: 'UTC' });
+    const price = (p: Post) => (p.price === null ? '' : p.price ? `€${String(p.price).replace('.', l === 'en' ? '.' : ',')}` : T('kostenlos', 'free', 'gratuit'));
+
+    // "Add to calendar": a small .ics file, Berlin time.
+    const ics = (p: Post) => {
+      const d = p.date.replace(/-/g, '');
+      const t = (x: string) => x.replace(':', '') + '00';
+      const esc = (x: string) => x.replace(/[\\,;]/g, (m) => `\\${m}`).replace(/\n/g, '\\n');
+      const when = p.time
+        ? [`DTSTART;TZID=Europe/Berlin:${d}T${t(p.time)}`, `DTEND;TZID=Europe/Berlin:${d}T${t(p.end || p.time)}`]
+        : [`DTSTART;VALUE=DATE:${d}`];
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Twiggli//Club//EN', 'BEGIN:VEVENT', `UID:${p.id}@twiggli.com`,
+        `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`, ...when,
+        `SUMMARY:${esc(`${name}: ${p.title}`)}`, p.place ? `LOCATION:${esc(p.place)}` : '', `DESCRIPTION:${esc(`${p.body}\n\n${location.href}`)}`, 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+      a.download = `${p.title.replace(/[^\w\- ]+/g, '').trim() || 'twiggli'}.ics`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+
+    const event = (p: Post) => {
+      const c = el('article', `hcl-ev hcl-${p.kind}`);
+      const tile = el('div', 'hcl-date');
+      tile.append(el('small', '', day(p, { month: 'short' }).replace('.', '')), el('b', '', day(p, { day: 'numeric' })));
+      const inner = el('div', 'hcl-ev-in');
+      inner.append(el('span', 'hcl-kind', label[p.kind]), el('b', 'hcl-title', p.title));
+      const meta = [day(p, { weekday: 'long' }) + (p.time ? ` · ${p.time}${p.end ? `–${p.end}` : ''}` : ''), p.place, price(p)].filter(Boolean).join(' · ');
+      inner.append(el('span', 'hcl-meta', meta));
+      if (p.body) inner.append(el('p', 'hcl-body', p.body));
+      const acts = el('div', 'hcl-acts');
+      const cal = el('button', 'hcl-cal', T('In den Kalender', 'Add to calendar', 'Ajouter au calendrier')) as HTMLButtonElement;
+      cal.type = 'button';
+      cal.addEventListener('click', () => ics(p));
+      acts.append(cal);
+      if (p.link) { const a = el('a', 'hcl-link', T('Mehr erfahren', 'Find out more', 'En savoir plus')) as HTMLAnchorElement; a.href = p.link; a.target = '_blank'; a.rel = 'noopener nofollow'; acts.append(a); }
+      inner.append(acts);
+      c.append(tile, inner);
+      if (p.images[0]) { const i = document.createElement('img'); i.src = p.images[0]; i.alt = ''; i.loading = 'lazy'; i.className = 'hcl-ev-img'; c.append(i); }
+      return c;
+    };
+
+    const news = (p: Post) => {
+      const c = el('article', 'hcl-card');
+      if (p.images[0]) { const i = document.createElement('img'); i.src = p.images[0]; i.alt = ''; i.loading = 'lazy'; c.append(i); }
+      const inner = el('div', 'hcl-in');
+      inner.append(el('b', 'hcl-title', p.title), el('p', 'hcl-body', p.body));
+      if (p.link) { const a = el('a', 'hcl-link', T('Mehr erfahren', 'Find out more', 'En savoir plus')) as HTMLAnchorElement; a.href = p.link; a.target = '_blank'; a.rel = 'noopener nofollow'; inner.append(a); }
+      c.append(inner);
+      return c;
+    };
+
+    fetch(`${box.dataset.hclApi}/publicClub?h=${encodeURIComponent(box.dataset.club ?? '')}`).then((r) => r.json()).then((j: { posts?: Post[]; pinned?: string; color?: string; followers?: number }) => {
       if (j.color) box.dataset.tint = j.color;
+      // The count only once it says something: a small number reads as empty.
+      if ((j.followers ?? 0) >= 10) {
+        const c = box.querySelector<HTMLElement>('[data-hcl-count]')!;
+        c.textContent = T(`${j.followers} Menschen folgen ${name}`, `${j.followers} people follow ${name}`, `${j.followers} personnes suivent ${name}`);
+        c.hidden = false;
+      }
       const pin = box.querySelector<HTMLElement>('[data-hcl-pin]')!;
-      if (j.pinned) { pin.textContent = `📌 ${j.pinned}`; pin.hidden = false; }
-      if (!j.posts?.length && !j.pinned) return;
-      box.querySelector('[data-hcl-row]')!.replaceChildren(...(j.posts ?? []).map((p) => {
-        const c = el('article', `hcl-card hcl-${p.kind}`);
-        if (p.images[0]) { const i = document.createElement('img'); i.src = p.images[0]; i.alt = ''; i.loading = 'lazy'; c.append(i); }
-        const inner = el('div', 'hcl-in');
-        inner.append(el('span', 'hcl-kind', label[p.kind] ?? ''));
-        if (p.date) inner.append(el('span', 'hcl-when', when(p)));
-        inner.append(el('b', 'hcl-title', p.title), el('p', 'hcl-body', p.body));
-        const meta = [p.place, p.price === null ? '' : p.price ? `€${p.price}` : T('kostenlos', 'free', 'gratuit')].filter(Boolean).join(' · ');
-        if (meta) inner.append(el('span', 'hcl-meta', meta));
-        if (p.link) { const a = el('a', 'hcl-link', T('Mehr erfahren', 'Find out more', 'En savoir plus')) as HTMLAnchorElement; a.href = p.link; a.target = '_blank'; a.rel = 'noopener nofollow'; inner.append(a); }
-        c.append(inner);
-        return c;
-      }));
-      if (document.getElementById('follow-email')) box.querySelector<HTMLElement>('[data-hcl-hint]')!.hidden = false;
-      box.hidden = false;
-      const rule = box.nextElementSibling as HTMLElement | null; if (rule) rule.hidden = false;
-    }).catch(() => { /* nothing shown */ });
+      if (j.pinned) { pin.textContent = j.pinned; pin.hidden = false; }
+      const posts = j.posts ?? [];
+      const events = posts.filter((p) => p.kind !== 'news' && p.date).slice(0, 3);
+      const notes = posts.filter((p) => p.kind === 'news' || !p.date);
+      if (events.length) { box.querySelector('[data-hcl-events]')!.replaceChildren(...events.map(event)); box.querySelector<HTMLElement>('[data-hcl-next]')!.hidden = false; }
+      if (notes.length) { box.querySelector('[data-hcl-row]')!.replaceChildren(...notes.map(news)); box.querySelector<HTMLElement>('[data-hcl-news]')!.hidden = false; }
+    }).catch(() => { /* the follow form still works */ });
   }
 </script>
 
 <style is:global>
-  .hcl-strip { --tint: #f6f3ff; --tint-ink: #6a3eec; border-radius: 26px; background: linear-gradient(180deg, var(--tint), transparent 85%); padding: 22px 18px 8px; }
-  .hcl-strip[data-tint='lilac'] { --tint: #efe8ff; --tint-ink: #6a3eec; }
-  .hcl-strip[data-tint='rose'] { --tint: #fde6ef; --tint-ink: #c0306f; }
-  .hcl-strip[data-tint='sage'] { --tint: #e5f2e4; --tint-ink: #3c7a46; }
-  .hcl-strip[data-tint='sky'] { --tint: #e2effd; --tint-ink: #2f6fb8; }
-  .hcl-strip[data-tint='sun'] { --tint: #fdf1d6; --tint-ink: #a86a00; }
-  .hcl-strip[data-tint='clay'] { --tint: #f8e4da; --tint-ink: #a4502b; }
-  .hcl-pin { margin: -2px 0 14px; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: 0 2px 12px rgba(80, 40, 140, .07); white-space: pre-line; }
-  .hcl-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 280px); gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x mandatory; }
-  .hcl-card { background: #fff; border-radius: 18px; overflow: hidden; scroll-snap-align: start; box-shadow: 0 2px 14px rgba(80, 40, 140, .08); display: flex; flex-direction: column; }
+  .hcl { --tint: #f6f3ff; --tint-ink: #6a3eec; --tint-deep: #e4d9ff; margin: 8px 0 28px; border-radius: 26px; background: var(--tint); padding: 20px 20px 18px; display: grid; gap: 16px; }
+  .hcl[data-tint='lilac'] { --tint: #f1ebff; --tint-ink: #6a3eec; --tint-deep: #e4d9ff; }
+  .hcl[data-tint='rose'] { --tint: #fdeef4; --tint-ink: #c0306f; --tint-deep: #fbd0e0; }
+  .hcl[data-tint='sage'] { --tint: #edf6ec; --tint-ink: #3c7a46; --tint-deep: #cfe8cd; }
+  .hcl[data-tint='sky'] { --tint: #ebf3fd; --tint-ink: #2f6fb8; --tint-deep: #cbe1fb; }
+  .hcl[data-tint='sun'] { --tint: #fdf5e2; --tint-ink: #a86a00; --tint-deep: #fbe4a8; }
+  .hcl[data-tint='clay'] { --tint: #fbeee7; --tint-ink: #a4502b; --tint-deep: #f3cdb9; }
+  .hcl-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+  .hcl-who { display: grid; gap: 2px; }
+  .hcl-kick { font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--tint-ink); }
+  .hcl-count { margin: 0; font-weight: 700; font-size: 1.02rem; }
+  .hcl-follow { flex: 1 1 300px; max-width: 420px; }
+  .hcl .host-follow { margin: 0; max-width: none; }
+  .hcl .host-follow-prompt { font-size: 14px; }
+  .hcl-pin { margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--tint-deep); color: #2a2338; font-weight: 600; white-space: pre-line; }
+  .hcl-pin::before { content: '📌 '; }
+  .hcl-h { margin: 0 0 10px; font-size: 1.15rem; }
+  .hcl-events { display: grid; gap: 10px; }
+  .hcl-ev { display: flex; gap: 14px; align-items: flex-start; background: #fff; border-radius: 18px; padding: 12px; box-shadow: 0 2px 12px rgba(80, 40, 140, .07); }
+  .hcl-date { flex: none; width: 58px; text-align: center; border-radius: 14px; background: var(--tint); padding: 7px 0 6px; }
+  .hcl-date small { display: block; font-size: .72rem; font-weight: 700; text-transform: uppercase; color: var(--tint-ink); }
+  .hcl-date b { font-size: 1.5rem; line-height: 1.1; }
+  .hcl-ev-in { flex: 1; min-width: 0; display: grid; gap: 3px; }
+  .hcl-ev-img { flex: none; width: 92px; height: 92px; object-fit: cover; border-radius: 12px; }
+  .hcl-kind { justify-self: start; font-size: .7rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--tint-ink); }
+  .hcl-title { font-size: 1.04rem; }
+  .hcl-meta { font-size: .88rem; color: #5f596f; }
+  .hcl-body { margin: 2px 0 0; font-size: .9rem; color: #4a4558; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hcl-acts { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 6px; }
+  .hcl-cal { font: inherit; font-size: .86rem; font-weight: 700; color: var(--tint-ink); background: var(--tint); border: 0; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .hcl-cal:hover { background: var(--tint-deep); }
+  .hcl-link { font-weight: 700; color: var(--tint-ink); font-size: .88rem; }
+  .hcl-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 280px); gap: 12px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x mandatory; }
+  .hcl-card { background: #fff; border-radius: 18px; overflow: hidden; scroll-snap-align: start; box-shadow: 0 2px 12px rgba(80, 40, 140, .07); display: flex; flex-direction: column; }
   .hcl-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
   .hcl-in { display: grid; gap: 4px; padding: 12px 14px 14px; }
-  .hcl-kind { justify-self: start; font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--tint-ink); background: var(--tint); padding: 3px 9px; border-radius: 999px; }
-  .hcl-when { font-weight: 700; color: var(--tint-ink); font-size: .92rem; }
-  .hcl-title { font-size: 1.05rem; }
-  .hcl-body { margin: 0; font-size: .9rem; color: #4a4558; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
-  .hcl-meta { font-size: .85rem; color: #6a6480; }
-  .hcl-link { font-weight: 700; color: var(--tint-ink); font-size: .9rem; }
-  .hcl-follow-hint { font-size: .9rem; color: #6a6480; margin: 2px 0 10px; }
-  .hcl-follow-hint a { color: var(--tint-ink); font-weight: 700; }
+  .hcl-lock { margin: 0; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px; font-size: .9rem; color: #4a4558;
+    background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .55) 10px, rgba(255, 255, 255, .25) 10px, rgba(255, 255, 255, .25) 20px); }
+  .hcl-lock svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--tint-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .hcl-lock b { color: #221b33; }
+  @media (max-width: 560px) {
+    .hcl { padding: 16px 14px 14px; border-radius: 22px; }
+    .hcl-ev-img { display: none; }
+  }
 </style>
