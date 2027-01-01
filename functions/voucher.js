@@ -196,13 +196,13 @@ export const voucherMail = ({ lang, gift, firstName, buyerName, amount, code, va
   const what = host ? (de ? `Twiggli-Gutschein · ${host}` : `Twiggli voucher · ${host}`) : (de ? 'Twiggli-Gutschein · alle teilnehmenden Hosts' : 'Twiggli voucher · any workshop at participating hosts');
   const hi = de ? `Hallo${firstName ? ` ${esc(firstName)}` : ''},` : `Hi${firstName ? ` ${esc(firstName)}` : ''},`;
   const intro = gift
-    ? (de ? `${esc(buyerName || 'Jemand')} schenkt dir einen <b>Twiggli</b>-Gutschein über ${money}! 🎁 Du findest ihn als PDF im Anhang. Such dir einfach einen Workshop bei einer Berliner Maker*in aus.`
-          : `${esc(buyerName || 'Someone')} is giving you a <b>Twiggli</b> voucher worth ${money}! 🎁 You'll find it attached as a PDF. Just pick a workshop with a Berlin maker.`)
+    ? (de ? `${esc(buyerName || 'Jemand')} schenkt dir einen Twiggli-Gutschein über ${money}! 🎁 Du findest ihn als PDF im Anhang. Such dir einfach einen Workshop bei einer Berliner Maker*in aus.`
+          : `${esc(buyerName || 'Someone')} is giving you a Twiggli voucher worth ${money}! 🎁 You'll find it attached as a PDF. Just pick a workshop with a Berlin maker.`)
     : copyOnly
-      ? (de ? `vielen Dank für deinen Gutscheinkauf bei <b>Twiggli</b>! Wir haben den Gutschein als PDF direkt an <b>${esc(sentTo)}</b> geschickt${message ? ', mit deiner Nachricht' : ''}. Den Gutscheincode findet nur die beschenkte Person darin, damit er nicht zweimal eingelöst werden kann.`
-            : `thank you for buying a <b>Twiggli</b> voucher! We've sent it as a PDF straight to <b>${esc(sentTo)}</b>${message ? ', with your message' : ''}. Only the person receiving it will find the voucher code inside, so it can't be used twice.`)
-      : (de ? 'vielen Dank für deinen Gutscheinkauf bei <b>Twiggli</b>! Dein Gutschein ist als PDF angehängt, zum Ausdrucken oder Weiterschenken.'
-            : 'thank you for buying a <b>Twiggli</b> voucher! Your voucher is attached as a PDF, ready to print or pass on.');
+      ? (de ? `vielen Dank für deinen Gutscheinkauf bei Twiggli! Wir haben den Gutschein als PDF direkt an <b>${esc(sentTo)}</b> geschickt${message ? ', mit deiner Nachricht' : ''}. Den Gutscheincode findet nur die beschenkte Person darin, damit er nicht zweimal eingelöst werden kann.`
+            : `thank you for buying a Twiggli voucher! We've sent it as a PDF straight to <b>${esc(sentTo)}</b>${message ? ', with your message' : ''}. Only the person receiving it will find the voucher code inside, so it can't be used twice.`)
+      : (de ? 'vielen Dank für deinen Gutscheinkauf bei Twiggli! Dein Gutschein ist als PDF angehängt, zum Ausdrucken oder Weiterschenken.'
+            : 'thank you for buying a Twiggli voucher! Your voucher is attached as a PDF, ready to print or pass on.');
   const title = gift ? (de ? 'Ein Geschenk für dich' : 'A gift for you') : `${de ? 'Bestellbestätigung' : 'Order confirmation'} ${order}`;
   const row = (k, val) => `<tr><td style="padding:6px 0;border-bottom:1px solid #eee;color:#555">${k}</td><td align="right" style="padding:6px 0;border-bottom:1px solid #eee;color:#555">${val}</td></tr>`;
   const html = `<div style="background:#f3eee8;padding:24px 0;font-family:Tahoma,Arial,sans-serif;color:#24272e">
@@ -219,7 +219,7 @@ ${copyOnly ? '' : `<table role="presentation" width="100%" cellpadding="0" cells
 <div style="font-family:'Courier New',monospace;font-size:20px;font-weight:bold;letter-spacing:1px;margin-top:4px">${esc(code)}</div></td></tr></table>`}
 ${gift ? '' : `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:13.5px;border-collapse:collapse">${row(de ? 'Bestellnr.' : 'Order no.', esc(order))}${row(de ? 'Datum' : 'Date', esc(day(date, de)))}${row(de ? 'Zahlung' : 'Payment', esc(payment))}${copyOnly ? row(de ? 'Gültig bis' : 'Valid until', esc(day(validUntil, de))) : ''}<tr><td style="padding:6px 0;color:#555">${de ? 'Versand' : 'Delivery'}</td><td align="right" style="padding:6px 0;color:#555">${copyOnly ? (de ? `PDF an ${esc(sentTo)}` : `PDF to ${esc(sentTo)}`) : (de ? 'PDF per E-Mail' : 'PDF by email')}</td></tr></table>`}
 ${copyOnly ? '' : `<p style="font-size:14px;line-height:1.6;color:#454a50;margin:18px 0 14px"><b>${de ? 'So löst du ihn ein:' : 'How to redeem:'}</b> ${de ? `Nur auf twiggli.com einlösbar: Such dir auf <a href="${site}/de/voucher/" style="color:#6a3eec">twiggli.com/voucher</a> einen Workshop aus, wähl einen Termin und gib unter „Gutschein hinzufügen“ den Code ein. Fragen? Antworte einfach auf diese E-Mail.` : `redeemable on twiggli.com only. Pick a workshop at <a href="${site}/voucher/" style="color:#6a3eec">twiggli.com/voucher</a>, choose a date and enter the code under “Add a voucher”. Questions? Just reply to this email.`}</p>`}
-<p style="font-size:14px;line-height:1.6;color:#454a50;margin:18px 0 22px">${de ? 'Viel Freude beim Selbermachen! 💛' : 'Have fun making something! 💛'}<br>Jirel ${de ? 'von' : 'from'} <b>Twiggli</b></p>
+<p style="font-size:14px;line-height:1.6;color:#454a50;margin:18px 0 22px">${de ? 'Viel Freude beim Selbermachen! 💛' : 'Have fun making something! 💛'}<br>Jirel ${de ? 'von' : 'from'} Twiggli</p>
 </td></tr>
 <tr><td style="background:#faf6f1;padding:16px 30px;font-size:11px;color:#888;line-height:1.6">${esc(company)} · <a href="${site}" style="color:#888">www.twiggli.com</a><br>${de ? 'Keine Barauszahlung. Ein Restwert bleibt auf dem Code.' : 'No cash payout. Any remaining value stays on the code.'}<br>${de ? 'Gemäß § 19 UStG wird keine Umsatzsteuer ausgewiesen.' : 'No VAT is shown, under § 19 UStG (German small business rule).'}</td></tr>
 </table></div>`;
