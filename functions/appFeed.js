@@ -1,8 +1,8 @@
 /** The Twiggli app's Discover feed, filled from the website.
  *
  *  The site publishes /app-feed.json (site/src/pages/app-feed.json.ts): one
- *  card per live workshop with its next dates, reel or photos, and the
- *  Twiggli page to book on. appFeedSync (index.js) reads it every hour and
+ *  card per live workshop with its next dates and its reel or photos.
+ *  appFeedSync (index.js) reads it every hour and
  *  writes, in the app's own collections, one `Events` doc per workshop and
  *  one `Users` doc per host, so a host who adds a date on the website is in
  *  the app without doing anything twice.
@@ -107,10 +107,13 @@ export const cardDoc = (card, now = new Date()) => {
       // GeoPoint is added by the caller (it needs firebase-admin).
       ...(Number.isFinite(lat) && Number.isFinite(lng) && !online ? { latlng: { lat, lng } } : {}),
     },
-    // No seats in the app: the Join button stays hidden and booking goes
-    // through the Twiggli page, the link in the event's description sheet.
+    // No seats in the app yet: the Join button stays hidden until booking
+    // works inside the app. No link to the website either (Jirel 01.01.27:
+    // guests should not be sent from the app to the site), so the
+    // description sheet's link line stays empty.
     ticket: { type: when.free ? 'free' : 'paid', price: when.price, currency: 'EUR', free: when.free, totalSeats: 0, availableSeats: 0, payAtEvent: false },
-    paymentLinkUrl: url,
+    paymentLinkUrl: '',
+    bookUrl: url,
     category,
     tags: category ? [category] : [],
     tags_string: category,

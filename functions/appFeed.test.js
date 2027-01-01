@@ -31,12 +31,13 @@ test('next date skips dates that began and dates without a price', () => {
   assert.equal(d.price, 49);
   assert.equal(nextDate(card({ dates: [] }), now), null);
 });
-test('a card becomes an app event that books on twiggli.com', () => {
+test('a card becomes an app event, without a link to the website', () => {
   const e = cardDoc(card(), now);
   assert.equal(e.title, 'Dip-Dye & Design');
   assert.equal(e.isDraft, false);
   assert.equal(e.videoUrl, 'https://www.twiggli.com/video/galleria-lucia.mp4');
-  assert.equal(e.paymentLinkUrl, 'https://www.twiggli.com/workshops/craft/galleria-lucia/dip-dye-design/');
+  assert.equal(e.paymentLinkUrl, '');
+  assert.equal(e.bookUrl, 'https://www.twiggli.com/workshops/craft/galleria-lucia/dip-dye-design/');
   assert.deepEqual(e.ticket, { type: 'paid', price: 54, currency: 'EUR', free: false, totalSeats: 0, availableSeats: 0, payAtEvent: false });
   assert.deepEqual(e.address.latlng, { lat: 52.54, lng: 13.424 });
   assert.equal(e.source, 'twiggli.com');

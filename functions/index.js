@@ -8119,7 +8119,7 @@ export const clubDates = onCron({ schedule: '40 10 * * *', timeZone: 'Europe/Ber
 
 /** The app's Discover feed, filled from the website every hour (appFeed.js):
  *  one app event per live workshop, at its next date, with its reel, and
- *  the Twiggli page as the booking link; one app profile per host. Only
+ *  no link to the website; one app profile per host. Only
  *  docs it made itself (`web-…`, source twiggli.com) are written or
  *  hidden, and fields app users add (likes, comments, views) are kept.
  *  Rewriting every hour also undoes any change someone makes to these
