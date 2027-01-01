@@ -918,6 +918,8 @@ const fields = [
         <section class="cal" data-ha-panel="calendar" data-cal-panel hidden>
           <h2 class="cal-h">{t.tabCalendar}</h2>
           <p class="ha-sub cal-lede">{t.cal.sub}</p>
+          {/* Followers get new dates by email automatically (Jirel 01.01.27, functions clubDates). */}
+          <p class="cal-followers" data-cal-followers hidden></p>
           <p class="cal-demo" data-cal-demo hidden>{t.cal.demo}</p>
           <div class="cal-pills" data-cal-pills></div>
           <div class="cal-card cal-first" data-cal-first hidden>
@@ -3075,6 +3077,25 @@ const fields = [
         }).catch(() => {});
       };
 
+      // Calendar: how many followers get the host's new dates by email (functions hostClub "followers").
+      const loadFollowers = async (s: string) => {
+        const el = document.querySelector<HTMLElement>('[data-cal-followers]');
+        if (!el) return;
+        el.hidden = true;
+        try {
+          const r = await api('hostClub', { action: 'followers', slug: s }) as { followers?: number; next?: string };
+          if (slug !== s) return;
+          const n = r.followers ?? 0;
+          const day = r.next ? new Date(`${r.next}T12:00:00Z`).toLocaleDateString(document.documentElement.lang === 'de' ? 'de-DE' : document.documentElement.lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
+          el.textContent = n
+            ? TL(`💌 ${n} ${n === 1 ? 'Person folgt' : 'Personen folgen'} dir. Neue Termine bekommen sie automatisch per Mail, höchstens einmal pro Woche${day ? `, frühestens wieder am ${day}` : ''}.`,
+              `💌 ${n} ${n === 1 ? 'person follows' : 'people follow'} you. They get your new dates by email automatically, at most once a week${day ? `, next on ${day} at the earliest` : ''}.`,
+              `💌 ${n} ${n === 1 ? 'personne te suit' : 'personnes te suivent'}. Elles reçoivent tes nouvelles dates par e-mail automatiquement, au plus une fois par semaine${day ? `, au plus tôt le ${day}` : ''}.`)
+            : TL('💌 Wer dir folgt, bekommt deine neuen Termine automatisch per Mail. Tipp: Teile den Link zu deiner Seite.', '💌 People who follow you get your new dates by email automatically. Tip: share the link to your page.', '💌 Les personnes qui te suivent reçoivent tes nouvelles dates par e-mail automatiquement. Astuce : partage le lien de ta page.');
+          el.hidden = false;
+        } catch { /* stays hidden */ }
+      };
+
       // ── Loading a host ──
       const openHost = async (s: string) => {
         slug = s;
@@ -3085,6 +3106,7 @@ const fields = [
         // "Neu" until they've opened the Shop once on this device (Jirel 27.12.26).
         try { $('[data-sh-new]').hidden = !!localStorage.getItem(`twiggli-shop-seen-${s}`); } catch { $('[data-sh-new]').hidden = false; }
         try { $('[data-cl-new]').hidden = !!localStorage.getItem('twiggli-club-seen'); } catch { $('[data-cl-new]').hidden = false; }
+        void loadFollowers(s);
         // Admin: Profile and Settings show this host's own account, not Jirel's.
         if (isAdmin) void loadSettings();
         const h = hosts[s];

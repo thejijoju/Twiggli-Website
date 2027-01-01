@@ -6027,7 +6027,7 @@ export const bookingConfirm = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY,
   const snap = await ref.get();
   if (!snap.exists) return res.status(404).json({ error: 'not-found' });
   let bk = snap.data();
-  const out = () => ({ status: bk.status, title: bk.title, date: bk.date, start: bk.start, location: bk.location, people: bk.people, amount: bk.amount / 100, voucher: (bk.voucherCents ?? 0) / 100, name: bk.name, cancel: bk.cancel, slug: bk.slug,
+  const out = () => ({ status: bk.status, title: bk.title, date: bk.date, start: bk.start, location: bk.location, people: bk.people, amount: bk.amount / 100, voucher: (bk.voucherCents ?? 0) / 100, name: bk.name, cancel: bk.cancel, slug: bk.slug, host: bk.hostName || '',
     ...(bk.mode === 'reserve' ? { minGuests: bk.minGuests } : {}) });
   if (bk.status === 'paid' || bk.status === 'reserved' || bk.status === 'charging') return res.status(200).json(out());
   const r = await stripeAs(STRIPE_CONNECT_KEY.value(), bk.account, `checkout/sessions/${id}`);
@@ -7684,9 +7684,14 @@ const clubPublic = (id, p) => ({ id, kind: p.kind, title: p.title, body: p.body,
 export const clubFollow = onRequest({ ...OPTS, secrets: [GMAIL_APP_PASSWORD] }, async (req, res) => {
   if (!allow(req, res)) return;
   const b = req.body ?? {};
-  const slug = String(b.slug ?? '');
-  const email = text(b.email, 200).toLowerCase();
-  const name = clubName(b.name) || slug;
+  // From the booking confirmation page (Jirel 01.01.27): the guest's own booking
+  // address, looked up here, so the page never holds it. Still double opt-in.
+  const bid = String(b.booking ?? '');
+  const bk = /^cs_(live|test)_\w{10,200}$/.test(bid) || /^vb[0-9a-f]{24}$/.test(bid) ? (await getFirestore().doc(`bookings/${bid}`).get()).data() : null;
+  if (bid && !['paid', 'reserved', 'charging'].includes(bk?.status)) return res.status(400).json({ error: 'bad-request' });
+  const slug = bk ? String(bk.slug ?? '') : String(b.slug ?? '');
+  const email = bk ? String(bk.email ?? '').toLowerCase() : text(b.email, 200).toLowerCase();
+  const name = clubName(b.name) || (bk ? (await catalogOf(slug))[0]?.studio || bk.hostName : '') || slug;
   const lang = ['de', 'fr'].includes(b.lang) ? b.lang : 'en';
   const page = typeof b.page === 'string' && CLUB_PAGE.test(b.page) && b.page.split('/').at(-2) === slug ? b.page : '';
   if (!SLUG.test(slug) || !isEmail(email)) return res.status(400).json({ error: 'bad-request' });
@@ -7748,6 +7753,14 @@ export const hostClub = onRequest({ region: 'europe-west3', secrets: [GMAIL_APP_
   const b = req.body ?? {};
   const slug = String(b.slug ?? '');
   if (!SLUG.test(slug) || !(await mayEdit(email, slug))) return res.status(403).json({ error: 'Not your page' });
+  // Every host: how many follow them, and the first day the next new-dates email can go (clubDates).
+  if (b.action === 'followers') {
+    const db0 = getFirestore();
+    const [fc, pg] = await Promise.all([db0.collection('clubFollowers').where('slug', '==', slug).where('status', '==', 'on').count().get(), db0.doc(`clubPages/${slug}`).get()]);
+    const last = pg.data()?.datesMailedAt?.toMillis?.() ?? 0;
+    const next = last && Date.now() - last < CLUB_MAIL_DAYS * 86400e3 ? new Date(last + CLUB_MAIL_DAYS * 86400e3).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' }) : '';
+    return res.status(200).json({ followers: fc.data().count, next });
+  }
   if (!CLUB_HOSTS.has(slug)) return res.status(403).json({ error: 'not-yet' });
   const db = getFirestore();
   const col = db.collection('clubPosts');
@@ -7905,3 +7918,200 @@ export const publicClub = onRequest({ region: 'europe-west3', maxInstances: 5 },
   const page = pg.data() ?? {};
   return res.set('Cache-Control', 'public, max-age=60').status(200).json({ on: true, posts, pinned: page.pinnedStatus === 'live' ? page.pinned : '', color: page.color ?? '', followers: fc.data().count });
 });
+
+// ── New dates for followers (Jirel 01.01.27, "wie bei Luma") ──
+// A guest who follows a host gets an email when the host adds new dates in
+// the dashboard: one collected email, at most one a week per host, sent by
+// Twiggli (the host never sees the addresses). No approval by Jirel: only
+// dates that are public on the page anyway. Each date has its own photo next
+// to it, never the same one twice in an email (Jirel: "not always the same");
+// a host without enough different photos gets the first layout instead, one
+// photo above the first date. Pictures only if they really load (imgOk).
+const DATES_FROM = Date.parse('2027-01-01T12:00:00Z'); // dates added before this never count as new
+const DATES_MAX_CARDS = 6;
+const DATES_DAY_LIMIT = 400;   // all follower emails of one run together (Gmail: 500 a day)
+const DATES_FRESH_H = 2;       // a new date waits this long, so the page shows it when the email arrives
+
+/** The next day this date or series takes place, from tomorrow (Berlin), or ''. */
+const nextOccurrence = (ev, from) => {
+  if (!YMD.test(String(ev.date ?? ''))) return '';
+  let d = ev.date >= from ? ev.date : from;
+  for (let i = 0; i < 400; i += 1) {
+    if (ev.until && d > ev.until) return '';
+    if (onSchedule(ev, d)) return d;
+    if (!ev.repeat || ev.repeat === 'once') return '';
+    d = new Date(Date.parse(`${d}T00:00:00Z`) + 86400e3).toISOString().slice(0, 10);
+  }
+  return '';
+};
+
+/** The site's catalog entries of one host (page links, studio name, vouchers). */
+const catalogOf = async (slug) => {
+  try {
+    const c = await (await fetch(`${SITE}/catalog.json`, { signal: AbortSignal.timeout(15000) })).json();
+    return (c.workshops ?? []).filter((w) => String(w.id).split('/')[0] === slug);
+  } catch { return []; }
+};
+const langUrl = (u, lang) => (lang === 'en' || !u ? u : u.replace(`${SITE}/`, `${SITE}/${lang}/`).replace(`${SITE}/de/de/`, `${SITE}/de/`));
+
+/** Different photos for the dates: each date's own first, then the host's. Same picture (same bytes) only once. */
+const datesPhotos = async (slug, evs) => {
+  const seen = new Set();
+  const cache = new Map();
+  const ok = async (u) => {
+    const abs = u.startsWith('https://') ? u : `${SITE}${u}`;
+    if (!cache.has(abs)) cache.set(abs, voucherImg(abs).then((b) => (b ? { u: abs, h: createHash('sha1').update(b).digest('hex') } : null)));
+    return cache.get(abs);
+  };
+  let media = {};
+  try { media = (await getFirestore().doc(`hostProfiles/${slug}_media`).get()).data()?.photos ?? {}; } catch { media = {}; }
+  const hostList = [media.card, ...(media.gallery ?? []), `/img/hosts/${slug}.jpg`, ...[1, 2, 3].map((n) => `/img/vouchers/${slug}-${n}.jpg`), ...[1, 2, 3, 4, 5, 6].map((n) => `/img/hosts/${slug}-${n}.jpg`)]
+    .filter((u) => typeof u === 'string' && u).slice(0, 14);
+  const take = async (list) => {
+    for (const u of list) {
+      const p = await ok(u);
+      if (p && !seen.has(p.h)) { seen.add(p.h); return p.u; }
+    }
+    return '';
+  };
+  const out = [];
+  for (const ev of evs) {
+    const own = [...(ev.media ?? []).filter((m) => m?.type === 'photo' && typeof m.url === 'string').map((m) => m.url), ...(await workshopPhotoUrls(slug, ev.wkey || ev.title).catch(() => []))].slice(0, 6);
+    out.push(await take(own) || await take(hostList));
+  }
+  return out;
+};
+
+const DATES_T = {
+  de: { kicker: (h) => `Neu bei ${h}`, one: (d) => `Neuer Termin am ${d}`, many: (n, m) => (m ? `${n} neue Termine im ${m}` : `${n} neue Termine`), hi: 'Hallo,', intro: (h) => `du folgst <b>${esc(h)}</b> auf <b>Twiggli</b>. Es gibt neue Termine, und du erfährst es zuerst:`, pp: 'pro Person', left: (n) => `noch ${n} ${n === 1 ? 'Platz' : 'Plätze'}`, few: (n) => `nur noch ${n} ${n === 1 ? 'Platz' : 'Plätze'}`, book: 'Platz sichern', ask: 'Anfragen', more: (n) => `und ${n} weitere${n === 1 ? 'r Termin' : ' Termine'}`, gift: '<b>Als Geschenk?</b> Für die Workshops gibt es auch Gutscheine.', giftLink: (h) => `Gutschein für ${h}`, all: (h) => `Alle Termine von ${h}`, foot: (h) => `Du bekommst diese Mail, weil du <b>${esc(h)}</b> auf <b>Twiggli</b> folgst. Neue Termine kommen höchstens einmal pro Woche.`, off: 'Nicht mehr folgen', guest: 'bei dir', subject: (h, n) => (n === 1 ? `Neuer Termin bei ${h}` : `${n} neue Termine bei ${h}`) },
+  en: { kicker: (h) => `New at ${h}`, one: (d) => `New date on ${d}`, many: (n, m) => (m ? `${n} new dates in ${m}` : `${n} new dates`), hi: 'Hi,', intro: (h) => `you follow <b>${esc(h)}</b> on <b>Twiggli</b>. There are new dates, and you hear first:`, pp: 'per person', left: (n) => `${n} ${n === 1 ? 'spot' : 'spots'} left`, few: (n) => `only ${n} ${n === 1 ? 'spot' : 'spots'} left`, book: 'Book your spot', ask: 'Ask', more: (n) => `and ${n} more ${n === 1 ? 'date' : 'dates'}`, gift: '<b>As a gift?</b> There are vouchers for these workshops too.', giftLink: (h) => `Voucher for ${h}`, all: (h) => `All dates of ${h}`, foot: (h) => `You get this email because you follow <b>${esc(h)}</b> on <b>Twiggli</b>. New dates come at most once a week.`, off: 'Unfollow', guest: 'at your place', subject: (h, n) => (n === 1 ? `New date at ${h}` : `${n} new dates at ${h}`) },
+  fr: { kicker: (h) => `Nouveau chez ${h}`, one: (d) => `Nouvelle date le ${d}`, many: (n, m) => (m ? `${n} nouvelles dates en ${m}` : `${n} nouvelles dates`), hi: 'Bonjour,', intro: (h) => `vous suivez <b>${esc(h)}</b> sur <b>Twiggli</b>. Il y a de nouvelles dates, et vous êtes les premiers informés :`, pp: 'par personne', left: (n) => `encore ${n} ${n === 1 ? 'place' : 'places'}`, few: (n) => `plus que ${n} ${n === 1 ? 'place' : 'places'}`, book: 'Réserver', ask: 'Demander', more: (n) => `et ${n} autre${n === 1 ? ' date' : 's dates'}`, gift: '<b>En cadeau ?</b> Il existe aussi des bons pour ces ateliers.', giftLink: (h) => `Bon pour ${h}`, all: (h) => `Toutes les dates de ${h}`, foot: (h) => `Vous recevez cet e-mail parce que vous suivez <b>${esc(h)}</b> sur <b>Twiggli</b>. Les nouvelles dates arrivent au plus une fois par semaine.`, off: 'Ne plus suivre', guest: 'chez vous', subject: (h, n) => (n === 1 ? `Nouvelle date chez ${h}` : `${n} nouvelles dates chez ${h}`) },
+};
+
+/** The email for one follower language. cards: [{ ev, day, left, district, url, pic }]. */
+const datesLetter = ({ lang, hostName, cards, extra, hostUrl, voucherUrl, off, sideBySide }) => {
+  const T = DATES_T[lang] ?? DATES_T.en;
+  const loc = lang === 'de' ? 'de-DE' : lang === 'fr' ? 'fr-FR' : 'en-GB';
+  const dayFmt = (d, o) => new Date(`${d}T12:00:00Z`).toLocaleDateString(loc, { timeZone: 'UTC', ...o });
+  const months = [...new Set(cards.map((c) => c.day.slice(0, 7)))];
+  const h1 = cards.length === 1 && !extra ? T.one(dayFmt(cards[0].day, { day: 'numeric', month: 'long' })) : T.many(cards.length + extra, months.length === 1 && !extra ? dayFmt(cards[0].day, { month: 'long' }) : '');
+  const btn = (c) => `<a href="${esc(c.url)}" style="display:inline-block;background:#6a3eec;background-color:#6a3eec;color:#ffffff;text-decoration:none;font-weight:bold;font-size:14px;padding:9px 16px;border-radius:999px">${c.ev.request || c.ev.onRequest ? T.ask : T.book}</a>`;
+  const facts = (c) => {
+    const when = `${dayFmt(c.day, { weekday: 'short', day: 'numeric', month: 'long' })} · ${c.ev.start}${c.ev.end ? `–${c.ev.end}` : ''}${c.district ? ` · ${c.district}` : ''}`;
+    const price = c.ev.price > 0 ? `${lang === 'en' ? `€${c.ev.price}` : `${c.ev.price} €`} ${T.pp}` : '';
+    const seats = c.left === null ? '' : `<span style="color:${c.left <= 3 ? '#c2410c' : '#1f8a4c'};font-weight:bold">${c.left <= 3 ? T.few(c.left) : T.left(c.left)}</span>`;
+    const line2 = [price, seats].filter(Boolean).join(' · ');
+    const title = lang === 'en' && c.ev.titleEn ? c.ev.titleEn : c.ev.title;
+    return `<p style="margin:0 0 4px;font-weight:bold;font-size:16px;line-height:1.3">${esc(title)}</p><p style="margin:0 0 10px;font-size:14px;color:#5b5870;line-height:1.5">${esc(when)}${line2 ? `<br>${line2}` : ''}</p>${btn(c)}`;
+  };
+  const card = (c, i) => {
+    if (sideBySide) {
+      return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #ebe6f7;border-radius:12px;border-collapse:separate;margin:0 0 12px"><tr><td width="120" valign="middle" style="width:120px;padding:12px 0 12px 12px"><a href="${esc(c.url)}"><img src="${esc(c.pic)}" alt="" width="120" height="120" style="display:block;width:120px;height:120px;object-fit:cover;border-radius:10px"></a></td><td valign="middle" style="padding:12px 16px">${facts(c)}</td></tr></table>`;
+    }
+    const top = i === 0 && c.pic ? `<a href="${esc(c.url)}"><img src="${esc(c.pic)}" alt="" width="502" height="180" style="display:block;width:100%;height:180px;object-fit:cover"></a>` : '';
+    return `<div style="border:1px solid #ebe6f7;border-radius:12px;overflow:hidden;margin:0 0 12px">${top}<div style="padding:14px 16px">${facts(c)}</div></div>`;
+  };
+  const html = `<div style="background:#f4f1fb;background-color:#f4f1fb;padding:24px 0"><div style="max-width:560px;margin:0 auto;background:#ffffff;background-color:#ffffff;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;color:#24272e;line-height:1.55">`
+    + `<div style="padding:22px 28px 0"><img src="${SITE}/img/logo.png" alt="Twiggli" height="28" style="display:block;height:28px"></div>`
+    + `<div style="padding:22px 28px 6px"><p style="margin:0 0 6px;color:#6a3eec;font-weight:bold;font-size:13px;letter-spacing:.04em;text-transform:uppercase">${esc(T.kicker(hostName))}</p><h1 style="margin:0 0 12px;font-size:24px;line-height:1.25">${esc(h1)}</h1><p style="margin:0 0 18px">${T.hi}<br>${T.intro(hostName)}</p></div>`
+    + `<div style="padding:0 28px 6px">${cards.map(card).join('')}${extra ? `<p style="margin:0 0 12px;font-size:14px"><a href="${esc(hostUrl)}" style="background-color:#ffffff;color:#6a3eec;font-weight:bold">${esc(T.more(extra))}</a></p>` : ''}</div>`
+    + (voucherUrl ? `<div style="margin:6px 28px 22px;background:#f6f2ff;background-color:#f6f2ff;border-radius:12px;padding:14px 16px;font-size:14px">🎁 ${T.gift} <a href="${esc(voucherUrl)}" style="background-color:#f6f2ff;color:#6a3eec;font-weight:bold;text-decoration:underline">${esc(T.giftLink(hostName))}</a></div>` : '')
+    + `<div style="padding:0 28px 22px"><a href="${esc(hostUrl)}" style="display:inline-block;background:#ffffff;background-color:#ffffff;color:#6a3eec;border:2px solid #6a3eec;text-decoration:none;font-weight:bold;font-size:14px;padding:9px 18px;border-radius:999px">${esc(T.all(hostName))}</a></div>`
+    + `<div style="padding:16px 28px 22px;border-top:1px solid #ebe6f7;font-size:12px;color:#8b87a0">${T.foot(hostName)}<br><a href="${esc(off)}" style="background-color:#ffffff;color:#8b87a0;text-decoration:underline">${T.off}</a> · <b>Twiggli</b> UG (haftungsbeschränkt), Rodenkirchener Str. 147, 50997 Köln</div>`
+    + '</div></div>';
+  return { subject: T.subject(hostName, cards.length + extra), html };
+};
+
+/** Everything for one host's email, or null when there is nothing new. since: only dates added after it. */
+const datesDigest = async (slug, since, { fresh = true } = {}) => {
+  const db = getFirestore();
+  const now = Date.now();
+  const from = new Date(now + 86400e3).toLocaleDateString('sv-SE', { timeZone: 'Europe/Berlin' });
+  const snap = await db.collection('hostEvents').where('slug', '==', slug).get();
+  const evs = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+    .filter((e) => e.visibility === 'public' && !['pending', 'declined', 'deleted'].includes(e.status) && !e.groupOffer && !e.replaces)
+    .filter((e) => { const t = e.createdAt?.toMillis?.() ?? 0; return t > Math.max(since, DATES_FROM) && (!fresh || t < now - DATES_FRESH_H * 3600e3); })
+    .map((e) => ({ ...e, day: nextOccurrence(e, from) }))
+    .filter((e) => e.day);
+  if (!evs.length) return null;
+  const withSeats = [];
+  for (const e of evs.sort((a, b) => a.day.localeCompare(b.day) || a.start.localeCompare(b.start))) {
+    const seats = e.seatsByDate?.[e.day] ?? e.seats;
+    const left = seats > 0 ? seats - (await placesTaken(e.id, e.day)) : null;
+    if (left !== null && left <= 0) continue;
+    withSeats.push({ ev: e, day: e.day, left, district: e.where === 'guest' ? 'guest' : (await placeLine(e)).district || '' });
+  }
+  if (!withSeats.length) return null;
+  const cards = withSeats.slice(0, DATES_MAX_CARDS);
+  const cat = await catalogOf(slug);
+  const pics = await datesPhotos(slug, cards.map((c) => c.ev));
+  const sideBySide = pics.every(Boolean);
+  // The first layout when not every date has its own picture: one photo above the first date.
+  cards.forEach((c, i) => { c.pic = sideBySide ? pics[i] : (i === 0 ? pics.find(Boolean) || '' : ''); });
+  const studio = cat[0]?.studio || cat[0]?.host || '';
+  const voucher = cat.some((w) => w.voucher) || (await db.doc(`hostVoucher/${slug}`).get().catch(() => null))?.data()?.on === true;
+  const workshopUrl = (e) => {
+    const k = slugify(e.wkey || e.title);
+    const w = cat.find((x) => String(x.id).split('/')[1] === e.wkey) ?? cat.find((x) => { const s = slugify(x.title); return s && k && (s.startsWith(k) || k.startsWith(s)); });
+    return w?.url || '';
+  };
+  const hostUrl = cat[0]?.url ? cat[0].url.replace(/[^/]+\/$/, '') : `${SITE}/workshops/`;
+  return { cards, extra: withSeats.length - cards.length, studio, voucher, hostUrl, workshopUrl };
+};
+
+/** One follower's email from a digest. */
+const datesMail = async (dg, slug, f) => {
+  const lang = ['de', 'fr'].includes(f.lang) ? f.lang : 'en';
+  const hostName = f.hostName || dg.studio || slug;
+  const hostUrl = langUrl(f.page ? `${SITE}${f.page.replace(/^\/[a-z]{2}\//, '/')}` : dg.hostUrl, lang);
+  const T = DATES_T[lang];
+  const cards = dg.cards.map((c) => ({ ...c, district: c.district === 'guest' ? T.guest : c.district, url: langUrl(dg.workshopUrl(c.ev), lang) || hostUrl }));
+  const voucherUrl = dg.voucher ? `${SITE}${lang === 'de' ? '/de/gutschein/' : lang === 'fr' ? '/fr/voucher/' : '/voucher/'}?host=${encodeURIComponent(slug)}` : '';
+  const off = await clubLink('clubConfirm', 'follow', clubFollowerId(slug, f.email), 'off');
+  return { ...datesLetter({ lang, hostName, cards, extra: dg.extra, hostUrl, voucherUrl, off, sideBySide: cards.every((c) => c.pic) }), off };
+};
+
+/** Every morning: hosts with new dates since their last email (at least a week ago) write to their followers. */
+export const clubDates = onCron({ schedule: '40 10 * * *', timeZone: 'Europe/Berlin', region: 'europe-west3', secrets: [GMAIL_APP_PASSWORD], maxInstances: 1, timeoutSeconds: 540, memory: '512MiB' }, async () => {
+  const db = getFirestore();
+  const fs = (await db.collection('clubFollowers').where('status', '==', 'on').get()).docs.map((d) => d.data());
+  if (!fs.length) return;
+  const gone = new Set([...((await db.doc('_config/goneHosts').get()).data()?.slugs ?? []), ...((await db.doc('_config/pausedHosts').get()).data()?.slugs ?? [])]);
+  const bySlug = new Map();
+  for (const f of fs) if (SLUG.test(String(f.slug)) && !gone.has(f.slug)) bySlug.set(f.slug, [...(bySlug.get(f.slug) ?? []), f]);
+  const mail = nodemailer.createTransport({ service: 'gmail', auth: { user: INBOX, pass: GMAIL_APP_PASSWORD.value() } });
+  let budget = DATES_DAY_LIMIT;
+  const report = [];
+  for (const [slug, list] of bySlug) {
+    if (budget <= 0) { report.push(`${slug}: waits for tomorrow (day limit)`); continue; }
+    const ref = db.doc(`clubPages/${slug}`);
+    const page = (await ref.get()).data() ?? {};
+    const last = page.datesMailedAt?.toMillis?.() ?? 0;
+    if (Date.now() - last < CLUB_MAIL_DAYS * 86400e3) continue;
+    let dg;
+    try { dg = await datesDigest(slug, last); } catch (err) { console.error('dates digest', slug, err?.message); continue; }
+    if (!dg) continue;
+    const to = list.slice(0, Math.min(CLUB_MAX_MAIL, budget));
+    // Claimed before sending, so a second run never sends twice.
+    const claimed = await db.runTransaction(async (t) => {
+      const cur = (await t.get(ref)).data() ?? {};
+      if ((cur.datesMailedAt?.toMillis?.() ?? 0) !== last) return false;
+      t.set(ref, { slug, datesMailedAt: FieldValue.serverTimestamp() }, { merge: true });
+      return true;
+    });
+    if (!claimed) continue;
+    let sent = 0;
+    for (const f of to) {
+      try {
+        const l = await datesMail(dg, slug, f);
+        await mail.sendMail({ from: { name: 'Twiggli', address: SENDER }, to: f.email, subject: l.subject, html: l.html, headers: { 'List-Unsubscribe': `<${l.off}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } });
+        sent += 1;
+      } catch (err) { console.error('dates mail', slug, err?.message); }
+    }
+    budget -= to.length;
+    await ref.set({ datesSentTo: sent, datesCount: dg.cards.length + dg.extra }, { merge: true });
+    report.push(`${slug}: ${dg.cards.length + dg.extra} new date(s) → ${sent} of ${list.length} follower(s)`);
+  }
+  if (report.length) { try { await mailJirel({ subject: `Terminpost an Follower: ${report.length} Host(s)`, text: report.join('\n') }); } catch {} }
+});
+

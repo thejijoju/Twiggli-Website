@@ -11,19 +11,24 @@ import { functionsBase } from '../data/firebase.ts';
 interface Props { lang: 'en' | 'de' }
 const { lang } = Astro.props;
 const t = {
-  en: { title: 'You’re booked!', checking: 'Checking your payment…', body: 'Your spot is confirmed. A confirmation is on its way to your inbox.', unpaid: 'Your payment hasn’t come through yet. If you were charged, reply to our email and we’ll sort it out.', error: 'We couldn’t check your booking just now. Your confirmation email will follow; if not, write to hello@twiggli.com.', more: 'Discover more workshops', when: 'When', where: 'Where', places: 'Spots', voucher: 'Voucher', paid: 'Paid', resTitle: 'Reserved!', resBody: 'Nothing is charged yet. This class runs from {n} people: as soon as they have booked, your card is charged and you get your confirmation. If it doesn’t run, you pay nothing.', holdTitle: 'Reserved!', holdBody: 'Your request is with the host. Your voucher and card are only charged once they confirm, usually within 48 hours. If they can’t, nothing is taken.', held: 'Reserved on your card (not charged yet)', holdCardBody: 'Your request is with the host. Nothing has been charged: the amount is only reserved on your card and charged once the host accepts, within 48 hours. Then you get your booking confirmation by email. If they can’t, the reservation is released and you pay nothing.', people: 'People' },
-  de: { title: 'Gebucht!', checking: 'Wir prüfen deine Zahlung…', body: 'Dein Platz ist sicher. Die Bestätigung ist auf dem Weg in dein Postfach.', unpaid: 'Deine Zahlung ist noch nicht angekommen. Falls schon abgebucht wurde, antworte einfach auf unsere E-Mail.', error: 'Wir konnten deine Buchung gerade nicht prüfen. Die Bestätigung kommt per E-Mail; sonst schreib an hello@twiggli.com.', more: 'Weitere Workshops entdecken', when: 'Wann', where: 'Wo', places: 'Plätze', voucher: 'Gutschein', paid: 'Bezahlt', resTitle: 'Reserviert!', resBody: 'Es wird noch nichts abgebucht. Der Kurs findet ab {n} Personen statt: Sobald sie gebucht haben, wird deine Karte belastet und du bekommst die Bestätigung. Kommt er nicht zustande, zahlst du nichts.', holdTitle: 'Reserviert!', holdBody: 'Deine Anfrage ist beim Gastgeber. Gutschein und Karte werden erst belastet, wenn er bestätigt, meist innerhalb von 48 Stunden. Klappt es nicht, wird nichts abgebucht.', held: 'Auf deiner Karte reserviert (noch nicht abgebucht)', holdCardBody: 'Deine Anfrage ist beim Gastgeber. Es wurde nichts abgebucht: Der Betrag ist nur auf deiner Karte reserviert und wird erst belastet, wenn der Gastgeber innerhalb von 48 Stunden zusagt. Dann bekommst du deine Buchungsbestätigung per E-Mail. Klappt es nicht, wird die Reservierung aufgehoben und du zahlst nichts.', people: 'Personen' },
+  en: { title: 'You’re booked!', checking: 'Checking your payment…', body: 'Your spot is confirmed. A confirmation is on its way to your inbox.', unpaid: 'Your payment hasn’t come through yet. If you were charged, reply to our email and we’ll sort it out.', error: 'We couldn’t check your booking just now. Your confirmation email will follow; if not, write to hello@twiggli.com.', more: 'Discover more workshops', when: 'When', where: 'Where', places: 'Spots', voucher: 'Voucher', paid: 'Paid', resTitle: 'Reserved!', resBody: 'Nothing is charged yet. This class runs from {n} people: as soon as they have booked, your card is charged and you get your confirmation. If it doesn’t run, you pay nothing.', holdTitle: 'Reserved!', holdBody: 'Your request is with the host. Your voucher and card are only charged once they confirm, usually within 48 hours. If they can’t, nothing is taken.', held: 'Reserved on your card (not charged yet)', holdCardBody: 'Your request is with the host. Nothing has been charged: the amount is only reserved on your card and charged once the host accepts, within 48 hours. Then you get your booking confirmation by email. If they can’t, the reservation is released and you pay nothing.', people: 'People', follow: 'Email me new dates from {h}', followNote: 'Unfollow anytime.', followCheck: 'Almost there: confirm in your inbox and you follow {h}.', followErr: 'That didn’t go through. Please try again.' },
+  de: { title: 'Gebucht!', checking: 'Wir prüfen deine Zahlung…', body: 'Dein Platz ist sicher. Die Bestätigung ist auf dem Weg in dein Postfach.', unpaid: 'Deine Zahlung ist noch nicht angekommen. Falls schon abgebucht wurde, antworte einfach auf unsere E-Mail.', error: 'Wir konnten deine Buchung gerade nicht prüfen. Die Bestätigung kommt per E-Mail; sonst schreib an hello@twiggli.com.', more: 'Weitere Workshops entdecken', when: 'Wann', where: 'Wo', places: 'Plätze', voucher: 'Gutschein', paid: 'Bezahlt', resTitle: 'Reserviert!', resBody: 'Es wird noch nichts abgebucht. Der Kurs findet ab {n} Personen statt: Sobald sie gebucht haben, wird deine Karte belastet und du bekommst die Bestätigung. Kommt er nicht zustande, zahlst du nichts.', holdTitle: 'Reserviert!', holdBody: 'Deine Anfrage ist beim Gastgeber. Gutschein und Karte werden erst belastet, wenn er bestätigt, meist innerhalb von 48 Stunden. Klappt es nicht, wird nichts abgebucht.', held: 'Auf deiner Karte reserviert (noch nicht abgebucht)', holdCardBody: 'Deine Anfrage ist beim Gastgeber. Es wurde nichts abgebucht: Der Betrag ist nur auf deiner Karte reserviert und wird erst belastet, wenn der Gastgeber innerhalb von 48 Stunden zusagt. Dann bekommst du deine Buchungsbestätigung per E-Mail. Klappt es nicht, wird die Reservierung aufgehoben und du zahlst nichts.', people: 'Personen', follow: 'Neue Termine von {h} per Mail bekommen', followNote: 'Jederzeit abbestellbar.', followCheck: 'Fast geschafft: Bestätige kurz in deinem Postfach, dann folgst du {h}.', followErr: 'Das hat nicht geklappt. Bitte versuch es noch einmal.' },
 }[lang];
 ---
 
 <Base title={`${t.title} · Twiggli`} description={t.body} lang={lang} noindex translations={['en', 'de']}>
   <div class="container">
-    <section class="review-page booked-page" id="booked" data-endpoint={`${functionsBase}/bookingConfirm`} data-hold-endpoint={`${functionsBase}/holdConfirm`} data-lang={lang}>
+    <section class="review-page booked-page" id="booked" data-endpoint={`${functionsBase}/bookingConfirm`} data-hold-endpoint={`${functionsBase}/holdConfirm`} data-follow-endpoint={`${functionsBase}/clubFollow`} data-lang={lang}>
       <div class="review-done">
         <div class="review-done-stars" aria-hidden="true">🎉</div>
         <h1 class="review-title" id="booked-title">{t.checking}</h1>
         <p class="review-lede" id="booked-body"></p>
         <dl class="booked-facts" id="booked-facts" hidden></dl>
+        <!-- Follow the host from here (Jirel 01.01.27): never ticked in advance, confirmed by email. -->
+        <div class="booked-follow" id="booked-follow" hidden>
+          <label><input type="checkbox" id="booked-follow-box" /> <span id="booked-follow-label"></span></label>
+          <p class="booked-follow-note" id="booked-follow-note">{t.followNote}</p>
+        </div>
         <a class="btn btn-primary" href={lang === 'de' ? '/de/workshops/' : '/workshops/'}>{t.more}</a>
       </div>
     </section>
@@ -62,6 +67,21 @@ const t = {
       facts.innerHTML = [['', b.title], [t.when, `${day}, ${b.start}`], [t.where, b.location], [t.places, b.people], ...(b.voucher ? [[t.voucher, `−€${b.voucher}`]] : []), [res ? '' : t.paid, res ? '' : `€${Math.round((b.amount - (b.voucher || 0)) * 100) / 100}`]]
         .filter(([, v]) => v).map(([k, v]) => (k ? `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>` : `<div class="booked-what"><dd>${esc(v)}</dd></div>`)).join('');
       facts.hidden = false;
+      const fol = document.getElementById('booked-follow');
+      const boxEl = document.getElementById('booked-follow-box');
+      const note = document.getElementById('booked-follow-note');
+      const host = b.host || '';
+      if (b.slug && host) {
+        document.getElementById('booked-follow-label').textContent = t.follow.replace('{h}', host);
+        fol.hidden = false;
+        boxEl.addEventListener('change', () => {
+          if (!boxEl.checked) return;
+          boxEl.disabled = true;
+          fetch(box.dataset.followEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ booking: q.get('session_id') || q.get('b') || '', lang: de ? 'de' : 'en' }) })
+            .then((r) => { if (!r.ok) throw new Error(); note.textContent = t.followCheck.replace('{h}', host); })
+            .catch(() => { boxEl.checked = false; boxEl.disabled = false; note.textContent = t.followErr; });
+        });
+      }
     })
     .catch(() => { title.textContent = t.title; body.textContent = t.error; });
 </script>
