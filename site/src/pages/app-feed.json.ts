@@ -75,6 +75,9 @@ export function GET() {
           // Places left, where the site knows them (availability.ts, the
           // host's dashboard); the app's search grid shows "n seats left".
           ...(typeof x.spots === 'number' ? { spots: x.spots } : {}),
+          // A date the guest pays on the spot on the host's Stripe account,
+          // the same as on the website (functions bookingCheckout).
+          ...(x.payEventId && !x.request ? { payEventId: x.payEventId } : {}),
         };
       }),
       // The most a host takes in one session, for the seats line where the
