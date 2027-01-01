@@ -27,7 +27,7 @@ import { onRequest } from 'firebase-functions/v2/https';
 import { onSchedule as onCron } from 'firebase-functions/v2/scheduler';
 import { defineSecret } from 'firebase-functions/params';
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore, FieldValue } from 'firebase-admin/firestore';
+import { getFirestore, FieldValue, GeoPoint } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
 import { getStorage as adminStorage } from 'firebase-admin/storage';
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
@@ -42,6 +42,7 @@ import { newVoucherCode, voucherMail, voucherPdf } from './voucher.js';
 import { holdLive, heldCents, freeCents, takeCents } from './voucherLedger.js';
 import { decodeEntities, htmlText, replyOnly } from './replyText.js';
 import { optionPrice } from './bookingOption.js';
+import { plan as appFeedPlan, hostId as appHostId, SOURCE as APP_FEED_SOURCE } from './appFeed.js';
 import { TWIGGLI_LEGAL, reportData, reportMail, reportRange, berlinToday, dayStart } from './earningsReport.js';
 
 const STRIPE_SECRET_KEY = defineSecret('STRIPE_SECRET_KEY');
@@ -8115,3 +8116,50 @@ export const clubDates = onCron({ schedule: '40 10 * * *', timeZone: 'Europe/Ber
   if (report.length) { try { await mailJirel({ subject: `Terminpost an Follower: ${report.length} Host(s)`, text: report.join('\n') }); } catch {} }
 });
 
+
+/** The app's Discover feed, filled from the website every hour (appFeed.js):
+ *  one app event per live workshop, at its next date, with its reel, and
+ *  the Twiggli page as the booking link; one app profile per host. Only
+ *  docs it made itself (`web-…`, source twiggli.com) are written or
+ *  hidden, and fields app users add (likes, comments, views) are kept.
+ *  Rewriting every hour also undoes any change someone makes to these
+ *  events from the app in between. */
+export const appFeedSync = onCron({ schedule: 'every 60 minutes', timeZone: 'Europe/Berlin', region: 'europe-west3', maxInstances: 1, timeoutSeconds: 300 }, async () => {
+  const feed = await (await fetch(`${SITE}/app-feed.json`, { signal: AbortSignal.timeout(20000) })).json();
+  const db = getFirestore();
+  const mine = await db.collection('Events').where('source', '==', APP_FEED_SOURCE).get();
+  const existing = new Map(mine.docs.filter((d) => d.id.startsWith('web-')).map((d) => [d.id, d.get('isDraft') !== true]));
+  const p = appFeedPlan(feed?.cards, existing);
+  const now = new Date();
+  const writes = [];
+  for (const [id, h] of p.hosts) {
+    const ref = db.doc(`Users/${id}`);
+    writes.push(async (b) => {
+      const snap = await ref.get();
+      if (snap.exists && snap.get('source') !== APP_FEED_SOURCE) return; // never a real user's doc
+      b.set(ref, { ...h, ...(snap.exists ? {} : { created_time: now, followers: [], following: [] }) }, { merge: true });
+    });
+  }
+  for (const [id, e] of p.events) {
+    const ref = db.doc(`Events/${id}`);
+    const { latlng, ...address } = e.address;
+    writes.push(async (b) => {
+      const known = existing.has(id);
+      if (!known) { const snap = await ref.get(); if (snap.exists && snap.get('source') !== APP_FEED_SOURCE) return; }
+      b.set(ref, {
+        ...e,
+        address: { ...address, ...(latlng ? { latlng: new GeoPoint(latlng.lat, latlng.lng) } : {}) },
+        created_by: db.doc(`Users/${appHostId(e.hostSlug)}`),
+        syncedAt: now,
+        ...(known ? {} : { created_at: now, likes: [], comment_count: 0, participants: [], numParticipants: 0, join_requests: [], denied_requests: [] }),
+      }, { merge: true });
+    });
+  }
+  for (const id of p.hide) writes.push(async (b) => b.set(db.doc(`Events/${id}`), { isDraft: true, syncedAt: now }, { merge: true }));
+  for (let i = 0; i < writes.length; i += 400) {
+    const b = db.batch();
+    for (const w of writes.slice(i, i + 400)) await w(b);
+    await b.commit();
+  }
+  console.log(`appFeedSync: ${p.events.size} events (${p.liveNow} live, ${p.liveBefore} before), ${p.hosts.size} hosts, ${p.hide.length} hidden${p.trusted ? '' : ' — feed looked broken, nothing hidden'}`);
+});
