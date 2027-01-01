@@ -62,7 +62,9 @@ export const nextDate = (card, now = new Date()) => {
     if (!from || from <= now) continue;
     if (!(d.free === true || (Number.isFinite(d.price) && d.price > 0))) continue;
     const spots = Number.isInteger(d.spots) && d.spots >= 0 ? d.spots : null;
-    return { from, to: new Date(from.getTime() + (hours > 0 && hours <= 12 ? hours : 2) * 3600000), price: d.free ? 0 : Math.round(d.price), free: d.free === true, spots };
+    const payEventId = /^[A-Za-z0-9]{10,40}$/.test(String(d.payEventId ?? '')) ? String(d.payEventId) : '';
+    return { from, to: new Date(from.getTime() + (hours > 0 && hours <= 12 ? hours : 2) * 3600000), price: d.free ? 0 : Math.round(d.price), free: d.free === true, spots,
+      date: String(d.start).slice(0, 10), time: String(d.start).slice(11, 16), payEventId };
   }
   return null;
 };
@@ -117,6 +119,21 @@ export const cardDoc = (card, now = new Date()) => {
     category,
     tags: category ? [category] : [],
     tags_string: category,
+    // What the app's Book button sends to the same endpoints the website
+    // uses: bookingCheckout when the date is paid on the host's Stripe
+    // (payEventId), otherwise formRequest with the price held on the card
+    // until the host accepts.
+    web: {
+      slug: text(card.host, 80),
+      key: text(String(card.id ?? '').split('/')[1], 120),
+      title,
+      hostName: text(card.hostName, 80),
+      date: when.date,
+      time: when.time,
+      price: when.price,
+      free: when.free,
+      payEventId: when.payEventId,
+    },
     source: SOURCE,
     sourceId: text(card.id, 200),
     hostSlug: text(card.host, 80),

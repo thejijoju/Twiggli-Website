@@ -42,6 +42,9 @@ test('a card becomes an app event, without a link to the website', () => {
   assert.deepEqual(e.address.latlng, { lat: 52.54, lng: 13.424 });
   assert.equal(e.source, 'twiggli.com');
   assert.equal(e.numParticipants, 0);
+  assert.deepEqual(e.web, { slug: 'galleria-lucia', key: 'dip-dye-design', title: 'Dip-Dye & Design', hostName: 'Galleria Lucia', date: '2027-01-02', time: '10:00', price: 54, free: false, payEventId: '' });
+  assert.equal(cardDoc(card({ dates: [{ start: '2027-01-02T10:00', hours: 2, price: 54, payEventId: 'AbC123def456' }] }), now).web.payEventId, 'AbC123def456');
+  assert.equal(cardDoc(card({ dates: [{ start: '2027-01-02T10:00', hours: 2, price: 54, payEventId: '../x' }] }), now).web.payEventId, '');
   for (const k of ['likes', 'comment_count', 'participants', 'dailyViewCount', 'created_at']) assert.ok(!(k in e), `${k} is never overwritten`);
 });
 test('seats: places left where known, else the host\'s session maximum', () => {

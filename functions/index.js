@@ -184,6 +184,22 @@ const allow = (req, res) => {
 const text = (v, max) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
 const isEmail = (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v);
 
+/** The Twiggli app's signed-in guest, from the Firebase ID token the app
+ *  sends as "Authorization: Bearer …" (the app and the website share one
+ *  Firebase project, so the token is checked here like any other). A
+ *  booking from the app hangs on the guest's account, like on any other
+ *  marketplace; anonymous app sessions do not count as an account. Null
+ *  when there is no valid token (the website sends none). */
+const appUser = async (req) => {
+  const m = /^Bearer\s+([\w.-]{100,4096})$/.exec(String(req.get('authorization') ?? ''));
+  if (!m) return null;
+  try {
+    const t = await getAuth().verifyIdToken(m[1]);
+    if (t.firebase?.sign_in_provider === 'anonymous' || !t.uid) return null;
+    return { uid: t.uid, email: isEmail(t.email ?? '') ? String(t.email) : '', name: text(t.name, 120) };
+  } catch { return null; }
+};
+
 const stripe = (key, path, params) =>
   fetch(`https://api.stripe.com/v1/${path}`, {
     method: params ? 'POST' : 'GET',
@@ -1037,12 +1053,14 @@ export const formRequest = onRequest(
     if (!allow(req, res)) return;
     const body = req.body && typeof req.body === 'object' ? req.body : {};
     if (body._honey) return res.status(200).json({ success: 'true' }); // bots fill the hidden field
+    const viaApp = await appUser(req);
+    if (body._app === true && !viaApp) return res.status(401).json({ success: 'false', message: 'account' });
     // A company asking to pay by invoice (Jirel 04.12.26): no card held. The
     // subject says INVOICE so Jirel can vet the company first, and the host
     // does not get it until she forwards it herself.
     const invoice = body._invoice === true;
     const subject = `${invoice ? 'INVOICE · ' : ''}${text(body._subject, 300) || 'Message from twiggli.com'}`;
-    const email = text(body.email, 200);
+    const email = text(body.email, 200) || viaApp?.email || '';
     // The visitor's fields, as sent: FormSubmit's own keys (_subject, …) left out.
     const fields = Object.fromEntries(
       Object.entries(body)
@@ -1113,7 +1131,8 @@ export const formRequest = onRequest(
     const hostSlug = !invoice && SLUG.test(String(body._hostSlug ?? '')) ? String(body._hostSlug) : '';
     if (invoice) fields.Payment = `INVOICE (company): no card held. NOT passed to the host${invoiceFor ? ` (${invoiceFor})` : ''} yet: check the company, then forward it by hand.`;
     const doc = await getFirestore().collection('formRequests').add({
-      subject, email, fields, origin: req.get('origin') ?? '', createdAt: FieldValue.serverTimestamp(), mailed: false,
+      subject, email, fields, origin: viaApp ? 'app' : req.get('origin') ?? '', createdAt: FieldValue.serverTimestamp(), mailed: false,
+      ...(viaApp ? { appUid: viaApp.uid } : {}),
       ...(duplicateOf ? { duplicateOf } : {}),
       ...(quote ? { quote } : {}),
       // A request for one host lands in their Messages (hostInbox).
@@ -5856,11 +5875,13 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
   if (!allow(req, res)) return;
   const key = STRIPE_CONNECT_KEY.value();
   const b = req.body ?? {};
+  const viaApp = await appUser(req);
+  if (b.app === true && !viaApp) return res.status(401).json({ error: 'account' });
   const eventId = String(b.eventId ?? '');
   const date = String(b.date ?? '');
   const people = Math.round(Number(b.people));
-  const email = text(b.email, 200);
-  const name = text(b.name, 120);
+  const email = text(b.email, 200) || viaApp?.email || '';
+  const name = text(b.name, 120) || viaApp?.name || '';
   const lang = b.lang === 'de' ? 'de' : 'en';
   const de = lang === 'de';
   if (!/^[A-Za-z0-9]{10,40}$/.test(eventId) || !(people >= 1 && people <= 50) || !isEmail(email) || !name) return res.status(400).json({ error: 'bad-request' });
@@ -5931,6 +5952,7 @@ export const bookingCheckout = onRequest({ ...OPTS, secrets: [STRIPE_CONNECT_KEY
     // The host's first name as the page showed it, for "Your message to Evelyn: …".
     hostName: text(b.host, 80).split(' ')[0],
     hostEmail: ev.by, account, amount: total, fee, commissionPct: pct, status: 'pending', createdAt: FieldValue.serverTimestamp(),
+    ...(viaApp ? { appUid: viaApp.uid, origin: 'app' } : {}),
     ...(voucherCents ? { voucherHash, voucherCents } : {}),
     ...(opt.label ? { option: opt.label } : {}),
   };
@@ -8162,4 +8184,30 @@ export const appFeedSync = onCron({ schedule: 'every 60 minutes', timeZone: 'Eur
     await b.commit();
   }
   console.log(`appFeedSync: ${p.events.size} events (${p.liveNow} live, ${p.liveBefore} before), ${p.hosts.size} hosts, ${p.hide.length} hidden${p.trusted ? '' : ' — feed looked broken, nothing hidden'}`);
+});
+
+/** "My bookings" in the Twiggli app: the signed-in guest's paid bookings
+ *  (bookingCheckout) and requests (formRequest) made from the app, newest
+ *  first. Only what hangs on their own account (appUid from the verified
+ *  token), never looked up by an email someone types. */
+export const appBookings = onRequest({ ...OPTS }, async (req, res) => {
+  if (!allow(req, res)) return;
+  const u = await appUser(req);
+  if (!u) return res.status(401).json({ error: 'account' });
+  const db = getFirestore();
+  const [bk, rq] = await Promise.all([
+    db.collection('bookings').where('appUid', '==', u.uid).limit(100).get(),
+    db.collection('formRequests').where('appUid', '==', u.uid).limit(100).get(),
+  ]);
+  const ms = (t) => t?.toMillis?.() ?? 0;
+  const paid = bk.docs.map((d) => d.data()).filter((b) => b.status !== 'pending').map((b) => ({
+    kind: 'booking', status: b.status, title: b.title ?? '', host: b.hostName ?? '', date: b.date ?? '', start: b.start ?? '',
+    people: b.people ?? 1, amount: (b.amount ?? 0) / 100, location: b.location ?? '', at: ms(b.createdAt),
+  }));
+  const asked = rq.docs.map((d) => d.data()).filter((x) => x.status !== 'awaiting_payment' && x.status !== 'payment_failed').map((x) => ({
+    kind: 'request', status: x.status ?? 'sent', title: x.fields?.Workshop ?? '', host: x.fields?.Host ?? '',
+    date: String(x.fields?.Date ?? '').slice(0, 10), start: x.fields?.Time ?? '', people: Number(x.fields?.People) || 1,
+    amount: (x.hold?.totalCents ?? 0) / 100, location: '', at: ms(x.createdAt),
+  }));
+  return res.status(200).json({ bookings: [...paid, ...asked].sort((a, b) => b.at - a.at) });
 });
