@@ -171,6 +171,18 @@ export const plan = (cards, existing, now = new Date()) => {
   }
   const liveBefore = [...existing.values()].filter(Boolean).length;
   const liveNow = [...events.values()].filter((d) => !d.isDraft).length;
+  // A host has one reel but often several workshops: show each reel once,
+  // on the workshop that comes next, so the feed never plays the same video
+  // twice. The other cards of that reel stay in the sync as drafts.
+  const byVideo = new Map();
+  for (const d of events.values()) {
+    if (d.isDraft || !d.videoUrl) continue;
+    const first = byVideo.get(d.videoUrl);
+    if (!first || +d.date_from < +first.date_from) byVideo.set(d.videoUrl, d);
+  }
+  for (const d of events.values()) {
+    if (!d.isDraft && d.videoUrl && byVideo.get(d.videoUrl) !== d) d.isDraft = true;
+  }
   const trusted = liveNow > 0 && liveNow * 2 >= liveBefore;
   const hide = trusted ? [...existing.entries()].filter(([id, live]) => live && !events.has(id)).map(([id]) => id) : [];
   return { events, hosts, hide, trusted, liveBefore, liveNow };

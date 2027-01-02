@@ -83,3 +83,15 @@ test('plan: writes, hides what left the site, never empties on a broken feed', (
   const tiny = plan([card()], new Map([...Array(10)].map((_, i) => [`web-h${i}--w`, true])), now);
   assert.deepEqual(tiny.hide, []);
 });
+
+test('each reel shows once, on the workshop that comes next', () => {
+  const now = new Date('2027-01-02T10:00:00Z');
+  const base = { host: 'kiln', hostName: 'Kiln', category: 'Pottery', about: 'x', video: 'https://www.twiggli.com/video/kiln.mp4', url: 'https://www.twiggli.com/kiln/', capacity: 6 };
+  const mk = (id, start) => ({ ...base, id, title: id, dates: [{ start, hours: 2, price: 40 }] });
+  const other = { ...mk('solo', '2027-01-09T10:00'), host: 'solo', video: 'https://www.twiggli.com/video/solo.mp4' };
+  const r = plan([mk('late', '2027-01-20T10:00'), mk('soon', '2027-01-05T10:00'), mk('mid', '2027-01-10T10:00'), other], new Map(), now);
+  const live = [...r.events.entries()].filter(([, d]) => !d.isDraft).map(([id]) => id).sort();
+  assert.deepEqual(live, [eventId('solo'), eventId('soon')].sort());
+  assert.equal(r.events.size, 4);
+  assert.equal(r.trusted, true);
+});
