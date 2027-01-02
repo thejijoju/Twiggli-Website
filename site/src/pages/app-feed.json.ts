@@ -58,6 +58,9 @@ export function GET() {
       host: h.slug,
       title: w.title,
       hostName: h.studio || h.name,
+      // The person's first name where the site names one (the studio name
+      // alone where it does not), for the app profile and the feed card.
+      hostFirst: h.firstName ?? '',
       category: h.activity,
       about: h.blurb ?? '',
       district: s.district ?? '',

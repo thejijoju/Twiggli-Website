@@ -142,8 +142,19 @@ export const cardDoc = (card, now = new Date()) => {
 
 /** The host's app profile: name, picture and a short bio (the app allows
  *  200 characters). No email or phone: guests book through Twiggli. */
+const hostLabel = (card) => {
+  const studio = text(card?.hostName, 60);
+  const first = text(card?.hostFirst, 30);
+  return first && !studio.toLowerCase().includes(first.toLowerCase()) ? `${studio} · ${first}` : studio;
+};
+
+/** The app shows first_name and last_name (the profile adds the initial of
+ *  the last name), so the studio name, with the host's first name where we
+ *  know it, goes into first_name and last_name stays empty. */
 export const hostDoc = (card) => ({
-  display_name: text(card?.hostName, 80),
+  display_name: hostLabel(card),
+  first_name: hostLabel(card),
+  last_name: '',
   photo_url: https(card?.hostPhoto) || https(card?.poster) || '',
   bio: (() => { const b = text(card?.about, 200); return b.length < 200 ? b : `${b.slice(0, 197).replace(/\s+\S*$/, '')}…`; })(),
   uid: hostId(card?.host),

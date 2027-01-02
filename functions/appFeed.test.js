@@ -95,3 +95,10 @@ test('each reel shows once, on the workshop that comes next', () => {
   assert.equal(r.events.size, 4);
   assert.equal(r.trusted, true);
 });
+
+test('host profile carries the studio name, and the first name where known', () => {
+  assert.equal(hostDoc({ host: 'thebequem', hostName: 'The Bequem' }).first_name, 'The Bequem');
+  assert.equal(hostDoc({ host: 'thebequem', hostName: 'The Bequem' }).last_name, '');
+  assert.equal(hostDoc({ host: 'x', hostName: 'Studio Lehm', hostFirst: 'Anna' }).first_name, 'Studio Lehm · Anna');
+  assert.equal(hostDoc({ host: 'x', hostName: 'Anna Keramik', hostFirst: 'Anna' }).display_name, 'Anna Keramik');
+});
